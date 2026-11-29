@@ -246,6 +246,7 @@ Every camps.website_url is checked at least every 3 weeks: each weekly run check
 - The finder (§13) keeps its stricter proof for proposing a new link: name or organization plus a Washington location.
 - Links added or changed by camp owners or through 'List Your Camp' must pass the finder's proof (§13), and become the trusted baseline only after P approves them.
 - A link the sweep may not read (robots.txt says no, the site blocks automated reading, or a CAPTCHA) is CHECK BY HAND: it's listed for P each week and stays shown on the website. If P confirms it's broken, it's treated as BROKEN.
+- A page that loads but shows nothing to an automated reader (for example a sign-in portal or a page drawn entirely by scripts), or that sits behind a bot screen such as Active's Safetynet, is CHECK BY HAND, never SUSPICIOUS.
 - A server error (5xx) or an unreachable page is RETRY the first time: it stays shown on the website, doesn't go to the finder, and is checked again the next run. After 2 checks in a row it's BROKEN. A 404/410 or a parked or for-sale page is BROKEN on the first check.
 - A link stored without https:// is OK if it works with https:// added (the website adds it); the audit reports it separately until the stored link is fixed.
 - A redirect within the camp's own site (www or a subdomain of the same domain) is the same site, and OK if it's still this camp. A redirect to a home page, even on the same site, is SUSPICIOUS.
