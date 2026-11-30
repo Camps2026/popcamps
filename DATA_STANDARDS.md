@@ -37,7 +37,7 @@ Adopted Nov 24, 2026.
 - More than one option: label each, separated by ", ": "Half day 9am–12pm, Full day 9am–3pm".
 - Extended care is **not** part of hours. Put it in `notes`: "Extended care 7:30am–9am and 3pm–5:30pm".
 - For 2027, always store the verified hours: in `camp_seasons.hours` when they're the same for every session, otherwise on each session. (`camps.hours` is 2026 data.) Unknown means empty, never "See website".
-- Overnight camps (camps marked overnight in our listing): hours are stored as "Overnight", backed by a quote showing the camp is overnight or resident (e.g. "Overnight Camp", "resident camp"). This counts as filled for completeness (section 12).
+- Overnight camps (camps marked overnight in our listing): hours are stored as "Overnight", backed by a quote showing the camp is overnight or resident (e.g. "Overnight Camp", "resident camp"). This counts as filled for completeness (section 12). `camps.overnight_camp` is "Yes" or "No" (empty = not checked).
 
 ## 3. Ages
 - In years. Whole numbers, or one decimal when the camp states half years ("3½" → 3.5). Allowed range 0–21.
@@ -87,6 +87,7 @@ Exact wording: **"2027 dates not yet posted"**. Use the season year, capital fir
 **Allowed:**
 1. **The camp's own site:** the same domain as `camps.website_url`, or a subdomain of it.
 2. **A registration or booking system** (ActiveNet, CampBrain, CampMinder, UltraCamp, Sawyer registration, RegFox, Eventbrite and similar), **only when the camp's own website links to it.** Record the linking page in `notes` as "Linked from https://…". If the camp's site doesn't link to it, it doesn't count.
+3. **A page P checked by hand:** when the sweep may not read a camp's page (§10.2 "check by hand"), values P enters from the camp's own page count. `source_url` is the camp's listed link, or the exact page P names. It must be `https://` and never an aggregator.
 
 **Approved registration accounts.** For camps whose dates live on an outside registration system, P confirms once per organization that the account is the camp's official one (e.g. `anc.apm.activecommunities.com/olyparksartsrec` for the City of Olympia). An approved account counts as an allowed source for all of that organization's camps without a "linked from" check, and isn't asked about again. The list of approved accounts is kept in `approved-accounts.json` in the popcamps-sweep repository; additions need P's yes.
 
@@ -98,9 +99,9 @@ Exact wording: **"2027 dates not yet posted"**. Use the season year, capital fir
 - If the page moved, record the new URL and say so in the batch notes.
 
 ## 9. Check timestamps
-- `last_checked_at`: every time someone looks, even if nothing changed.
+- `last_checked_at`: every time the camp's page is actually read (by the sweep or by P), even if nothing changed. A try that couldn't read the page doesn't move it; the "Last check" line in `notes` records the try.
 - `last_changed_at`: only when stored information actually changes.
-- `checked_by`: "P" or "weekly check".
+- `checked_by`: "P" (P read the page and entered the values) or "weekly check".
 
 ## 10. Weekly check: proof, then green / yellow / red
 
@@ -113,12 +114,13 @@ Exact wording: **"2027 dates not yet posted"**. Use the season year, capital fir
      - **Hours and ages:** the script reads them out of the quote and compares them with the stored value after converting both to the standard formats in sections 2 and 3. So "9:00 AM - 3:00 PM" supports "9am–3pm", and "Grades 1–5" supports ages 6–11.
 - **Every stored value** (each session's dates, hours, ages, registration opening date) **must be backed by a quote.**
 - **If a quote isn't found in the saved page, or a quote is found but doesn't contain the value it is meant to support, the finding is 🔴 red and nothing from it is stored.**
+- **Values P enters by hand.** For a "check by hand" camp, values P enters from the camp's own page count as proof: P is the source, so no quote or saved copy is needed. P's reply is kept word for word, with its date, in the batch and in a log outside the repos. Dates P enters are for the season year, and P has seen that year on the page. Every other rule applies: formats (§1–§3), the weekday rule (§10.3), the 1–14 day length, ages 0–21, and the yellow reasons in §10.4. Anything unusual is shown to P before the batch is built. Only what P enters is stored; nothing is filled in or guessed. Price and availability are never entered.
 
 ### 10.2 Routine: not on the review list
 These go in the batch only as routine updates (`last_checked_at` and `notes`). P approves the batch as a whole, but they aren't listed for review.
 - **Page still shows only 2026 (past) dates:** status stays `not_posted`. Add the note "page still shows 2026 dates" and re-check next week.
 - **Dates visible only behind a login or account:** never log in. Status stays `not_posted`, `schedule_note` = "See camp website for dates", plus a note "Dates behind login".
-- **Can't be read automatically** (robots.txt says no, the site blocks automated reading, it shows a CAPTCHA, or it needs a login): never bypassed, never logged in. These camps appear in a separate **"Check by hand"** section of the review, apart from the normal review list.
+- **Can't be read automatically** (robots.txt says no, the site blocks automated reading, it shows a CAPTCHA, or it needs a login): never bypassed, never logged in. These camps appear in a separate **"Check by hand"** section of the review, numbered H1, H2 … (one number per link), with the camps, the link, the reason and the missing fields. P may reply with values (§10.1). Without values, nothing about the camp's dates changes.
 - **Nothing changed** since the last check.
 - Dates that start on the wrong weekday in 2027 but fit 2026's calendar (e.g. "Jun 22–26" is Mon–Fri in 2026 but Tue–Sat in 2027), with no 2027-specific dates on the page → treated as "page still shows 2026 dates".
 
@@ -166,7 +168,7 @@ So the next check goes straight to the right place instead of searching again.
 **Stored in Supabase, `camp_seasons` (one row per camp per year):**
 - `source_url` holds the **exact location** of the dates: the specific page, the PDF's address, or the registration-system page.
 - `notes` starts with one line saying what kind of location it is:
-  `Dates at: page` · `Dates at: PDF` · `Dates at: image` · `Dates at: registration system (linked from https://…)` · `Dates at: behind login`
+  `Dates at: page` · `Dates at: PDF` · `Dates at: image` · `Dates at: registration system (linked from https://…)` · `Dates at: behind login` · `Dates at: checked by hand by P (YYYY-MM-DD)`
 - When next year's rows are created, `source_url` and the "Dates at" line are copied forward as the starting point.
 
 **Weekly check order:** `source_url` first → the "linked from" page → `camps.website_url`. If the location moved, the new one replaces it (section 8) and the change is noted in the batch.
@@ -182,6 +184,7 @@ For PDFs, keep both the PDF and its extracted text. Old copies are kept, so any 
 **Full schedule.** The 2027 dates count as complete when either:
 - the camp's own page says the schedule is complete, with a quote under the proof rule (e.g. "Our full 2027 summer schedule is now posted"); or
 - P marks the camp complete in the batch reply (e.g. "Y2 complete"). For every camp with dates, the review shows whether the saved page has any TBD / "more dates coming" wording, such as "TBD", "TBA", "coming soon", "more dates/sessions to be added" or "check back". The review shows either "None found" or the matching lines. P marks a camp complete only when none were found, and the batch refuses "complete" for a camp where some were found.
+- for a camp P checked by hand, P says "complete" in the reply: P has seen that the page shows the full schedule with no TBD or "more dates coming" wording. (The review's wording check can't run, because there is no saved page.)
 
 If the matched lines are clearly not about the 2027 summer schedule (e.g. 'check back for fall classes'), P can still mark the camp complete with 'Y2 complete (override)'. The batch records this as the notes line 'Full 2027 schedule posted (P override: matched lines not about summer)'.
 
@@ -202,6 +205,8 @@ It's recorded as a line in `notes`: `Not published by camp: ages` (or `hours`). 
 - For `partial` camps, the sweep looks only for the missing fields.
 - `confirmed` (complete and approved) and `not_running` camps are no longer checked.
 - **Optional May check** (a setting, on by default, that can be turned off): in early May, confirmed camps are re-checked by page fingerprint only, and the review lists just the ones whose page changed.
+- A camp P checked by hand stays in "Check by hand", showing the date of P's last check, until it is `confirmed`. If the sweep can read its page later and the values differ, the review shows both as yellow; nothing is changed without P's approval.
+- **Weekly quality check:** each run re-reads the pages of 10 randomly picked camps with approved 2027 data, confirmed camps included, that weren't in the sample in the last 4 weeks. It uses the run's fetch OK and the 25-pages-per-site limit, and compares every stored value with the page. A mismatch is yellow, with both values; nothing is changed without P's approval. Camps P checked by hand are left out, because the sweep may not read their pages. A page that can't be read counts as "not checked", never as a match or a mismatch.
 
 ## 13. Finding a camp's new link (the finder)
 When a camp's link may have moved, the weekly sweep searches for the camp's own new page. It never changes a listing by itself: **P approves every link change**, and approved changes ship as a reviewed listing batch with its undo file (section 0).
