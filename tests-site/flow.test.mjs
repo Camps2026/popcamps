@@ -138,7 +138,7 @@ t('#7 two camps on the same dates are marked as overlapping, for the same child 
 });
 t('#7 two quick taps on "Not yet" add it once', { latency: 120 }, async (p) => {
   await startAdd(p, steve); await p.signUp(); await p.addChild(); await p.chooseDates('Maya', J5, J9); await p.answerRegistered(false, { taps: 2 });
-  await p.untilPage('calendar'); await p.sleep(400); await showsFamily(p); assert.deepEqual(await rowsOf(p), [`8 ${W1}`]);
+  await p.untilPage('calendar'); await p.sleep(400); assert.ok(!(await p.messages()).some((m) => RETRY.test(m)), 'no false "wasn\'t saved" from the second tap'); await showsFamily(p); assert.deepEqual(await rowsOf(p), [`8 ${W1}`]);
 });
 t('#7 the label follows: after a reload it is there; removing the camp brings "Add to My Calendar" back; so does logging out', {}, async (p) => {
   await p.newFamily(); await p.reload(); await showsFamily(p); await p.openCamp(steve); assert.match(await p.addButton(), /Added for Maya/);
