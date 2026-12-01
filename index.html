@@ -2647,16 +2647,21 @@ function openDetail(id) {
   showPage('detail');
 }
 
-function toggleSaveFromDetail() {
+async function toggleSaveFromDetail() {
   if (!currentCamp) return;
+  var id = currentCamp.id;
   var btn = document.getElementById('detail-save-btn');
-  toggleSave(currentCamp.id, btn);
-  var isSaved = savedCamps.has(currentCamp.id);
-  if (btn) {
+  function showHeart() {
+    if (!btn || !currentCamp || currentCamp.id !== id) return; // another camp is open by now
+    var isSaved = savedCamps.has(id);
     btn.textContent = isSaved ? '♥' : '♡';
     btn.style.background = isSaved ? 'var(--coral)' : '#fff';
     btn.style.color = isSaved ? '#fff' : 'inherit';
   }
+  var saving = toggleSave(id, btn);
+  showHeart();
+  await saving;
+  showHeart();
   renderCamps(currentFilteredData || camps);
 }
 
@@ -2974,16 +2979,35 @@ function setPayOpt(el) {
   el.classList.add('active');
 }
 
+var _savingCamps = new Set(); // hearts being saved right now (a second tap waits its turn)
 async function toggleSave(id, btn) {
-  var camp = camps.find(function(c){ return c.id === id; });
-  if (savedCamps.has(id)) {
-    savedCamps.delete(id); btn.classList.remove('saved'); btn.textContent='♡'; showToast('Removed from saved');
-    if (currentUser && camp) await sbClient.from('user_saved_camps').delete().eq('user_id', currentUser.id).eq('camp_supabase_id', camp.supabaseId);
-  } else {
-    savedCamps.add(id); btn.classList.add('saved'); btn.textContent='♥'; showToast('Saved ♥');
-    if (camp) track('save_camp', { camp_id: camp.supabaseId });
-    if (currentUser && camp) await sbClient.from('user_saved_camps').insert({user_id: currentUser.id, camp_supabase_id: camp.supabaseId});
+  if (_savingCamps.has(id)) return;
+  var camp = getCampById(id);
+  var save = !savedCamps.has(id);
+  function show(on) {
+    if (on) savedCamps.add(id); else savedCamps.delete(id);
+    btn.classList.toggle('saved', on); btn.textContent = on ? '♥' : '♡';
   }
+  show(save);
+  if (currentUser && camp) {
+    _savingCamps.add(id);
+    var uid = currentUser.id;
+    var done = await saveToAccount(function() {
+      return save
+        ? sbClient.from('user_saved_camps').insert({user_id: uid, camp_supabase_id: camp.supabaseId})
+        : sbClient.from('user_saved_camps').delete().eq('user_id', uid).eq('camp_supabase_id', camp.supabaseId);
+    });
+    _savingCamps.delete(id);
+    if (!currentUser || currentUser.id !== uid) return; // logged out meanwhile
+    if (!done) {
+      show(!save); // put the heart back
+      var favNow = document.getElementById('sched-favorites');
+      if (favNow && favNow.style.display !== 'none') renderFavorites();
+      return;
+    }
+  }
+  showToast(save ? 'Saved ♥' : 'Removed from saved');
+  if (save && camp) track('save_camp', { camp_id: camp.supabaseId });
   var favEl = document.getElementById('sched-favorites');
   if (favEl && favEl.style.display !== 'none') renderFavorites();
 }
@@ -3190,8 +3214,11 @@ function showAddChildModal() {
     if (!name) { document.getElementById('new-child-name').style.borderColor = 'var(--coral)'; return; }
     var childId = name.toLowerCase().replace(/\s+/g, '-') + '-' + Date.now();
     if (currentUser) {
-      var insResp = await sbClient.from('user_children').insert({user_id: currentUser.id, name: name, age: age||'?', emoji: emoji, sort_order: children.length}).select().single();
-      if (insResp.data) childId = insResp.data.id;
+      saveBtn.disabled = true;
+      var insResp = await saveToAccount(function(){ return sbClient.from('user_children').insert({user_id: currentUser.id, name: name, age: age||'?', emoji: emoji, sort_order: children.length}).select().single(); });
+      saveBtn.disabled = false;
+      if (!insResp) return;
+      childId = insResp.data.id;
     }
     children.push({id: childId, name: name, age: age || '?', emoji: emoji});
     addChildTab(childId, name, age, emoji);
@@ -3300,10 +3327,15 @@ function showEditChildModal(index) {
     var age   = document.getElementById('edit-child-age').value.trim();
     var emoji = child.emoji;
     if (!name) { document.getElementById('edit-child-name').style.borderColor = 'var(--coral)'; return; }
-    children[index].name  = name;
-    children[index].age   = age || child.age;
-    children[index].emoji = emoji;
-    if (currentUser) await sbClient.from('user_children').update({name: name, age: age||child.age, emoji: emoji}).eq('id', child.id);
+    if (currentUser) {
+      saveBtn.disabled = true;
+      var updResp = await saveToAccount(function(){ return sbClient.from('user_children').update({name: name, age: age||child.age, emoji: emoji}).eq('id', child.id); });
+      saveBtn.disabled = false;
+      if (!updResp) return;
+    }
+    child.name  = name;
+    child.age   = age || child.age;
+    child.emoji = emoji;
     var tab = document.querySelector('[data-child-id="' + child.id + '"]');
     if (tab) tab.textContent = emoji + ' ' + name + (age ? ', ' + age : '');
     renderProfileChildren();
@@ -3327,7 +3359,10 @@ function showEditChildModal(index) {
       '</div>';
     box.insertBefore(confirmRow, cancelBtn);
     document.getElementById('confirm-remove-yes').onclick = async function() {
-      if (currentUser) await sbClient.from('user_children').delete().eq('id', child.id);
+      if (currentUser) {
+        var delResp = await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('id', child.id); });
+        if (!delResp) return;
+      }
       scheduleItems = scheduleItems.filter(function(i){ return i.child !== child.id; });
       var schedTab = document.querySelector('[data-child-id="' + child.id + '"]');
       if (schedTab) schedTab.remove();
@@ -3370,18 +3405,17 @@ async function addToSchedule(campId, registered) {
     return;
   }
   var newItem = {campId: campId, registered: registered || false, child: activeChild, localId: Date.now() + '_' + Math.floor(Math.random() * 99999)};
-  scheduleItems.push(newItem);
-  var _gaCamp = camps.find(function(c){ return c.id === campId; }); if (_gaCamp) track('add_to_calendar', { camp_id: _gaCamp.supabaseId, registered: !!registered });
-  if (currentUser) {
-    var camp = camps.find(function(c){ return c.id === campId; });
-    if (camp) {
-      var insResp = await sbClient.from('user_schedules').insert({
-        user_id: currentUser.id, child_id: activeChild,
-        camp_supabase_id: camp.supabaseId, registered: registered || false
-      }).select().single();
-      if (insResp.data) { newItem.dbId = insResp.data.id; newItem.localId = String(insResp.data.id); }
-    }
+  var camp = getCampById(campId);
+  if (currentUser && camp) {
+    var insResp = await saveToAccount(function(){ return sbClient.from('user_schedules').insert({
+      user_id: currentUser.id, child_id: newItem.child,
+      camp_supabase_id: camp.supabaseId, registered: registered || false
+    }).select().single(); });
+    if (!insResp) return;
+    newItem.dbId = insResp.data.id; newItem.localId = String(insResp.data.id);
   }
+  scheduleItems.push(newItem);
+  if (camp) track('add_to_calendar', { camp_id: camp.supabaseId, registered: !!registered });
   renderSchedule();
   showToast("Added to calendar! Remember to register directly with the camp.");
 }
@@ -3390,8 +3424,9 @@ async function toggleRegistered(campId, childId) {
   var targetChild = childId || activeChild;
   var item = scheduleItems.find(function(i){ return i.campId === campId && i.child === targetChild; });
   if (!item) return;
-  item.registered = !item.registered;
-  if (currentUser && item.dbId) await sbClient.from('user_schedules').update({registered: item.registered}).eq('id', item.dbId);
+  var registered = !item.registered;
+  if (currentUser && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').update({registered: registered}).eq('id', item.dbId); }))) return;
+  item.registered = registered;
   renderSchedule();
   showToast(item.registered ? '\u2705 Marked as Registered' : 'Marked as Not Yet Registered');
 }
@@ -3399,7 +3434,7 @@ async function toggleRegistered(campId, childId) {
 async function removeFromSchedule(campId, childId) {
   var targetChild = childId || activeChild;
   var item = scheduleItems.find(function(i){ return i.campId === campId && i.child === targetChild; });
-  if (currentUser && item && item.dbId) await sbClient.from('user_schedules').delete().eq('id', item.dbId);
+  if (currentUser && item && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('id', item.dbId); }))) return;
   scheduleItems = scheduleItems.filter(function(i){ return !(i.campId === campId && i.child === targetChild); });
   renderSchedule();
   showToast('Removed from schedule');
@@ -3409,8 +3444,9 @@ async function removeFromSchedule(campId, childId) {
 async function toggleRegisteredById(localId) {
   var item = scheduleItems.find(function(i){ return i.localId === localId; });
   if (!item) return;
-  item.registered = !item.registered;
-  if (currentUser && item.dbId) await sbClient.from('user_schedules').update({registered: item.registered}).eq('id', item.dbId);
+  var registered = !item.registered;
+  if (currentUser && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').update({registered: registered}).eq('id', item.dbId); }))) return;
+  item.registered = registered;
   renderSchedule();
   showToast(item.registered ? '\u2705 Marked as Registered' : 'Marked as Not Yet Registered');
 }
@@ -3418,7 +3454,7 @@ async function toggleRegisteredById(localId) {
 async function removeFromScheduleById(localId) {
   var item = scheduleItems.find(function(i){ return i.localId === localId; });
   if (!item) return;
-  if (currentUser && item.dbId) await sbClient.from('user_schedules').delete().eq('id', item.dbId);
+  if (currentUser && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('id', item.dbId); }))) return;
   scheduleItems = scheduleItems.filter(function(i){ return i.localId !== localId; });
   renderSchedule();
   showToast('Removed from schedule');
@@ -3858,16 +3894,19 @@ function openEventPopup(localId) {
   });
   epEnd.addEventListener('change', onDateChange);
 
-  saveDateBtn.onclick = function() {
+  saveDateBtn.onclick = async function() {
     var s = epStart.value, e = epEnd.value;
     if (!s || !e) { showToast('Please fill in both dates'); return; }
     if (e < s) { showToast('End date must be after start date'); return; }
-    item.customStart = s;
-    item.customEnd   = e;
     // update Supabase
     if (currentUser && item.dbId) {
-      sbClient.from('user_schedules').update({custom_dates: s + '|' + e}).eq('id', item.dbId);
+      saveDateBtn.disabled = true;
+      var dateResp = await saveToAccount(function(){ return sbClient.from('user_schedules').update({custom_dates: s + '|' + e}).eq('id', item.dbId); });
+      saveDateBtn.disabled = false;
+      if (!dateResp) return;
     }
+    item.customStart = s;
+    item.customEnd   = e;
     hdrDateEl.textContent = fmtDateRange(s, e) + ' \u00b7 ' + c.time;
     saveDateBtn.style.display = 'none';
     renderSchedule();
@@ -3913,11 +3952,15 @@ function openEventPopup(localId) {
   noteTA.addEventListener('input', function() {
     saveNoteBtn.style.display = (noteTA.value !== (item.notes || '')) ? 'block' : 'none';
   });
-  saveNoteBtn.onclick = function() {
-    item.notes = noteTA.value.trim();
+  saveNoteBtn.onclick = async function() {
+    var notes = noteTA.value.trim();
     if (currentUser && item.dbId) {
-      sbClient.from('user_schedules').update({notes: item.notes || null}).eq('id', item.dbId);
+      saveNoteBtn.disabled = true;
+      var noteResp = await saveToAccount(function(){ return sbClient.from('user_schedules').update({notes: notes || null}).eq('id', item.dbId); });
+      saveNoteBtn.disabled = false;
+      if (!noteResp) return;
     }
+    item.notes = notes;
     saveNoteBtn.style.display = 'none';
     renderSchedule();
     showToast('Note saved');
@@ -3979,6 +4022,19 @@ function openEventPopup(localId) {
   overlay.appendChild(box);
   overlay.addEventListener('click', function(e){ if(e.target===overlay) closeOverlay('event-popup'); });
   document.body.appendChild(overlay);
+}
+
+// Every change to the parent's stored data goes through here. Resolves to the response, or null when it was not
+// saved (after a short message); the caller then leaves the screen as it was. Pass a function that makes the request:
+// a Supabase request only runs once it is awaited.
+async function saveToAccount(request) {
+  try {
+    var resp = await request();
+    if (!resp.error) return resp;
+    console.warn('Not saved:', resp.error.message);
+  } catch(e) { console.warn('Not saved:', e.message); }
+  showToast("That wasn't saved. Please check your connection and try again.", 5000);
+  return null;
 }
 
 // Is this camp already on this child's calendar?
@@ -4125,29 +4181,35 @@ function showAddToScheduleModal() {
   qEl.style.cssText = 'font-size:.88rem;font-weight:700;color:var(--forest);margin-bottom:.7rem;';
   qEl.textContent = 'Have you already registered?';
 
-  function doAdd(registered) {
+  var adding = false;
+  async function doAdd(registered) {
+    if (adding) return; // a second quick tap
     if (!selectedChild) { showToast('Please select a child first'); return; }
     if (!customStart || !customEnd) { showToast('Please confirm your dates first'); return; }
     var campId = c.id;
+    var childObj = children.find(function(ch){ return ch.id === selectedChild; });
+    var childName = childObj ? childObj.name : 'your';
     var newLocalId = Date.now() + '_' + Math.floor(Math.random() * 99999);
     var newItem = {campId: campId, registered: registered, child: selectedChild, session: selectedSession, customStart: customStart, customEnd: customEnd, localId: newLocalId};
+    if (isOnCalendar(campId, selectedChild)) { showToast('Already on ' + childName + "'s calendar"); return; }
+    if (currentUser) {
+      adding = true; yesBtn.disabled = noBtn.disabled = true;
+      var customDatesStr = (customStart && customEnd) ? customStart + '|' + customEnd : null;
+      var uid = currentUser.id;
+      var insResp = await saveToAccount(function(){ return sbClient.from('user_schedules').insert({
+        user_id: uid,
+        child_id: newItem.child,
+        camp_supabase_id: c.supabaseId,
+        registered: registered,
+        custom_dates: customDatesStr
+      }).select().single(); });
+      adding = false; yesBtn.disabled = noBtn.disabled = false;
+      if (!insResp) return; // not added: the window stays, so the parent can try again
+      if (!currentUser || currentUser.id !== uid) return; // logged out meanwhile
+      newItem.dbId = insResp.data.id;
+    }
     scheduleItems.push(newItem);
     track('add_to_calendar', { camp_id: c.supabaseId, registered: !!registered });
-    if (currentUser) {
-      var campObj = camps.find(function(cc){ return cc.id === campId; });
-      if (campObj) {
-        var customDatesStr = (customStart && customEnd) ? customStart + '|' + customEnd : null;
-        sbClient.from('user_schedules').insert({
-          user_id: currentUser.id,
-          child_id: selectedChild,
-          camp_supabase_id: campObj.supabaseId,
-          registered: registered,
-          custom_dates: customDatesStr
-        }).select().single().then(function(insResp) {
-          if (insResp.data) newItem.dbId = insResp.data.id;
-        });
-      }
-    }
     closeOverlay('add-sched-modal');
     showPage('schedule');
     var tab = document.querySelector('[data-child-id="' + selectedChild + '"]');
@@ -4157,6 +4219,7 @@ function showAddToScheduleModal() {
       activeChild = selectedChild;
       renderSchedule();
     }
+    showToast(childObj ? 'Added to ' + childName + "'s calendar" : 'Added to your calendar');
   }
 
   var yesBtn = document.createElement('button');
@@ -4258,8 +4321,11 @@ function showAddFirstChildModal(onDone, onCancel) {
     if (!name) { nameInp.style.borderColor='var(--coral)'; return; }
     var childId = name.toLowerCase().replace(/\s+/g,'-') + '-' + Date.now();
     if (currentUser) {
-      var insResp = await sbClient.from('user_children').insert({user_id: currentUser.id, name: name, age: age||'?', emoji: emoji, sort_order: children.length}).select().single();
-      if (insResp.data) childId = insResp.data.id;
+      saveBtn.disabled = true;
+      var insResp = await saveToAccount(function(){ return sbClient.from('user_children').insert({user_id: currentUser.id, name: name, age: age||'?', emoji: emoji, sort_order: children.length}).select().single(); });
+      saveBtn.disabled = false;
+      if (!insResp) return;
+      childId = insResp.data.id;
     }
     children.push({id:childId, name:name, age:age||'?', emoji:emoji});
     addChildTab(childId, name, age, emoji);
@@ -4834,11 +4900,16 @@ async function deleteAccount() {
   if (!currentUser) return;
   if (!confirm('Are you sure? This will permanently delete all your saved data — your children\'s profiles, your camp schedule, and your login. This cannot be undone.')) return;
   var uid = currentUser.id;
-  await sbClient.from('user_schedules').delete().eq('user_id', uid);
-  await sbClient.from('user_children').delete().eq('user_id', uid);
-  await sbClient.from('user_profiles').delete().eq('id', uid);
+  if (!(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid); }))) return;
+  if (!(await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('user_id', uid); })) ||
+      !(await saveToAccount(function(){ return sbClient.from('user_profiles').delete().eq('id', uid); }))) {
+    await loadUserData(uid); // part of it is gone: show what is left
+    return;
+  }
   await sbClient.auth.signOut();
   currentUser = null;
+  _userDataLoaded = false;
+  _userDataLoad = null;
   scheduleItems = [];
   children = [];
   activeChild = null;
@@ -4852,7 +4923,7 @@ async function deleteAccount() {
   renderSchedule();
   renderProfileAccount();
   updateNavForUser();
-  showPage('home');
+  showPage('search');
   showToast('Your data has been cleared. Sorry to see you go!');
 }
 
@@ -4971,8 +5042,10 @@ function goToSignUp(onSuccess, ctx) {
   overlay.addEventListener('click', function(e){ if(e.target===overlay) closeOverlay('signup-modal'); });
   document.body.appendChild(overlay);
 
+  var newUser = null; // set once the account exists; "Try again" then only stores its profile row
   submitBtn.onclick = async function() {
     var email=emailInp.value.trim(), pass=passInp.value;
+    if (newUser) { await finishSignUp(newUser.email || email); return; }
     if (!email||!email.includes('@')) { showErr(errEl,'Please enter a valid email address.'); return; }
     if (pass.length<6) { showErr(errEl,'Password must be at least 6 characters.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
@@ -4985,8 +5058,19 @@ function goToSignUp(onSuccess, ctx) {
       submitBtn.disabled=false; submitBtn.textContent='Create Account'; return;
     }
     track('sign_up', { method: 'email' });
-    var newUser = signUpResp.data.user;
-    await sbClient.from('user_profiles').insert({ id: newUser.id });
+    newUser = signUpResp.data.user;
+    await finishSignUp(email);
+  };
+
+  async function finishSignUp(email) {
+    submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
+    var profResp;
+    try { profResp = await sbClient.from('user_profiles').insert({ id: newUser.id }); } catch(e) { profResp = { error: e }; }
+    if (profResp.error && profResp.error.code !== '23505') { // 23505: the row is already there
+      showErr(errEl, "Your account was created, but we couldn't finish setting it up. Please try again.");
+      submitBtn.disabled = false; submitBtn.textContent = 'Try again';
+      return;
+    }
     currentUser = { id: newUser.id, name: email, email: email, zip: '', createdAt: newUser.created_at };
     closeOverlay('signup-modal'); updateNavForUser();
     showToast('Welcome to PopCamps! 🎉');
@@ -4999,7 +5083,7 @@ function goToSignUp(onSuccess, ctx) {
         ? "Your account is ready, but the camp isn't on your calendar yet. Tap “Add to My Calendar” again to add your child and the camp."
         : 'Your account is ready. Add a child in My Calendar whenever you like.', 8000);
     });
-  };
+  }
   setTimeout(function(){ emailInp.focus(); }, 50);
 }
 
