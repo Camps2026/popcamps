@@ -2711,7 +2711,7 @@ function showAddToScheduleModal() {
     children.forEach(function(child) {
       var already = addedDates(c.id, child.id), b = document.createElement('button');
       b.type = 'button'; b.className = 'pick'; b.dataset.test = 'add-child-option'; b.dataset.kid = child.id;
-      b.innerHTML = buddySvg(child.emoji, 26, 1.3) + '<span class="n">' + esc(child.name) + (already.length ? '<small>Already added: ' + already.join(', ') + '</small>' : '') + '</span>' + (child.age && child.age !== '?' ? '<span class="a">Age ' + esc(child.age) + '</span>' : '');
+      b.innerHTML = buddySvg(child.emoji, 26, 1.3) + '<span class="n">' + esc(child.name) + (already.length ? ' <small>Already added: ' + already.join(', ') + '</small>' : '') + '</span>' + (child.age && child.age !== '?' ? ' <span class="a">Age ' + esc(child.age) + '</span>' : '');
       b.onclick = function(){ pick(child.id); };
       part('kids').appendChild(b);
     });
