@@ -61,6 +61,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   const errors = [], blocked = [], dialogs = [];
   const fake = fs.readFileSync(path.join(HERE, 'fake-supabase.js'), 'utf8');
   const camps = fs.readFileSync(path.join(HERE, 'camps.sample.json'), 'utf8');
+  const seasons = fs.readFileSync(path.join(HERE, 'seasons.sample.json'), 'utf8');
   let onLoad = null;
   const listen = (m) => {
     if (m.sessionId !== sessionId) return;
@@ -70,7 +71,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     if (m.method === 'Fetch.requestPaused') {
       const { requestId, request: { url } } = m.params;
       if (url.startsWith(`${origin}/`)) s('Fetch.continueRequest', { requestId }).catch(() => {});
-      else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\n${fake}`).toString('base64') }).catch(() => {});
+      else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\n${fake}`).toString('base64') }).catch(() => {});
       else if (/^(data|blob):/.test(url)) s('Fetch.continueRequest', { requestId }).catch(() => {});
       else { blocked.push(url); s('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {}); }
     }
@@ -109,6 +110,30 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
       }, `clickable ${sel}${label ? ` "${label}"` : ''}`, sel, label ?? null);
       await page.clickAt(pt.x, pt.y);
     },
+    resize: (width, height) => s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }),
+    // Any page: controls without a name, controls under 44 px (text links in a sentence excepted), text under 4.5:1.
+    // Looks at every button, link, field and text there is; knows no element of this site.
+    access: () => ev(() => {
+      var seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', top = [].filter.call(document.querySelectorAll('[role="dialog"]'), seen).pop(), root = top || document.body;
+      var show = (e) => (e.dataset.test || e.id || e.className || e.tagName) + ' "' + (e.textContent || '').trim().slice(0, 30) + '"', unnamed = [], small = [], faint = [];
+      [].filter.call(root.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea'), seen).forEach((e) => {
+        var by = e.getAttribute('aria-labelledby'), name = (e.getAttribute('aria-label') || (by && by.split(' ').map((i) => (document.getElementById(i) || {}).textContent || '').join('')) || (e.labels && e.labels.length && e.labels[0].textContent) || (/BUTTON|A/.test(e.tagName) && e.textContent) || '').trim();
+        if (!name) unnamed.push(show(e));
+        var host = e.labels && /checkbox/.test(e.type) ? e.labels[0] : e, h = host.getBoundingClientRect().height, after = getComputedStyle(e, '::after');
+        var inText = e.tagName === 'A' && getComputedStyle(e).display === 'inline' || /role|legal/.test((e.closest('.legal') || {}).className || ''), stretched = after.position === 'absolute' && after.content !== 'none';
+        if (h < 43.5 && !inText && !stretched) small.push(show(e) + ' ' + Math.round(h));
+      });
+      var rgb = (c) => { var m = c.match(/[\d.]+/g).map(Number); return m.length < 4 ? m.concat(1) : m; };
+      var lum = (c) => { var v = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = walk.nextNode())) {
+        var e = n.parentElement; if (!n.textContent.trim() || !e || !seen(e) || e.disabled || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest('.toast')) continue;
+        var bg = [255, 255, 255, 1]; for (var x = e; x; x = x.parentElement) { var b = rgb(getComputedStyle(x).backgroundColor); if (b[3] === 1) { bg = b; break; } }
+        var a = lum(rgb(getComputedStyle(e).color)), c = lum(bg), ratio = (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+        if (ratio < 4.5) faint.push(show(e) + ' ' + ratio.toFixed(2));
+      }
+      return { unnamed, small: [...new Set(small)], faint: [...new Set(faint)] };
+    }),
     async clickAt(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); },
     async fill(sel, v) { await page.until((x, val) => { var e = [].find.call(document.querySelectorAll(x), function (y) { return y.getClientRects().length; }); if (!e) return false; e.focus(); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, `field ${sel}`, sel, v); },
     // End of every test: no script errors, nothing sent to Supabase, nothing outside asked for but the page's own tags (stopped).

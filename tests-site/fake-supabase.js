@@ -109,6 +109,7 @@
     if (f === 'network') throw new TypeError('Failed to fetch');
     if (f) return err('XX000', 'simulated failure');
     if (this.t === 'camps') { var patch = c.campPatch || {}, all = (window.__FAKE_CAMPS || []).map(function (x) { return Object.assign({}, x, patch[x.id]); }); return this.finish(this.r ? all.slice(this.r[0], this.r[1] + 1) : all); }
+    if (this.t === 'camp_seasons' || this.t === 'camp_sessions') return this.seasonRows(c.seasons);
     if (!SCHEMA[this.t]) return this.finish([]);                                // site_admins, camp_owners …: nobody
     var d = db(), t = this.t, rows = d.tables[t], s = session(), uid = s && s.user.id, own = SCHEMA[t].own, self = this, cols = columnsOf(t), bad, e;
     if (this.op === 'insert' || this.op === 'update') {
@@ -146,6 +147,15 @@
     hit = hit.map(plain);
     if (this.sort) hit = hit.slice().sort(function (a, b) { return a[self.sort] > b[self.sort] ? 1 : -1; });
     return this.finish(hit);
+  };
+  // 2027 tables. Setting seasons: 'on' = readable, rows from seasons.sample.json; 'denied' = the database refuses to read them;
+  // otherwise readable but empty. "NOW" in the sample is the moment of the test.
+  Query.prototype.seasonRows = function (how) {
+    if (how === 'denied') return err('42501', 'permission denied for table ' + this.t);
+    var rows = how === 'on' ? ((window.__FAKE_SEASONS || {})[this.t] || []) : [], self = this;
+    rows = rows.filter(function (r) { return self.filters.every(function (f) { return String(r[f[0]]) === String(f[1]); }); })
+      .map(function (r) { var o = Object.assign({}, r); Object.keys(o).forEach(function (k) { if (o[k] === 'NOW') o[k] = now(); }); return o; });
+    return this.finish(this.r ? rows.slice(this.r[0], this.r[1] + 1) : rows);
   };
   Query.prototype.finish = function (rows) {
     if (!this.one) return { data: rows, error: null };

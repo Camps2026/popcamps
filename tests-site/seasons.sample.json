@@ -1,0 +1,29 @@
+{
+ "camp_seasons": [
+  { "id": 101, "camp_id": 36, "season_year": 2027, "status": "confirmed", "hours": "9am–3pm", "last_checked_at": "2026-12-01T03:00:00Z", "last_changed_at": "NOW", "notes": "Dates at: page\nFull 2027 schedule posted" },
+  { "id": 102, "camp_id": 1, "season_year": 2027, "status": "partial", "hours": "Overnight", "last_checked_at": "2026-11-28T20:00:00Z", "last_changed_at": "2026-01-01T00:00:00Z", "notes": "Dates at: page" },
+  { "id": 103, "camp_id": 8, "season_year": 2027, "status": "partial", "schedule_note": "Join any week", "last_checked_at": "2026-11-28T20:00:00Z", "last_changed_at": "2026-01-01T00:00:00Z", "notes": "Full 2027 schedule posted" },
+  { "id": 104, "camp_id": 34, "season_year": 2027, "status": "not_posted", "registration_opens": "2099-02-01", "last_checked_at": "2026-11-28T20:00:00Z" },
+  { "id": 105, "camp_id": 19, "season_year": 2027, "status": "needs_review", "last_checked_at": "2026-11-28T20:00:00Z" },
+  { "id": 106, "camp_id": 20, "season_year": 2027, "status": "not_running" },
+  { "id": 107, "camp_id": 1838, "season_year": 2027, "status": "confirmed", "hours": "9am–12pm", "last_checked_at": "2026-11-28T20:00:00Z", "last_changed_at": "NOW", "notes": "Full 2027 schedule posted" },
+  { "id": 108, "camp_id": 3, "season_year": 2027, "status": "confirmed", "last_checked_at": "2026-11-28T20:00:00Z", "last_changed_at": "2026-01-01T00:00:00Z", "notes": "Full 2027 schedule posted" },
+  { "id": 109, "camp_id": 122, "season_year": 2026, "status": "confirmed", "notes": "another year: must never show" }
+ ],
+ "camp_sessions": [
+  { "id": 1, "camp_season_id": 101, "start_date": "2027-06-21", "end_date": "2027-06-25", "label": "Session 1", "age_min": 5, "age_max": 11 },
+  { "id": 2, "camp_season_id": 101, "start_date": "2027-06-28", "end_date": "2027-07-02", "label": "Session 2", "age_min": 5, "age_max": 11 },
+  { "id": 3, "camp_season_id": 101, "start_date": "2027-07-05", "end_date": "2027-07-09", "label": "Session 3", "age_min": 5, "age_max": 11 },
+  { "id": 4, "camp_season_id": 101, "start_date": "2027-07-12", "end_date": "2027-07-16", "label": "Session 4", "age_min": 5, "age_max": 11 },
+  { "id": 5, "camp_season_id": 101, "start_date": "2027-07-19", "end_date": "2027-07-23", "label": "Session 5", "age_min": 5, "age_max": 11 },
+  { "id": 6, "camp_season_id": 101, "start_date": "2027-08-02", "end_date": "2027-08-06", "label": "Session 6", "age_min": 3.5, "age_max": 11 },
+  { "id": 7, "camp_season_id": 102, "start_date": "2027-07-04", "end_date": "2027-07-09", "label": "Session 1", "age_min": 8, "age_max": null },
+  { "id": 8, "camp_season_id": 102, "start_date": "2027-07-11", "end_date": "2027-07-16", "label": "Session 2", "age_min": 8, "age_max": null },
+  { "id": 9, "camp_season_id": 103, "start_date": "2027-06-28", "end_date": "2027-08-27", "notes": "Drop-in" },
+  { "id": 10, "camp_season_id": 105, "start_date": "2027-07-13", "end_date": "2027-07-17" },
+  { "id": 11, "camp_season_id": 107, "start_date": "2027-07-05", "end_date": "2027-07-09", "age_min": 4, "age_max": 6 },
+  { "id": 12, "camp_season_id": 108, "start_date": "2027-08-30", "end_date": "2027-09-03" },
+  { "id": 13, "camp_season_id": 108, "start_date": "2027-09-06", "end_date": "2027-09-10" },
+  { "id": 14, "camp_season_id": 109, "start_date": "2026-07-06", "end_date": "2026-07-10" }
+ ]
+}

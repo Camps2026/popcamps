@@ -66,6 +66,14 @@ Build 1 is done only when every test passes on the redesigned site.
 ## Saved camps (heart) [flow]
 - Saving and un-saving a camp, on the camp page and on a search card, is stored and survives a reload; if it fails the heart goes back.
 
+## Redesign (A3) [redesign]
+- Buddies: 12 to choose from; the key is stored in `user_children.emoji` and shown on tabs, family page, summary, entry sheet, All kids cards and the which-child sheet, also after a reload; old emoji values show the default buddy.
+- Which-child sheet: lists every child, marks one, the button names that child; "+ Add a child" comes back to the same camp; a tap on a 2027 session fills the dates.
+- Date sheet: closes on a tap; a start sets an empty or earlier end; the end opens on the start month with earlier days greyed out; ✕ and a tap outside change nothing; never wider than the screen (320 to 1280).
+- 2027 data: summer bar weeks match the sessions; "2027 dates not yet posted" for not posted, needs review and other years; 2027 ages and hours; hours left out when unknown; when the 2027 tables can't be read, everything works from the listing.
+- Filters, date search, sorting, "New 2027 dates this week", providers, saved camps, All kids and one Save in the entry sheet.
+- No emoji on any page; nothing wider than the screen; every control named and 44 px; text contrast 4.5.
+
 ## Database rules the site must live with [harness, constraint]
 - OLD rule (one row per child and camp): a second week shows the retry message; nothing is added, nothing is lost.
 - NEW rule (child, camp and dates): a second week is stored; an exact repeat is still refused, also when it was added in another tab.

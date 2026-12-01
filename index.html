@@ -280,7 +280,7 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .gap{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px dashed var(--dash);border-radius:18px;padding:0 14px;min-height:50px;}
 .gap .l{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;min-height:44px;padding:4px 0;}
 .gap .l .kid{font-weight:700;color:var(--ink);gap:5px;}
-.gap .find{flex:none;font-size:14px;font-weight:700;min-height:44px;white-space:nowrap;}
+.gap .find{flex:none;display:inline-flex;align-items:center;font-size:14px;font-weight:700;min-height:44px;white-space:nowrap;}
 .gap .more svg{transition:transform .15s;}
 .gap .more[aria-expanded="true"] svg{transform:rotate(180deg);}
 .mycamps{background:var(--white);border-radius:24px;padding:18px;margin-top:20px;}
@@ -363,13 +363,16 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .toast.show{transform:none;opacity:1;visibility:visible;}
 .toast .buddy{display:inline-block;vertical-align:-4px;margin-right:4px;}
 footer.foot{max-width:1120px;margin:0 auto;width:100%;padding:28px 20px 32px;font-size:13px;line-height:1.6;color:var(--soft);}
-footer.foot button{color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:44px;padding:0 2px;}
+footer.foot .fl{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;}
+footer.foot button{color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:44px;}
 
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D2422' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:38px!important;}
+body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 @media(min-width:700px){
   .sheet-wrap{align-items:center;padding:24px;}
   .sheet{max-width:460px;border-radius:28px;padding:18px 26px 26px;}
   .sheet .grab{display:none;}
-  .camps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .camps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;}
   .home-list{grid-template-columns:repeat(2,minmax(0,1fr));}
   .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .form-grid .full{grid-column:1/-1;}
@@ -381,13 +384,14 @@ footer.foot button{color:var(--soft);text-decoration:underline;text-underline-of
   .wrap,nav.top .bar,footer.foot{padding-left:24px;padding-right:24px;}
   .nav-account{max-width:260px;}
   .hero{padding:44px 64px 84px 48px;}
-  .hero h1{font-size:46px;max-width:13em;}
+  .hero h1{font-size:46px;max-width:10em;}
   .hero .k{font-size:15px;}
   .hero svg{width:232px;height:203px;}
   .search-card{margin:-52px 40px 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.9fr) auto;align-items:end;padding:20px;gap:12px;}
   .search-card .btn{width:auto;padding-left:26px;padding-right:26px;}
   .home-list{grid-template-columns:repeat(3,minmax(0,1fr));}
   .home-list .nudge{grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:center;height:100%;}
+  .home-list .nudge .t{flex:none;}
   .main-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;margin-top:8px;}
   .filters-panel,.filters-panel.mobile-open{display:block;position:sticky;top:78px;inset:auto;top:78px;max-height:calc(100vh - 98px);overflow-y:auto;border-radius:24px;background:var(--white);z-index:auto;}
   .filters-scroll{padding:20px;overflow:visible;}
@@ -426,7 +430,7 @@ footer.foot button{color:var(--soft);text-decoration:underline;text-underline-of
       <button type="button" data-test="nav-search" onclick="goHome()" id="nav-search" class="active">Find camps</button>
       <button type="button" data-test="nav-calendar" onclick="showPage('schedule')" id="nav-schedule">My Calendar</button>
       <button type="button" data-test="nav-profile" onclick="showPage('profile')" id="nav-profile">My Family</button>
-      <button type="button" onclick="showPage('portal')" id="nav-portal">List your camp</button>
+      <button type="button" data-test="nav-portal" onclick="showPage('portal')" id="nav-portal">List your camp</button>
     </div>
     <div class="nav-right">
       <button type="button" data-test="nav-account" class="nav-account" id="nav-signup-btn" onclick="goToSignUp()">Sign up / Log in</button>
@@ -438,7 +442,7 @@ footer.foot button{color:var(--soft);text-decoration:underline;text-underline-of
   <button type="button" data-test="nav-search" onclick="toggleMenu(false);goHome()">Find camps</button>
   <button type="button" data-test="nav-calendar" onclick="toggleMenu(false);showPage('schedule')">My Calendar</button>
   <button type="button" data-test="nav-profile" onclick="toggleMenu(false);showPage('profile')">My Family</button>
-  <button type="button" onclick="toggleMenu(false);showPage('portal')">List your camp</button>
+  <button type="button" data-test="nav-portal" onclick="toggleMenu(false);showPage('portal')">List your camp</button>
 </div>
 <main id="pages">
 
@@ -891,7 +895,7 @@ footer.foot button{color:var(--soft);text-decoration:underline;text-underline-of
 </div>
 
 <!-- ═══════════ LIST / CLAIM YOUR CAMP ═══════════ -->
-<div id="page-portal" class="page">
+<div data-test="page-portal" id="page-portal" class="page">
   <div class="narrow" style="max-width:860px;display:flex;flex-direction:column;gap:12px">
     <div id="owner-login-section" class="card-box">
       <h2 style="margin-bottom:4px">Camp owner login</h2>
@@ -960,8 +964,8 @@ footer.foot button{color:var(--soft);text-decoration:underline;text-underline-of
 </main>
 
 <footer class="foot">
-  Listings updated weekly for summer 2027. Always confirm dates and details on the camp's own website.<br>
-  © 2027 PopCamps · <button type="button" onclick="showPage('privacy')">Privacy Policy</button> · <button type="button" onclick="showPage('terms')">Terms and Conditions</button><br>
+  Listings updated weekly for summer 2027. Always confirm dates and details on the camp's own website.
+  <span class="fl"><span>© 2027 PopCamps</span><button type="button" data-test="foot-privacy" onclick="showPage('privacy')">Privacy Policy</button><button type="button" onclick="showPage('terms')">Terms and Conditions</button></span>
   Camp listing details are for informational purposes only. Verify all information directly with the camp.
 </footer>
 <div data-test="toast" class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1213,7 +1217,8 @@ function buildCampSeason(camp) {
       out.ageMax = aged.reduce(function(m, x){ return Math.max(m, x.ageMax == null ? 99 : x.ageMax); }, 0);
     }
     var hours = out.sessions.map(function(x){ return x.hours; }).filter(function(h, i, a){ return h && a.indexOf(h) === i; });
-    if (hours.length) { out.hours = hours.length === 1 ? hours[0] : 'Hours vary'; out.hoursVary = hours.length > 1; }
+    if (hours.length && subs.length && (withDates.length < subs.length || hours.length > 1)) out.hours = '';
+    else if (hours.length) { out.hours = hours.length === 1 ? hours[0] : 'Hours vary'; out.hoursVary = hours.length > 1; }
     var checked = withDates.map(function(e){ return e.season.last_checked_at || ''; }).sort().pop();
     if (checked) out.checkedOn = new Date(checked).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric' });
     out.changedAt = withDates.map(function(e){ return e.season.last_changed_at || ''; }).sort().pop();
@@ -1470,10 +1475,13 @@ function handleCityKey(e) {
 function populateCityFilter(cities) {
   var container = document.getElementById('location-filter-chips');
   if (!container) return;
-  var filtered = cities.filter(function(city){ return city !== 'Multiple locations, WA'; });
-  container.innerHTML = filtered.map(function(city) {
-    return '<button type="button" class="chip" aria-pressed="false" data-test="filter-location" data-test-id="' + esc(city) + '" data-filter="location" data-val="' + esc(city) + '" onclick="toggleChip(this)">' + esc(cityText(city)) + '</button>';
-  }).join('');
+  var filtered = cities.filter(function(city){ return city !== 'Multiple locations, WA'; }), count = {};
+  camps.concat(window.subPrograms || []).forEach(function(c){ count[c.location] = (count[c.location] || 0) + 1; });
+  // The cities with the most camps; the rest behind "+ N more"
+  var top = filtered.length > 9 ? filtered.slice().sort(function(a, b){ return (count[b] || 0) - (count[a] || 0); }).slice(0, 7) : filtered;
+  function chip(city) { return '<button type="button" class="chip" aria-pressed="false" data-test="filter-location" data-test-id="' + esc(city) + '" data-filter="location" data-val="' + esc(city) + '" onclick="toggleChip(this)">' + esc(cityText(city)) + '</button>'; }
+  var rest = filtered.filter(function(c){ return top.indexOf(c) < 0; });
+  container.innerHTML = top.map(chip).join('') + (rest.length ? '<button type="button" class="chip" data-test="more-locations" onclick="this.nextSibling.hidden=false;this.nextSibling.querySelector(\'button\').focus();this.remove()">+ ' + rest.length + ' more</button><span hidden style="display:contents">' + rest.map(chip).join('') + '</span>' : '');
 }
 
 
@@ -1999,7 +2007,7 @@ function sessionRows(s) {
 function renderCampPage(c) {
   currentCamp = c;
   var s = getCampSeason(c), $ = function(id){ return document.getElementById(id); };
-  $('detail-hero').style.cssText = tintStyle(c);
+  $('detail-hero').style.cssText = $('detail-tiles').style.cssText = tintStyle(c);
   $('detail-type').textContent = typeLabel(c);
   $('detail-name').textContent = c.name;
   var provider = c.displayType === 'sub-program' && c.parentId && c.name.indexOf(c.parentId) < 0 ? c.parentId : (c.subject && c.subject !== c.type && c.name.indexOf(c.subject) < 0 ? c.subject : '');
@@ -2412,7 +2420,7 @@ function renderSchedule() {
     var camp = getCampById(item.campId), child = kids.find(function(c){ return c.id === item.child; });
     if (!camp || !child) return;
     var range = entryRange(item, camp);
-    entries.push({ item: item, camp: camp, child: child, range: range, weeks: range ? weeksOfRange(range.start, range.end) : [], overlap: false });
+    entries.push({ item: item, camp: camp, child: child, range: range, weeks: range ? weeksOfRange(range.start, range.end) : [], overlap: [] });
   });
   entries.sort(function(a, b){ var x = (a.range ? a.range.start : '9') + a.camp.name, y = (b.range ? b.range.start : '9') + b.camp.name; return x < y ? -1 : x > y ? 1 : 0; });
 
@@ -2430,7 +2438,10 @@ function renderSchedule() {
   entries.forEach(function(a, i) {
     entries.slice(i + 1).forEach(function(b) {
       if (a.child !== b.child || !a.range || !b.range) return;
-      if (a.range.start <= b.range.end && b.range.start <= a.range.end) { a.overlap = b.overlap = true; pairs.push([a, b]); }
+      if (a.range.start <= b.range.end && b.range.start <= a.range.end) {
+        var w = weeksOfRange(a.range.start > b.range.start ? a.range.start : b.range.start, a.range.end < b.range.end ? a.range.end : b.range.end);
+        a.overlap = a.overlap.concat(w); b.overlap = b.overlap.concat(w); pairs.push([a, b]);
+      }
     });
   });
   var overlapNote = pairs.length ? '<div class="note" data-test="overlap-note" style="margin-top:12px">' + icon('overlap', 18) + '<div>' + pairs.map(function(p) {
@@ -2453,7 +2464,7 @@ function renderSchedule() {
     var dates = e.range && e.range.chosen ? rangeText(e.range.start, e.range.end) : '';
     var session = dates && s.status === 'dates' ? s.sessions.find(function(x){ return x.start === e.range.start && x.end === e.range.end; }) : null;
     var tail = [n > 1 && mon ? 'Week ' + (e.weeks.indexOf(mon) + 1) + ' of ' + n : '', session && session.label ? session.label : '', s.hours && !s.hoursVary ? s.hours : ''].filter(Boolean);
-    var overlap = group.some(function(x){ return x.overlap; });
+    var overlap = group.some(function(x){ return x.overlap.indexOf(mon) >= 0; });
     return '<div class="block" style="' + tintStyle(c) + '"><button type="button" class="block-open" data-test="calendar-entry" data-test-id="' + e.item.localId + '" onclick="' + (group.length > 1 ? 'chooseEntry([' + group.map(function(x){ return '\'' + x.item.localId + '\''; }).join(',') + '])' : 'openEventPopup(\'' + e.item.localId + '\')') + '">' +
       '<span class="block-top" data-test="entry-status">' +
         (all ? '<span class="kids" data-test="entry-kids">' + group.map(function(x){ return kidHtml(x.child); }).join('') + '</span><span class="st">' : '') +
@@ -3384,7 +3395,7 @@ function goToSignUp(onSuccess, ctx) {
     '<div class="msg-err" role="alert" data-test="signup-error" style="margin:0"></div>' +
     '<div class="field"><label for="su-email">Email</label><input id="su-email" data-test="signup-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
     '<div class="field"><label for="su-pass">Password</label><input id="su-pass" data-test="signup-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters"></div>' +
-    '<p class="center" data-test="signup-terms" style="font-size:13px">By creating an account you agree to the <a data-test="terms-link" href="#terms" target="_blank" rel="noopener" style="display:inline-block;padding:12px 0">Terms</a> and <a data-test="privacy-link" href="#privacy" target="_blank" rel="noopener" style="display:inline-block;padding:12px 0">Privacy Policy</a></p>' +
+    '<p class="center" data-test="signup-terms" style="font-size:13px">By creating an account you agree to the <a data-test="terms-link" href="#terms" target="_blank" rel="noopener">Terms</a> and <a data-test="privacy-link" href="#privacy" target="_blank" rel="noopener">Privacy Policy</a></p>' +
     '<button type="button" class="btn" data-test="signup-submit">Create account</button>' +
     '<div class="center">Already have an account? <button type="button" class="link" style="font-size:14px" data-test="signup-login-link">Log in</button></div>' +
     '<div class="center" style="margin-top:-14px"><button type="button" class="link plain" data-test="signup-cancel" style="color:var(--soft);font-size:14px">Maybe later</button></div></div>';

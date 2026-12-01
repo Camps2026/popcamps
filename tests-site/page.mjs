@@ -3,6 +3,7 @@
 // on the new elements); the tests themselves must not change.
 // Rules: elements are found by data-test only, never by id, class or the site's own functions; buttons are really clicked.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 export const T = (name, id) => `[data-test="${name}"]${id == null ? '' : `[data-test-id="${id}"]`}`;
 // Which windows can be open, and how each is closed without saving
@@ -11,6 +12,9 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 // How the site writes a date range: "Jul 5–9", "Jun 28 – Jul 2"
 export const shownDates = (a, b) => { const [, m1, d1] = a.split('-').map(Number), [, m2, d2] = b.split('-').map(Number); return m1 === m2 ? `${MONTHS[m1 - 1]} ${d1}–${d2}` : `${MONTHS[m1 - 1]} ${d1} – ${MONTHS[m2 - 1]} ${d2}`; };
 export const CAMP = { steve: { id: 8, name: "Steve & Kate's Camp" }, arena: { id: 34, name: 'Arena Sports Flag Football Camp – Magnuson (Seattle)' }, noDates: { id: 122, name: 'Sound FC Soccer Camps' }, umbrella: { id: 1837, name: 'Dandylyon Drama' }, program: { id: 1838, name: 'Dandylyon Drama: Storytellers Camp' } };
+// Camps of the sample with 2027 rows (seasons.sample.json)
+export const SAMPLE = { stem: { id: 36, name: 'Arena Sports + STEM Camp – Issaquah' }, orkila: { id: 1, name: 'YMCA Camp Orkila' }, sealth: { id: 3, name: 'Camp Sealth' }, review: { id: 19, name: 'MoPOP Camps' }, notRunning: { id: 20, name: 'Pacific Northwest Ballet Summer Programs' } };
+const ROWS = JSON.parse(fs.readFileSync(new URL('./camps.sample.json', import.meta.url), 'utf8'));
 export const EMAIL = 'maria@example.test', PASSWORD = 'secret1';
 const ANY = /./, monday = (label) => label.split('–')[0].trim();   // "Jul 5–9" → "Jul 5"
 
@@ -64,9 +68,9 @@ export async function newPage(site, cfg) {
   const message = (re = ANY) => p.until((m, src, f) => window.__messages.slice(m).filter((x) => new RegExp(src, f).test(x)).pop(), `message ${re}`, mark, re.source, re.flags);
 
   // ---- children ----
-  const addChild = async (name = 'Maya', age = '8', { fails = false, from = 'calendar' } = {}) => {
+  const addChild = async (name = 'Maya', age = '8', { fails = false, from = 'calendar', buddy } = {}) => {
     if (!(await isOpen('add child'))) { await go(from); await p.click(`${T(`page-${from}`)} ${T('add-child')}`); await untilOpen('add child'); }
-    await start(); await p.fill(T('child-name'), name); await p.fill(T('child-age'), age); await p.click(T('child-save')); if (!fails) await untilClosed('add child');
+    await start(); await p.fill(T('child-name'), name); await p.fill(T('child-age'), age); if (buddy) await p.click(T('buddy-option', buddy)); await p.click(T('child-save')); if (!fails) await untilClosed('add child');
   };
   const openEditChild = async (name) => {
     await go('profile');
@@ -74,9 +78,9 @@ export async function newPage(site, cfg) {
     const at = await p.ev((row, btn, k) => { var b = document.querySelectorAll(row)[k].querySelector(btn); b.scrollIntoView({ block: 'center' }); var r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, T('profile-child'), T('profile-child-edit'), i - 1);
     await p.clickAt(at.x, at.y); await untilOpen('edit child');
   };
-  const editChild = async (name, { name: newName, age } = {}, { fails = false } = {}) => {
+  const editChild = async (name, { name: newName, age, buddy } = {}, { fails = false } = {}) => {
     if (!(await isOpen('edit child'))) await openEditChild(name);
-    await start(); if (newName != null) await p.fill(T('edit-child-name'), newName); if (age != null) await p.fill(T('edit-child-age'), age);
+    await start(); if (newName != null) await p.fill(T('edit-child-name'), newName); if (age != null) await p.fill(T('edit-child-age'), age); if (buddy) await p.click(T('buddy-option', buddy));
     await p.click(T('edit-child-save')); if (!fails) await untilClosed('edit child');
   };
   const removeChild = async (name, { fails = false } = {}) => {
@@ -172,7 +176,69 @@ export async function newPage(site, cfg) {
   // Waits until the calendar shows exactly this: { Maya: ["Steve & Kate's Camp 2027-07-05|2027-07-09"] } (a page may still be loading)
   const calendarIs = async (want) => { let got; for (const t0 = Date.now(); Date.now() - t0 < 4000;) { try { got = await readBrief(); assert.deepEqual(got, want); return; } catch { await p.sleep(60); } } assert.deepEqual(await readBrief(), want); };
 
+  // ---- redesign ----
+  const idsOf = (sel) => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length).map((e) => e.dataset.testId), sel);
+  const oneText = async (sel) => ((await visible(sel)) ? text(sel) : null);
+  const BUDDY_PLACES = { tabs: ['calendar', 'child-tab'], family: ['profile', 'profile-child'], summary: ['calendar', 'summary'], cards: ['calendar', 'calendar-entry'], entry: [null, 'popup-child'], 'which child': [null, 'add-child-option'] };
+  const showAllKids = async () => { await go('calendar'); await p.click(T('all-kids-tab')); };
+  const goHome = async () => { await go('search'); if (!(await visible(T('home-view')))) await p.click(T('results-back')); await shown(T('home-view'), 'home'); };
+  const openFilters = async () => { if (!(await visible(T('filters-show')))) await p.click(T('filters-open')); await shown(T('filters-show'), 'filters'); };
+  const closeFilters = async () => { await p.click(T('filters-show')); await gone(T('filters-show'), 'filters closed'); };
+  const leaveDateSheet = async (how) => { if (how === 'outside') await p.clickAt(5, 5); else await p.click(T('date-close')); await gone(T('date-sheet'), 'date sheet closed'); };
+  const clearDate = async (field) => { if (!(await value(T(field)))) return; await openDate(field); await p.click(T('date-clear')); await gone(T('date-sheet')); };
+
   const page = {
+    resize: p.resize, sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
+    // buddies
+    buddyChoices: () => idsOf(T('buddy-option')),
+    async buddiesOn(place) { const [where, name] = BUDDY_PLACES[place]; if (where) await go(where); await shown(T(name)); return idsOf(`${T(name)} ${T('buddy')}`); },
+    // which child
+    chosenChild: async () => [(await p.ev((x, k) => { var e = [].find.call(document.querySelectorAll(x), (y) => y.getAttribute('aria-pressed') === 'true'); return e && e.textContent; }, T('add-child-option'))).match(/^[A-Z][a-z]+/)[0], await text(T('add-confirm-dates'))],
+    async addChildFromSheet(name, age) { await p.click(T('add-form-new-child')); await untilOpen('add child'); await addChild(name, age); },
+    sessionChoices: () => idsOf(T('add-session')),
+    async addSession(day) { await start(); await p.click(T('add-session', day)); await p.click(T('add-confirm-dates')); await shown(T('add-registered-no')); await answerRegistered(); return (await messages()).pop(); },
+    // dates
+    goHome, pickDate, openDate, leaveDateSheet, clearDate, searchDates: async () => [await value(T('search-start')), await value(T('search-end'))], filterDates: async () => [await value(T('filter-start')), await value(T('filter-end'))],
+    dateSheet: () => p.ev((m, d, pr, x) => { var r = document.querySelector(x).firstElementChild.getBoundingClientRect(); return { month: document.querySelector(m).dataset.testId, disabled: [].filter.call(document.querySelectorAll(d), (e) => e.disabled).map((e) => e.dataset.testId), backAllowed: !document.querySelector(pr).disabled, left: r.left, right: r.right, top: r.top, bottom: r.bottom, pageWidth: document.documentElement.scrollWidth }; }, T('date-month'), T('date-day'), T('date-prev'), T('date-sheet')),
+    // cards
+    async card(camp, provider) {
+      await showCamps(); let sel = T('camp-card', camp.id);
+      if (provider) { await p.click(T('camp-card', provider.id)); await shown(T('page-umbrella')); sel = T('program', camp.id); }
+      await p.until((x) => !!document.querySelector(x), 'card', sel);
+      const get = (n) => oneText(`${sel} ${T(n)}`);
+      const on = await idsOf(`${sel} ${T('summer-week-on')}`), off = await idsOf(`${sel} ${T('summer-week-off')}`);
+      const out = { dates: await get('card-dates'), meta: await get('card-meta'), reg: await get('card-reg'), multi: await get('card-multi'), on, weeks: [...on, ...off].sort(), months: await texts(`${sel} ${T('summer-month')}`) };
+      if (provider) await go('search');
+      return out;
+    },
+    allCardTexts: async () => { await showCamps(); return texts(T('camp-card')); },
+    async campPage() { const g = (n) => oneText(`${T('page-camp')} ${T(n)}`); return { ages: await g('camp-ages'), hours: await g('camp-hours'), season: await g('season-dates'), gaps: await g('season-gaps'), more: await g('season-more'), checked: await g('dates-checked'), sessions: await texts(T('session-row')) }; },
+    homeIds: () => idsOf(T('home-card')), seeAll: () => p.click(T('see-all')),
+    // search and filters
+    async search({ city = '', age = 'Any', start: a, end: b }) { await goHome(); await p.fill(T('search-city'), city); await p.fill(T('search-age'), age); await clearDate('search-start'); await clearDate('search-end'); if (a) await pickDate('search-start', a); if (b) await pickDate('search-end', b); await p.click(T('search-submit')); await shown(T('results-view'), 'results'); },
+    resultIds: async () => (await idsOf(T('camp-card'))), resultCount: async () => Number((await text(T('results-count'))).match(/^\d+/)[0]), noResults: () => oneText(T('no-results')),
+    openResult: async (camp) => { await p.click(T('camp-card', camp.id)); await shown(T('page-camp')); },
+    async filters({ type, city, name, meals, overnight }) { await openFilters(); if (type) await p.click(T('filter-type', type)); if (city) { if (!(await visible(T('filter-location', city)))) await p.click(T('more-locations')); await p.click(T('filter-location', city)); } if (name) await p.fill(T('filter-name'), name); if (meals) await p.click(T('filter-meals')); if (overnight) await p.click(T('filter-overnight')); await closeFilters(); },
+    async clearFilters() { await openFilters(); await p.click(T('filters-clear')); await closeFilters(); },
+    filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelector(x).children, (e) => e.textContent).join('|'), T('search-summary')),
+    // calendar
+    showAllKids, summary: async () => ({ line: await text(T('summary-line')), on: await idsOf(`${T('summary')} ${T('summer-week-on')}`) }),
+    allKidsCards: () => p.ev((c, k) => [].map.call(document.querySelectorAll(c), (e) => [].map.call(e.querySelectorAll(k), (x) => x.dataset.testId)), T('calendar-entry'), T('kid')),
+    kidGaps: () => p.ev((c, k) => [].map.call(document.querySelectorAll(c), (e) => [].map.call(e.querySelectorAll(k), (x) => x.dataset.testId)), T('kids-gap'), T('kid')),
+    async openSharedEntry(child) { await p.click(T('calendar-entry')); await shown(T('choose-entry')); await clickNamed(T('choose-entry-kid'), child); await untilOpen('entry'); },
+    async changeEntry(child, camp, from, { start: a, end: b, note, registered }) { await openEntry(child, camp, from); await pickDate('popup-start', a); await pickDate('popup-end', b); await p.fill(T('popup-note'), note); await p.click(T(registered ? 'popup-registered-yes' : 'popup-registered-no')); await start(); await p.click(T('popup-save')); const m = await message(); await untilClosed('entry'); return m; },
+    openRuns: () => texts(T('full-summer')), async findCampInGap(i) { const l = await texts(T('find-in-gap')); assert.ok(l.length > i); await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('find-in-gap'), i); await shown(T('results-view')); return [await value(T('search-start')), await value(T('search-end'))]; },
+    async savedCamps() { await go('calendar'); await p.click(T('saved-tab')); return texts(`${T('saved-list')} ${T('card-name')}`); }, savedTab: () => text(T('saved-tab')),
+    async unsave(camp) { await p.click(`${T('saved-card', camp.id)} ${T('card-heart')}`); await gone(T('saved-card', camp.id)); },
+    // the whole look: goes to a page or window
+    async visit(place) {
+      for (const [x, close] of [['entry-popup', 'popup-close'], ['child-form', 'child-cancel'], ['signup-form', 'signup-cancel'], ['filters-show', 'filters-show']]) if (await visible(T(x))) { await p.click(T(close)); await gone(T(x)); }
+      const at = { home: goHome, results: showCamps, filters: async () => { await showCamps(); await openFilters(); }, camp: () => openCamp(SAMPLE.stem), provider: async () => { await showCamps(); await p.click(T('camp-card', CAMP.umbrella.id)); await shown(T('page-umbrella')); }, calendar: () => selectChild('Maya'), 'all kids': showAllKids, entry: () => openEntry('Maya', CAMP.steve, '2027-07-05'), family: () => go('profile'), 'add child': async () => { await go('calendar'); await p.click(`${T('page-calendar')} ${T('add-child')}`); await untilOpen('add child'); }, saved: async () => { await go('calendar'); await p.click(T('saved-tab')); }, portal: () => go('portal'), privacy: async () => { await p.click(T('foot-privacy')); await shown(T('page-privacy')); }, 'sign up': async () => { await logOut(); await openSignUp(); } }[place];
+      const signedIn = await page.signedIn();
+      if (place === 'sign up' && !signedIn) await openSignUp(); else { if (place !== 'sign up' && !signedIn) { await logIn(); await message(/Welcome back/); } await at(); }
+    },
+    screen: () => p.ev(() => ({ width: document.documentElement.scrollWidth, text: document.body.innerText.replace(/\s+/g, ' ') })),
+    access: p.access,
     // set-up and database
     cfg: p.cfg, stored: p.stored, accounts: p.accounts, changeStored: p.changeStored, sleep: p.sleep,
     async open({ ready = true, hash = '' } = {}) { mark = 0; if (hash) await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/${hash}`); if (ready) await page.campsReady(); },
