@@ -248,6 +248,41 @@ t('#13 editing or removing a child fails: the old values stay', {}, async (p) =>
   await p.ev(() => showEditChildModal(0)); await p.click('#edit-child-modal button', 'Remove Child'); await p.click('#confirm-remove-yes'); await p.until(() => children.length === 0, 'removed');
   assert.equal((await p.db('user_children')).length, 0);
 });
+const removeMaya = async (p) => { await p.ev(() => showEditChildModal(children.findIndex((c) => c.name === 'Maya'))); await p.click('#edit-child-modal button', 'Remove Child'); await p.click('#confirm-remove-yes'); };
+const familyOfTwo = async (p) => { // Maya has two weeks, Leo one
+  await p.newFamily(8); await p.openCamp(8); await p.click('#detail-sched-btn'); await p.pickDates('2027-07-12', '2027-07-16'); await notYet(p, 2);
+  await p.addChildInCalendar('Leo'); await p.openCamp(8); await p.click('#detail-sched-btn'); await p.click('#add-sched-modal button', 'Leo'); await p.pickDates(); await notYet(p, 3);
+};
+const state = async (p) => ({ screen: await p.ev(() => [children.map((c) => c.name), scheduleItems.length, document.querySelectorAll('.children-tabs [data-child-id]').length]), kids: (await p.db('user_children')).map((c) => c.name), rows: (await p.db('user_schedules')).map((x) => x.custom_dates).sort() });
+const W1 = '2027-07-05|2027-07-09', W2 = '2027-07-12|2027-07-16';
+t('#13 removing a child: that child\'s calendar rows are deleted first, then the child; other children keep theirs', {}, async (p) => {
+  await familyOfTwo(p); await p.ev(() => { window.__fakeLog.length = 0; }); await removeMaya(p); await p.untilToast(/Removed Maya/);
+  assert.deepEqual(await state(p), { screen: [['Leo'], 1, 1], kids: ['Leo'], rows: [W1] });
+  const log = await p.ev(() => window.__fakeLog.filter((l) => /\.delete$/.test(l.key)).map((l) => [l.key, l.filters.map((f) => f[0])]));
+  assert.deepEqual(log, [['user_schedules.delete', ['user_id', 'child_id']], ['user_children.delete', ['id']]]);
+});
+for (const [how, f] of [['refused', 1], ['no connection', 'network']]) {
+  t(`#13 removing a child: the calendar step fails (${how}) — retry message, nothing removed, the child step not tried; trying again works`, {}, async (p) => {
+    await familyOfTwo(p); await p.cfg({ fail: { 'user_schedules.delete': f } }); await p.ev(() => { window.__fakeLog.length = 0; }); await removeMaya(p); await p.untilToast(RETRY);
+    assert.deepEqual(await state(p), { screen: [['Maya', 'Leo'], 3, 2], kids: ['Maya', 'Leo'], rows: [W1, W1, W2] });
+    assert.equal(await p.ev(() => window.__fakeLog.some((l) => l.key === 'user_children.delete')), false);
+    await p.cfg({}); await p.click('#confirm-remove-yes'); await p.untilToast(/Removed Maya/); assert.deepEqual((await state(p)).kids, ['Leo']);
+  });
+  t(`#13 removing a child: the child step fails (${how}) — retry message, the screen and the stored calendar stay; trying again works`, {}, async (p) => {
+    await familyOfTwo(p); await p.cfg({ fail: { 'user_children.delete': f } }); await removeMaya(p); await p.untilToast(RETRY);
+    await p.until(() => !document.getElementById('confirm-remove-yes').disabled, 'finished');
+    assert.deepEqual(await state(p), { screen: [['Maya', 'Leo'], 3, 2], kids: ['Maya', 'Leo'], rows: [W1, W1, W2] });
+    // the entries on screen are the stored ones: a change to one is really saved
+    await p.ev(() => toggleRegisteredById(scheduleItems.find((i) => i.customStart === '2027-07-12').localId)); await p.until(() => JSON.parse(localStorage.getItem('__fake_db')).tables.user_schedules.some((r) => r.registered && r.custom_dates === '2027-07-12|2027-07-16'), 'really saved');
+    await p.cfg({}); await p.click('#confirm-remove-yes'); await p.untilToast(/Removed Maya/); assert.deepEqual(await state(p), { screen: [['Leo'], 1, 1], kids: ['Leo'], rows: [W1] });
+  });
+}
+t('#13 removing a child: the child step fails and the rows can\'t be put back either — screen unchanged, trying again finishes', {}, async (p) => {
+  await familyOfTwo(p); await p.cfg({ fail: { 'user_children.delete': 1, 'user_schedules.insert': true } }); await removeMaya(p); await p.untilToast(RETRY);
+  await p.until(() => !document.getElementById('confirm-remove-yes').disabled, 'finished');
+  assert.deepEqual((await state(p)).screen, [['Maya', 'Leo'], 3, 2]);
+  await p.click('#confirm-remove-yes'); await p.untilToast(/Removed Maya/); assert.deepEqual(await state(p), { screen: [['Leo'], 1, 1], kids: ['Leo'], rows: [W1] });
+});
 t('#13 marking registered, and removing a camp, fail: nothing changes on screen', {}, async (p) => {
   await p.newFamily(8); await p.cfg({ fail: { 'user_schedules.update': 1, 'user_schedules.delete': 1 } });
   await p.ev(() => toggleRegisteredById(scheduleItems[0].localId)); await p.untilToast(RETRY); assert.equal(await p.ev(() => scheduleItems[0].registered), false);
@@ -270,6 +305,14 @@ t('#13 notes: really saved when the database has the column', { notesColumn: tru
 t('#13 notes: a failed save says so, keeps what was typed, and does not show the note as saved', {}, async (p) => {
   await p.newFamily(8); await p.ev(() => openEventPopup(scheduleItems[0].localId)); await p.fill('#event-popup textarea', 'bring sunscreen'); await p.click('#event-popup button', 'Save note'); await p.untilToast(RETRY);
   assert.deepEqual([await p.ev(() => scheduleItems[0].notes || null), await p.ev(() => document.querySelector('#event-popup textarea').value), await p.visible('#event-popup textarea + button')], [null, 'bring sunscreen', true]);
+});
+t('#13 notes: without the database column the honest retry message and nothing else breaks; once the column exists the same note is saved', {}, async (p) => {
+  await p.newFamily(8); await p.ev(() => openEventPopup(scheduleItems[0].localId)); await p.fill('#event-popup textarea', 'bring sunscreen'); await p.click('#event-popup button', 'Save note');
+  assert.equal(await p.untilToast(RETRY), "That wasn't saved. Please check your connection and try again."); assert.equal('notes' in (await p.db('user_schedules'))[0], false);
+  await p.fill('#ep-end', '2027-07-08'); await p.click('#event-popup button', 'Save dates'); await p.untilToast(/Dates updated/);
+  await p.cfg({ notesColumn: true }); await p.click('#event-popup button', 'Save note'); await p.untilToast(/Note saved/);
+  assert.equal((await p.db('user_schedules'))[0].notes, 'bring sunscreen'); await p.reload(); await p.until(() => scheduleItems.length === 1 && scheduleItems[0].notes === 'bring sunscreen', 'note after reload');
+  await p.ev(() => openEventPopup(scheduleItems[0].localId)); await p.fill('#event-popup textarea', ''); await p.click('#event-popup button', 'Save note'); await p.untilToast(/Note saved/); assert.equal((await p.db('user_schedules'))[0].notes, null, 'an emptied note is stored as no note');
 });
 t('#13 saving a camp (heart) fails, or removing it: the heart goes back', {}, async (p) => {
   await p.newFamily(8); await p.cfg({ fail: { 'user_saved_camps.insert': 1, 'user_saved_camps.delete': 1 } }); await p.openCamp(34);

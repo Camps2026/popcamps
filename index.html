@@ -3360,13 +3360,16 @@ function showEditChildModal(index) {
     box.insertBefore(confirmRow, cancelBtn);
     document.getElementById('confirm-remove-yes').onclick = async function() {
       if (currentUser) {
-        var delResp = await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('id', child.id); });
-        if (!delResp) return;
+        var yesBtn = document.getElementById('confirm-remove-yes');
+        yesBtn.disabled = true;
+        var removed = await removeChildFromAccount(child.id);
+        yesBtn.disabled = false;
+        if (!removed || !children.some(function(c){ return c.id === child.id; })) return; // not removed, or logged out meanwhile
       }
       scheduleItems = scheduleItems.filter(function(i){ return i.child !== child.id; });
       var schedTab = document.querySelector('[data-child-id="' + child.id + '"]');
       if (schedTab) schedTab.remove();
-      children.splice(index, 1);
+      children = children.filter(function(c){ return c.id !== child.id; });
       updateAllKidsTab();
       if (activeChild === child.id || activeChild === '__all__') {
         activeChild = children.length > 0 ? children[0].id : 'emma';
@@ -3395,7 +3398,34 @@ function showEditChildModal(index) {
   overlay.appendChild(box);
   overlay.addEventListener('click', function(e){ if(e.target===overlay) closeOverlay('edit-child-modal'); });
   document.body.appendChild(overlay);
-  setTimeout(function(){ document.getElementById('edit-child-name').focus(); }, 50);
+  setTimeout(function(){ var n = document.getElementById('edit-child-name'); if (n) n.focus(); }, 50);
+}
+
+// Removes a child from the account: first that child's calendar rows, then the child. Resolves to true when both worked.
+// Otherwise the retry message is shown and nothing changes on screen. If only the first step worked, the calendar rows
+// are put back, so the screen stays true (if that is not possible, "Yes, Remove" again finishes the removal).
+async function removeChildFromAccount(childId) {
+  var uid = currentUser.id;
+  var rowsResp = await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid).eq('child_id', childId).select(); });
+  if (!rowsResp) return false;
+  if (await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('id', childId); })) return true;
+  await putCalendarRowsBack(childId, rowsResp.data || []);
+  return false;
+}
+
+async function putCalendarRowsBack(childId, rows) {
+  try {
+    // Only for a child that is certainly still there: the delete may have worked and only its answer got lost
+    var still = await sbClient.from('user_children').select('id').eq('id', childId);
+    if (still.error || !still.data || !still.data.length) return;
+    for (var k = 0; k < rows.length; k++) {
+      var old = rows[k], copy = Object.assign({}, old);
+      delete copy.id; delete copy.created_at; // the database gives new ones
+      var resp = await sbClient.from('user_schedules').insert(copy).select().single();
+      if (resp.error) { console.warn('Not put back:', resp.error.message); continue; }
+      scheduleItems.forEach(function(i){ if (i.dbId === old.id) i.dbId = resp.data.id; });
+    }
+  } catch(e) { console.warn('Not put back:', e.message); }
 }
 
 async function addToSchedule(campId, registered) {
