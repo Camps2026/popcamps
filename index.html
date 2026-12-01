@@ -411,7 +411,7 @@ nav{background:var(--forest);padding:0 2rem;display:flex;align-items:center;just
 .find-more-btn{width:100%;margin-top:1rem;padding:.65rem;background:var(--moss);color:#fff;border:none;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer;}
 
 /* TOAST */
-.toast{position:fixed;bottom:2rem;right:2rem;background:var(--forest);color:#fff;padding:.85rem 1.4rem;border-radius:12px;font-weight:500;font-size:.88rem;box-shadow:0 8px 30px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);z-index:400;max-width:320px;}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--forest);color:#fff;padding:.85rem 1.4rem;border-radius:12px;font-weight:500;font-size:.88rem;box-shadow:0 8px 30px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);z-index:800;max-width:320px;pointer-events:none;}
 .toast.show{transform:translateY(0);opacity:1;}
 
 @media(max-width:900px){
@@ -1746,7 +1746,8 @@ async function loadCampsFromSupabase() {
     _campsReady = true;
     if (currentUser) {
       // Auth already fired before camps finished — load user data now with real camp data
-      if (!_userDataLoaded) await loadUserData(currentUser.id);
+      // (or it was loaded before the camps were here, so the calendar could not be filled)
+      if (!_userDataLoaded || !_userDataHadCamps) await loadUserData(currentUser.id);
     } else {
       // Auth hasn't fired yet — restore session and load user data
       await checkExistingSession();
@@ -2309,6 +2310,12 @@ function getCampById(id) {
            (window.subPrograms || []).find(function(p){ return p.id === numId; }) || null;
   }
   return null;
+}
+
+// The same by database id (the id stored in the parent's calendar and saved camps)
+function getCampBySupabaseId(sid) {
+  return camps.find(function(c){ return c.supabaseId === sid; }) ||
+         (window.subPrograms || []).find(function(p){ return p.supabaseId === sid; }) || null;
 }
 
 var pbActiveSubj = 'all';
@@ -3083,10 +3090,10 @@ function removeFromWishlist(cardId) {
   showToast('Removed from planner');
 }
 
-function showToast(msg) {
+function showToast(msg, ms) {
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3200);
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),ms||3200);
 }
 
 
@@ -3211,7 +3218,7 @@ function showAddChildModal() {
   overlay.appendChild(box);
   overlay.addEventListener('click', function(e){ if (e.target === overlay) closeOverlay('add-child-modal'); });
   document.body.appendChild(overlay);
-  setTimeout(function(){ document.getElementById('new-child-name').focus(); }, 50);
+  setTimeout(function(){ var n = document.getElementById('new-child-name'); if (n) n.focus(); }, 50);
 }
 
 function addChildTab(childId, name, age, emoji) {
@@ -4156,8 +4163,9 @@ function ensureChildThenSchedule() {
   showAddToScheduleModal();
 }
 
-function showAddFirstChildModal(onDone) {
+function showAddFirstChildModal(onDone, onCancel) {
   closeOverlay('first-child-modal');
+  function cancel() { closeOverlay('first-child-modal'); if (onCancel) onCancel(); }
   var overlay = document.createElement('div');
   overlay.id = 'first-child-modal';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:flex;align-items:center;justify-content:center;padding:1.5rem;';
@@ -4205,12 +4213,12 @@ function showAddFirstChildModal(onDone) {
   var cancelBtn = document.createElement('button');
   cancelBtn.style.cssText = 'width:100%;padding:.5rem;border:none;background:none;font-size:.78rem;color:var(--muted);cursor:pointer;';
   cancelBtn.textContent = 'Cancel';
-  cancelBtn.onclick = function(){ closeOverlay('first-child-modal'); };
+  cancelBtn.onclick = cancel;
 
   box.appendChild(hdr); box.appendChild(nameWrap); box.appendChild(ageEmojiRow);
   box.appendChild(saveBtn); box.appendChild(cancelBtn);
   overlay.appendChild(box);
-  overlay.addEventListener('click', function(e){ if(e.target===overlay) closeOverlay('first-child-modal'); });
+  overlay.addEventListener('click', function(e){ if(e.target===overlay) cancel(); });
   document.body.appendChild(overlay);
 
   saveBtn.onclick = async function() {
@@ -4633,6 +4641,14 @@ function removeGalleryTile(id) {
 var currentUser = null; // null = not signed in, object = signed in
 var _campsReady = false;    // true after real camps finish loading from Supabase
 var _userDataLoaded = false; // true after loadUserData has run — prevents double-load
+var _userDataHadCamps = false; // true if that load ran with the real camps (otherwise it runs again when they arrive)
+var _userDataLoad = null;      // the load now running, so two callers share one
+
+// What to call the parent: stored name, else email, else "My account" — never blank
+function accountName(user) {
+  var name = (user && user.name ? String(user.name) : '').trim();
+  return name || (user && user.email) || 'My account';
+}
 
 function requireAccount(callback, ctx) {
   if (currentUser) { callback(); return; }
@@ -4640,9 +4656,35 @@ function requireAccount(callback, ctx) {
 }
 
 // Load user's children, saved camps, and schedule from Supabase into memory
-async function loadUserData(userId) {
+// Resolves to true when the data is on screen; false (with a message) when it could not be read.
+function loadUserData(userId) {
+  if (_userDataLoad && _userDataLoad.userId === userId && _userDataLoad.hadCamps === _campsReady) return _userDataLoad.promise;
+  var load = { userId: userId, hadCamps: _campsReady };
   _userDataLoaded = true; // guard: prevents a second concurrent call from double-loading
-  var childrenResp = await sbClient.from('user_children').select('*').eq('user_id', userId).order('sort_order');
+  _userDataHadCamps = load.hadCamps;
+  _userDataLoad = load;
+  load.promise = fetchUserData(load).then(function(ok) {
+    if (_userDataLoad !== load) return _userDataLoad ? _userDataLoad.promise : false; // a newer load took over
+    _userDataLoad = null;
+    if (!ok && currentUser && currentUser.id === userId) {
+      _userDataLoaded = false; // the next trigger may try again
+      showToast("We couldn't load your calendar. Please reload the page.", 7000);
+    }
+    return ok;
+  });
+  return load.promise;
+}
+
+async function fetchUserData(load) {
+  var userId = load.userId, childrenResp, savedResp, schedResp;
+  try {
+    childrenResp = await sbClient.from('user_children').select('*').eq('user_id', userId).order('sort_order');
+    savedResp = await sbClient.from('user_saved_camps').select('camp_supabase_id').eq('user_id', userId);
+    schedResp = await sbClient.from('user_schedules').select('*').eq('user_id', userId);
+  } catch(e) { return false; }
+  if (childrenResp.error || savedResp.error || schedResp.error) return false; // keep what is on screen
+  // Logged out (or someone else logged in) meanwhile, or a newer load is running: don't touch the screen
+  if (_userDataLoad !== load || !currentUser || currentUser.id !== userId) return false;
   children = [];
   document.querySelectorAll('.children-tabs .child-tab').forEach(function(t){ if (t.id !== 'saved-tab' && t.id !== 'all-kids-tab') t.remove(); });
   var allKidsTabEl = document.getElementById('all-kids-tab');
@@ -4657,19 +4699,17 @@ async function loadUserData(userId) {
     var firstTab = document.querySelector('.children-tabs .child-tab:not(#all-kids-tab):not(#saved-tab)');
     if (firstTab) firstTab.classList.add('active');
   }
-  var savedResp = await sbClient.from('user_saved_camps').select('camp_supabase_id').eq('user_id', userId);
   savedCamps = new Set();
   if (savedResp.data) {
     savedResp.data.forEach(function(r) {
-      var camp = camps.find(function(c){ return c.supabaseId === r.camp_supabase_id; });
+      var camp = getCampBySupabaseId(r.camp_supabase_id);
       if (camp) savedCamps.add(camp.id);
     });
   }
-  var schedResp = await sbClient.from('user_schedules').select('*').eq('user_id', userId);
   scheduleItems = [];
   if (schedResp.data) {
     schedResp.data.forEach(function(r) {
-      var camp = camps.find(function(c){ return c.supabaseId === r.camp_supabase_id; });
+      var camp = getCampBySupabaseId(r.camp_supabase_id);
       if (camp) {
           var item = {campId: camp.id, registered: r.registered, child: r.child_id, dbId: r.id, localId: String(r.id)};
           if (r.custom_dates) {
@@ -4684,6 +4724,7 @@ async function loadUserData(userId) {
   renderProfileChildren();
   renderSchedule();
   clearFilters(); // reset all sidebar filter state so nothing is pre-selected
+  return true;
 }
 
 // Check if a Supabase session already exists (e.g. returning user)
@@ -4717,8 +4758,9 @@ async function checkExistingSession() {
     }
     // Load profile name and personal data for all user types
     var profileResp = await sbClient.from('user_profiles').select('*').eq('id', userId).single();
+    if (!currentUser || currentUser.id !== userId) return; // logged out meanwhile
     if (profileResp.data) {
-      currentUser.name = profileResp.data.full_name;
+      currentUser.name = profileResp.data.full_name || currentUser.email;
       currentUser.zip = profileResp.data.zip;
       updateNavForUser();
     }
@@ -4735,6 +4777,7 @@ async function logOut() {
   ownerCampId = null;
   ownerCampData = null;
   _userDataLoaded = false; // allow loadUserData to run again after next login
+  _userDataLoad = null;    // a load still running must not fill the screen after logout
   // Wait for signOut but cap at 5s — ensures auth lock is released before any new login attempt
   try { await Promise.race([sbClient.auth.signOut(), new Promise(function(r){ setTimeout(r, 5000); })]); } catch(e) {}
   scheduleItems = [];
@@ -4787,16 +4830,19 @@ function updateNavForUser() {
   var btn = document.getElementById('nav-signup-btn');
   if (!btn) return;
   if (currentUser) {
-    var displayName = currentUser.name.includes('@') ? currentUser.name.split('@')[0] : currentUser.name.split(' ')[0];
+    var displayName = accountName(currentUser);
+    if (displayName !== 'My account' && !displayName.includes('@')) displayName = displayName.split(' ')[0];
     btn.textContent = '👤 ' + displayName;
     btn.onclick = showAccountModal;
     btn.style.background = 'var(--sun)';
+    btn.style.maxWidth = '170px'; btn.style.overflow = 'hidden'; btn.style.textOverflow = 'ellipsis'; btn.style.whiteSpace = 'nowrap'; // a long email stays inside the nav
   } else {
     btn.textContent = 'Sign Up / Log In';
     btn.onclick = function(){ goToSignUp(); };
     btn.style.background = '#fff';
   }
-  renderProfileAccount();
+  // A problem drawing the profile box must never stop the calendar from loading
+  try { renderProfileAccount(); } catch(e) { console.warn('Profile box:', e); }
 }
 
 function renderProfileAccount() {
@@ -4805,8 +4851,8 @@ function renderProfileAccount() {
   if (currentUser) {
     box.innerHTML =
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">' +
-        '<div><div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:.25rem">Name</div><div style="font-weight:600;color:var(--forest)">' + currentUser.name + '</div></div>' +
-        '<div><div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:.25rem">Zip Code</div><div style="font-weight:600;color:var(--forest)">' + currentUser.zip + '</div></div>' +
+        '<div><div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:.25rem">Name</div><div style="font-weight:600;color:var(--forest)">' + accountName(currentUser) + '</div></div>' +
+        '<div><div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:.25rem">Zip Code</div><div style="font-weight:600;color:var(--forest)">' + (currentUser.zip || '—') + '</div></div>' +
         '<div><div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:.25rem">Email</div><div style="font-weight:600;color:var(--forest)">' + currentUser.email + '</div></div>' +
         '<div><div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:.25rem">Member Since</div><div style="font-weight:600;color:var(--forest)">' + new Date(currentUser.createdAt).toLocaleDateString('en-US',{month:'short',year:'numeric'}) + '</div></div>' +
       '</div>' +
@@ -4827,6 +4873,7 @@ function renderProfileAccount() {
 
 function goToSignUp(onSuccess, ctx) {
   closeOverlay('signup-modal');
+  closeOverlay('login-modal');
   var overlay = document.createElement('div');
   overlay.id = 'signup-modal';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:flex;align-items:center;justify-content:center;padding:1.5rem;';
@@ -4875,7 +4922,12 @@ function goToSignUp(onSuccess, ctx) {
 
   var loginLink = document.createElement('div');
   loginLink.style.cssText = 'text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;';
-  loginLink.innerHTML = 'Already have an account? <span onclick="showLoginModal()" style="color:var(--moss);font-weight:600;cursor:pointer;">Log in</span>';
+  loginLink.innerHTML = 'Already have an account? <span style="color:var(--moss);font-weight:600;cursor:pointer;">Log in</span>';
+  loginLink.querySelector('span').onclick = function() { showLoginModal(onSuccess, ctx); };
+
+  var termsLine = document.createElement('div');
+  termsLine.style.cssText = 'text-align:center;font-size:.75rem;color:var(--muted);margin-bottom:.6rem;line-height:1.4;';
+  termsLine.innerHTML = 'By creating an account you agree to the <a href="#terms" target="_blank" rel="noopener" style="color:var(--moss);">Terms</a> and <a href="#privacy" target="_blank" rel="noopener" style="color:var(--moss);">Privacy Policy</a>';
 
   var cancelBtn = document.createElement('button');
   cancelBtn.style.cssText = 'width:100%;padding:.5rem;border:none;background:none;font-size:.78rem;color:var(--muted);cursor:pointer;';
@@ -4884,7 +4936,7 @@ function goToSignUp(onSuccess, ctx) {
 
   box.appendChild(hdr); box.appendChild(errEl);
   box.appendChild(emailWrap); box.appendChild(passWrap);
-  box.appendChild(submitBtn); box.appendChild(loginLink); box.appendChild(cancelBtn);
+  box.appendChild(termsLine); box.appendChild(submitBtn); box.appendChild(loginLink); box.appendChild(cancelBtn);
   overlay.appendChild(box);
   overlay.addEventListener('click', function(e){ if(e.target===overlay) closeOverlay('signup-modal'); });
   document.body.appendChild(overlay);
@@ -4894,25 +4946,35 @@ function goToSignUp(onSuccess, ctx) {
     if (!email||!email.includes('@')) { showErr(errEl,'Please enter a valid email address.'); return; }
     if (pass.length<6) { showErr(errEl,'Password must be at least 6 characters.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
+    // A new account has nothing stored to load (and a load now would clear the search filters)
+    _userDataLoaded = true; _userDataHadCamps = _campsReady;
     var signUpResp = await sbClient.auth.signUp({ email: email, password: pass });
     if (signUpResp.error) {
+      _userDataLoaded = false;
       showErr(errEl, signUpResp.error.message);
       submitBtn.disabled=false; submitBtn.textContent='Create Account'; return;
     }
     track('sign_up', { method: 'email' });
     var newUser = signUpResp.data.user;
     await sbClient.from('user_profiles').insert({ id: newUser.id });
-    currentUser = { id: newUser.id, name: '', email: email, createdAt: newUser.created_at };
+    currentUser = { id: newUser.id, name: email, email: email, zip: '', createdAt: newUser.created_at };
     closeOverlay('signup-modal'); updateNavForUser();
     showToast('Welcome to PopCamps! 🎉');
+    // "+ Add Child" is itself the child form: don't ask for a child twice
+    if (onSuccess === showAddChildModal) { showAddChildModal(); return; }
     showAddFirstChildModal(function() {
       if (onSuccess) onSuccess();
+    }, function() {
+      showToast(ctx === 'calendar'
+        ? "Your account is ready, but the camp isn't on your calendar yet. Tap “Add to My Calendar” again to add your child and the camp."
+        : 'Your account is ready. Add a child in My Calendar whenever you like.', 8000);
     });
   };
   setTimeout(function(){ emailInp.focus(); }, 50);
 }
 
-function showLoginModal(source) {
+// onSuccess / ctx: what the parent was doing (e.g. adding a camp), done after the login
+function showLoginModal(onSuccess, ctx) {
   closeOverlay('signup-modal');
   closeOverlay('login-modal');
   var overlay = document.createElement('div');
@@ -4937,10 +4999,11 @@ function showLoginModal(source) {
       '<input id="li-pass" type="password" style="width:100%;padding:.7rem .9rem;border:2px solid var(--border);border-radius:10px;font-size:.9rem;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor=\'var(--moss)\'" onblur="this.style.borderColor=\'var(--border)\'">' +
     '</div>' +
     '<button id="li-submit" style="width:100%;padding:.9rem;border:none;border-radius:10px;background:var(--moss);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;margin-bottom:.6rem;">Log In →</button>' +
-    '<div style="text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;">No account yet? <span onclick="goToSignUp()" style="color:var(--moss);font-weight:600;cursor:pointer;">Sign up free</span></div>' +
+    '<div style="text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;">No account yet? <span id="li-signup" style="color:var(--moss);font-weight:600;cursor:pointer;">Sign up free</span></div>' +
     '<div style="text-align:center;font-size:.8rem;color:var(--muted);">Forgot your password? <span onclick="closeOverlay(\'login-modal\');showForgotPasswordModal();" style="color:var(--moss);font-weight:600;cursor:pointer;">Reset it</span></div>' +
     '<button style="width:100%;padding:.5rem;border:none;background:none;font-size:.78rem;color:var(--muted);cursor:pointer;margin-top:.5rem;" onclick="closeOverlay(\'login-modal\')">Cancel</button>';
 
+  box.querySelector('#li-signup').onclick = function() { goToSignUp(onSuccess, ctx); };
   box.querySelector('#li-submit').onclick = async function() {
     var email = box.querySelector('#li-email').value.trim();
     var pass  = box.querySelector('#li-pass').value;
@@ -4963,15 +5026,18 @@ function showLoginModal(source) {
       var profile = profileResp.data;
       currentUser = {
         id: signInResp.data.user.id,
-        name: profile ? profile.full_name : signInResp.data.user.email,
+        name: (profile && profile.full_name) || signInResp.data.user.email,
         email: signInResp.data.user.email,
         zip: profile ? profile.zip : '',
         createdAt: signInResp.data.user.created_at
       };
       closeOverlay('login-modal');
       updateNavForUser();
-      await loadUserData(signInResp.data.user.id);
-      showToast('Welcome back, ' + currentUser.name.split(' ')[0] + '! 👋');
+      var loaded = await loadUserData(signInResp.data.user.id);
+      if (!loaded) return; // loadUserData has said so; don't go on with an empty calendar
+      var firstName = (profile && profile.full_name ? profile.full_name.trim().split(' ')[0] : '');
+      showToast('Welcome back' + (firstName ? ', ' + firstName : '') + '! 👋');
+      if (onSuccess) onSuccess();
     } catch(err) {
       var msg = (err && err.message === 'timeout')
         ? 'Connection timed out. Please check your internet and try again.'
@@ -5080,9 +5146,9 @@ function showAccountModal() {
   var box = document.createElement('div');
   box.style.cssText = 'background:#fff;border-radius:16px;padding:1.4rem;min-width:220px;box-shadow:0 8px 40px rgba(0,0,0,.18);';
   box.innerHTML =
-    '<div style="font-weight:700;color:var(--forest);margin-bottom:.2rem;">' + currentUser.name + '</div>' +
+    '<div style="font-weight:700;color:var(--forest);margin-bottom:.2rem;">' + accountName(currentUser) + '</div>' +
     '<div style="font-size:.78rem;color:var(--muted);margin-bottom:.2rem;">' + currentUser.email + '</div>' +
-    '<div style="font-size:.78rem;color:var(--muted);margin-bottom:1rem;">📍 ' + currentUser.zip + '</div>' +
+    (currentUser.zip ? '<div style="font-size:.78rem;color:var(--muted);margin-bottom:1rem;">📍 ' + currentUser.zip + '</div>' : '') +
     '<div style="font-size:.72rem;color:var(--muted);margin-bottom:1rem;padding-top:.8rem;border-top:1px solid var(--border);">Member since ' + new Date(currentUser.createdAt).toLocaleDateString('en-US',{month:'short',year:'numeric'}) + '</div>' +
     '<button onclick="logOut();" style="width:100%;padding:.6rem;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-size:.85rem;cursor:pointer;color:var(--text);">Log Out</button>';
 
@@ -5103,6 +5169,9 @@ window.addEventListener('DOMContentLoaded', function() {
   if (s) { s.style.display = 'block'; }
   renderProfileChildren();
   updateNavForUser();
+  // popcamps.one/#terms and #privacy open those pages (the sign-up form links to them)
+  if (location.hash === '#terms') showPage('terms');
+  if (location.hash === '#privacy') showPage('privacy');
   // Show loading state while real data loads from Supabase
   showLoadingState();
 
@@ -5146,8 +5215,9 @@ window.addEventListener('DOMContentLoaded', function() {
         }
       }
       var profileResp = await sbClient.from('user_profiles').select('*').eq('id', userId).single();
+      if (!currentUser || currentUser.id !== userId) return; // logged out meanwhile
       if (profileResp.data) {
-        currentUser.name = profileResp.data.full_name;
+        currentUser.name = profileResp.data.full_name || currentUser.email;
         currentUser.zip = profileResp.data.zip;
         updateNavForUser();
       }
