@@ -3399,7 +3399,7 @@ function showEditChildModal(index) {
 }
 
 async function addToSchedule(campId, registered) {
-  if (scheduleItems.some(function(i){ return i.campId === campId && i.child === activeChild; })) {
+  if (scheduleItems.some(function(i){ return i.campId === campId && i.child === activeChild && !i.customStart; })) { // the same camp without dates, twice
     var ac = children.find(function(c){ return c.id === activeChild; });
     showToast('Already in ' + (ac ? ac.name + "'s" : 'this') + ' schedule');
     return;
@@ -3631,8 +3631,8 @@ function renderSchedule() {
       if (campRanges[ci].item.child !== campRanges[cj].item.child) continue;
       if (campRanges[ci].range.start <= campRanges[cj].range.end &&
           campRanges[cj].range.start <= campRanges[ci].range.end) {
-        conflictCampIds.add(campRanges[ci].item.campId + '_' + campRanges[ci].item.child);
-        conflictCampIds.add(campRanges[cj].item.campId + '_' + campRanges[cj].item.child);
+        conflictCampIds.add(campRanges[ci].item.localId); // per entry: another week of the same camp is not marked
+        conflictCampIds.add(campRanges[cj].item.localId);
       }
     }
   }
@@ -3706,7 +3706,7 @@ function renderSchedule() {
         }
         if (found) {
           var item = found.cr.item, c = found.cr.camp;
-          var isConflict = conflictCampIds.has(c.id + '_' + item.child);
+          var isConflict = conflictCampIds.has(item.localId);
           var childIdx = children.findIndex(function(ch){ return ch.id === item.child; });
           var childColor = CHILD_COLORS[childIdx >= 0 ? childIdx % CHILD_COLORS.length : 0];
           var bg, opacity;
@@ -3898,6 +3898,12 @@ function openEventPopup(localId) {
     var s = epStart.value, e = epEnd.value;
     if (!s || !e) { showToast('Please fill in both dates'); return; }
     if (e < s) { showToast('End date must be after start date'); return; }
+    var dup = findDuplicate(item.campId, item.child, s, e, item);
+    if (dup) {
+      var dupChild = children.find(function(ch){ return ch.id === item.child; });
+      showToast(duplicateMessage(dupChild ? dupChild.name : 'your child', dup), 5000);
+      return;
+    }
     // update Supabase
     if (currentUser && item.dbId) {
       saveDateBtn.disabled = true;
@@ -4037,15 +4043,40 @@ async function saveToAccount(request) {
   return null;
 }
 
-// Is this camp already on this child's calendar?
-function isOnCalendar(campId, childId) {
-  return scheduleItems.some(function(i){ return i.campId === campId && i.child === childId; });
+// The dates the parent chose for a calendar entry, as 'YYYY-MM-DD' [start, end]; null for an old entry without any
+// (the calendar then shows the camp's own dates, often its whole summer, so they never stop a parent adding a week).
+function itemDates(item) {
+  return item.customStart && item.customEnd ? [item.customStart, item.customEnd] : null;
 }
 
-// "Add to My Calendar", or "Added for Maya" (every child who has the camp)
+// The same camp, for the same child, on overlapping dates: the only thing that can't be added. Different weeks of one
+// camp are fine. Returns that entry, or undefined. exceptItem: the entry whose own dates are being changed.
+function findDuplicate(campId, childId, start, end, exceptItem) {
+  return scheduleItems.find(function(i){
+    if (i === exceptItem || i.campId !== campId || i.child !== childId) return false;
+    var d = itemDates(i);
+    return d ? (start <= d[1] && d[0] <= end) : false;
+  });
+}
+
+function duplicateMessage(childName, dup) {
+  var d = itemDates(dup);
+  return 'Already on ' + childName + "'s calendar for " + fmtDateRange(d[0], d[1]) + '. Choose other dates to add another week.';
+}
+
+// The dates of this camp on this child's calendar: ["Jul 5–9", "Jul 12–16"], earliest first; "dates not set" without any
+function addedDates(campId, childId) {
+  return scheduleItems.filter(function(i){ return i.campId === campId && i.child === childId; })
+    .map(itemDates)
+    .sort(function(a, b){ return (a ? a[0] : '9') < (b ? b[0] : '9') ? -1 : 1; })
+    .map(function(d){ return d ? fmtDateRange(d[0], d[1]) : 'dates not set'; });
+}
+
+// "Add to My Calendar", or "Added for Maya (Jul 5–9)": every child who has the camp, with the dates
 function calendarButtonLabel(campId) {
-  var names = children.filter(function(ch){ return isOnCalendar(campId, ch.id); }).map(function(ch){ return ch.name; });
-  return names.length ? '\u2713 Added for ' + names.join(', ') : '\uD83D\uDCC5 Add to My Calendar';
+  var added = children.map(function(ch){ return {name: ch.name, dates: addedDates(campId, ch.id)}; }).filter(function(x){ return x.dates.length; });
+  if (!added.length) return '\uD83D\uDCC5 Add to My Calendar';
+  return '\u2713 Added for ' + added.map(function(x){ return x.name + ' (' + x.dates.join(', ') + ')'; }).join(', ') + ' \u00b7 Add more dates';
 }
 
 // Keep the label on the open camp page in step with the calendar
@@ -4058,11 +4089,6 @@ function showAddToScheduleModal() {
   if (!currentCamp) return;
   var c = currentCamp;
   closeOverlay('add-sched-modal');
-  // Every child already has this camp: nothing to add
-  if (children.length > 0 && children.every(function(ch){ return isOnCalendar(c.id, ch.id); })) {
-    showToast(children.length === 1 ? 'Already on ' + children[0].name + "'s calendar" : "Already on every child's calendar");
-    return;
-  }
 
   var overlay = document.createElement('div');
   overlay.id = 'add-sched-modal';
@@ -4098,17 +4124,18 @@ function showAddToScheduleModal() {
     childGrid.style.cssText = 'display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.2rem;';
 
     children.forEach(function(child) {
-      var already = isOnCalendar(c.id, child.id);
+      var already = addedDates(c.id, child.id);
       var cbtn = document.createElement('button');
       cbtn.style.cssText = 'display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem;border:2px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;text-align:left;transition:all .15s;';
       cbtn.innerHTML = '<span style="font-size:1.4rem;">' + child.emoji + '</span>' +
         '<div><div style="font-weight:600;color:var(--forest);font-size:.9rem;">' + child.name + ', ' + child.age + '</div>' +
-        (already ? '<div style="font-size:.75rem;color:var(--muted);">Already added</div>' : '') + '</div>';
-      if (already) { cbtn.disabled = true; cbtn.style.opacity = '.55'; cbtn.style.cursor = 'default'; }
+        (already.length ? '<div style="font-size:.75rem;color:var(--muted);">Already added: ' + already.join(', ') + '</div>' : '') + '</div>';
       cbtn.onclick = function() {
         childGrid.querySelectorAll('button').forEach(function(b){ b.style.borderColor='var(--border)'; b.style.background='#fff'; });
         cbtn.style.borderColor = 'var(--moss)'; cbtn.style.background = '#f0f8f2';
         selectedChild = child.id;
+        customStart = customEnd = null; // dates are confirmed for one child
+        regSection.style.display = 'none';
         dateSection.style.display = 'block';
       };
       childGrid.appendChild(cbtn);
@@ -4128,7 +4155,8 @@ function showAddToScheduleModal() {
     datePickLabel.textContent = 'Which specific dates will your child attend?';
     var datePickSub = document.createElement('div');
     datePickSub.style.cssText = 'font-size:.78rem;color:var(--muted);margin-bottom:.9rem;';
-    datePickSub.textContent = 'Enter the week or session you are signing up for.';
+    var alreadyHere = children.length === 1 ? addedDates(c.id, children[0].id) : [];
+    datePickSub.textContent = 'Enter the week or session you are signing up for.' + (alreadyHere.length ? ' Already added: ' + alreadyHere.join(', ') + '.' : '');
     var dateRow = document.createElement('div');
     dateRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem;';
     function mkDateField(labelText, inputId) {
@@ -4163,6 +4191,8 @@ function showAddToScheduleModal() {
       customEnd   = document.getElementById('custom-end-date').value;
       if (!customStart || !customEnd) { showToast('Please enter both a start and end date'); return; }
       if (customEnd < customStart) { showToast('End date must be after start date'); return; }
+      var dup = findDuplicate(c.id, selectedChild, customStart, customEnd);
+      if (dup) { showToast(duplicateMessage(childNameOf(selectedChild), dup), 5000); return; }
       dateSection.style.display = 'none';
       regSection.style.display = 'block';
     };
@@ -4181,6 +4211,10 @@ function showAddToScheduleModal() {
   qEl.style.cssText = 'font-size:.88rem;font-weight:700;color:var(--forest);margin-bottom:.7rem;';
   qEl.textContent = 'Have you already registered?';
 
+  function childNameOf(id) {
+    var ch = children.find(function(x){ return x.id === id; });
+    return ch ? ch.name : 'your child';
+  }
   var adding = false;
   async function doAdd(registered) {
     if (adding) return; // a second quick tap
@@ -4188,10 +4222,15 @@ function showAddToScheduleModal() {
     if (!customStart || !customEnd) { showToast('Please confirm your dates first'); return; }
     var campId = c.id;
     var childObj = children.find(function(ch){ return ch.id === selectedChild; });
-    var childName = childObj ? childObj.name : 'your';
+    var childName = childNameOf(selectedChild);
     var newLocalId = Date.now() + '_' + Math.floor(Math.random() * 99999);
     var newItem = {campId: campId, registered: registered, child: selectedChild, session: selectedSession, customStart: customStart, customEnd: customEnd, localId: newLocalId};
-    if (isOnCalendar(campId, selectedChild)) { showToast('Already on ' + childName + "'s calendar"); return; }
+    var dup = findDuplicate(campId, selectedChild, customStart, customEnd);
+    if (dup) { // added meanwhile: back to the dates
+      showToast(duplicateMessage(childName, dup), 5000);
+      regSection.style.display = 'none'; dateSection.style.display = 'block';
+      return;
+    }
     if (currentUser) {
       adding = true; yesBtn.disabled = noBtn.disabled = true;
       var customDatesStr = (customStart && customEnd) ? customStart + '|' + customEnd : null;

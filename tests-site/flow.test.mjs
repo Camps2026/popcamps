@@ -111,27 +111,61 @@ t('#4 the same when the parent taps outside the form, or signed up with no camp 
 });
 
 // ---------------- #7 ----------------
-t('#7 one child: the same camp can\'t be added twice; the label names the child', {}, async (p) => {
-  await p.newFamily(8); await p.openCamp(8);
-  assert.match(await p.text('#detail-cta-card button'), /Added for Maya/);
-  await p.click('#detail-cta-card button', 'Added'); await p.untilToast(/Already on Maya's calendar/);
-  assert.equal(await p.count('#add-sched-modal'), 0); assert.equal((await p.db('user_schedules')).length, 1);
+const rowsOf = async (p) => (await p.db('user_schedules')).map((x) => `${x.camp_supabase_id} ${x.custom_dates}`);
+const notYet = async (p, n) => { await p.click('#add-sched-modal button', 'Not yet'); await p.until((k) => JSON.parse(localStorage.getItem('__fake_db')).tables.user_schedules.length === k, `${n} rows saved`, n); };
+t('#7 two different weeks of the same camp are both allowed', {}, async (p) => {
+  await p.newFamily(8); await p.openCamp(8); assert.equal(await p.text('#detail-cta-card #detail-sched-btn'), '✓ Added for Maya (Jul 5–9) · Add more dates');
+  await p.click('#detail-sched-btn'); assert.match(await p.text('#add-sched-modal'), /Already added: Jul 5–9/);
+  await p.pickDates('2027-07-12', '2027-07-16'); await notYet(p, 2);
+  assert.deepEqual(await rowsOf(p), ['8 2027-07-05|2027-07-09', '8 2027-07-12|2027-07-16']);
+  const cal = await p.text('#sched-calendar'); assert.match(cal, /Jul 5–9/); assert.match(cal, /Jul 12–16/);
+  await p.openCamp(8); assert.equal(await p.text('#detail-sched-btn'), '✓ Added for Maya (Jul 5–9, Jul 12–16) · Add more dates');
+  await p.reload(); await p.until(() => scheduleItems.length === 2, 'both weeks after a reload'); await p.openCamp(8); assert.match(await p.text('#detail-sched-btn'), /Jul 5–9, Jul 12–16/);
+  await p.ev(() => removeFromScheduleById(scheduleItems.find((i) => i.customStart === '2027-07-05').localId)); await p.until(() => scheduleItems.length === 1, 'one week removed');
+  assert.deepEqual(await rowsOf(p), ['8 2027-07-12|2027-07-16'], 'the other week stays'); assert.match(await p.text('#detail-sched-btn'), /Added for Maya \(Jul 12–16\)/);
 });
-t('#7 two children: the label is right whichever tab is open; only the child without it can be picked', {}, async (p) => {
-  await p.newFamily(8); await p.addChildInCalendar('Leo');
+for (const [what, a, b] of [['the same dates', '2027-07-05', '2027-07-09'], ['dates sharing one day', '2027-07-09', '2027-07-13'], ['dates inside', '2027-07-06', '2027-07-07'], ['dates around', '2027-07-01', '2027-07-31']]) {
+  t(`#7 the same camp, child and overlapping dates is blocked: ${what}`, {}, async (p) => {
+    await p.newFamily(8); await p.openCamp(8); await p.click('#detail-sched-btn'); await p.pickDates(a, b);
+    await p.untilToast(/Already on Maya's calendar for Jul 5–9/);
+    assert.deepEqual([await p.ev(() => [].some.call(document.querySelectorAll('#add-sched-modal button'), (x) => x.textContent.includes('Not yet') && x.getClientRects().length)), (await p.db('user_schedules')).length], [false, 1]);
+    await p.pickDates('2027-07-19', '2027-07-23'); await notYet(p, 2);   // the window stays, so other dates can be chosen
+  });
+}
+t('#7 the same dates of another camp, and the same week for another child, are allowed; the label names each child with the dates', {}, async (p) => {
+  await p.newFamily(8); await p.openCamp(34); assert.match(await p.text('#detail-sched-btn'), /Add to My Calendar/);
+  await p.click('#detail-sched-btn'); await p.pickDates(); await notYet(p, 2);
+  await p.addChildInCalendar('Leo');
   for (const tab of ['Leo', 'Maya']) {
     await p.ev(() => showPage('schedule')); await p.click('.children-tabs [data-child-id]', tab); await p.openCamp(8);
-    assert.match(await p.text('#detail-cta-card button'), /Added for Maya/, `with ${tab}'s tab open`);
+    assert.match(await p.text('#detail-sched-btn'), /Added for Maya \(Jul 5–9\)/, `with ${tab}'s tab open`);
   }
-  await p.click('#detail-cta-card button', 'Added for Maya');
-  await p.until(() => !!document.getElementById('add-sched-modal'), 'add-camp window');
-  assert.equal(await p.ev(() => [].find.call(document.querySelectorAll('#add-sched-modal button'), (b) => b.textContent.includes('Maya')).disabled), true);
-  assert.match(await p.text('#add-sched-modal'), /Already added/);
-  await p.click('#add-sched-modal button', 'Leo'); await p.pickDates(); await p.click('#add-sched-modal button', 'Not yet');
-  await p.until(() => JSON.parse(localStorage.getItem('__fake_db')).tables.user_schedules.length === 2, 'saved for Leo');
-  await p.openCamp(8); assert.match(await p.text('#detail-cta-card button'), /Added for Maya, Leo/);
-  await p.click('#detail-cta-card button', 'Added'); await p.untilToast(/Already on/); assert.equal(await p.count('#add-sched-modal'), 0);
-  await p.openCamp(34); assert.match(await p.text('#detail-cta-card button'), /Add to My Calendar/);
+  await p.click('#detail-sched-btn'); await p.until(() => !!document.getElementById('add-sched-modal'), 'add-camp window');
+  assert.deepEqual(await p.ev(() => [].map.call(document.querySelectorAll('#add-sched-modal button'), (b) => b).filter((b) => /Maya|Leo/.test(b.textContent)).map((b) => [b.disabled, /Already added: Jul 5–9/.test(b.textContent)])), [[false, true], [false, false]]);
+  await p.click('#add-sched-modal button', 'Maya'); await p.pickDates(); await p.untilToast(/Already on Maya's calendar/);
+  await p.click('#add-sched-modal button', 'Leo'); await p.pickDates(); await notYet(p, 3);
+  await p.openCamp(8); assert.match(await p.text('#detail-sched-btn'), /Added for Maya \(Jul 5–9\), Leo \(Jul 5–9\)/);
+});
+t('#7 dates confirmed for one child are not used for another', {}, async (p) => {
+  await p.newFamily(8); await p.addChildInCalendar('Leo'); await p.openCamp(8); await p.click('#detail-sched-btn');
+  await p.click('#add-sched-modal button', 'Leo'); await p.pickDates(); await p.click('#add-sched-modal button', 'Maya');
+  assert.equal(await p.ev(() => [].some.call(document.querySelectorAll('#add-sched-modal button'), (x) => x.textContent.includes('Not yet') && x.getClientRects().length)), false, 'the dates are asked again');
+});
+t('#7 changing dates can\'t make a duplicate; moving to a free week, or keeping part of its own, works', {}, async (p) => {
+  await p.newFamily(8); await p.openCamp(8); await p.click('#detail-sched-btn'); await p.pickDates('2027-07-12', '2027-07-16'); await notYet(p, 2);
+  await p.ev(() => openEventPopup(scheduleItems[1].localId)); await p.fill('#ep-start', '2027-07-08'); await p.click('#event-popup button', 'Save dates'); await p.untilToast(/Already on Maya's calendar for Jul 5–9/);
+  assert.deepEqual([await rowsOf(p), await p.ev(() => scheduleItems[1].customStart)], [['8 2027-07-05|2027-07-09', '8 2027-07-12|2027-07-16'], '2027-07-12']);
+  await p.fill('#ep-start', '2027-07-13'); await p.click('#event-popup button', 'Save dates'); await p.untilToast(/Dates updated/); assert.equal((await rowsOf(p))[1], '8 2027-07-13|2027-07-16');
+});
+t('#7 an old entry without dates does not stop a week from being added', {}, async (p) => {
+  await p.newFamily(8); await p.ev(() => { var d = JSON.parse(localStorage.getItem('__fake_db')); d.tables.user_schedules[0].custom_dates = null; localStorage.setItem('__fake_db', JSON.stringify(d)); });
+  await p.reload(); await p.until(() => scheduleItems.length === 1, 'loaded'); await p.openCamp(8); assert.match(await p.text('#detail-sched-btn'), /Added for Maya \(dates not set\)/);
+  await p.click('#detail-sched-btn'); await p.pickDates(); await notYet(p, 2);
+});
+t('#7 a conflict marks only the week that overlaps, not another week of the same camp', {}, async (p) => {
+  await p.newFamily(8); await p.openCamp(8); await p.click('#detail-sched-btn'); await p.pickDates('2027-07-12', '2027-07-16'); await notYet(p, 2);
+  await p.openCamp(34); await p.click('#detail-sched-btn'); await p.pickDates('2027-07-12', '2027-07-16'); await notYet(p, 3);
+  assert.deepEqual(await p.ev(() => [].map.call(document.querySelectorAll('#sched-calendar .sched-event'), (e) => [/Jul 5–9/.test(e.textContent), e.classList.contains('sched-event-conflict')])), [[true, false], [false, true], [false, true]]);
 });
 t('#7 two quick taps on "Not yet" add it once', { latency: 120 }, async (p) => {
   await p.openCamp(8); await p.click('#detail-cta-card button', 'Add to My Calendar'); await p.signUpForm(); await p.firstChild(); await p.pickDates();
