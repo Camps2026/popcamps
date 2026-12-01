@@ -196,7 +196,7 @@ t('#13 editing or removing a child fails: the old values stay', {}, async (p) =>
   await p.newFamily(); await p.cfg({ fail: { 'user_children.update': 1, 'user_children.delete': 1 } });
   await p.editChild('Maya', { name: 'Maia' }, { fails: true }); await p.message(RETRY); assert.deepEqual([await p.readChildren(), await p.openForms()], [['Maya, 8'], ['edit child']]);
   await p.removeChild('Maya', { fails: true }); await p.message(RETRY); await p.closeForm('edit child'); await showsFamily(p); assert.deepEqual([await kidsOf(p), await rowsOf(p)], [['Maya'], [`8 ${W1}`]]);
-  await p.editChild('Maya', { name: 'Maia', age: '9' }); await p.calendarIs({ Maia: [S1] }); await p.removeChild('Maia'); assert.deepEqual([await p.readChildren(), await kidsOf(p), await rowsOf(p)], [[], [], []]);
+  await p.editChild('Maya', { name: 'Maia', age: '9' }); await p.calendarIs({ Maia: [S1] }); await p.reload(); await p.calendarIs({ Maia: [S1] }); await p.go('profile'); assert.deepEqual(await p.readChildren(), ['Maia, 9']); await p.removeChild('Maia'); assert.deepEqual([await p.readChildren(), await kidsOf(p), await rowsOf(p)], [[], [], []]);
 });
 // Maya has two camps in two weeks, Leo one (two weeks of one camp: journey.test.mjs and constraint.test.mjs)
 const A2 = `${arena.name} ${W2}`, BOTH = { Maya: [S1, A2], Leo: [S1] };

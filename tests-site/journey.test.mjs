@@ -47,6 +47,7 @@ async function journey(rule, kids) {
   await p.editChild(first, { name: 'Maia', age: '9' });                                          // edit the child's name and age
   const { [first]: own, ...others } = left; await p.calendarIs({ Maia: own, ...others }); await p.go('profile'); assert.deepEqual(await p.readChildren(), ['Maia, 9', ...kids.slice(1).map(([n, a]) => `${n}, ${a}`)]);
 
+  assert.deepEqual((await p.stored('user_children')).map((c) => [c.name, c.age]), [['Maia', '9'], ...kids.slice(1)], 'stored, not only on screen');
   await p.removeChild('Maia'); await p.message(/Removed Maia/);                                  // remove the child: its entries go too
   for (const again of [false, true]) {
     if (again) await p.reload();                                                                 // reload: still so
