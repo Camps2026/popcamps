@@ -12,7 +12,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const shownDates = (a, b) => { const [, m1, d1] = a.split('-').map(Number), [, m2, d2] = b.split('-').map(Number); return m1 === m2 ? `${MONTHS[m1 - 1]} ${d1}–${d2}` : `${MONTHS[m1 - 1]} ${d1} – ${MONTHS[m2 - 1]} ${d2}`; };
 export const CAMP = { steve: { id: 8, name: "Steve & Kate's Camp" }, arena: { id: 34, name: 'Arena Sports Flag Football Camp – Magnuson (Seattle)' }, noDates: { id: 122, name: 'Sound FC Soccer Camps' }, umbrella: { id: 1837, name: 'Dandylyon Drama' }, program: { id: 1838, name: 'Dandylyon Drama: Storytellers Camp' } };
 export const EMAIL = 'maria@example.test', PASSWORD = 'secret1';
-const ANY = /./;
+const ANY = /./, monday = (label) => label.split('–')[0].trim();   // "Jul 5–9" → "Jul 5"
 
 export async function newPage(site, cfg) {
   const p = await site.newPage(cfg);
@@ -32,6 +32,16 @@ export async function newPage(site, cfg) {
     await p.click(sel, await p.ev((x, k) => document.querySelectorAll(x)[k].textContent.replace(/\s+/g, ' ').trim(), sel, i - 1));
   };
 
+  // Picks a date the way a parent does: tap the field, go to the month, tap the day (the sheet then closes by itself)
+  const openDate = async (field) => { if (await visible(T('date-sheet'))) return; await p.click(T(`${field}-open`)); await shown(T('date-sheet'), 'date sheet'); };
+  const monthShown = () => p.ev((x) => document.querySelector(x).dataset.testId, T('date-month'));
+  const pickDate = async (field, iso) => {
+    await openDate(field);
+    for (let m = await monthShown(); m !== iso.slice(0, 7); m = await monthShown()) await p.click(T(m < iso ? 'date-next' : 'date-prev'));
+    await p.click(T('date-day', iso)); await gone(T('date-sheet'), 'the date sheet closed by itself');
+  };
+  // Results with every camp: from the home page, "Browse all"
+  const showCamps = async () => { await go('search'); if (await visible(T('home-view'))) await p.click(T('browse-all')); await shown(T('results-view'), 'results'); };
   const go = async (name) => {   // search, calendar, profile
     if (await visible(T(`page-${name}`))) return;
     if (!(await visible(T(`nav-${name}`)))) await p.click(T('nav-menu'));
@@ -82,11 +92,11 @@ export async function newPage(site, cfg) {
   // ---- camps ----
   const openCamp = async (camp) => {
     await go('search');
-    await p.click(T('camp-card', camp.id)); await shown(T('page-camp'), 'camp page'); assert.equal(await text(T('camp-name')), camp.name);
+    await showCamps(); await p.click(T('camp-card', camp.id)); await shown(T('page-camp'), 'camp page'); assert.equal(await text(T('camp-name')), camp.name);
   };
-  const openProgram = async (umbrella, program) => { await go('search'); await p.click(T('camp-card', umbrella.id)); await shown(T('page-umbrella')); await p.click(T('program', program.id)); await shown(T('page-camp')); assert.equal(await text(T('camp-name')), program.name); };
-  const heart = async (camp) => /♥/.test(await text(camp ? `${T('camp-card', camp.id)} ${T('card-heart')}` : T('camp-heart')));
-  const tapHeart = async (camp) => { await start(); if (camp) await go('search'); await p.click(camp ? `${T('camp-card', camp.id)} ${T('card-heart')}` : T('camp-heart')); };
+  const openProgram = async (umbrella, program) => { await showCamps(); await p.click(T('camp-card', umbrella.id)); await shown(T('page-umbrella')); await p.click(T('program', program.id)); await shown(T('page-camp')); assert.equal(await text(T('camp-name')), program.name); };
+  const heart = async (camp) => p.ev((x) => document.querySelector(x).getAttribute('aria-pressed') === 'true', camp ? `${T('camp-card', camp.id)} ${T('card-heart')}` : T('camp-heart'));
+  const tapHeart = async (camp) => { await start(); if (camp) await showCamps(); await p.click(camp ? `${T('camp-card', camp.id)} ${T('card-heart')}` : T('camp-heart')); };
 
   // ---- add to calendar (from an open camp page) ----
   const tapAddToCalendar = async () => { await start(); await p.click(T('add-to-calendar')); };
@@ -96,7 +106,7 @@ export async function newPage(site, cfg) {
   const chooseDates = async (child, a, b) => {
     if (!(await isOpen('add camp'))) { await tapAddToCalendar(); await untilOpen('add camp'); }
     if (await visible(T('add-child-option'))) await chooseChild(child);
-    await start(); await p.fill(T('add-start'), a); await p.fill(T('add-end'), b); await p.click(T('add-confirm-dates'));
+    await start(); await pickDate('add-start', a); await pickDate('add-end', b); await p.click(T('add-confirm-dates'));
     await p.until((yes, m) => { var e = document.querySelector(yes); return (e && e.getClientRects().length) || window.__messages.length > m; }, 'dates accepted or refused', T('add-registered-no'), mark);
     return asksRegistered();
   };
@@ -113,7 +123,7 @@ export async function newPage(site, cfg) {
   const ids = async (camp) => p.ev((x, nm, n) => [].reduce.call(document.querySelectorAll(x), (a, e) => { if (e.getClientRects().length && (!n || e.querySelector(nm).textContent.trim() === n) && a.indexOf(e.dataset.testId) < 0) a.push(e.dataset.testId); return a; }, []), T('calendar-entry'), T('entry-name'), camp ? camp.name : null);
   const closeEntry = async () => { if (await isOpen('entry')) { await p.click(T('popup-close')); await untilClosed('entry'); } };
   const openEntryById = async (id) => { await p.click(T('calendar-entry', id)); await untilOpen('entry'); };
-  const readPopup = async () => ({ camp: await text(T('popup-name')), start: await value(T('popup-start')) || null, end: await value(T('popup-end')) || null, registered: !/not yet registered/i.test(await text(T('popup-status'))), note: await value(T('popup-note')) });
+  const readPopup = async () => ({ camp: await text(T('popup-name')), start: await value(T('popup-start')) || null, end: await value(T('popup-end')) || null, registered: await p.ev((x) => document.querySelector(x).getAttribute('aria-pressed') === 'true', T('popup-registered-yes')), note: await value(T('popup-note')) });
   // Opens the entry of this child, camp and start date (start null: the entry without dates)
   const openEntry = async (child, camp, startDate) => {
     if (await isOpen('entry') && (await value(T('popup-start')) || null) === startDate) return;
@@ -122,16 +132,16 @@ export async function newPage(site, cfg) {
     for (const id of list) { await openEntryById(id); if ((await value(T('popup-start')) || null) === startDate) return; await closeEntry(); }
     throw new assert.AssertionError({ message: `no entry of ${camp.name} starting ${startDate} for ${child}` });
   };
-  const editDates = async (child, camp, startDate, a, b) => { await openEntry(child, camp, startDate); await start(); await p.fill(T('popup-start'), a); await p.fill(T('popup-end'), b); await p.click(T('popup-save-dates')); const m = await message(); await closeEntry(); return m; };
-  const saveNote = async (child, camp, startDate, note, { stay = false } = {}) => { await openEntry(child, camp, startDate); await start(); await p.fill(T('popup-note'), note); await p.click(T('popup-save-note')); const m = await message(); if (!stay) await closeEntry(); return m; };
+  const editDates = async (child, camp, startDate, a, b) => { await openEntry(child, camp, startDate); await pickDate('popup-start', a); await pickDate('popup-end', b); await start(); await p.click(T('popup-save')); const m = await message(); await closeEntry(); return m; };
+  const saveNote = async (child, camp, startDate, note, { stay = false } = {}) => { await openEntry(child, camp, startDate); await start(); await p.fill(T('popup-note'), note); await p.click(T('popup-save')); const m = await message(); if (!stay) await closeEntry(); return m; };
   const listButton = async (camp, startDate, name) => {   // the list under the calendar: the row of this camp with these dates
     const i = await p.until((row, nm, dt, n, d) => { var k = [].findIndex.call(document.querySelectorAll(row), (e) => e.querySelector(nm).textContent.trim() === n && new RegExp('^' + d + '(?!\\d)').test(e.querySelector(dt).textContent)); return k < 0 ? false : k + 1; }, `${camp.name} in the list`, T('list-entry'), T('list-name'), T('list-dates'), camp.name, shownDates(startDate, startDate).split('–')[0]);
     return `${T('list-entry', await p.ev((row, k) => document.querySelectorAll(row)[k].dataset.testId, T('list-entry'), i - 1))} ${T(name)}`;
   };
   // via 'popup' or 'list' (the list below the calendar)
   const markRegistered = async (child, camp, startDate, { via = 'popup' } = {}) => {
-    await selectChild(child); let sel = T('popup-registered');
-    if (via === 'list') sel = await listButton(camp, startDate, 'list-registered'); else await openEntry(child, camp, startDate);
+    await selectChild(child); let sel = T('popup-save');
+    if (via === 'list') sel = await listButton(camp, startDate, 'list-registered'); else { await openEntry(child, camp, startDate); await p.click(T((await readPopup()).registered ? 'popup-registered-no' : 'popup-registered-yes')); }
     await start(); await p.click(sel); const m = await message(); await closeEntry(); return m;
   };
   const removeEntry = async (child, camp, startDate, { via = 'popup' } = {}) => {
@@ -166,7 +176,11 @@ export async function newPage(site, cfg) {
     // set-up and database
     cfg: p.cfg, stored: p.stored, accounts: p.accounts, changeStored: p.changeStored, sleep: p.sleep,
     async open({ ready = true, hash = '' } = {}) { mark = 0; if (hash) await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/${hash}`); if (ready) await page.campsReady(); },
-    campsReady: () => p.until((x, id) => document.querySelectorAll(x).length > 5 && !!document.querySelector(id), 'camps shown', T('camp-card'), T('camp-card', CAMP.steve.id)),
+    async campsReady() {   // the home page shows camps, and "Browse all" leads to all of them
+      await p.until((h, b, r) => [].some.call(document.querySelectorAll(h), (e) => e.getClientRects().length) ? !!document.querySelector(b) : !!document.querySelector(r), 'camps loaded', T('home-view'), T('browse-all'), T('camp-card'));
+      if (await visible(T('home-view'))) await p.click(T('browse-all'));
+      await p.until((x, id) => document.querySelectorAll(x).length > 5 && !!document.querySelector(id), 'camps shown', T('camp-card'), T('camp-card', CAMP.steve.id));
+    },
     async reload(o) { mark = 0; await p.reloadHere(); if (o?.ready !== false) await page.campsReady(); },
     finish: p.finish,
     // Stores an entry as another tab of the same parent would (this page is not told)
@@ -177,14 +191,14 @@ export async function newPage(site, cfg) {
     untilSignUpError: (re) => p.until((x, src) => { var e = document.querySelector(x); return e && e.getClientRects().length && new RegExp(src, 'i').test(e.textContent); }, `sign-up message ${re}`, T('signup-error'), re.source),
     untilLogInError: () => shown(T('login-error'), 'log-in message'),
     signUpTerms: () => p.ev((x, links) => { var e = document.querySelector(x); return { text: e.textContent.replace(/\s+/g, ' ').trim(), links: links.map((x) => e.querySelector(x)).map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]) }; }, T('signup-terms'), [T('terms-link'), T('privacy-link')]),
-    async accountTexts() { await go('profile'); const box = await text(T('profile-account')); await p.click(T('nav-account')); await untilOpen('account'); const panel = await text(T('account-panel')); await p.clickAt(5, 840); await untilClosed('account'); return [box, panel]; },
+    async accountTexts() { await go('profile'); const box = await text(T('profile-account')); await p.click(T('nav-account')); await untilOpen('account'); const panel = await text(T('account-panel')); await p.clickAt(5, 5); await untilClosed('account'); return [box, panel]; },
     async clearData() { await go('profile'); await start(); await p.click(T('clear-data')); await message(); },
     signedIn: async () => !/log in/i.test(await text(T('nav-account'))),
     navFits: () => p.ev((nav, menu) => { var h = document.querySelector(menu).getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth && document.querySelector(nav).scrollWidth <= innerWidth && h.right <= innerWidth; }, T('nav'), T('nav-menu')),
     // Makes drawing the account box fail (one function of the site is named here; if it goes away in a redesign, break something else the nav draws).
     async breakAccountBox() { assert.equal(await p.ev(() => typeof renderProfileAccount), 'function', 'nothing was broken: choose another function'); await p.ev(() => { window.renderProfileAccount = function () { throw new Error('account box problem'); }; }); },
     // windows and messages
-    openForms, untilOpen, async closeForm(name) { await p.click(T(FORMS[name][1])); await untilClosed(name); }, tapOutside: () => p.clickAt(5, 840), message, messages, forgetMessages: start,
+    openForms, untilOpen, async closeForm(name) { await p.click(T(FORMS[name][1])); await untilClosed(name); }, tapOutside: () => p.clickAt(5, 5), message, messages, forgetMessages: start,
     // pages
     go, pageShown: async (n) => visible(T(`page-${n}`)), untilPage: (n) => shown(T(`page-${n}`), `${n} page`),
     // children
@@ -197,10 +211,12 @@ export async function newPage(site, cfg) {
     campName: () => text(T('camp-name')), async backFromCamp() { await p.click(T('camp-back')); }, umbrellaName: () => text(T('umbrella-name')),
     // calendar
     readCalendar, calendarIs, editDates, saveNote, markRegistered, removeEntry, openEntry, closeEntry,
-    noteField: async () => ({ text: await value(T('popup-note')), canSave: await visible(T('popup-save-note')) }), saveNoteAgain: async () => { await start(); await p.click(T('popup-save-note')); return message(); },
+    noteField: async () => ({ text: await value(T('popup-note')), canSave: await visible(T('popup-save')) }), saveNoteAgain: async () => { await start(); await p.click(T('popup-save')); return message(); },
     viewCamp: () => p.click(T('popup-view-camp')), overlapNote: () => visible(T('overlap-note')), calendarText: () => text(T('page-calendar')),
-    showFullSummer: () => p.click(T('full-summer')), weeks: async () => (await texts(T('week-label'))).filter(Boolean),
-    weekOf: (camp) => p.ev((wk, en, nm, lb, n) => { var e = [].find.call(document.querySelectorAll(en), (x) => x.querySelector(nm).textContent.trim() === n); return e && e.closest(wk).querySelector(lb).textContent.trim(); }, T('calendar-week'), T('calendar-entry'), T('entry-name'), T('week-label'), camp.name),
+    // Open every collapsed run of open weeks
+    async showFullSummer() { while (await p.ev((x) => { var b = [].find.call(document.querySelectorAll(x), (e) => e.getAttribute('aria-expanded') === 'false'); if (b) b.click(); return !!b; }, T('full-summer'))); },
+    weeks: async () => (await texts(T('week-label'))).filter(Boolean).map(monday),
+    weekOf: (camp) => p.ev((wk, en, nm, lb, n) => { var e = [].find.call(document.querySelectorAll(en), (x) => x.querySelector(nm).textContent.trim() === n); return e && e.closest(wk).querySelector(lb).textContent.trim().split('–')[0]; }, T('calendar-week'), T('calendar-entry'), T('entry-name'), T('week-label'), camp.name),
     async findCampInFirstOpenWeek() { await p.click(T('calendar-open-week')); await shown(T('page-search')); return [await value(T('search-start')), await value(T('search-end'))]; },
     // Signs up from a camp's "Add to calendar", adds Maya (8), and adds that camp for July 5–9, 2027.
     async newFamily(camp = CAMP.steve) {
