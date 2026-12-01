@@ -6,3 +6,4 @@ exclude:
   - DATA_STANDARDS.md
   - BROKEN_LINK_AUDIT.md
   - README.md
+  - tests-site/
