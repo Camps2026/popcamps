@@ -110,7 +110,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
       }, `clickable ${sel}${label ? ` "${label}"` : ''}`, sel, label ?? null);
       await page.clickAt(pt.x, pt.y);
     },
-    resize: (width, height) => s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }),
+    async resize(width, height) { await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await page.until((w, h) => innerWidth === w && innerHeight === h, 'window resized', width, height); },
     // Any page: controls without a name, controls under 44 px (text links in a sentence excepted), text under 4.5:1.
     // Looks at every button, link, field and text there is; knows no element of this site.
     access: () => ev(() => {
