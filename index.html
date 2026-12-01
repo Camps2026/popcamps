@@ -2557,11 +2557,10 @@ function buildSubProgramCTA(c) {
   regBtn.addEventListener('click', function(){ track('visit_camp_website', { camp_id: c.supabaseId }); });
   cta.appendChild(regBtn);
 
-  var alreadyAdded = scheduleItems.some(function(i){ return i.campId === c.id && i.child === activeChild; });
   var schedBtn = document.createElement('button');
   schedBtn.id = 'uw-sched-btn';
   schedBtn.style.cssText = 'width:100%;padding:.75rem;border-radius:10px;margin-top:.6rem;border:2px solid var(--forest);background:#fff;color:var(--forest);font-weight:600;font-size:.85rem;cursor:pointer;font-family:"DM Sans",sans-serif;';
-  schedBtn.textContent = alreadyAdded ? '✓ Added to My Calendar' : '📅 Add to My Calendar';
+  schedBtn.textContent = calendarButtonLabel(c.id);
   schedBtn.onclick = function(){
     requireAccount(function(){
       ensureChildThenScheduleUW(c);
@@ -2705,10 +2704,10 @@ function buildDetailCTA(c) {
   cta.appendChild(regBtn);
 
   // Add to schedule button
-  var alreadyAdded = scheduleItems.some(function(i){ return i.campId === c.id && i.child === activeChild; });
   var schedBtn = document.createElement('button');
+  schedBtn.id = 'detail-sched-btn';
   schedBtn.style.cssText = 'width:100%;padding:.75rem;border-radius:10px;margin-top:.6rem;border:2px solid var(--forest);background:#fff;color:var(--forest);font-weight:600;font-size:.85rem;cursor:pointer;';
-  schedBtn.textContent = alreadyAdded ? '\u2713 Added to My Calendar' : '\uD83D\uDCC5 Add to My Calendar';
+  schedBtn.textContent = calendarButtonLabel(c.id);
   schedBtn.onclick = function(){ requireAccount(function(){ ensureChildThenSchedule(); }, 'calendar'); };
   cta.appendChild(schedBtn);
 }
@@ -3132,6 +3131,8 @@ function fmtDateRange(startStr, endStr) {
   if (sm === em) return sm + ' ' + sd + '\u2013' + ed;
   return sm + ' ' + sd + ' \u2013 ' + em + ' ' + ed;
 }
+// The summer shown in the calendar (the only place the year is set)
+var SEASON_YEAR = 2027;
 var scheduleItems = []; // [{campId, registered, child}]
 var showFullCalendar = false;
 var activeChild = null;
@@ -3453,6 +3454,7 @@ function goToSearchFromCalendar(mondayISO) {
 }
 
 function renderSchedule() {
+  updateCalendarButton();
   var emptyEl  = document.getElementById('sched-empty');
   var layoutEl = document.getElementById('sched-layout');
   var calEl    = document.getElementById('sched-calendar');
@@ -3472,7 +3474,7 @@ function renderSchedule() {
 
   // ── Date helpers ──────────────────────────────────────────────
   var MONTH_MAP = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
-  var YEAR = 2025;
+  var YEAR = SEASON_YEAR;
 
   function parseDate(str) {
     // Handles "Jun 9", "Jul 4", "Aug 1" etc.
@@ -3567,10 +3569,10 @@ function renderSchedule() {
 
   var weekMondays = Object.values(weekSet).sort(function(a,b){ return a-b; });
 
-  // Full summer mode: show all weeks Jun 8 – Sep 7, 2026
+  // Full summer mode: show all weeks Jun 8 – Sep 7 of the season
   if (showFullCalendar) {
-    var summerStart = getMondayOf(new Date(2026, 5, 8));  // week of Jun 8
-    var summerEnd   = getMondayOf(new Date(2026, 8, 7));  // week of Sep 7
+    var summerStart = getMondayOf(new Date(YEAR, 5, 8));  // week of Jun 8
+    var summerEnd   = getMondayOf(new Date(YEAR, 8, 7));  // week of Sep 7
     var cur = summerStart;
     while (cur <= summerEnd) {
       if (!weekSet[cur.getTime()]) weekSet[cur.getTime()] = new Date(cur);
@@ -3952,7 +3954,12 @@ function openEventPopup(localId) {
   var detailBtn = document.createElement('button');
   detailBtn.style.cssText = 'width:100%;padding:.75rem;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:.85rem;cursor:pointer;color:var(--text);margin-bottom:.6rem;';
   detailBtn.textContent = 'View camp details \u2192';
-  detailBtn.onclick = function() { openDetail(campId); closeOverlay('event-popup'); };
+  detailBtn.onclick = function() {
+    closeOverlay('event-popup');
+    var parent = c.displayType === 'sub-program' ? camps.find(function(p){ return p.name === c.parentId; }) : null;
+    if (parent) { openUmbrellaDetail(parent.id); openUWProgramDetail(c.id); } // a program inside an umbrella camp
+    else openDetail(campId);
+  };
 
   // Remove
   var removeBtn = document.createElement('button');
@@ -3974,10 +3981,32 @@ function openEventPopup(localId) {
   document.body.appendChild(overlay);
 }
 
+// Is this camp already on this child's calendar?
+function isOnCalendar(campId, childId) {
+  return scheduleItems.some(function(i){ return i.campId === campId && i.child === childId; });
+}
+
+// "Add to My Calendar", or "Added for Maya" (every child who has the camp)
+function calendarButtonLabel(campId) {
+  var names = children.filter(function(ch){ return isOnCalendar(campId, ch.id); }).map(function(ch){ return ch.name; });
+  return names.length ? '\u2713 Added for ' + names.join(', ') : '\uD83D\uDCC5 Add to My Calendar';
+}
+
+// Keep the label on the open camp page in step with the calendar
+function updateCalendarButton() {
+  var btn = document.getElementById('detail-sched-btn') || document.getElementById('uw-sched-btn');
+  if (btn && currentCamp) btn.textContent = calendarButtonLabel(currentCamp.id);
+}
+
 function showAddToScheduleModal() {
   if (!currentCamp) return;
   var c = currentCamp;
   closeOverlay('add-sched-modal');
+  // Every child already has this camp: nothing to add
+  if (children.length > 0 && children.every(function(ch){ return isOnCalendar(c.id, ch.id); })) {
+    showToast(children.length === 1 ? 'Already on ' + children[0].name + "'s calendar" : "Already on every child's calendar");
+    return;
+  }
 
   var overlay = document.createElement('div');
   overlay.id = 'add-sched-modal';
@@ -3989,7 +4018,7 @@ function showAddToScheduleModal() {
   // Camp header
   var header = document.createElement('div');
   header.style.cssText = 'display:flex;align-items:center;gap:.9rem;margin-bottom:1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border);';
-  var datesDisplay = Array.isArray(c.dates) ? c.dates[0] + ' + more' : (c.dates || 'Summer 2025');
+  var datesDisplay = Array.isArray(c.dates) ? c.dates[0] + ' + more' : (c.dates || 'Summer ' + SEASON_YEAR);
   header.innerHTML = '<div style="width:48px;height:48px;border-radius:12px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;">' + c.icon + '</div>' +
     '<div style="text-align:left;"><div style="font-weight:700;color:var(--forest);font-size:1rem;">' + c.name + '</div>' +
     '<div style="font-size:.8rem;color:var(--muted);">' + datesDisplay + ' \u00b7 ' + (c.time || '') + '</div></div>';
@@ -4013,12 +4042,13 @@ function showAddToScheduleModal() {
     childGrid.style.cssText = 'display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.2rem;';
 
     children.forEach(function(child) {
-      var sessionCount = scheduleItems.filter(function(i){ return i.campId === c.id && i.child === child.id; }).length;
+      var already = isOnCalendar(c.id, child.id);
       var cbtn = document.createElement('button');
       cbtn.style.cssText = 'display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem;border:2px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;text-align:left;transition:all .15s;';
       cbtn.innerHTML = '<span style="font-size:1.4rem;">' + child.emoji + '</span>' +
         '<div><div style="font-weight:600;color:var(--forest);font-size:.9rem;">' + child.name + ', ' + child.age + '</div>' +
-        (sessionCount > 0 ? '<div style="font-size:.75rem;color:var(--muted);">' + sessionCount + ' session' + (sessionCount > 1 ? 's' : '') + ' already added</div>' : '') + '</div>';
+        (already ? '<div style="font-size:.75rem;color:var(--muted);">Already added</div>' : '') + '</div>';
+      if (already) { cbtn.disabled = true; cbtn.style.opacity = '.55'; cbtn.style.cursor = 'default'; }
       cbtn.onclick = function() {
         childGrid.querySelectorAll('button').forEach(function(b){ b.style.borderColor='var(--border)'; b.style.background='#fff'; });
         cbtn.style.borderColor = 'var(--moss)'; cbtn.style.background = '#f0f8f2';
