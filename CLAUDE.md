@@ -28,11 +28,13 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 ## Supabase (publishable — safe for frontend)
 - URL: `https://ikhvkrbwwnapeofqpxdb.supabase.co`
 - Publishable key: `sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw`
-- Service role key (for direct DB writes — never put in frontend code): `YOUR_SERVICE_KEY`
-- `camps`: 1,120 rows as of Nov 24, 2026 (928 standard, 152 sub-programs, 40 umbrellas). The site shows 968 cards (standard + umbrella); sub-programs appear inside their umbrella. 407 exact duplicate rows were removed on Nov 24, 2026.
+- `camps`: 1,119 rows as of Dec 1, 2026 (Nov 24, 2026 breakdown: 928 standard, 152 sub-programs, 40 umbrellas). The site shows standard + umbrella cards; sub-programs appear inside their umbrella. 407 exact duplicate rows were removed on Nov 24, 2026.
+- 2027 data lives in `camp_seasons` (1,083 rows) and `camp_sessions` (449 rows) as of Dec 1, 2026.
 - `camps` keys: the primary key is (camp_name, id), plus a separate rule that `id` is unique on its own (`camps_id_key`, added Nov 24, 2026). Other tables point at `camps.id`.
-- Row-level security (RLS) is ON for all 10 tables (the 8 original tables confirmed Nov 24, 2026; `camp_seasons` and `camp_sessions` created with it on).
-- Optional later tightening: limit edit requests to a camp's owner, and route owner edits through review instead of direct updates.
+- Row-level security (RLS) is ON for every table.
+- The `listing_status` column of `camps` is not used by the site. Don't build on it.
+- Owner edits to hours, ages and dates go to the 2027 tables (`camp_seasons`, `camp_sessions`) through review: the owner sends a request, an admin approves it on the admin page.
+- Written, not yet run (Dec 1, 2026): `~/Documents/popcamps-backups/2026-12-01/sql/owner-rules-2026-12-01.sql` (admins-only camps updates, requests only from a camp's owner, admins can delete weeks) and its `.UNDO.sql`.
 
 ## Supabase tables
 - `camps` — main camp listings. Policy: anyone can read; only that camp's owner or an admin can update; nobody can add or delete through the website key.
@@ -65,7 +67,7 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 
 ## How Claude works with Supabase directly
 
-Claude can read and write the database without you touching Supabase at all. Just describe what you want in plain English.
+Claude reads the database with the publishable key (read-only). Claude never writes to it directly.
 
 ### Reading data (uses publishable key — read-only, safe)
 Claude runs `curl` commands against the Supabase REST API to query any table. Examples:
@@ -75,41 +77,8 @@ curl "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps?select=id,camp_name
   -H "Authorization: Bearer sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw"
 ```
 
-### Writing data (uses service role key — required for INSERT/UPDATE/DELETE)
-Claude runs `curl` commands with the service key for any change to the database:
-```bash
-# INSERT a new camp
-curl -X POST "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps" \
-  -H "apikey: YOUR_SERVICE_KEY" \
-  -H "Authorization: Bearer YOUR_SERVICE_KEY" \
-  -H "Content-Type: application/json" \
-  -H "Prefer: return=representation" \
-  -d '{"camp_name":"...", "city_state":"...", ...}'
-
-# UPDATE a camp
-curl -X PATCH "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps?id=eq.123" \
-  -H "apikey: YOUR_SERVICE_KEY" \
-  -H "Authorization: Bearer YOUR_SERVICE_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"website_url":"https://..."}'
-
-# DELETE rows
-curl -X DELETE "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps?id=in.(1,2,3)" \
-  -H "apikey: YOUR_SERVICE_KEY" \
-  -H "Authorization: Bearer YOUR_SERVICE_KEY"
-```
-
-### Supabase admin API (user management — service key required)
-```bash
-# List users
-curl "https://ikhvkrbwwnapeofqpxdb.supabase.co/auth/v1/admin/users" \
-  -H "apikey: sb_secret_..." -H "Authorization: Bearer sb_secret_..."
-
-# Delete a user
-curl -X DELETE "https://ikhvkrbwwnapeofqpxdb.supabase.co/auth/v1/admin/users/{user_id}" \
-  -H "apikey: sb_secret_..." -H "Authorization: Bearer sb_secret_..."
-```
-Note: Admin API calls must come from the terminal (server-side). Supabase blocks service key use from the browser.
+### Changing data
+Database changes are made only through reviewed SQL batch files that the owner approves.
 
 ### What to just say to Claude
 - "Add a new camp called X in Seattle for ages 6–12, runs Jun 9–13, website is..."
@@ -117,7 +86,7 @@ Note: Admin API calls must come from the terminal (server-side). Supabase blocks
 - "Change the session dates for Pedalheads Bothell to..."
 - "Delete camp ID 123"
 - "Find all camps with no session dates"
-Claude will run the curl command, confirm the result, and show you what changed.
+Claude will write a SQL batch file, explain it, and wait for your yes before you run it.
 
 ### For bulk additions or schema changes
 Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com → project → SQL Editor).
