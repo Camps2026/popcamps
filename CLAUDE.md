@@ -52,7 +52,8 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 - `user_saved_camps` — stores saved/favorited camps per user. Policy: each parent can read and change only their own rows.
 - `camp_seasons` — one row per camp per year (2027 onward): status, schedule note, hours/price if different, registration fields, source_url, check timestamps. 1,084 rows for 2027 as of Nov 24, 2026, all `not_posted` (928 standard + 152 sub-programs + the 4 umbrellas without sub-programs). Unique (camp_id, season_year); deleted automatically if its camp is deleted. Policy: anyone can read; only admins (site_admins) can add or change; nobody can delete through the website key.
 - `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). 449 rows as of Dec 1, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons, plus admins can delete (since Dec 1, 2026).
-- Storage bucket: `camp-photos` (public, unused — photo upload feature removed)
+- Storage bucket: `camp-photos` (public, unused — photo upload feature removed). Dec 1, 2026: `~/Documents/popcamps-backups/2026-12-01/sql/storage-lockdown-2026-12-01.sql` was written (removes the two broad camp-photos storage rules, limits the bucket to images ≤ 2 MB; undo: `.UNDO.sql`). Written; check the work log for whether it was run.
+- Camp photos (display only, Dec 1, 2026): `PHOTOS_ENABLED` near the top of the script in `index.html` is `false`, so the site never asks for `camp_photos`. Turn it on only after the `camp_photos` table exists (draft: `camp-photos-table-DRAFT.sql`; plan: `~/Documents/popcamps-sweep/PHOTOS_PLAN.md`, 6 photos per camp).
 
 ## camps table key columns
 | Column | Description |
@@ -154,8 +155,8 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - Login timeout: 30 seconds
 - logOut() clears UI instantly, awaits signOut with 5s cap
 
-## Known 2027 issue
-- `session_dates` have no year (e.g. "Jun 22–26"). The date search hardcodes 2026 in `parseSessionDate()` and `campHasSessionInRange()`, so any 2027 date search returns nothing. The My Calendar full-summer view in `renderSchedule()` also hardcodes summer 2026. To be fixed in the 2027 data phase.
+## 2027 dates (as of Dec 1, 2026)
+- The date search uses the 2027 weeks in `camp_sessions` first (`campHasSessionInRange()` via `getCampSeason()`). Camps without 2027 dates are listed below the matches under "Camps that haven't posted 2027 dates yet". The old `session_dates` text (2026, no year) is only a fallback read as 2026 in `parseSessionDate()`, so it never matches a 2027 search. The summer bar and My Calendar use summer 2027 (`SUMMER_FIRST` / `SUMMER_LAST`).
 - The site reads the 2027 tables (`camp_seasons`, `camp_sessions`) for dates, hours, ages and registration.
 
 ## Scheduled work
@@ -184,7 +185,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 ## 2027 plan
 0. Stabilize — done (Nov 24, 2026)
 1. Measure and decide
-2. Data foundation — `camp_seasons` + `camp_sessions` created and 2027 rows added (Nov 24, 2026); duplicates removed; site not yet reading them
+2. Data foundation — `camp_seasons` + `camp_sessions` created and 2027 rows added (Nov 24, 2026); duplicates removed; the site reads them (Dec 1, 2026)
 3. Quick 2027 fixes — by Jan 4, 2027
 4. Weekly 2027 date checks — from Jan 4, 2027
 5. Mobile-first redesign
