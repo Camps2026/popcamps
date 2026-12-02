@@ -3219,7 +3219,7 @@ async function submitOwnerEdits() {
   var sess = (await sbClient.auth.getSession()).data.session;
   if (!sess) { showToast('Please log in again.'); btn.disabled = false; btn.textContent = 'Send for review'; return; }
   var resp;
-  try { resp = await sbClient.from('camp_edit_requests').insert({ camp_id: ownerCampId, user_id: sess.user.id, status: 'pending', edits: r.edits }); } catch (e) { resp = { error: e }; }
+  try { resp = await sbClient.from('camp_edit_requests').insert({ camp_id: ownerCampId, user_id: sess.user.id, status: 'pending', edits: Object.assign({ owner_email: sess.user.email || null }, r.edits) }); } catch (e) { resp = { error: e }; }
   btn.disabled = false; btn.textContent = 'Send for review';
   if (resp.error) { top.textContent = 'Your changes weren’t sent. Please check your connection and try again.'; top.style.display = 'block'; return; }
   showToast('Changes sent for review!');
@@ -3238,9 +3238,12 @@ async function ownerLogout() {
 /* ─── ADMIN REVIEW ─── */
 // A request as it will be applied: only the allowed fields. Requests sent before Dec 1, 2026 (one flat object) give their
 // listing fields; their hours, ages and session dates went to last summer's columns and are not applied.
+// owner_email (who sent it, from Dec 1, 2026) is only shown on the review page; it is never applied to any table.
 function cleanEdits(edits) {
-  edits = edits && typeof edits === 'object' ? edits : {};
-  var out = { listing: {}, season: {}, add: [], update: [], remove: [], ignored: [] };
+  edits = Object.assign({}, edits && typeof edits === 'object' ? edits : {});
+  var email = typeof edits.owner_email === 'string' && /^[^\s@]+@[^\s@]+$/.test(edits.owner_email) ? edits.owner_email : null;
+  delete edits.owner_email;
+  var out = { listing: {}, season: {}, add: [], update: [], remove: [], ignored: [], ownerEmail: email };
   function pick(src, allowed, into, where) {
     Object.keys(src || {}).forEach(function(k){ if (allowed.indexOf(k) >= 0) into[k] = src[k]; else out.ignored.push(where + k); });
   }
@@ -3299,7 +3302,7 @@ async function loadAdminRequests() {
     var when = new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     return '<div class="review-card" data-test="admin-request" data-test-id="' + esc(req.id) + '">' +
       '<h4 data-test="admin-camp">' + esc(camp.camp_name || 'Camp #' + req.camp_id) + '</h4>' +
-      '<div class="muted" style="font-size:14px">Sent ' + esc(when) + ' · <span data-test="admin-by">by owner account ' + esc(String(req.user_id || '').slice(0, 8)) + ' (email not stored with the request)</span></div>' +
+      '<div class="muted" style="font-size:14px">Sent ' + esc(when) + ' · <span data-test="admin-by">' + (plan.ownerEmail ? 'by ' + esc(plan.ownerEmail) : 'by owner account ' + esc(String(req.user_id || '').slice(0, 8)) + ' (email not stored with the request)') + '</span></div>' +
       '<h5>Listing</h5>' + table(listingRows) + '<h5>Summer ' + SEASON_YEAR + '</h5>' + table(seasonRows) + '<h5>Weeks</h5>' + table(weekRows) +
       (plan.ignored.length ? '<p class="ignored" data-test="admin-ignored">Not applied (not allowed): ' + esc(plan.ignored.join(', ')) + '</p>' : '') +
       '<p class="msg-err" role="alert" data-test="admin-error"></p>' +

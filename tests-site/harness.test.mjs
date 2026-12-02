@@ -88,8 +88,8 @@ test('the fake: deleting a child deletes its calendar rows; deleting a login del
   });
   assert.deepEqual(r, [[2, 2, 2, 4, 4], [2, 2, 2, 3, 3], [1, 1, 1, 2, 2], '23503']);
 });
-test('the fake: the listing, the 2027 tables and the camp-owner tables follow the live rules (Dec 1, 2026)', async () => {
-  const r = await fake({ seasons: 'on' }, async () => {
+test('the fake: the listing, the 2027 tables and the camp-owner tables follow the live rules (since Dec 1, 2026; rules: \'before\' = the ones before)', async () => {
+  const r = await fake({ seasons: 'on', rules: 'before' }, async () => {
     var out = {}, n = (q) => q.then((x) => (x.error ? x.error.code : x.data.length));
     out.visitorReads = [await n(db.from('camps').select('id')), await n(db.from('camp_seasons').select('id')), await n(db.from('camp_sessions').select('id'))];
     out.visitorWrites = [await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')), await n(db.from('camp_seasons').insert({ camp_id: 2, season_year: 2027, status: 'not_posted' }).select('id')), await n(db.from('camp_sessions').delete().eq('id', 1).select('id'))];
@@ -97,18 +97,19 @@ test('the fake: the listing, the 2027 tables and the camp-owner tables follow th
     out.ownRequest = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: a.id, status: 'pending', edits: {} }).select('id'));
     out.forSomeoneElse = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: crypto.randomUUID(), status: 'pending', edits: {} }));
     out.userWrites = [await n(db.from('camp_edit_requests').update({ status: 'approved' }).eq('camp_id', 8).select('id')), await n(db.from('camp_sessions').update({ label: 'x' }).eq('id', 1).select('id')), await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id'))];
-    set({ seasons: 'on', requestRule: 'owners' }); out.notOwnerAfterRule = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: a.id, status: 'pending', edits: {} }));
+    set({ seasons: 'on' }); out.notOwnerAfterRule = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: a.id, status: 'pending', edits: {} }));
     window.__fakeAdmin.addOwner('a@x.test', 8); out.ownerAfterRule = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: a.id, status: 'pending', edits: {} }).select('id'));
     out.ownersRows = await n(db.from('camp_owners').select('camp_id'));
+    out.ownerUpdatesListing = [await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')), (set({ seasons: 'on', rules: 'before' }), await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')))]; set({ seasons: 'on' });
     await db.auth.signOut(); var b = (await db.auth.signUp({ email: 'p@x.test', password: 'secret1' })).data.user; window.__fakeAdmin.makeAdmin('p@x.test');
     out.adminSees = [await n(db.from('camp_edit_requests').select('id')), await n(db.from('camp_owners').select('camp_id')), await n(db.from('site_admins').select('user_id'))];
     out.adminWrites = [await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')), await n(db.from('camp_seasons').insert({ camp_id: 2, season_year: 2027, status: 'not_posted' }).select('id')), await n(db.from('camp_sessions').update({ label: 'x' }).eq('id', 1).select('id')), await n(db.from('camp_edit_requests').update({ status: 'approved' }).eq('camp_id', 8).select('id'))];
-    out.adminDelete = await n(db.from('camp_sessions').delete().eq('id', 1).select('id'));
-    set({ seasons: 'on', sessionDelete: 'admins' }); out.adminDeleteAfterRule = await n(db.from('camp_sessions').delete().eq('id', 1).select('id'));
+    set({ seasons: 'on', rules: 'before' }); out.adminDelete = await n(db.from('camp_sessions').delete().eq('id', 1).select('id'));
+    set({ seasons: 'on' }); out.adminDeleteAfterRule = await n(db.from('camp_sessions').delete().eq('id', 1).select('id'));
     out.checks = [await n(db.from('camp_sessions').insert({ camp_season_id: 101, start_date: '2027-07-09', end_date: '2027-07-05' })), await n(db.from('camp_sessions').insert({ camp_season_id: 101, start_date: '2027-07-05', end_date: '2027-07-09', age_min: 12, age_max: 6 })), await n(db.from('camp_sessions').insert({ camp_season_id: 999, start_date: '2027-07-05', end_date: '2027-07-09' })), await n(db.from('camp_seasons').insert({ camp_id: 36, season_year: 2027, status: 'x' })), await n(db.from('camp_sessions').select('nope'))];
     return out;
   });
-  assert.deepEqual(r, { visitorReads: [20, 9, 14], visitorWrites: [0, '42501', 0], ownRequest: 1, forSomeoneElse: '42501', userWrites: [0, 0, 0], notOwnerAfterRule: '42501', ownerAfterRule: 1, ownersRows: 1,
+  assert.deepEqual(r, { visitorReads: [20, 9, 14], visitorWrites: [0, '42501', 0], ownRequest: 1, forSomeoneElse: '42501', userWrites: [0, 0, 0], notOwnerAfterRule: '42501', ownerAfterRule: 1, ownersRows: 1, ownerUpdatesListing: [0, 1],
     adminSees: [2, 0, 1], adminWrites: [1, 1, 1, 2], adminDelete: 0, adminDeleteAfterRule: 1, checks: ['23514', '23514', '23503', '23505', '42703'] });
 });
 test('the tests know nothing about the layout: only page.mjs has selectors, and only data-test ones that the site really has', () => {

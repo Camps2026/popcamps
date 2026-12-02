@@ -30,14 +30,14 @@ t('B8 claim → P approves the claim → the owner logs in, changes the listing,
   assert.equal((await o.send()).message, 'Changes sent for review!');
   const [req] = await p.stored('camp_edit_requests');
   assert.deepEqual([req.camp_id, req.status], [36, 'pending']);
-  assert.deepEqual(req.edits, { listing: { description: 'Robots, coding and soccer.' }, season: { hours: '9am–4pm' }, sessions: {
+  assert.deepEqual(req.edits, { owner_email: OWNER, listing: { description: 'Robots, coding and soccer.' }, season: { hours: '9am–4pm' }, sessions: {
     add: [{ start_date: '2027-08-09', end_date: '2027-08-13', label: 'Session 7', age_min: 5, age_max: 11 }, { start_date: '2027-08-16', end_date: '2027-08-20', label: 'Session 8', age_min: 5, age_max: 11 }],
     update: [{ id: 6, label: 'Session 6 (robots)', age_min: 5 }], remove: [] } }, 'only what changed');
   await o.logOut();
 
   assert.deepEqual(await o.logIn(ADMIN), { owner: false, admin: true, form: false });
   const [r] = await o.requests();
-  assert.equal(r.camp, stem.name); assert.match(r.by, /owner account/); assert.equal(r.ignored, null);
+  assert.equal(r.camp, stem.name); assert.equal(r.by, `by ${OWNER}`, 'the owner\'s sign-in email, stored in the request'); assert.equal(r.ignored, null);
   assert.deepEqual(r.changes, ['Description | — | Robots, coding and soccer.', 'Hours | 9am–3pm | 9am–4pm', 'Week added | — | Aug 9–13 · Session 7 · Ages 5–11', 'Week added | — | Aug 16–20 · Session 8 · Ages 5–11', 'Week changed | Aug 2–6 · Session 6 · Ages 3½–11 | Aug 2–6 · Session 6 (robots) · Ages 5–11']);
   assert.equal((await o.review(stem.name)).message, 'Changes approved and published!');
   assert.deepEqual(await requests(p), ['approved']);
@@ -108,15 +108,28 @@ t('B6 a failed step names the step and leaves the request pending; approving aga
   await p.cfg(CFG); assert.equal((await p.owner.review(stem.name)).message, 'Changes approved and published!'); assert.deepEqual(await requests(p), ['approved']);
   const weeks = await weeksOf(p, 101); assert.equal(weeks.filter((w) => w.startsWith('2027-08-09')).length, 1, 'the new week once'); assert.ok(weeks.includes('2027-08-02|2027-08-06|Late session'));
 });
-t('B6 removing weeks: the database refuses (rule not yet there) → said, pending; with the rule, a confirm lists the weeks and they go', CFG, async (p) => {
+t('B6 removing weeks: a confirm lists the weeks, then they go (rules since Dec 1, 2026)', CFG, async (p) => {
   await approved(p); await p.owner.logIn(OWNER); await p.owner.edit({ remove: [2, 4] }); assert.equal((await p.owner.send()).message, 'Changes sent for review!');
-  assert.deepEqual((await p.stored('camp_edit_requests'))[0].edits, { sessions: { add: [], update: [], remove: [2, 4] } }); await p.owner.logOut();
+  assert.deepEqual((await p.stored('camp_edit_requests'))[0].edits, { owner_email: OWNER, sessions: { add: [], update: [], remove: [2, 4] } }); await p.owner.logOut();
   await p.owner.logIn(ADMIN); assert.deepEqual((await p.owner.requests())[0].changes, ['Week removed | Jun 28–Jul 2 · Session 2 · Ages 5–11 | —', 'Week removed | Jul 12–16 · Session 4 · Ages 5–11 | —']);
-  assert.equal((await p.owner.review(stem.name)).error, 'Weeks were not removed — database permission needed. The request is still pending.');
-  assert.deepEqual(await requests(p), ['pending']); assert.equal((await weeksOf(p, 101)).length, 6);
-  await p.cfg({ ...CFG, sessionDelete: 'admins' }); assert.equal((await p.owner.review(stem.name)).message, 'Changes approved and published!');
+  assert.equal((await p.owner.review(stem.name)).message, 'Changes approved and published!');
   assert.equal((await p.dialogs()).pop(), `Remove these weeks from ${stem.name}?\n• Jun 28–Jul 2 · Session 2 · Ages 5–11\n• Jul 12–16 · Session 4 · Ages 5–11`);
   assert.deepEqual((await weeksOf(p, 101)).map((w) => w.slice(0, 10)), ['2027-06-21', '2027-07-05', '2027-07-19', '2027-08-02']); assert.deepEqual(await requests(p), ['approved']);
+});
+t('B6 removing weeks where the database doesn\'t allow it (the rules before Dec 1): said, nothing removed, still pending', { ...CFG, rules: 'before' }, async (p) => {
+  await approved(p); await p.owner.logIn(OWNER); await p.owner.edit({ remove: [2] }); await p.owner.send(); await p.owner.logOut(); await p.owner.logIn(ADMIN);
+  assert.equal((await p.owner.review(stem.name)).error, 'Weeks were not removed — database permission needed. The request is still pending.');
+  assert.deepEqual(await requests(p), ['pending']); assert.equal((await weeksOf(p, 101)).length, 6);
+});
+t('A2 owner_email: shown on the review page, never applied; a request without it shows the account number', CFG, async (p) => {
+  await approved(p); await p.owner.logIn(OWNER);
+  await p.owner.sendRaw(36, { owner_email: 'forged@else.test', listing: { description: 'Hi', owner_email: 'x@y.test' } }); await p.owner.logOut(); await p.owner.logIn(ADMIN);
+  const [r] = await p.owner.requests(); assert.equal(r.by, 'by forged@else.test'); assert.match(r.ignored, /owner_email/, 'inside the listing it is not allowed');
+  assert.equal((await p.owner.review(stem.name)).message, 'Changes approved and published!');
+  const camp = await p.owner.storedCamp(36); assert.equal(camp.description, 'Hi'); assert.ok(!('owner_email' in camp));
+  assert.ok((await p.stored('camp_seasons')).every((x) => !('owner_email' in x)));
+  await p.owner.logOut(); await p.owner.logIn(OWNER); await p.owner.sendRaw(36, { listing: { description: 'Again' } }); await p.owner.logOut(); await p.owner.logIn(ADMIN);
+  assert.match((await p.owner.requests())[0].by, /^by owner account [0-9a-f]{8} \(email not stored with the request\)$/);
 });
 t('B6 a camp without a 2027 season: approving creates it (2027) with the weeks', CFG, async (p) => {
   await approved(p, steve); await p.cfg({ seasons: 'empty', magicLink: 'click' }); await p.reload();

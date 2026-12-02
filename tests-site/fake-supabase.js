@@ -5,7 +5,7 @@
 //   - "own rows" security: a signed-in user sees and changes only their own rows; signed out, none.
 //   - the parent tables' rules are the real ones (see SCHEMA).
 // Settings (localStorage "__fake_cfg"): { latency, authDelay, campsDelay, schedulesUnique: 'old'|'new', notesColumn: false, campPatch, fail: { "user_schedules.insert": true | n },
-//   seasons, copies, sessionDelete, requestRule, magicLink } (the last five: see the camp-owner tables below)
+//   seasons, copies, rules, magicLink, photos } (see the camp-owner tables and the photos below)
 //   fail: true = always, a number = that many times, "network" = the request itself throws.
 (function () {
   var read = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -152,11 +152,13 @@
     return this.finish(hit);
   };
   // ---- The listing, the 2027 tables and the camp-owner tables ----
-  // Columns as in the live database (Dec 1, 2026). Rules ("policies") exactly as the session-1 prompt lists the live ones:
+  // Columns as in the live database (Dec 1, 2026). Rules ("policies") as live since owner-rules-2026-12-01.sql ran (Dec 1, 2026):
   //   camps, camp_seasons, camp_sessions: everyone reads. camps: only admins update. camp_seasons, camp_sessions: only admins
-  //   insert and update. camp_sessions: NO ONE deletes (setting sessionDelete: 'admins' = after owner-rules-2026-12-01.sql).
-  //   camp_edit_requests: a signed-in user inserts rows for themself (setting requestRule: 'owners' = only for a camp they own,
-  //   after owner-rules-2026-12-01.sql); reads their own; admins read all and are the only ones who update.
+  //   insert and update; only admins delete camp_sessions.
+  //   camp_edit_requests: a signed-in user inserts rows for themself, only for a camp they own (a camp_owners row); reads their
+  //   own; admins read all and are the only ones who update.
+  //   Setting rules: 'before' = the rules before that file (owner-rules-2026-12-01.BEFORE.txt): a camp's owner may also update
+  //   its listing, nobody deletes camp_sessions, and a request may name any camp.
   //   camp_owners, site_admins: each user reads only their own rows; nobody writes them from the site (__fakeAdmin does, as P).
   // As in Postgres: rows a rule hides are simply not there for select, update and delete (no error, 0 rows);
   // an insert (or the new version of an updated row) a rule refuses is an error 42501.
@@ -175,13 +177,13 @@
   function owns(d, uid, campId) { return !!uid && (d.tables.camp_owners || []).some(function (r) { return r.user_id === uid && String(r.camp_id) === String(campId); }); }
   // May this user see / change this row? op: select, insert, update, delete
   function allowed(t, op, row, d, uid, c) {
-    var admin = isAdmin(d, uid);
-    if (t === 'camps') return op === 'select' || (op === 'update' && admin);
+    var admin = isAdmin(d, uid), before = c.rules === 'before';
+    if (t === 'camps') return op === 'select' || (op === 'update' && (admin || (before && owns(d, uid, row.id))));
     if (t === 'camp_seasons') return op === 'select' || ((op === 'insert' || op === 'update') && admin);
-    if (t === 'camp_sessions') return op === 'select' || ((op === 'insert' || op === 'update') && admin) || (op === 'delete' && admin && c.sessionDelete === 'admins');
+    if (t === 'camp_sessions') return op === 'select' || ((op === 'insert' || op === 'update') && admin) || (op === 'delete' && admin && !before);
     if (t === 'camp_edit_requests') {
       if (op === 'select') return admin || (!!uid && row.user_id === uid);
-      if (op === 'insert') return !!uid && row.user_id === uid && (c.requestRule !== 'owners' || owns(d, uid, row.camp_id));
+      if (op === 'insert') return !!uid && row.user_id === uid && (before || owns(d, uid, row.camp_id));
       return op === 'update' && admin;
     }
     return op === 'select' && !!uid && row.user_id === uid;   // camp_owners, site_admins
