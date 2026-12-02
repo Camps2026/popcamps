@@ -258,26 +258,29 @@ export async function newPage(site, cfg) {
     requested: () => p.photoRequests.slice(),
     // Whether the site asked the database for camp_photos at all
     tableAsked: () => p.ev(() => window.__fakeLog.some((x) => /^camp_photos\./.test(x.key))),
-    // The card's photo, or null: its address, alt, how it loads, its size and place (from the card's top-right inner corner),
-    // how many pictures the card has, and the type pill's top (the photo's top is level with it)
+    // The card's photo, or null: its address, alt, how it loads, its size and place (fromTop, fromRight: from the card's own
+    // top and right edges), how many pictures the card has, and the heart's white circle measured from the photo's top-right corner
     async onCard(camp) {
       await showCamps(); const sel = T('camp-card', camp.id); await p.until((x) => !!document.querySelector(x), 'card', sel);
-      return p.ev((card, ph, type) => {
+      return p.ev((card, ph, hrt) => {
         var c = document.querySelector(card), img = c.querySelector(ph); if (!img) return null;
-        var r = img.getBoundingClientRect(), cr = c.getBoundingClientRect(), cs = getComputedStyle(c), pill = c.querySelector(type).getBoundingClientRect(), round = (v) => Math.round(v * 10) / 10;
+        var r = img.getBoundingClientRect(), cr = c.getBoundingClientRect(), cs = getComputedStyle(c), round = (v) => Math.round(v * 10) / 10;
+        // the heart's white circle: its top and right edges, measured down and in from the photo's top-right corner
+        var heartAt = (r) => { var h = c.querySelector(hrt).firstElementChild.getBoundingClientRect(); return { top: round(h.top - r.top), right: round(r.right - h.right), size: round(h.width) }; };
         return { src: img.getAttribute('src'), alt: img.alt, loading: img.getAttribute('loading'), size: [img.getAttribute('width'), img.getAttribute('height')], shown: [round(r.width), round(r.height)],
-          fromTop: round(r.top - cr.top), pillTop: round(pill.top - cr.top), fromRight: round(cr.right - r.right), padRight: parseFloat(cs.paddingRight), corner: getComputedStyle(img).borderRadius, fit: getComputedStyle(img).objectFit,
+          fromTop: round(r.top - cr.top), fromRight: round(cr.right - r.right), padRight: parseFloat(cs.paddingRight), heart: heartAt(r), corner: getComputedStyle(img).borderRadius, fit: getComputedStyle(img).objectFit,
           pictures: [].filter.call(c.querySelectorAll('*'), (e) => e.tagName === 'IMG').length, tapOpens: document.elementFromPoint(r.left + r.width / 2, r.top + r.height - 4).closest('[data-test]').dataset.test };
-      }, sel, T('card-photo'), T('card-type'));
+      }, sel, T('card-photo'), T('card-heart'));
     },
     // Every card on the results list: its height and where each part sits inside it (top, left from the card's corner)
     async cardGeometry() {
       await showCamps();
-      return p.ev((card, parts) => Object.fromEntries([].map.call(document.querySelectorAll(card), (c) => {
+      return p.ev((card, photo, parts) => Object.fromEntries([].map.call(document.querySelectorAll(card), (c) => {
         var cr = c.getBoundingClientRect(), out = { height: Math.round(cr.height * 10) / 10 };
         parts.forEach(([k, sel]) => { var e = c.querySelector(sel); if (e) { var r = e.getBoundingClientRect(); out[k] = [Math.round((r.top - cr.top) * 10) / 10, Math.round((r.left - cr.left) * 10) / 10]; } });
+        var ph = c.querySelector(photo); if (ph) out.photoBottom = Math.round((ph.getBoundingClientRect().bottom - cr.top) * 10) / 10; // the photo's bottom edge, from the card's top
         return [c.dataset.testId, out];
-      })), T('camp-card'), [['pill', T('card-type')], ['heart', T('card-heart')], ['name', T('card-name')], ['meta', T('card-meta')], ['dates', T('card-dates')], ['bar', T('summer-week-on') + ',' + T('summer-week-off')]]);
+      })), T('camp-card'), T('card-photo'), [['pill', T('card-type')], ['heart', T('card-heart')], ['name', T('card-name')], ['meta', T('card-meta')], ['dates', T('card-dates')], ['bar', T('summer-week-on') + ',' + T('summer-week-off')]]);
     },
     // What a card shows, in order (names of the parts and their words), to compare a card with and without a photo
     async cardParts(camp) {

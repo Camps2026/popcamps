@@ -1,5 +1,7 @@
 // Session 4 (Dec 1, 2026): one cover photo per card, a 72 px square in the card's top-right corner. A card is the same
-// size, with everything in the same place, with or without its photo. Session 5 (Dec 2): the card uses the 160 px square -thumb file. In plain actions only (page.mjs knows the elements).
+// size, with everything in the same place, with or without its photo. Session 5 (Dec 2): the card uses the 160 px square -thumb file.
+// Session 6 (Dec 2): the photo is 68 px, 16 px from the card's top and right edges; only the name keeps 80 px free, the
+// "City · Ages · hours" line uses the full width and always starts at least 4 px below the photo. In plain actions only (page.mjs knows the elements).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,12 +14,14 @@ const PHOTOS = { seasons: 'on', photos: 'on' };
 const BASE = 'https://ikhvkrbwwnapeofqpxdb.supabase.co/storage/v1/object/public/camp-photos/';
 
 for (const [w, h] of [[390, 844], [1280, 800]]) {
-  test(`every fixture camp at ${w} px: its card with a photo and without is the same height, every part in the same place (≤ 1 px)`, async () => {
+  test(`every fixture camp at ${w} px: the photo ends at least 4 px above the "City · Ages · hours" line; its card with a photo and without is the same height, every part in the same place (≤ 1 px)`, async () => {
     const geometry = async (cfg) => { const p = await newPage(site, cfg); await p.resize(w, h); await p.open(); const g = await p.photos.cardGeometry(); const n = (p.photos.requested()).length; await p.finish(); return [g, n]; };
     const [without] = await geometry({ seasons: 'on' }), [withPhoto, asked] = await geometry({ seasons: 'on', photos: 'all' });
     assert.deepEqual(Object.keys(withPhoto).sort(), Object.keys(without).sort()); assert.ok(Object.keys(without).length >= 17); assert.ok(asked > 0, 'photos were shown');
     for (const id of Object.keys(without)) {
       const a = without[id], b = withPhoto[id];
+      assert.ok(b.photoBottom != null, `card ${id}: has its photo`);
+      assert.ok(b.meta[0] - b.photoBottom >= 4, `card ${id}: the photo ends at ${b.photoBottom}, the "City · Ages · hours" line starts at ${b.meta[0]} (needs 4 px between)`);
       assert.equal(b.height, a.height, `card ${id}: height`);
       for (const k of ['pill', 'heart', 'name', 'meta', 'dates', 'bar']) {
         assert.equal(!!a[k], !!b[k], `card ${id}: ${k}`); if (!a[k]) continue;
@@ -27,11 +31,13 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   });
 }
 for (const [w, h] of [[390, 844], [1280, 800]]) {
-  t(`the corner photo at ${w} px: 72 px square, 12 px corners, its top level with the type pill, its right edge at the card's padding; small size, lazy; a tap opens the camp`, PHOTOS, async (p) => {
+  t(`the corner photo at ${w} px: 68 px square, 12 px corners, 16 px from the card's top and right edges; small size, lazy; a tap opens the camp`, PHOTOS, async (p) => {
     await p.resize(w, h);
     const c = await p.photos.onCard(stem);
-    assert.deepEqual({ ...c, fromTop: Math.abs(c.fromTop - c.pillTop) <= 1, fromRight: Math.abs(c.fromRight - c.padRight) <= 1 }, { src: `${BASE}camp-36/sun-thumb.webp`, alt: `Photo of ${stem.name}`, loading: 'lazy', size: ['72', '72'], shown: [72, 72],
-      fromTop: true, pillTop: c.pillTop, fromRight: true, padRight: c.padRight, corner: '12px', fit: 'cover', pictures: 1, tapOpens: 'card-name' });
+    assert.deepEqual({ ...c, heart: null }, { src: `${BASE}camp-36/sun-thumb.webp`, alt: `Photo of ${stem.name}`, loading: 'lazy', size: ['68', '68'], shown: [68, 68],
+      fromTop: 16, fromRight: 16, padRight: 16, heart: null, corner: '12px', fit: 'cover', pictures: 1, tapOpens: 'card-name' });
+    // the heart (not moved) still sits over the photo's top-right corner: its white circle inside the photo's top-right area
+    assert.ok(c.heart.top >= 0 && c.heart.top <= 4 && c.heart.right >= 0 && c.heart.right <= 4, JSON.stringify(c.heart));
   });
 }
 t('several approved photos: the card shows one, the cover; the camp page shows them all', PHOTOS, async (p) => {

@@ -207,8 +207,9 @@
       if (c.photos !== 'on' && c.photos !== 'all') return undefined;
       if (!d.tables[t]) {
         d.tables[t] = JSON.parse(JSON.stringify(window.__FAKE_PHOTOS || []));
-        // 'all': also one approved photo for every other camp (to compare every card with and without a photo)
-        if (c.photos === 'all') campRows(c, d).forEach(function (x) { if (!d.tables[t].some(function (r) { return r.camp_id === x.id; })) d.tables[t].push({ id: 1000 + d.tables[t].length, camp_id: x.id, storage_path: 'camp-36/hill', alt_text: '', width: 1600, height: 900, sort_order: 0, is_cover: false, status: 'approved', uploaded_by: null, created_at: '2026-11-30T10:00:00Z' }); });
+        // 'all': also one approved photo for every camp without a usable one (to compare every card with and without a photo;
+        // camps 1 and 3 have only a photo with a bad address, which the site ignores, so they get one too)
+        if (c.photos === 'all') campRows(c, d).forEach(function (x) { if (!d.tables[t].some(function (r) { return r.camp_id === x.id && r.status === 'approved' && /^camp-[0-9]+(\/[A-Za-z0-9_-]+)+$/.test(r.storage_path); })) d.tables[t].push({ id: 1000 + d.tables[t].length, camp_id: x.id, storage_path: 'camp-36/hill', alt_text: '', width: 1600, height: 900, sort_order: 0, is_cover: false, status: 'approved', uploaded_by: null, created_at: '2026-11-30T10:00:00Z' }); });
       }
     }
     if (t === 'camp_seasons' || t === 'camp_sessions') {

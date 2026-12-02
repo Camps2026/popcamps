@@ -112,10 +112,11 @@ Build 1 is done only when every test passes on the redesigned site.
 
 ## Camp photos (display only) [photos]
 - Photos come from the planned table `camp_photos`, approved rows only; no table or not readable = no photos, no error, nothing asked for.
-- Card (since session 4): at most one photo, the cover (one approved photo = that one; else the lowest sort_order), a 72 px square in the
-  top-right corner (top level with the type pill, right edge at the padding), `-thumb.webp` (160 px square; Session 5), lazy, part of the card's link; the heart stays put
-  over it. Every card keeps 84 px free beside the name and the meta line, so a card is the same size, every part in the same place, with or
-  without its photo (session4.test.mjs; the fake's photos: 'all' gives every camp one). No photo: nothing in the corner.
+- Card (since session 4; sizes from session 6): at most one photo, the cover (one approved photo = that one; else the lowest sort_order),
+  a 68 px square 16 px from the card's top and right edges, `-thumb.webp` (160 px square), lazy, part of the card's link; the heart stays
+  put over its top-right corner. Only the name keeps 80 px free on the right, on every card; the "City · Ages · hours" line is full width
+  and starts at least 4 px below the photo. A card is the same size, every part in the same place, with or without its photo
+  (session4.test.mjs; the fake's photos: 'all' gives every camp without a usable photo one). No photo: nothing in the corner.
 - The site asks for photos only when `PHOTOS_ENABLED` is true; the tests turn it on with any photos setting ('on', 'all', 'denied', 'missing').
 - Camp page: a row of the photos (cover first), "1 / N" when more than one; a tap opens the full-screen viewer (`-full.webp`, whole photo on dark),
   ← → / swipe / arrows move, Escape or close shuts it and the focus returns to the photo tapped; the keyboard stays inside while open.
