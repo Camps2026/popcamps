@@ -1026,6 +1026,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 var SUPABASE_URL = 'https://ikhvkrbwwnapeofqpxdb.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw';
 var sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Camp photos: set to true ONLY after the camp_photos table exists in Supabase (see popcamps-sweep/PHOTOS_PLAN.md).
+// While false the site never asks for camp_photos (no failed request) and shows no photos.
+var PHOTOS_ENABLED = false;
 
 
 /* ─── SMALL HELPERS ─── */
@@ -1234,6 +1237,7 @@ function safePhotoPath(v) {
 function photoUrl(p, size) { return PHOTO_BASE + p.storage_path + (size === 'full' ? '-full.webp' : '-card.webp'); }
 function photoAlt(p, camp) { var a = String(p.alt_text || '').trim(); return a || 'Photo of ' + camp.name; }
 async function loadPhotoRows() {
+  if (!PHOTOS_ENABLED) return null; // the table isn't there yet: don't ask
   try {
     var rows = await readAllRows('camp_photos', 'id,camp_id,storage_path,alt_text,width,height,sort_order,is_cover,status', ['status', 'approved']);
     var map = new Map();

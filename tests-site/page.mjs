@@ -256,6 +256,8 @@ export async function newPage(site, cfg) {
   const photos = {
     // Every photo address the page asked for, as a path in the bucket (e.g. camp-36/sun-card.webp)
     requested: () => p.photoRequests.slice(),
+    // Whether the site asked the database for camp_photos at all
+    tableAsked: () => p.ev(() => window.__fakeLog.some((x) => /^camp_photos\./.test(x.key))),
     // The card's photo, or null: its address, alt, how it loads, its frame, and whether the type and the heart sit over it
     async onCard(camp) {
       await showCamps(); const sel = T('camp-card', camp.id); await p.until((x) => !!document.querySelector(x), 'card', sel);

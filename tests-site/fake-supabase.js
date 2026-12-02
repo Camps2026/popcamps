@@ -173,7 +173,8 @@
     camp_owners: { cols: { user_id: 0, camp_id: int } },
     site_admins: { cols: { user_id: 0 } },
     // Not in the live database yet (planned; see popcamps-sweep/PHOTOS_PLAN.md). Setting photos: 'on' = it exists with
-    // photos.sample.json, 'denied' = it exists but can't be read; otherwise it doesn't exist (as live today). Rules as planned:
+    // photos.sample.json, 'denied' = it exists but can't be read; otherwise ('missing') it doesn't exist. Any photos setting also turns
+    // the site's PHOTOS_ENABLED switch on (harness.mjs); without one the site never asks for camp_photos (as live today). Rules as planned:
     // everyone reads approved photos; a camp's owner also reads their camp's, admins all.
     camp_photos: { cols: { id: int, camp_id: int, storage_path: 0, alt_text: 0, width: int, height: int, sort_order: int, is_cover: 0, status: 0, uploaded_by: 0, created_at: 0 }, notNull: ['camp_id', 'storage_path', 'status'] }
   };

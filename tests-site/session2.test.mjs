@@ -40,13 +40,19 @@ t('A6 the owner form: under each week\'s ages, "Use .5 for half years (3.5 = 3½
 });
 
 // ---------------- B1 / B5: no photos ----------------
-for (const [how, cfg] of [['no photo table (as live today)', { seasons: 'on' }], ['a photo table that can\'t be read', { seasons: 'on', photos: 'denied' }]]) {
+for (const [how, cfg] of [['photos switched on but no photo table', { seasons: 'on', photos: 'missing' }], ['a photo table that can\'t be read', { seasons: 'on', photos: 'denied' }]]) {
   t(`B5 ${how}: no photos anywhere, no photo requested, no error — the site as before`, cfg, async (p) => {
     for (const c of [stem, steve]) assert.equal(await p.photos.onCard(c), null);
     await p.openCamp(stem); assert.equal(await p.photos.gallery(), null); assert.equal((await p.campPage()).hours, '9am–3pm');
     assert.deepEqual(p.photos.requested(), []);
   });
 }
+
+t('B1 the photo switch off (as live today, until the table exists): the site never asks for camp_photos; no photos', { seasons: 'on' }, async (p) => {
+  await p.search({}); await p.openCamp(stem); assert.equal(await p.photos.tableAsked(), false);
+  await p.reload(); await p.openCamp(steve); assert.equal(await p.photos.tableAsked(), false); assert.equal(await p.photos.gallery(), null); assert.deepEqual(p.photos.requested(), []);
+});
+t('B1 the photo switch on: the site asks for camp_photos', PHOTOS, async (p) => { await p.search({}); assert.equal(await p.photos.tableAsked(), true); });
 
 // ---------------- B2 ----------------
 t('B2 B5 a card with an approved photo: the cover (else the first by order), card size, 16:9 across the top, lazy, type and heart over it', PHOTOS, async (p) => {

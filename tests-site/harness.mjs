@@ -74,7 +74,13 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     if (m.method === 'Page.loadEventFired' && onLoad) onLoad();
     if (m.method === 'Fetch.requestPaused') {
       const { requestId, request: { url } } = m.params;
-      if (url.startsWith(`${origin}/`)) s('Fetch.continueRequest', { requestId }).catch(() => {});
+      // The site with its photo switch on (PHOTOS_ENABLED = true) when the test sets photos ('on', 'denied' or 'missing')
+      if (cfg.photos != null && new URL(url).origin === origin && new URL(url).pathname === '/') {
+        const html = fs.readFileSync(INDEX, 'utf8'), on = html.replace('var PHOTOS_ENABLED = false;', 'var PHOTOS_ENABLED = true;');
+        if (on === html) throw new Error('index.html has no "var PHOTOS_ENABLED = false;" line');
+        s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/html; charset=utf-8' }], body: Buffer.from(on).toString('base64') }).catch(() => {});
+      }
+      else if (url.startsWith(`${origin}/`)) s('Fetch.continueRequest', { requestId }).catch(() => {});
       else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\nwindow.__FAKE_PHOTOS = ${photos};\n${fake}`).toString('base64') }).catch(() => {});
       else if (/^(data|blob):/.test(url)) s('Fetch.continueRequest', { requestId }).catch(() => {});
       else if (url.startsWith(STORAGE)) {
