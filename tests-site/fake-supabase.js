@@ -173,7 +173,7 @@
     camp_owners: { cols: { user_id: 0, camp_id: int } },
     site_admins: { cols: { user_id: 0 } },
     // Not in the live database yet (planned; see popcamps-sweep/PHOTOS_PLAN.md). Setting photos: 'on' = it exists with
-    // photos.sample.json, 'denied' = it exists but can't be read; otherwise ('missing') it doesn't exist. Any photos setting also turns
+    // photos.sample.json ('all' = and one more photo for every camp without one), 'denied' = it exists but can't be read; otherwise ('missing') it doesn't exist. Any photos setting also turns
     // the site's PHOTOS_ENABLED switch on (harness.mjs); without one the site never asks for camp_photos (as live today). Rules as planned:
     // everyone reads approved photos; a camp's owner also reads their camp's, admins all.
     camp_photos: { cols: { id: int, camp_id: int, storage_path: 0, alt_text: 0, width: int, height: int, sort_order: int, is_cover: 0, status: 0, uploaded_by: 0, created_at: 0 }, notNull: ['camp_id', 'storage_path', 'status'] }
@@ -204,8 +204,12 @@
     if (t === 'camps') return campRows(c, d);
     if (t === 'camp_photos') {
       if (c.photos === 'denied') return null;
-      if (c.photos !== 'on') return undefined;
-      if (!d.tables[t]) d.tables[t] = JSON.parse(JSON.stringify(window.__FAKE_PHOTOS || []));
+      if (c.photos !== 'on' && c.photos !== 'all') return undefined;
+      if (!d.tables[t]) {
+        d.tables[t] = JSON.parse(JSON.stringify(window.__FAKE_PHOTOS || []));
+        // 'all': also one approved photo for every other camp (to compare every card with and without a photo)
+        if (c.photos === 'all') campRows(c, d).forEach(function (x) { if (!d.tables[t].some(function (r) { return r.camp_id === x.id; })) d.tables[t].push({ id: 1000 + d.tables[t].length, camp_id: x.id, storage_path: 'camp-36/hill', alt_text: '', width: 1600, height: 900, sort_order: 0, is_cover: false, status: 'approved', uploaded_by: null, created_at: '2026-11-30T10:00:00Z' }); });
+      }
     }
     if (t === 'camp_seasons' || t === 'camp_sessions') {
       if (c.seasons === 'denied') return null;

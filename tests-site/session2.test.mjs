@@ -55,13 +55,7 @@ t('B1 the photo switch off (as live today, until the table exists): the site nev
 t('B1 the photo switch on: the site asks for camp_photos', PHOTOS, async (p) => { await p.search({}); assert.equal(await p.photos.tableAsked(), true); });
 
 // ---------------- B2 ----------------
-t('B2 B5 a card with an approved photo: the cover (else the first by order), card size, 16:9 across the top, lazy, type and heart over it', PHOTOS, async (p) => {
-  assert.deepEqual(await p.photos.onCard(stem), { src: 'https://ikhvkrbwwnapeofqpxdb.supabase.co/storage/v1/object/public/camp-photos/camp-36/sun-card.webp', alt: `Photo of ${stem.name}`,
-    loading: 'lazy', size: ['800', '450'], first: true, ratio: 1.78, fullWidth: true, fit: 'cover', typeOver: true, heartOver: true });
-  const lake = await p.photos.onCard(steve); assert.match(lake.src, /camp-8\/lake-card\.webp$/); assert.equal(lake.alt, 'Blue lake with small waves');
-  assert.ok(p.photos.requested().every((x) => !/pending|rejected/.test(x)), 'pending and rejected photos are never asked for');
-  await p.openCamp(stem); assert.ok(p.photos.requested().every((x) => !/pending|rejected/.test(x)));
-});
+// (The card's photo itself, now a corner thumbnail since session 4: session4.test.mjs)
 test('B2 B5 the words of a card are the same, in the same order, with and without its photo', async () => {
   const parts = async (cfg, c) => { const p = await newPage(site, cfg); await p.open(); const r = await p.photos.cardParts(c); const ph = await p.photos.onCard(c); await p.finish(); return [r, !!ph]; };
   for (const c of [stem, steve]) {

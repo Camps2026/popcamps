@@ -258,15 +258,26 @@ export async function newPage(site, cfg) {
     requested: () => p.photoRequests.slice(),
     // Whether the site asked the database for camp_photos at all
     tableAsked: () => p.ev(() => window.__fakeLog.some((x) => /^camp_photos\./.test(x.key))),
-    // The card's photo, or null: its address, alt, how it loads, its frame, and whether the type and the heart sit over it
+    // The card's photo, or null: its address, alt, how it loads, its size and place (from the card's top-right inner corner),
+    // how many pictures the card has, and the type pill's top (the photo's top is level with it)
     async onCard(camp) {
       await showCamps(); const sel = T('camp-card', camp.id); await p.until((x) => !!document.querySelector(x), 'card', sel);
-      return p.ev((card, ph, type, heart) => {
+      return p.ev((card, ph, type) => {
         var c = document.querySelector(card), img = c.querySelector(ph); if (!img) return null;
-        var r = img.getBoundingClientRect(), cr = c.getBoundingClientRect(), inside = (e) => { var b = c.querySelector(e).getBoundingClientRect(); return b.top >= r.top && b.bottom <= r.bottom && b.left >= r.left && b.right <= r.right; };
-        return { src: img.getAttribute('src'), alt: img.alt, loading: img.getAttribute('loading'), size: [img.getAttribute('width'), img.getAttribute('height')], first: c.firstElementChild.contains(img),
-          ratio: Math.round(r.width / r.height * 100) / 100, fullWidth: Math.abs(r.width - cr.width) < 1 && Math.abs(r.top - cr.top) < 1, fit: getComputedStyle(img).objectFit, typeOver: inside(type), heartOver: inside(heart) };
-      }, sel, T('card-photo'), T('card-type'), T('card-heart'));
+        var r = img.getBoundingClientRect(), cr = c.getBoundingClientRect(), cs = getComputedStyle(c), pill = c.querySelector(type).getBoundingClientRect(), round = (v) => Math.round(v * 10) / 10;
+        return { src: img.getAttribute('src'), alt: img.alt, loading: img.getAttribute('loading'), size: [img.getAttribute('width'), img.getAttribute('height')], shown: [round(r.width), round(r.height)],
+          fromTop: round(r.top - cr.top), pillTop: round(pill.top - cr.top), fromRight: round(cr.right - r.right), padRight: parseFloat(cs.paddingRight), corner: getComputedStyle(img).borderRadius, fit: getComputedStyle(img).objectFit,
+          pictures: [].filter.call(c.querySelectorAll('*'), (e) => e.tagName === 'IMG').length, tapOpens: document.elementFromPoint(r.left + r.width / 2, r.top + r.height - 4).closest('[data-test]').dataset.test };
+      }, sel, T('card-photo'), T('card-type'));
+    },
+    // Every card on the results list: its height and where each part sits inside it (top, left from the card's corner)
+    async cardGeometry() {
+      await showCamps();
+      return p.ev((card, parts) => Object.fromEntries([].map.call(document.querySelectorAll(card), (c) => {
+        var cr = c.getBoundingClientRect(), out = { height: Math.round(cr.height * 10) / 10 };
+        parts.forEach(([k, sel]) => { var e = c.querySelector(sel); if (e) { var r = e.getBoundingClientRect(); out[k] = [Math.round((r.top - cr.top) * 10) / 10, Math.round((r.left - cr.left) * 10) / 10]; } });
+        return [c.dataset.testId, out];
+      })), T('camp-card'), [['pill', T('card-type')], ['heart', T('card-heart')], ['name', T('card-name')], ['meta', T('card-meta')], ['dates', T('card-dates')], ['bar', T('summer-week-on') + ',' + T('summer-week-off')]]);
     },
     // What a card shows, in order (names of the parts and their words), to compare a card with and without a photo
     async cardParts(camp) {

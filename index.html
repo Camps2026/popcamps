@@ -152,14 +152,13 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 /* ── Camp card ── */
 .camp-card{position:relative;border-radius:22px;padding:12px 16px 16px;color:var(--ink);background:var(--tint,#E5EAE7);}
 .camp-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-right:-5px;}
-/* A camp with an approved photo: the photo on top (16:9), the type and the heart over it; everything below as without */
-.camp-card.has-photo{padding-top:0;}
-.card-photo{position:relative;margin:0 -16px;aspect-ratio:16/9;border-radius:22px 22px 0 0;overflow:hidden;background:rgba(0,0,0,.06);}
-.card-photo img{display:block;width:100%;height:100%;object-fit:cover;}
-.card-photo::after{content:'';position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0));}
-.camp-card.has-photo .top{position:absolute;top:12px;left:16px;right:11px;margin:0;z-index:2;pointer-events:none;}
-.camp-card.has-photo .top .heart{pointer-events:auto;}
-.camp-card.has-photo h3{margin-top:12px;}
+/* The camp's cover photo (if any): a 72 px square in the top-right corner, its top level with the type pill's top
+   (the 44 px row is centered: the 28.9 px pill starts 7.55 px down). The heart stays where it is on every card, over the
+   photo's top-right area. The name and the "City · Ages" line keep 84 px free on the right on EVERY card, and the name
+   block reaches at least the photo's bottom, so a card is the same size, and everything in the same place, with or without. */
+.camp-card .card-thumb{position:absolute;top:calc(12px + (44px - 28.9px) / 2);right:16px;width:72px;height:72px;border-radius:12px;object-fit:cover;display:block;background:rgba(0,0,0,.06);}
+.camp-card .namebox{display:flow-root;min-height:calc((44px - 28.9px) / 2 + 72px - 44px);}
+.camp-card .namebox h3,.camp-card .namebox .meta{margin-right:84px;}
 .heart{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;position:relative;z-index:2;}
 .heart i{width:34px;height:34px;border-radius:999px;background:var(--white);display:flex;align-items:center;justify-content:center;}
 .heart svg{fill:none;stroke:var(--ink);stroke-width:2;}
@@ -1250,10 +1249,11 @@ async function loadPhotoRows() {
   } catch (e) { return null; } // no table yet, or not readable: no photos
 }
 function campPhotos(camp) { return (_photoRows && camp && _photoRows.get(camp.supabaseId)) || []; }
-// The card's photo: the cover (or the first by sort order), card size, 16:9, loaded only when near the screen
+// The card's one photo: the cover (with one approved photo, that one; otherwise the first by order until the owner picks),
+// the small (-card) size, loaded only when near the screen. It comes first in the card, so the card's link covers it.
 function cardPhotoHtml(camp) {
   var p = campPhotos(camp)[0];
-  return p ? '<div class="card-photo"><img data-test="card-photo" src="' + esc(photoUrl(p, 'card')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="800" height="450" loading="lazy" decoding="async"></div>' : '';
+  return p ? '<img class="card-thumb" data-test="card-photo" src="' + esc(photoUrl(p, 'card')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="72" height="72" loading="lazy" decoding="async">' : '';
 }
 // The camp page: a row of photos to swipe, with "1 / N"
 function renderGallery(camp) {
@@ -1736,10 +1736,10 @@ function multiText(camp) {
 // undated: listed under "Camps that haven't posted 2027 dates yet" in a date search
 function campCard(c, test, undated) {
   var s = getCampSeason(c), multi = multiText(c), photo = cardPhotoHtml(c);
-  return '<article data-test="' + (test || 'camp-card') + '" data-test-id="' + c.supabaseId + '"' + (undated ? ' data-test-group="undated"' : '') + ' class="camp-card' + (photo ? ' has-photo' : '') + '" style="' + tintStyle(c) + '">' +
+  return '<article data-test="' + (test || 'camp-card') + '" data-test-id="' + c.supabaseId + '"' + (undated ? ' data-test-group="undated"' : '') + ' class="camp-card" style="' + tintStyle(c) + '">' +
     photo + '<div class="top"><span class="pill" data-test="card-type">' + esc(typeLabel(c)) + '</span>' + heartHtml(c, 'card-heart') + '</div>' +
-    '<h3><button type="button" class="card-link" data-test="card-name" onclick="openCampById(' + c.id + ')">' + esc(c.name) + '</button></h3>' +
-    '<div class="meta" data-test="card-meta">' + esc(metaLine(c)) + '</div>' +
+    '<div class="namebox"><h3><button type="button" class="card-link" data-test="card-name" onclick="openCampById(' + c.id + ')">' + esc(c.name) + '</button></h3>' +
+    '<div class="meta" data-test="card-meta">' + esc(metaLine(c)) + '</div></div>' +
     (isFresh(c.ownerUpdatedAt, 30) ? '<div class="upd" data-test="card-updated">Updated by the camp</div>' : '') +
     '<div class="dates' + (s.status === 'dates' ? '' : ' none') + '" data-test="card-dates">' + esc(s.datesText) + '</div>' +
     (s.status === 'dates' ? summerBar(weeksOfSessions(s.sessions)) : '') +
