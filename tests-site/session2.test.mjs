@@ -70,7 +70,7 @@ t('B4 B5 a storage_path with ".." or a web address is ignored: no photo, nothing
 });
 t('B4 B5 the results list never asks for a full-size photo, also after "Show more camps"', { ...PHOTOS, copies: 3 }, async (p) => {
   await p.search({}); await p.showMore(); await p.showMore(); await p.sleep(200);
-  const asked = p.photos.requested(); assert.ok(asked.length > 0); assert.ok(asked.every((x) => x.endsWith('-card.webp')), String(asked));
+  const asked = p.photos.requested(); assert.ok(asked.length > 0); assert.ok(asked.every((x) => x.endsWith('-thumb.webp')), String(asked)); // cards: the 160 px square (Session 5)
 });
 
 // ---------------- B3 ----------------

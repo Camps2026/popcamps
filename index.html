@@ -1222,9 +1222,9 @@ async function loadSeasonRows() {
   } catch (e) { console.warn('2027 dates not readable, using the listing data:', e.message); return null; }
 }
 /* ─── CAMP PHOTOS (display only; owners can't send photos yet) ───
-   Planned table camp_photos (see PHOTOS_PLAN.md). Each photo is in the public Storage bucket camp-photos in two sizes:
-   <storage_path>-card.webp (about 800 wide, cards and the camp page row) and <storage_path>-full.webp (about 1600 wide,
-   only the full-screen viewer). Only approved photos are loaded. No table, or not readable: no photos, the site as before. */
+   Planned table camp_photos (see PHOTOS_PLAN.md). Each photo is in the public Storage bucket camp-photos in three sizes:
+   <storage_path>-thumb.webp (160 px square, cropped when uploaded; only the card's corner), <storage_path>-card.webp
+   (about 800 wide, the camp page row) and <storage_path>-full.webp (about 1600 wide, only the full-screen viewer). Only approved photos are loaded. No table, or not readable: no photos, the site as before. */
 var PHOTO_BASE = SUPABASE_URL + '/storage/v1/object/public/camp-photos/';
 var _photoRows = null; // null: no photos; otherwise Map of camps.id → approved photos, cover first
 // A photo's address is only ever built from the bucket and its storage_path, and only for a plain path:
@@ -1233,7 +1233,7 @@ function safePhotoPath(v) {
   v = typeof v === 'string' ? v : '';
   return v.length > 0 && v.length <= 200 && v.indexOf('..') < 0 && v.indexOf('://') < 0 && /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(v);
 }
-function photoUrl(p, size) { return PHOTO_BASE + p.storage_path + (size === 'full' ? '-full.webp' : '-card.webp'); }
+function photoUrl(p, size) { return PHOTO_BASE + p.storage_path + (size === 'full' ? '-full.webp' : size === 'thumb' ? '-thumb.webp' : '-card.webp'); }
 function photoAlt(p, camp) { var a = String(p.alt_text || '').trim(); return a || 'Photo of ' + camp.name; }
 async function loadPhotoRows() {
   if (!PHOTOS_ENABLED) return null; // the table isn't there yet: don't ask
@@ -1250,10 +1250,10 @@ async function loadPhotoRows() {
 }
 function campPhotos(camp) { return (_photoRows && camp && _photoRows.get(camp.supabaseId)) || []; }
 // The card's one photo: the cover (with one approved photo, that one; otherwise the first by order until the owner picks),
-// the small (-card) size, loaded only when near the screen. It comes first in the card, so the card's link covers it.
+// the 160 px square (-thumb) size, loaded only when near the screen. It comes first in the card, so the card's link covers it.
 function cardPhotoHtml(camp) {
   var p = campPhotos(camp)[0];
-  return p ? '<img class="card-thumb" data-test="card-photo" src="' + esc(photoUrl(p, 'card')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="72" height="72" loading="lazy" decoding="async">' : '';
+  return p ? '<img class="card-thumb" data-test="card-photo" src="' + esc(photoUrl(p, 'thumb')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="72" height="72" loading="lazy" decoding="async">' : '';
 }
 // The camp page: a row of photos to swipe, with "1 / N"
 function renderGallery(camp) {

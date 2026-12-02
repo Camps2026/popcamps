@@ -254,7 +254,7 @@ export async function newPage(site, cfg) {
 
   // ---- camp photos (display only) ----
   const photos = {
-    // Every photo address the page asked for, as a path in the bucket (e.g. camp-36/sun-card.webp)
+    // Every photo address the page asked for, as a path in the bucket (e.g. camp-36/sun-thumb.webp)
     requested: () => p.photoRequests.slice(),
     // Whether the site asked the database for camp_photos at all
     tableAsked: () => p.ev(() => window.__fakeLog.some((x) => /^camp_photos\./.test(x.key))),

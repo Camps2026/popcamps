@@ -1,5 +1,5 @@
 // Session 4 (Dec 1, 2026): one cover photo per card, a 72 px square in the card's top-right corner. A card is the same
-// size, with everything in the same place, with or without its photo. In plain actions only (page.mjs knows the elements).
+// size, with everything in the same place, with or without its photo. Session 5 (Dec 2): the card uses the 160 px square -thumb file. In plain actions only (page.mjs knows the elements).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,21 +30,21 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   t(`the corner photo at ${w} px: 72 px square, 12 px corners, its top level with the type pill, its right edge at the card's padding; small size, lazy; a tap opens the camp`, PHOTOS, async (p) => {
     await p.resize(w, h);
     const c = await p.photos.onCard(stem);
-    assert.deepEqual({ ...c, fromTop: Math.abs(c.fromTop - c.pillTop) <= 1, fromRight: Math.abs(c.fromRight - c.padRight) <= 1 }, { src: `${BASE}camp-36/sun-card.webp`, alt: `Photo of ${stem.name}`, loading: 'lazy', size: ['72', '72'], shown: [72, 72],
+    assert.deepEqual({ ...c, fromTop: Math.abs(c.fromTop - c.pillTop) <= 1, fromRight: Math.abs(c.fromRight - c.padRight) <= 1 }, { src: `${BASE}camp-36/sun-thumb.webp`, alt: `Photo of ${stem.name}`, loading: 'lazy', size: ['72', '72'], shown: [72, 72],
       fromTop: true, pillTop: c.pillTop, fromRight: true, padRight: c.padRight, corner: '12px', fit: 'cover', pictures: 1, tapOpens: 'card-name' });
   });
 }
 t('several approved photos: the card shows one, the cover; the camp page shows them all', PHOTOS, async (p) => {
-  const c = await p.photos.onCard(stem); assert.equal(c.pictures, 1); assert.match(c.src, /camp-36\/sun-card\.webp$/, 'the one marked cover, not the first by order');
+  const c = await p.photos.onCard(stem); assert.equal(c.pictures, 1); assert.match(c.src, /camp-36\/sun-thumb\.webp$/, 'the one marked cover, not the first by order');
   await p.openCamp(stem); assert.equal((await p.photos.gallery()).photos.length, 3);
 });
 t('exactly one approved photo, not marked cover: it is the card\'s photo', PHOTOS, async (p) => {
-  const c = await p.photos.onCard(steve); assert.match(c.src, /camp-8\/lake-card\.webp$/); assert.equal(c.alt, 'Blue lake with small waves'); assert.equal(c.pictures, 1);
+  const c = await p.photos.onCard(steve); assert.match(c.src, /camp-8\/lake-thumb\.webp$/); assert.equal(c.alt, 'Blue lake with small waves'); assert.equal(c.pictures, 1);
 });
 t('no photo: nothing in the corner (no empty box)', PHOTOS, async (p) => { assert.equal(await p.photos.onCard(arena), null); assert.equal((await p.photos.cardParts(arena)).some((x) => /photo/.test(x)), false); });
-t('pending and rejected photos never show; the results list never asks for a full-size photo', { ...PHOTOS, copies: 3 }, async (p) => {
+t('pending and rejected photos never show; the results list asks only for the small square (-thumb), never -card or -full', { ...PHOTOS, copies: 3 }, async (p) => {
   await p.search({}); await p.showMore(); await p.showMore(); await p.sleep(200);
-  const asked = p.photos.requested(); assert.ok(asked.length > 0); assert.ok(asked.every((x) => x.endsWith('-card.webp') && !/pending|rejected/.test(x)), String(asked));
+  const asked = p.photos.requested(); assert.ok(asked.length > 0); assert.ok(asked.every((x) => x.endsWith('-thumb.webp') && !/pending|rejected/.test(x)), String(asked));
   await p.openCamp(stem); assert.ok(p.photos.requested().every((x) => !/pending|rejected/.test(x)));
 });
 
