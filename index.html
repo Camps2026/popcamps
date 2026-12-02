@@ -333,6 +333,16 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .claim-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;min-height:56px;border:1px solid var(--line);border-radius:18px;background:var(--white);}
 .claim-row .n{flex:1;min-width:0;font-weight:700;}
 .claim-row small{display:block;font-size:13px;font-weight:500;color:var(--soft);}
+.weeks-h{font-size:16px;margin:22px 0 4px;}
+.owner-weeks{display:flex;flex-direction:column;gap:10px;}
+.week-row{border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0;}
+.week-row legend{font-size:15px;font-weight:700;padding:0 6px;}
+.week-row.removed{background:var(--bg);}
+.week-row.removed .two,.week-row.removed .field{opacity:.55;}
+.week-row .two{margin-top:8px;}
+.field-err{color:var(--danger);font-size:14px;font-weight:600;margin-top:6px;}
+.review-card h5{font-size:14px;font-weight:700;color:var(--soft);margin:14px 0 4px;}
+.ignored{font-size:13px;color:var(--warn);margin-top:8px;}
 
 /* ── Inquiry and phone registration pages ── */
 .reg-router-page{max-width:680px;margin:0 auto;padding:8px 16px 40px;display:flex;flex-direction:column;gap:12px;}
@@ -566,7 +576,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <div id="detail-more"></div>
     </div>
     <p class="disclaimer">PopCamps lists camps for your convenience, from publicly available information. Dates, ages, hours, availability and prices can change; always confirm with the camp before you register.</p>
-    <button type="button" class="link plain" id="detail-claim-btn" style="color:var(--soft);font-size:14px;margin:6px 4px 24px" onclick="claimFromDetail()">Is this your camp? Claim listing</button>
+    <button type="button" class="link plain" id="detail-claim-btn" data-test="claim-listing" style="color:var(--soft);font-size:14px;margin:6px 4px 24px" onclick="claimFromDetail()">Is this your camp? Claim listing</button>
   </div>
 </div>
 
@@ -614,52 +624,53 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 </div>
 
 <!-- ═══════════ ADMIN REVIEW ═══════════ -->
-<div id="page-admin" class="page">
+<div id="page-admin" data-test="page-admin" class="page">
   <div class="admin-page">
     <div class="owner-header">
       <div><div class="k">PopCamps Admin</div><div class="t">Review pending edits</div></div>
-      <button type="button" class="btn-white auto" onclick="ownerLogout()">Log out</button>
+      <button type="button" class="btn-white auto" data-test="owner-logout" onclick="ownerLogout()">Log out</button>
     </div>
-    <div id="admin-requests-list"><div class="state"><p>Loading…</p></div></div>
+    <div id="admin-requests-list" data-test="admin-list"><div class="state"><p>Loading…</p></div></div>
   </div>
 </div>
 
 <!-- ═══════════ CAMP OWNER DASHBOARD ═══════════ -->
-<div id="page-owner" class="page">
+<div id="page-owner" data-test="page-owner" class="page">
   <div class="owner-page">
     <div class="owner-header">
       <div><div class="k">Camp owner dashboard</div><div class="t" id="owner-camp-name-title">Your Camp</div></div>
-      <button type="button" class="btn-white auto" onclick="ownerLogout()">Log out</button>
+      <button type="button" class="btn-white auto" data-test="owner-logout" onclick="ownerLogout()">Log out</button>
     </div>
-    <div id="owner-pending-msg" class="state" style="display:none">
-      <h3>Your request is pending</h3>
-      <p>We're reviewing your claim. You'll receive a confirmation email once approved, usually within 1–2 business days.</p>
-    </div>
-    <div id="owner-edit-area" style="display:none">
-      <div id="owner-pending-notice" class="pending-notice"><span>You have changes under review (submitted <span class="pending-notice-date"></span>). You can update and resubmit anytime.</span></div>
-      <div class="owner-section">
-        <h3>Basic information</h3>
+    <div id="owner-edit-area" data-test="owner-form" style="display:none">
+      <div id="owner-pending-notice" class="pending-notice" data-test="owner-pending"><span>You have changes under review (sent <span class="pending-notice-date"></span>). You can update and send again anytime.</span></div>
+      <section class="owner-section" aria-labelledby="owner-listing-h">
+        <h3 id="owner-listing-h">Listing details</h3>
         <div class="form-grid">
-          <div class="field"><label for="edit-camp-name">Camp name</label><input id="edit-camp-name" type="text"></div>
-          <div class="field"><label for="edit-camp-type">Camp type</label><select id="edit-camp-type"><option>Sports</option><option>Arts &amp; Crafts</option><option>STEM</option><option>Outdoor</option><option>Academic</option><option>Music</option><option>Dance</option><option>Cooking</option><option>Chess</option><option>Variety</option></select></div>
-          <div class="field"><label for="edit-website">Website</label><input id="edit-website" type="url" placeholder="https://yourcamp.com"></div>
-          <div class="field"><label for="edit-city">City, State</label><input id="edit-city" type="text" placeholder="Seattle, WA"></div>
-          <div class="field full"><label for="edit-description">Description</label><textarea id="edit-description" placeholder="Describe your camp's philosophy and activities..."></textarea></div>
+          <div class="field"><label for="edit-camp-name">Camp name</label><input id="edit-camp-name" data-test="owner-name" type="text"></div>
+          <div class="field"><label for="edit-camp-type">Camp type</label><select id="edit-camp-type" data-test="owner-type"><option>Sports</option><option>Arts &amp; Crafts</option><option>STEM</option><option>Outdoor</option><option>Academic</option><option>Music</option><option>Dance</option><option>Cooking</option><option>Chess</option><option>Variety</option></select></div>
+          <div class="field"><label for="edit-website">Website</label><input id="edit-website" data-test="owner-website" type="url" placeholder="https://yourcamp.com"></div>
+          <div class="field"><label for="edit-city">City, State</label><input id="edit-city" data-test="owner-city" type="text" placeholder="Seattle, WA"></div>
+          <div class="field full"><label for="edit-description">Description</label><textarea id="edit-description" data-test="owner-description" placeholder="Describe your camp's philosophy and activities..."></textarea></div>
         </div>
-      </div>
-      <div class="owner-section">
-        <h3>Schedule and ages</h3>
+      </section>
+      <section class="owner-section" aria-labelledby="owner-summer-h">
+        <h3 id="owner-summer-h">Summer 2027</h3>
+        <p class="muted" id="owner-summer-note" data-test="owner-summer-note" style="font-size:14px;margin:-6px 0 14px" hidden></p>
         <div class="form-grid">
-          <div class="field"><label for="edit-hours">Hours</label><input id="edit-hours" type="text" placeholder="e.g. 9am–3pm"></div>
-          <div class="two">
-            <div class="field"><label for="edit-age-min">Min age</label><input id="edit-age-min" type="number" min="1" max="18"></div>
-            <div class="field"><label for="edit-age-max">Max age</label><input id="edit-age-max" type="number" min="1" max="18"></div>
-          </div>
-          <div class="field full"><label for="edit-sessions">Session dates (comma-separated, e.g. Jun 22–26, Jun 29–Jul 3)</label><textarea id="edit-sessions" placeholder="Jun 22–26, Jun 29–Jul 3, Jul 7–11"></textarea></div>
+          <div class="field"><label for="edit-hours">Daily hours</label><input id="edit-hours" data-test="owner-hours" type="text" placeholder="e.g. 9am–3pm"></div>
+          <div class="field"><label for="edit-price">Price</label><input id="edit-price" data-test="owner-price" type="text" placeholder="e.g. $350 a week"></div>
+          <div class="field"><label for="edit-reg-date">Registration opens (date)</label><input id="edit-reg-date" data-test="owner-reg-date" type="date" min="2026-01-01" max="2027-12-31"></div>
+          <div class="field"><label for="edit-reg-text">Registration opens (in words)</label><input id="edit-reg-text" data-test="owner-reg-text" type="text" placeholder="e.g. Early February"></div>
+          <div class="field full"><label for="edit-reg-url">Registration link</label><input id="edit-reg-url" data-test="owner-reg-url" type="url" placeholder="https://"><p class="field-err" data-test="owner-error" id="edit-reg-url-err" hidden></p></div>
         </div>
-      </div>
+        <h4 class="weeks-h">Weeks</h4>
+        <p class="muted" style="font-size:14px;margin-bottom:10px">One row per session. Mark a week “remove” to take it off.</p>
+        <div id="owner-weeks" class="owner-weeks"></div>
+        <button type="button" class="btn-white lined" data-test="owner-add-week" onclick="ownerAddWeek()" style="margin-top:10px">+ Add a week</button>
+      </section>
+      <p class="msg-err" role="alert" data-test="owner-form-error" id="owner-form-error"></p>
       <p class="muted" style="font-size:14px;margin:0 4px 12px">All changes are reviewed before going live.</p>
-      <button type="button" id="owner-save-btn" class="btn" onclick="submitOwnerEdits()">Submit for Review →</button>
+      <button type="button" id="owner-save-btn" class="btn" data-test="owner-submit" onclick="submitOwnerEdits()">Send for review</button>
     </div>
   </div>
 </div>
@@ -893,9 +904,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <h2 style="margin-bottom:4px">Camp owner login</h2>
       <p class="muted" style="font-size:14px;margin-bottom:14px">Already claimed your camp? Log in to manage your listing.</p>
       <div id="owner-login-form" class="form">
-        <div class="field"><label for="owner-email-input">Your email address</label><input id="owner-email-input" type="email" autocomplete="email" placeholder="director@yourcamp.com" onkeydown="if(event.key==='Enter')sendOwnerLoginLink()"></div>
-        <button type="button" onclick="sendOwnerLoginLink()" id="owner-login-btn" class="btn">Send Login Link</button>
-        <div id="owner-login-msg" role="status" style="font-size:14px;font-weight:600;display:none;padding:12px 14px;border-radius:14px"></div>
+        <div class="field"><label for="owner-email-input">Your email address</label><input id="owner-email-input" data-test="owner-email" type="email" autocomplete="email" placeholder="director@yourcamp.com" onkeydown="if(event.key==='Enter')sendOwnerLoginLink()"></div>
+        <button type="button" onclick="sendOwnerLoginLink()" id="owner-login-btn" data-test="owner-login-send" class="btn">Send Login Link</button>
+        <div id="owner-login-msg" data-test="owner-login-msg" role="status" style="font-size:14px;font-weight:600;display:none;padding:12px 14px;border-radius:14px"></div>
       </div>
     </div>
 
@@ -917,23 +928,23 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <p class="muted" style="font-size:14px">We may have created a listing for your camp from public information. Submit a claim request and we'll reach out to verify and update your listing.</p>
       <p style="background:var(--bg);border-radius:18px;padding:14px 16px;margin:14px 0;font-size:14px"><b>What happens after you claim:</b> we'll verify your connection to the camp and follow up by email within 1–2 business days to confirm details and make any updates to your listing.</p>
       <div id="claim-search-section">
-        <div class="field"><label for="claim-search-input">Search for your camp</label><input id="claim-search-input" type="text" placeholder="e.g. Wildwood Sports Camp" oninput="claimSearch(this.value)"></div>
+        <div class="field"><label for="claim-search-input">Search for your camp</label><input id="claim-search-input" data-test="claim-search" type="text" placeholder="e.g. Wildwood Sports Camp" oninput="claimSearch(this.value)"></div>
         <button type="button" class="btn-white lined" style="margin:10px 0 14px" onclick="claimSearch(document.getElementById('claim-search-input').value)">Search</button>
         <div id="claim-results"></div>
       </div>
       <div id="claim-form-section" style="display:none">
-        <div id="claim-selected-camp" style="background:var(--bg);border-radius:18px;padding:14px 16px;margin-bottom:14px"></div>
+        <div id="claim-selected-camp" data-test="claim-selected" style="background:var(--bg);border-radius:18px;padding:14px 16px;margin-bottom:14px"></div>
         <h3>Your details</h3>
         <div class="form-grid">
-          <div class="field"><label for="claim-name">Your name</label><input id="claim-name" type="text" autocomplete="name" placeholder="Jane Smith"></div>
+          <div class="field"><label for="claim-name">Your name</label><input id="claim-name" data-test="claim-name" type="text" autocomplete="name" placeholder="Jane Smith"></div>
           <div class="field"><label for="claim-role">Your role</label><select id="claim-role"><option>Camp Director</option><option>Owner</option><option>Marketing / Admin</option><option>Other</option></select></div>
-          <div class="field"><label for="claim-email">Work email</label><input id="claim-email" type="email" autocomplete="email" placeholder="director@yourcamp.com"></div>
+          <div class="field"><label for="claim-email">Work email</label><input id="claim-email" data-test="claim-email" type="email" autocomplete="email" placeholder="director@yourcamp.com"></div>
           <div class="field"><label for="claim-phone">Phone</label><input id="claim-phone" type="tel" autocomplete="tel" placeholder="(206) 555-0100"></div>
           <div class="field full"><label for="claim-verify">How can we verify you work at this camp? (optional but speeds things up)</label><input id="claim-verify" type="text" placeholder="e.g. Our website lists me as director, or I can forward a staff email"></div>
         </div>
         <div class="two" style="margin-top:14px">
           <button type="button" class="btn-white lined" onclick="document.getElementById('claim-form-section').style.display='none';document.getElementById('claim-search-section').style.display='block';">Back</button>
-          <button type="button" class="btn" onclick="submitClaim()">Submit Claim Request</button>
+          <button type="button" class="btn" data-test="claim-submit" onclick="submitClaim()">Submit Claim Request</button>
         </div>
       </div>
     </div>
@@ -2897,7 +2908,7 @@ function claimSearch(query) {
   var html = '<div style="display:flex;flex-direction:column;gap:.5rem;">';
   matches.forEach(function(c) {
     html +=
-      '<button type="button" class="claim-row" onclick="selectClaimCamp(' + c.id + ')">' +
+      '<button type="button" class="claim-row" data-test="claim-row" data-test-id="' + c.supabaseId + '" onclick="selectClaimCamp(' + c.id + ')">' +
         '<span class="n">' + esc(c.name) + '<small>' + esc(metaLine(c)) + ' · ' + esc(typeLabel(c)) + '</small></span>' +
         '<span class="link" style="font-size:14px">Claim</span>' +
       '</button>';
@@ -2907,7 +2918,7 @@ function claimSearch(query) {
 }
 
 function selectClaimCamp(campId) {
-  var c = camps[campId];
+  var c = getCampById(campId); // the camp's own id (not its place in the list)
   if (!c) return;
   claimTargetCamp = c;
 
@@ -2967,7 +2978,7 @@ async function submitClaim() {
     if (resp.ok) {
       track('claim_your_camp', claimTargetCamp && claimTargetCamp.supabaseId ? { camp_id: claimTargetCamp.supabaseId } : {});
       document.getElementById('claim-form-section').innerHTML =
-        '<div style="padding:8px 0;">' +
+        '<div style="padding:8px 0;" data-test="claim-done">' +
           '<h3>Claim request submitted!</h3>' +
           '<p class="muted" style="font-size:15px;margin-bottom:14px;">We\'ll verify your connection to <strong>' + esc(campName) + '</strong> and follow up at <strong>' + esc(email) + '</strong> within 1–2 business days.</p>' +
           '<div style="background:var(--bg);border-radius:18px;padding:14px 16px;font-size:14px;">' +
@@ -2986,9 +2997,24 @@ async function submitClaim() {
 }
 
 /* ─── OWNER PORTAL ─── */
+// A camp owner edits two things: the listing (camps table) and the 2027 season (camp_seasons, camp_sessions). Nothing is
+// changed directly: the owner sends a request, P reviews it on the admin page and approves it there.
 var ownerCampId = null;
-var ownerCampData = null;
+var ownerCampData = null;   // the camps row
+var ownerSeason = null;     // the 2027 camp_seasons row, or null when there is none yet
+var ownerSessions = [];     // its camp_sessions rows
 var isAdminUser = false;
+var _newWeekKey = 0;
+
+// The only fields a request may change, per table (anything else in a request is never applied)
+var OWNER_FIELDS = {
+  listing: ['camp_name', 'camp_type', 'website_url', 'city_state', 'description'],
+  season: ['hours', 'price_text', 'registration_opens', 'registration_opens_text', 'registration_url', 'schedule_note'],
+  session: ['start_date', 'end_date', 'label', 'age_min', 'age_max', 'hours', 'price_text']
+};
+var FIELD_NAMES = { camp_name: 'Camp name', camp_type: 'Type', website_url: 'Website', city_state: 'City', description: 'Description', hours: 'Hours', price_text: 'Price',
+  registration_opens: 'Registration opens (date)', registration_opens_text: 'Registration opens', registration_url: 'Registration link', schedule_note: 'Schedule note',
+  start_date: 'Start', end_date: 'End', label: 'Label', age_min: 'Youngest age', age_max: 'Oldest age' };
 
 async function sendOwnerLoginLink() {
   var email = (document.getElementById('owner-email-input').value || '').trim();
@@ -3016,158 +3042,353 @@ async function sendOwnerLoginLink() {
   btn.disabled = false; btn.textContent = 'Send Login Link';
 }
 
-async function checkOwnerSession() {
-  try {
-    var resp = await sbClient.auth.getSession();
-    var session = resp.data && resp.data.session;
-    if (!session) return false;
-    var userId = session.user.id;
-    // Admin check first
-    var adminResp = await sbClient.from('site_admins').select('user_id').eq('user_id', userId).single();
-    if (!adminResp.error && adminResp.data) {
-      isAdminUser = true; showPage('admin'); loadAdminRequests(); return true;
-    }
-    // Camp owner check
-    var ownerResp = await sbClient.from('camp_owners').select('camp_id').eq('user_id', userId).single();
-    if (ownerResp.error || !ownerResp.data) {
-      showPage('owner');
-      document.getElementById('owner-pending-msg').style.display = 'block';
-      document.getElementById('owner-edit-area').style.display = 'none';
-      document.getElementById('owner-camp-name-title').textContent = 'Your Camp';
-      return true;
-    }
-    ownerCampId = ownerResp.data.camp_id;
-    var campResp = await sbClient.from('camps').select('*').eq('id', ownerCampId).single();
-    if (campResp.error || !campResp.data) return false;
-    ownerCampData = campResp.data;
-    await populateOwnerForm(campResp.data);
-    showPage('owner');
-    return true;
-  } catch(e) { return false; }
+// After any sign-in: an admin gets the review page; the approved owner of a camp (a camp_owners row) gets the edit form.
+// Everyone else gets neither. With several camps, the first one (lowest id) is shown.
+async function openOwnerTools(userId) {
+  var results = await Promise.all([
+    sbClient.from('site_admins').select('user_id').eq('user_id', userId).maybeSingle(),
+    sbClient.from('camp_owners').select('camp_id').eq('user_id', userId).order('camp_id').limit(1)
+  ]);
+  if (!currentUser || currentUser.id !== userId) return;
+  var adminResp = results[0], ownerResp = results[1];
+  if (!adminResp.error && adminResp.data) { isAdminUser = true; showPage('admin'); loadAdminRequests(); return; }
+  if (ownerResp.error || !ownerResp.data || !ownerResp.data.length) return;
+  ownerCampId = ownerResp.data[0].camp_id;
+  var campResp = await sbClient.from('camps').select('*').eq('id', ownerCampId).single();
+  if (campResp.error || !campResp.data || !currentUser || currentUser.id !== userId) return;
+  ownerCampData = campResp.data;
+  await populateOwnerForm(campResp.data);
+  showPage('owner');
+}
+
+function hideOwnerForm() {
+  ownerCampId = null; ownerCampData = null; ownerSeason = null; ownerSessions = [];
+  var area = document.getElementById('owner-edit-area'); if (area) area.style.display = 'none';
+  document.querySelectorAll('#owner-edit-area input, #owner-edit-area textarea').forEach(function(i){ i.value = ''; });
+  var weeks = document.getElementById('owner-weeks'); if (weeks) weeks.innerHTML = '';
 }
 
 async function populateOwnerForm(camp) {
-  document.getElementById('owner-camp-name-title').textContent = camp.camp_name || 'Your Camp';
-  document.getElementById('edit-camp-name').value = camp.camp_name || '';
-  document.getElementById('edit-camp-type').value = camp.camp_type || 'Sports';
-  document.getElementById('edit-website').value = camp.website_url || '';
-  document.getElementById('edit-city').value = camp.city_state || '';
-  document.getElementById('edit-description').value = camp.description || '';
-  document.getElementById('edit-hours').value = camp.hours || '';
-  document.getElementById('edit-age-min').value = camp.age_min || '';
-  document.getElementById('edit-age-max').value = camp.age_max || '';
-  document.getElementById('edit-sessions').value = camp.session_dates || '';
-  document.getElementById('owner-pending-msg').style.display = 'none';
-  document.getElementById('owner-edit-area').style.display = 'block';
-  // Check for existing pending request
-  var { data: pendingReq } = await sbClient.from('camp_edit_requests').select('id,created_at').eq('camp_id', ownerCampId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1).single();
-  var noticeEl = document.getElementById('owner-pending-notice');
-  if (noticeEl) {
-    if (pendingReq) {
-      noticeEl.style.display = 'flex';
-      noticeEl.querySelector('.pending-notice-date').textContent = new Date(pendingReq.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    } else {
-      noticeEl.style.display = 'none';
+  var $ = function(id){ return document.getElementById(id); };
+  $('owner-camp-name-title').textContent = camp.camp_name || 'Your Camp';
+  $('edit-camp-name').value = camp.camp_name || '';
+  var type = $('edit-camp-type');
+  if (camp.camp_type && ![].some.call(type.options, function(o){ return o.value === camp.camp_type; })) type.insertAdjacentHTML('afterbegin', '<option>' + esc(camp.camp_type) + '</option>');
+  type.value = camp.camp_type || 'Sports';
+  $('edit-website').value = camp.website_url || '';
+  $('edit-city').value = camp.city_state || '';
+  $('edit-description').value = camp.description || '';
+  // Summer 2027: from the 2027 tables (never from last summer's columns of the listing)
+  ownerSeason = null; ownerSessions = [];
+  var note = $('owner-summer-note'), ok = true;
+  try {
+    var sr = await sbClient.from('camp_seasons').select('id,status,hours,price_text,registration_opens,registration_opens_text,registration_url,schedule_note').eq('camp_id', camp.id).eq('season_year', SEASON_YEAR).maybeSingle();
+    if (sr.error) throw new Error(sr.error.message);
+    ownerSeason = sr.data;
+    if (ownerSeason) {
+      var ss = await sbClient.from('camp_sessions').select('id,start_date,end_date,label,age_min,age_max').eq('camp_season_id', ownerSeason.id).order('start_date');
+      if (ss.error) throw new Error(ss.error.message);
+      ownerSessions = ss.data || [];
     }
-  }
+  } catch (e) { ok = false; console.warn('2027 season not readable:', e.message); }
+  var s = ownerSeason || {};
+  $('edit-hours').value = s.hours || '';
+  $('edit-price').value = s.price_text || '';
+  $('edit-reg-date').value = s.registration_opens ? String(s.registration_opens).slice(0, 10) : '';
+  $('edit-reg-text').value = s.registration_opens_text || '';
+  $('edit-reg-url').value = s.registration_url || '';
+  note.hidden = ok && !!ownerSeason;
+  note.textContent = ok ? 'No ' + SEASON_YEAR + ' details yet. Add your hours and weeks below.' : 'We couldn’t load your ' + SEASON_YEAR + ' details. Please reload the page before sending changes.';
+  $('owner-save-btn').disabled = !ok;
+  $('owner-weeks').innerHTML = '';
+  ownerSessions.forEach(function(x){ ownerWeekRow(x); });
+  clearOwnerErrors();
+  $('owner-edit-area').style.display = 'block';
+  // An earlier request still waiting
+  var pr = await sbClient.from('camp_edit_requests').select('id,created_at').eq('camp_id', ownerCampId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1);
+  var pending = !pr.error && pr.data && pr.data[0];
+  var noticeEl = $('owner-pending-notice');
+  noticeEl.style.display = pending ? 'flex' : 'none';
+  if (pending) noticeEl.querySelector('.pending-notice-date').textContent = new Date(pending.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+// One week of the form. x: a camp_sessions row, or null for a new week.
+function ownerWeekRow(x) {
+  var key = x ? 's' + x.id : 'n' + (++_newWeekKey), f = function(n){ return 'wk-' + key + '-' + n; };
+  var row = document.createElement('fieldset');
+  row.className = 'week-row'; row.dataset.test = 'owner-week'; row.dataset.testId = x ? String(x.id) : 'new-' + _newWeekKey; row.dataset.key = key;
+  if (x) row.dataset.sessionId = x.id;
+  var v = function(k){ return x && x[k] != null ? esc(String(x[k]).slice(0, k.indexOf('date') > 0 ? 10 : 200)) : ''; };
+  row.innerHTML = '<legend>' + (x ? 'Week of ' + esc(tightRange(String(x.start_date).slice(0, 10), String(x.end_date).slice(0, 10))) : 'New week') + '</legend>' +
+    '<div class="two"><div class="field"><label for="' + f('start') + '">Start date</label><input id="' + f('start') + '" data-test="owner-week-start" data-k="start_date" type="date" min="2027-01-01" max="2027-12-31" value="' + v('start_date') + '"></div>' +
+    '<div class="field"><label for="' + f('end') + '">End date</label><input id="' + f('end') + '" data-test="owner-week-end" data-k="end_date" type="date" min="2027-01-01" max="2027-12-31" value="' + v('end_date') + '"></div></div>' +
+    '<div class="field" style="margin-top:8px"><label for="' + f('label') + '">Label (optional)</label><input id="' + f('label') + '" data-test="owner-week-label" data-k="label" type="text" placeholder="e.g. Session 1" value="' + v('label') + '"></div>' +
+    '<div class="two"><div class="field"><label for="' + f('min') + '">Youngest age</label><input id="' + f('min') + '" data-test="owner-week-age-min" data-k="age_min" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_min') + '"></div>' +
+    '<div class="field"><label for="' + f('max') + '">Oldest age</label><input id="' + f('max') + '" data-test="owner-week-age-max" data-k="age_max" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_max') + '"></div></div>' +
+    '<p class="field-err" data-test="owner-error" hidden></p>' +
+    (x ? '<label class="check" style="margin-top:6px"><input type="checkbox" data-test="owner-week-remove">Remove this week</label>'
+       : '<button type="button" class="link danger plain" data-test="owner-week-drop" style="margin-top:4px">Don’t add this week</button>');
+  var rm = row.querySelector('[data-test="owner-week-remove"]');
+  if (rm) rm.onchange = function(){ row.classList.toggle('removed', rm.checked); };
+  var drop = row.querySelector('[data-test="owner-week-drop"]');
+  if (drop) drop.onclick = function(){ row.remove(); };
+  document.getElementById('owner-weeks').appendChild(row);
+  return row;
+}
+function ownerAddWeek() { var row = ownerWeekRow(null); row.querySelector('input').focus(); }
+
+/* What changed: the request, and the problems that stop it from being sent */
+function blankToNull(v) { v = v == null ? '' : String(v).trim(); return v === '' ? null : v; }
+function ageValue(v) { v = blankToNull(v); return v == null ? null : Number(v); }
+function sameValue(a, b) { return String(a == null ? '' : a).trim() === String(b == null ? '' : b).trim(); }
+// Problems of one week (a full row: start_date, end_date, age_min, age_max). Plain words for the owner.
+function weekProblems(w) {
+  var out = [];
+  if (!w.start_date || !w.end_date) out.push('Please fill in both dates.');
+  else {
+    if (w.end_date < w.start_date) out.push('The end date can’t be before the start date.');
+    if (String(w.start_date).slice(0, 4) !== String(SEASON_YEAR) || String(w.end_date).slice(0, 4) !== String(SEASON_YEAR)) out.push('Dates must be in ' + SEASON_YEAR + '.');
+  }
+  var ages = [w.age_min, w.age_max].filter(function(a){ return a != null && a !== ''; }).map(Number);
+  if (ages.some(function(a){ return isNaN(a) || a < 3 || a > 18; })) out.push('Ages must be between 3 and 18.');
+  else if (w.age_min != null && w.age_max != null && w.age_min !== '' && w.age_max !== '' && Number(w.age_min) > Number(w.age_max)) out.push('The youngest age can’t be above the oldest age.');
+  return out;
+}
+function seasonProblems(season) {
+  var u = season.registration_url;
+  return u && !/^https:\/\//i.test(u) ? ['The registration link must start with https://'] : [];
+}
+// Reads the form. Returns { edits, problems: [{el, msg}] }; edits holds only what changed.
+function readOwnerForm() {
+  var $ = function(id){ return document.getElementById(id); }, problems = [];
+  var listing = {}, season = {}, add = [], update = [], remove = [];
+  var now = { camp_name: $('edit-camp-name').value, camp_type: $('edit-camp-type').value, website_url: $('edit-website').value, city_state: $('edit-city').value, description: $('edit-description').value };
+  OWNER_FIELDS.listing.forEach(function(k){ if (!sameValue(ownerCampData[k], now[k])) listing[k] = blankToNull(now[k]); });
+  if ('camp_name' in listing && !listing.camp_name) problems.push({ el: $('edit-camp-name'), msg: 'Please keep a camp name.' });
+  var cur = ownerSeason || {}, nowS = { hours: $('edit-hours').value, price_text: $('edit-price').value, registration_opens: $('edit-reg-date').value, registration_opens_text: $('edit-reg-text').value, registration_url: $('edit-reg-url').value };
+  Object.keys(nowS).forEach(function(k){ if (!sameValue(cur[k] == null ? '' : String(cur[k]).slice(0, k === 'registration_opens' ? 10 : undefined), nowS[k])) season[k] = blankToNull(nowS[k]); });
+  seasonProblems({ registration_url: blankToNull(nowS.registration_url) }).forEach(function(m){ problems.push({ el: $('edit-reg-url'), msg: m }); });
+  document.querySelectorAll('#owner-weeks .week-row').forEach(function(row) {
+    var get = function(k){ return row.querySelector('[data-k="' + k + '"]').value; };
+    var w = { start_date: blankToNull(get('start_date')), end_date: blankToNull(get('end_date')), label: blankToNull(get('label')), age_min: ageValue(get('age_min')), age_max: ageValue(get('age_max')) };
+    var id = row.dataset.sessionId, rm = row.querySelector('[data-test="owner-week-remove"]');
+    if (id && rm && rm.checked) { remove.push(Number(id)); return; }
+    if (!id && !w.start_date && !w.end_date && !w.label && w.age_min == null && w.age_max == null) return; // an empty new row
+    weekProblems(w).forEach(function(m){ problems.push({ el: row, msg: m }); });
+    if (!id) { add.push(w); return; }
+    var old = ownerSessions.find(function(x){ return String(x.id) === id; }) || {}, changed = { id: Number(id) }, n = 0;
+    ['start_date', 'end_date', 'label', 'age_min', 'age_max'].forEach(function(k){
+      var before = old[k] == null ? '' : (k.indexOf('date') > 0 ? String(old[k]).slice(0, 10) : String(Number.isFinite(Number(old[k])) && k.indexOf('age') === 0 ? Number(old[k]) : old[k]));
+      var after = w[k] == null ? '' : String(w[k]);
+      if (before !== after) { changed[k] = w[k]; n++; }
+    });
+    if (n) update.push(changed);
+  });
+  var edits = {};
+  if (Object.keys(listing).length) edits.listing = listing;
+  if (Object.keys(season).length) edits.season = season;
+  if (add.length || update.length || remove.length) edits.sessions = { add: add, update: update, remove: remove };
+  return { edits: edits, problems: problems };
+}
+function clearOwnerErrors() {
+  document.querySelectorAll('#owner-edit-area [data-test="owner-error"]').forEach(function(p){ p.hidden = true; p.textContent = ''; });
+  document.querySelectorAll('#owner-edit-area .bad').forEach(function(e){ e.classList.remove('bad'); e.removeAttribute('aria-invalid'); });
+  var top = document.getElementById('owner-form-error'); top.style.display = 'none'; top.textContent = '';
+}
+function showOwnerErrors(problems) {
+  problems.forEach(function(p) {
+    var box = p.el.classList.contains('week-row') ? p.el.querySelector('[data-test="owner-error"]') : document.getElementById(p.el.id + '-err');
+    if (!p.el.classList.contains('week-row')) { p.el.classList.add('bad'); p.el.setAttribute('aria-invalid', 'true'); }
+    if (!box) { box = document.createElement('p'); box.className = 'field-err'; box.dataset.test = 'owner-error'; box.id = p.el.id + '-err'; p.el.after(box); }
+    box.textContent = box.hidden || !box.textContent ? p.msg : box.textContent + ' ' + p.msg; box.hidden = false;
+  });
+  var top = document.getElementById('owner-form-error');
+  top.textContent = 'Please fix the ' + (problems.length === 1 ? 'problem' : problems.length + ' problems') + ' marked in red, then send again.';
+  top.style.display = 'block';
+  var first = problems[0].el; first.scrollIntoView({ block: 'center' }); (first.matches('input,select,textarea') ? first : first.querySelector('input')).focus({ preventScroll: true });
+}
 
 async function submitOwnerEdits() {
-  var btn = document.getElementById('owner-save-btn');
-  btn.disabled = true; btn.textContent = 'Submitting...';
-  var edits = {
-    camp_name:     (document.getElementById('edit-camp-name').value || '').trim(),
-    camp_type:     document.getElementById('edit-camp-type').value,
-    website_url:   (document.getElementById('edit-website').value || '').trim(),
-    city_state:    (document.getElementById('edit-city').value || '').trim(),
-    description:   (document.getElementById('edit-description').value || '').trim(),
-    hours:         (document.getElementById('edit-hours').value || '').trim(),
-    age_min:       parseInt(document.getElementById('edit-age-min').value) || null,
-    age_max:       parseInt(document.getElementById('edit-age-max').value) || null,
-    session_dates: (document.getElementById('edit-sessions').value || '').trim()
-  };
-  var { data: { session } } = await sbClient.auth.getSession();
-  if (!session) { showToast('Please log in again.'); btn.disabled = false; btn.textContent = 'Submit for Review →'; return; }
-  var { error } = await sbClient.from('camp_edit_requests').insert({
-    camp_id: ownerCampId, user_id: session.user.id, status: 'pending',
-    edits: edits
-  });
-  if (error) {
-    showToast('Error submitting. Please try again.');
-  } else {
-    showToast('Changes submitted for review!');
-    var noticeEl = document.getElementById('owner-pending-notice');
-    if (noticeEl) {
-      noticeEl.style.display = 'flex';
-      noticeEl.querySelector('.pending-notice-date').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
-  }
-  btn.disabled = false; btn.textContent = 'Submit for Review →';
+  var btn = document.getElementById('owner-save-btn'), top = document.getElementById('owner-form-error');
+  if (!ownerCampId || !ownerCampData) return; // only the camp's approved owner has a form
+  clearOwnerErrors();
+  var r = readOwnerForm();
+  if (r.problems.length) { showOwnerErrors(r.problems); return; }
+  if (!Object.keys(r.edits).length) { top.textContent = 'Nothing has changed yet.'; top.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Sending...';
+  var sess = (await sbClient.auth.getSession()).data.session;
+  if (!sess) { showToast('Please log in again.'); btn.disabled = false; btn.textContent = 'Send for review'; return; }
+  var resp;
+  try { resp = await sbClient.from('camp_edit_requests').insert({ camp_id: ownerCampId, user_id: sess.user.id, status: 'pending', edits: r.edits }); } catch (e) { resp = { error: e }; }
+  btn.disabled = false; btn.textContent = 'Send for review';
+  if (resp.error) { top.textContent = 'Your changes weren’t sent. Please check your connection and try again.'; top.style.display = 'block'; return; }
+  showToast('Changes sent for review!');
+  var noticeEl = document.getElementById('owner-pending-notice');
+  noticeEl.style.display = 'flex';
+  noticeEl.querySelector('.pending-notice-date').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-function ownerLogout() {
-  sbClient.auth.signOut();
-  ownerCampId = null; ownerCampData = null; isAdminUser = false;
+async function ownerLogout() {
+  hideOwnerForm();
+  document.getElementById('admin-requests-list').innerHTML = '';
+  await logOut();
   showPage('portal');
 }
 
 /* ─── ADMIN REVIEW ─── */
+// A request as it will be applied: only the allowed fields. Requests sent before Dec 1, 2026 (one flat object) give their
+// listing fields; their hours, ages and session dates went to last summer's columns and are not applied.
+function cleanEdits(edits) {
+  edits = edits && typeof edits === 'object' ? edits : {};
+  var out = { listing: {}, season: {}, add: [], update: [], remove: [], ignored: [] };
+  function pick(src, allowed, into, where) {
+    Object.keys(src || {}).forEach(function(k){ if (allowed.indexOf(k) >= 0) into[k] = src[k]; else out.ignored.push(where + k); });
+  }
+  var old = !('listing' in edits || 'season' in edits || 'sessions' in edits);
+  if (old) { pick(edits, OWNER_FIELDS.listing, out.listing, ''); return out; }
+  Object.keys(edits).forEach(function(k){ if (['listing', 'season', 'sessions'].indexOf(k) < 0) out.ignored.push(k); });
+  pick(edits.listing, OWNER_FIELDS.listing, out.listing, '');
+  pick(edits.season, OWNER_FIELDS.season, out.season, '');
+  var ss = edits.sessions || {};
+  (Array.isArray(ss.add) ? ss.add : []).forEach(function(w){ var x = {}; pick(w, OWNER_FIELDS.session, x, 'new week: '); out.add.push(x); });
+  (Array.isArray(ss.update) ? ss.update : []).forEach(function(w){ var x = { id: Number(w && w.id) }, rest = Object.assign({}, w); delete rest.id; pick(rest, OWNER_FIELDS.session, x, 'week ' + x.id + ': '); if (x.id) out.update.push(x); });
+  (Array.isArray(ss.remove) ? ss.remove : []).forEach(function(id){ if (Number(id)) out.remove.push(Number(id)); });
+  return out;
+}
+function shownValue(k, v) {
+  if (v == null || v === '') return '—';
+  if (/date|registration_opens$/.test(k) && /^\d{4}-\d{2}-\d{2}/.test(String(v))) return longDay(String(v).slice(0, 10));
+  return String(v);
+}
+function weekText(w) {
+  var bits = [w.start_date && w.end_date ? tightRange(String(w.start_date).slice(0, 10), String(w.end_date).slice(0, 10)) : 'dates missing'];
+  if (w.label) bits.push(w.label);
+  var a = agesText(w.age_min == null ? 0 : Number(w.age_min), w.age_max == null ? 99 : Number(w.age_max)); if (a) bits.push('Ages ' + a);
+  return bits.join(' · ');
+}
+var _adminData = {}; // request id → { req, camp, season, sessions, plan }
+
 async function loadAdminRequests() {
   var el = document.getElementById('admin-requests-list');
   if (!el) return;
   el.innerHTML = '<div class="state"><p style="margin:0">Loading…</p></div>';
-  var { data: requests, error } = await sbClient.from('camp_edit_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false });
-  if (error || !requests || requests.length === 0) {
-    el.innerHTML = '<div class="state"><h3>All caught up!</h3><p style="margin:0">No pending edit requests.</p></div>';
-    return;
-  }
-  var campIds = requests.map(function(r){ return r.camp_id; }).filter(function(v,i,a){ return a.indexOf(v)===i; });
-  var { data: campsData } = await sbClient.from('camps').select('id,camp_name,camp_type,website_url,city_state,description,hours,age_min,age_max,session_dates').in('id', campIds);
-  var campsMap = {};
-  (campsData || []).forEach(function(c){ campsMap[c.id] = c; });
-  var fieldLabels = { camp_name:'Camp Name', camp_type:'Type', website_url:'Website', city_state:'City', description:'Description', hours:'Hours', age_min:'Min Age', age_max:'Max Age', session_dates:'Session Dates' };
+  var failed = function(){ el.innerHTML = '<div class="state" role="alert"><h3>Couldn’t load the requests</h3><p style="margin:0">Please reload the page.</p></div>'; };
+  var rq = await sbClient.from('camp_edit_requests').select('id,camp_id,user_id,status,edits,created_at').eq('status', 'pending').order('created_at', { ascending: false });
+  if (rq.error) { failed(); return; }
+  var requests = rq.data || [];
+  if (!requests.length) { el.innerHTML = '<div class="state" data-test="admin-empty"><h3>All caught up!</h3><p style="margin:0">No pending edit requests.</p></div>'; return; }
+  var campIds = requests.map(function(r){ return r.camp_id; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
+  var cr = await sbClient.from('camps').select('id,camp_name,camp_type,website_url,city_state,description').in('id', campIds);
+  var sr = await sbClient.from('camp_seasons').select('id,camp_id,status,hours,price_text,registration_opens,registration_opens_text,registration_url,schedule_note').in('camp_id', campIds).eq('season_year', SEASON_YEAR);
+  if (cr.error || sr.error) { failed(); return; }
+  var seasons = sr.data || [], xr = seasons.length ? await sbClient.from('camp_sessions').select('id,camp_season_id,start_date,end_date,label,age_min,age_max,hours,price_text').in('camp_season_id', seasons.map(function(s){ return s.id; })) : { data: [] };
+  if (xr.error) { failed(); return; }
+  _adminData = {};
   el.innerHTML = requests.map(function(req) {
-    var camp = campsMap[req.camp_id] || {};
-    var edits = req.edits || {};
-    var diffRows = '';
-    Object.keys(fieldLabels).forEach(function(key) {
-      var oldVal = String(camp[key] || '');
-      var newVal = String(edits[key] !== undefined ? (edits[key] === null ? '' : edits[key]) : oldVal);
-      if (oldVal !== newVal) {
-        diffRows += '<tr><td style="color:var(--soft);font-weight:600;white-space:nowrap;">' + fieldLabels[key] + '</td>' +
-          '<td class="diff-old">' + (oldVal || '—') + '</td>' +
-          '<td class="diff-new">' + (newVal || '—') + '</td></tr>';
-      }
-    });
-    if (!diffRows) diffRows = '<tr><td colspan="3" style="color:var(--soft);">No text changes</td></tr>';
-    var submitted = new Date(req.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
-    return '<div class="review-card">' +
-      '<h4>' + (camp.camp_name || 'Camp #' + req.camp_id) + '</h4>' +
-      '<div class="muted" style="font-size:14px;margin-bottom:10px;">Submitted ' + submitted + '</div>' +
-      '<div class="diff-wrap"><table class="diff-table"><thead><tr><th>Field</th><th>Current (live)</th><th>Proposed</th></tr></thead><tbody>' + diffRows + '</tbody></table></div>' +
+    var camp = (cr.data || []).find(function(c){ return c.id === req.camp_id; }) || {}, season = seasons.find(function(s){ return s.camp_id === req.camp_id; }) || null;
+    var sessions = season ? (xr.data || []).filter(function(x){ return x.camp_season_id === season.id; }) : [], plan = cleanEdits(req.edits);
+    _adminData[req.id] = { req: req, camp: camp, season: season, sessions: sessions, plan: plan };
+    function row(label, before, after) { return '<tr data-test="admin-change"><td style="color:var(--soft);font-weight:600">' + esc(label) + '</td><td class="diff-old">' + esc(before) + '</td><td class="diff-new">' + esc(after) + '</td></tr>'; }
+    function table(rows) { return rows.length ? '<div class="diff-wrap"><table class="diff-table"><thead><tr><th>What</th><th>Now</th><th>After</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<p class="muted" style="font-size:14px">No changes</p>'; }
+    var listingRows = Object.keys(plan.listing).filter(function(k){ return String(camp[k] == null ? '' : camp[k]) !== String(plan.listing[k] == null ? '' : plan.listing[k]); })
+      .map(function(k){ return row(FIELD_NAMES[k], shownValue(k, camp[k]), shownValue(k, plan.listing[k])); });
+    var seasonRows = Object.keys(plan.season).map(function(k){ return row(FIELD_NAMES[k], shownValue(k, season && season[k]), shownValue(k, plan.season[k])); });
+    var weekRows = plan.add.map(function(w){ return row('Week added', '—', weekText(w)); })
+      .concat(plan.update.map(function(u){ var old = sessions.find(function(x){ return x.id === u.id; }); return row('Week changed', old ? weekText(old) : 'week #' + u.id + ' (not this camp’s)', old ? weekText(Object.assign({}, old, u)) : weekText(u)); }))
+      .concat(plan.remove.map(function(id){ var old = sessions.find(function(x){ return x.id === id; }); return row('Week removed', old ? weekText(old) : 'week #' + id + ' (not this camp’s)', '—'); }));
+    var when = new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return '<div class="review-card" data-test="admin-request" data-test-id="' + esc(req.id) + '">' +
+      '<h4 data-test="admin-camp">' + esc(camp.camp_name || 'Camp #' + req.camp_id) + '</h4>' +
+      '<div class="muted" style="font-size:14px">Sent ' + esc(when) + ' · <span data-test="admin-by">by owner account ' + esc(String(req.user_id || '').slice(0, 8)) + ' (email not stored with the request)</span></div>' +
+      '<h5>Listing</h5>' + table(listingRows) + '<h5>Summer ' + SEASON_YEAR + '</h5>' + table(seasonRows) + '<h5>Weeks</h5>' + table(weekRows) +
+      (plan.ignored.length ? '<p class="ignored" data-test="admin-ignored">Not applied (not allowed): ' + esc(plan.ignored.join(', ')) + '</p>' : '') +
+      '<p class="msg-err" role="alert" data-test="admin-error"></p>' +
       '<div class="review-actions">' +
-        '<button type="button" class="btn-approve" onclick="approveEditRequest(\'' + req.id + '\',' + req.camp_id + ',this)">Approve &amp; Publish</button>' +
-        '<button type="button" class="btn-reject" onclick="rejectEditRequest(\'' + req.id + '\',this)">Reject</button>' +
+        '<button type="button" class="btn-approve" data-test="admin-approve" onclick="approveEditRequest(\'' + esc(req.id) + '\',this)">Approve &amp; Publish</button>' +
+        '<button type="button" class="btn-reject" data-test="admin-reject" onclick="rejectEditRequest(\'' + esc(req.id) + '\',this)">Reject</button>' +
       '</div></div>';
   }).join('');
 }
 
-async function approveEditRequest(requestId, campId, btn) {
+// Approve: every step is checked, also for "0 rows changed" (what the database answers when a rule doesn't allow it).
+// The request is marked approved only when every step worked; otherwise the step is named and it stays pending.
+// Steps that worked stay done; approving again is safe (a week that is already there is not added twice).
+async function approveEditRequest(requestId, btn) {
+  var card = btn.closest('.review-card'), errEl = card.querySelector('[data-test="admin-error"]'), info = _adminData[requestId];
+  function fail(msg) { errEl.textContent = msg + ' The request is still pending.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Approve & Publish'; }
+  function rows(r, n) { return !r.error && Array.isArray(r.data) && r.data.length === n; }
+  if (!info) return;
+  errEl.style.display = 'none';
   btn.disabled = true; btn.textContent = 'Approving...';
-  var { data: req } = await sbClient.from('camp_edit_requests').select('*').eq('id', requestId).single();
-  if (!req) { showToast('Request not found.'); btn.disabled = false; btn.textContent = 'Approve & Publish'; return; }
-  var updates = Object.assign({}, req.edits, { owner_updated_at: new Date().toISOString() });
-  var { error } = await sbClient.from('camps').update(updates).eq('id', campId);
-  if (error) { showToast('Error updating camp. Please try again.'); btn.disabled = false; btn.textContent = 'Approve & Publish'; return; }
-  await sbClient.from('camp_edit_requests').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', requestId);
+  try {
+    var rq = await sbClient.from('camp_edit_requests').select('id,camp_id,status,edits').eq('id', requestId).maybeSingle();
+    if (rq.error || !rq.data) return fail('Reading the request failed.');
+    if (rq.data.status !== 'pending') return fail('This request was already ' + rq.data.status + '.');
+    var campId = rq.data.camp_id, plan = cleanEdits(rq.data.edits), name = info.camp.camp_name || 'this camp';
+    // The camp's 2027 season and weeks as they are now
+    var sr = await sbClient.from('camp_seasons').select('id,status').eq('camp_id', campId).eq('season_year', SEASON_YEAR).maybeSingle();
+    if (sr.error) return fail('Reading the 2027 season failed.');
+    var season = sr.data, sessions = [];
+    if (season) { var xr = await sbClient.from('camp_sessions').select('id,start_date,end_date,label,age_min,age_max').eq('camp_season_id', season.id); if (xr.error) return fail('Reading the 2027 weeks failed.'); sessions = xr.data || []; }
+    var mine = function(id){ return sessions.find(function(x){ return x.id === id; }); };
+    var strange = plan.update.map(function(u){ return u.id; }).concat(plan.remove).filter(function(id){ return !mine(id); });
+    if (strange.length) return fail('Checking the weeks failed: week ' + strange.join(', ') + ' is not one of this camp’s weeks.');
+    var problems = [].concat.apply(seasonProblems(plan.season), plan.add.map(weekProblems).concat(plan.update.map(function(u){ return weekProblems(Object.assign({}, mine(u.id), u)); })));
+    if (plan.listing.camp_name === null || plan.listing.camp_name === '') problems.push('The camp name can’t be empty.');
+    if (problems.length) return fail('Checking the request failed: ' + problems.filter(function(p, i, a){ return a.indexOf(p) === i; }).join(' '));
+    if (plan.remove.length && !confirm('Remove these weeks from ' + name + '?\n' + plan.remove.map(function(id){ return '• ' + weekText(mine(id)); }).join('\n'))) { btn.disabled = false; btn.textContent = 'Approve & Publish'; return; }
+    var summer = Object.keys(plan.season).length || plan.add.length || plan.update.length || plan.remove.length, now = new Date().toISOString();
+    // 1. The 2027 season, if there is none yet
+    if (summer && !season) {
+      var ins = await sbClient.from('camp_seasons').insert(Object.assign({ camp_id: campId, season_year: SEASON_YEAR, status: 'not_posted' }, plan.season)).select('id,status');
+      if (!rows(ins, 1)) return fail('Creating the 2027 season failed.');
+      season = ins.data[0];
+    }
+    // 2. Weeks removed
+    if (plan.remove.length) {
+      var del = await sbClient.from('camp_sessions').delete().in('id', plan.remove).eq('camp_season_id', season.id).select('id');
+      if (!rows(del, plan.remove.length)) return fail('Weeks were not removed — database permission needed.');
+      sessions = sessions.filter(function(x){ return plan.remove.indexOf(x.id) < 0; });
+    }
+    // 3. Weeks added (one already there with the same dates and label is not added again)
+    var adding = plan.add.filter(function(w){ return !sessions.some(function(x){ return String(x.start_date).slice(0, 10) === w.start_date && String(x.end_date).slice(0, 10) === w.end_date && (x.label || null) === (w.label || null); }); });
+    if (adding.length) {
+      var add = await sbClient.from('camp_sessions').insert(adding.map(function(w){ return Object.assign({ camp_season_id: season.id }, w); })).select('id');
+      if (!rows(add, adding.length)) return fail('Adding weeks failed.');
+    }
+    var weeksNow = sessions.length + adding.length;
+    // 4. Weeks changed
+    for (var i = 0; i < plan.update.length; i++) {
+      var u = Object.assign({}, plan.update[i]), id = u.id; delete u.id;
+      if (!Object.keys(u).length) continue;
+      var up = await sbClient.from('camp_sessions').update(u).eq('id', id).eq('camp_season_id', season.id).select('id');
+      if (!rows(up, 1)) return fail('Changing the week of ' + weekText(mine(id)) + ' failed.');
+    }
+    // 5. The season: its fields, and that the camp checked it now
+    if (summer) {
+      var patch = Object.assign({}, plan.season, { last_changed_at: now, checked_by: 'camp owner' });
+      if (weeksNow > 0) patch.status = 'confirmed';
+      var sp = await sbClient.from('camp_seasons').update(patch).eq('id', season.id).select('id');
+      if (!rows(sp, 1)) return fail('Updating the 2027 season failed.');
+    }
+    // 6. The listing, and the "Updated by the camp" date
+    var cp = await sbClient.from('camps').update(Object.assign({}, plan.listing, { owner_updated_at: now })).eq('id', campId).select('id');
+    if (!rows(cp, 1)) return fail('Updating the listing failed.');
+    // 7. Done
+    var done = await sbClient.from('camp_edit_requests').update({ status: 'approved', reviewed_at: now }).eq('id', requestId).eq('status', 'pending').select('id');
+    if (!rows(done, 1)) return fail('Everything was applied, but marking the request approved failed.');
+  } catch (e) { return fail('Something went wrong (' + e.message + ').'); }
   showToast('Changes approved and published!');
   loadAdminRequests();
 }
 
 async function rejectEditRequest(requestId, btn) {
+  var card = btn.closest('.review-card'), errEl = card.querySelector('[data-test="admin-error"]');
+  errEl.style.display = 'none';
   btn.disabled = true; btn.textContent = 'Rejecting...';
-  await sbClient.from('camp_edit_requests').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', requestId);
+  var r;
+  try { r = await sbClient.from('camp_edit_requests').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', requestId).eq('status', 'pending').select('id'); } catch (e) { r = { error: e }; }
+  if (r.error || !r.data || r.data.length !== 1) { errEl.textContent = 'Rejecting failed. The request is still pending.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Reject'; return; }
   showToast('Edit request rejected.');
   loadAdminRequests();
 }
@@ -3270,20 +3491,7 @@ async function checkExistingSession() {
   }
 
   try {
-    var results = await Promise.all([
-      sbClient.from('site_admins').select('user_id').eq('user_id', userId).single(),
-      sbClient.from('camp_owners').select('camp_id').eq('user_id', userId).single()
-    ]);
-    var adminResp = results[0], ownerResp = results[1];
-    if (!adminResp.error && adminResp.data) {
-      isAdminUser = true; showPage('admin'); loadAdminRequests();
-    } else if (!ownerResp.error && ownerResp.data) {
-      ownerCampId = ownerResp.data.camp_id;
-      var campResp = await sbClient.from('camps').select('*').eq('id', ownerCampId).single();
-      if (!campResp.error && campResp.data) {
-        ownerCampData = campResp.data; await populateOwnerForm(campResp.data); showPage('owner');
-      }
-    }
+    await openOwnerTools(userId);
     // Load profile name and personal data for all user types
     var profileResp = await sbClient.from('user_profiles').select('*').eq('id', userId).single();
     if (!currentUser || currentUser.id !== userId) return; // logged out meanwhile
@@ -3302,8 +3510,7 @@ async function logOut() {
   // Clear state and update UI immediately — don't wait for signOut network call
   currentUser = null;
   isAdminUser = false;
-  ownerCampId = null;
-  ownerCampData = null;
+  hideOwnerForm();
   _userDataLoaded = false; // allow loadUserData to run again after next login
   _userDataLoad = null;    // a load still running must not fill the screen after logout
   // Wait for signOut but cap at 5s — ensures auth lock is released before any new login attempt
@@ -3616,23 +3823,7 @@ window.addEventListener('DOMContentLoaded', function() {
   // Runs async auth setup outside the Supabase auth lock so login is never blocked
   async function _handleAuthSession(userId) {
     try {
-      var results = await Promise.all([
-        sbClient.from('site_admins').select('user_id').eq('user_id', userId).single(),
-        sbClient.from('camp_owners').select('camp_id').eq('user_id', userId).single()
-      ]);
-      var adminResp = results[0], ownerResp = results[1];
-
-      if (!adminResp.error && adminResp.data) {
-        isAdminUser = true; showPage('admin'); loadAdminRequests();
-      } else if (!ownerResp.error && ownerResp.data) {
-        ownerCampId = ownerResp.data.camp_id;
-        var campResp = await sbClient.from('camps').select('*').eq('id', ownerCampId).single();
-        if (!campResp.error && campResp.data) {
-          ownerCampData = campResp.data;
-          await populateOwnerForm(campResp.data);
-          showPage('owner');
-        }
-      }
+      if (!isAdminUser && !ownerCampId) await openOwnerTools(userId);
       var profileResp = await sbClient.from('user_profiles').select('*').eq('id', userId).single();
       if (!currentUser || currentUser.id !== userId) return; // logged out meanwhile
       if (profileResp.data) {

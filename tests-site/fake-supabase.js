@@ -200,14 +200,14 @@
     }
     return d.tables[t] || (d.tables[t] = []);
   }
-  function checkRow(t, row, d) {   // types, NOT NULL and the checks of the 2027 tables; an error response, or null
+  function checkRow(t, row, d, c) {   // types, NOT NULL and the checks of the 2027 tables; an error response, or null
     var spec = OWNER_TABLES[t];
     for (var k in row) if (row[k] != null && spec.cols[k] && !spec.cols[k](row[k])) return err('22P02', 'invalid input syntax for column "' + k + '": "' + row[k] + '"');
     for (var i = 0; i < (spec.notNull || []).length; i++) if (row[spec.notNull[i]] == null) return err('23502', 'null value in column "' + spec.notNull[i] + '" of relation "' + t + '" violates not-null constraint');
     if (t === 'camp_sessions') {
       if (row.end_date < row.start_date) return err('23514', 'new row for relation "camp_sessions" violates check constraint "camp_sessions_dates_check"');
       if ([row.age_min, row.age_max].some(function (a) { return a != null && (a < 0 || a > 21); }) || (row.age_min != null && row.age_max != null && Number(row.age_min) > Number(row.age_max))) return err('23514', 'new row for relation "camp_sessions" violates check constraint "camp_sessions_ages_check"');
-      if (!(d.tables.camp_seasons || []).some(function (s) { return String(s.id) === String(row.camp_season_id); })) return err('23503', 'insert or update on table "camp_sessions" violates foreign key constraint "camp_sessions_camp_season_id_fkey"');
+      if (!(tableRows('camp_seasons', c, d) || []).some(function (s) { return String(s.id) === String(row.camp_season_id); })) return err('23503', 'insert or update on table "camp_sessions" violates foreign key constraint "camp_sessions_camp_season_id_fkey"');
     }
     if (t === 'camp_seasons' && d.tables.camp_seasons.some(function (s) { return s !== row && String(s.camp_id) === String(row.camp_id) && String(s.season_year) === String(row.season_year); })) return err('23505', 'duplicate key value violates unique constraint "camp_seasons_camp_id_season_year_key"');
     return null;
@@ -231,7 +231,7 @@
         else if (row.id == null) row.id = rows.reduce(function (m, r) { return Math.max(m, Number(r.id) || 0); }, 0) + 1;
         if (t === 'camp_seasons' || t === 'camp_sessions') { row.created_at = row.created_at || now(); row.updated_at = now(); }
         if (!allowed(t, 'insert', row, d, uid, c)) return err('42501', 'new row violates row-level security policy for table "' + t + '"');
-        rows.push(row); if ((e = checkRow(t, row, d))) { rows.pop(); return e; }
+        rows.push(row); if ((e = checkRow(t, row, d, c))) { rows.pop(); return e; }
         made.push(row);
       }
       save(); return this.returning ? this.finish(made.map(shown)) : { data: null, error: null };
@@ -243,7 +243,7 @@
         var before = Object.assign({}, hit[j]); Object.assign(hit[j], this.v);
         if (t === 'camp_seasons' || t === 'camp_sessions') hit[j].updated_at = now();
         if (!allowed(t, 'update', hit[j], d, uid, c)) { Object.keys(hit[j]).forEach(function (k) { delete hit[j][k]; }); Object.assign(hit[j], before); return err('42501', 'new row violates row-level security policy for table "' + t + '"'); }
-        if ((e = checkRow(t, hit[j], d))) { Object.keys(hit[j]).forEach(function (k) { delete hit[j][k]; }); Object.assign(hit[j], before); return e; }
+        if ((e = checkRow(t, hit[j], d, c))) { Object.keys(hit[j]).forEach(function (k) { delete hit[j][k]; }); Object.assign(hit[j], before); return e; }
       }
       save(); return this.returning ? this.finish(hit.map(shown)) : { data: null, error: null };
     }

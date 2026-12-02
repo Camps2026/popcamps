@@ -180,7 +180,73 @@ export async function newPage(site, cfg) {
   const leaveDateSheet = async (how) => { if (how === 'outside') await p.clickAt(5, 5); else await p.click(T('date-close')); await gone(T('date-sheet'), 'date sheet closed'); };
   const clearDate = async (field) => { if (!(await value(T(field)))) return; await openDate(field); await p.click(T('date-clear')); await gone(T('date-sheet')); };
 
+  // ---- camp owners and the review ----
+  const OWNER_FIELDS = { name: 'owner-name', type: 'owner-type', website: 'owner-website', city: 'owner-city', description: 'owner-description', hours: 'owner-hours', price: 'owner-price', regDate: 'owner-reg-date', regText: 'owner-reg-text', regUrl: 'owner-reg-url' };
+  const WEEK_FIELDS = { start: 'owner-week-start', end: 'owner-week-end', label: 'owner-week-label', ageMin: 'owner-week-age-min', ageMax: 'owner-week-age-max' };
+  const fillWeek = async (week, set) => { for (const [k, v] of Object.entries(set)) await p.fill(`${week} ${T(WEEK_FIELDS[k])}`, v == null ? '' : String(v)); };
+  const owner = {
+    // What P does in the Supabase dashboard (the fake's stand-in): invite a login, add a camp_owners row, add a site_admins row
+    asP: { invite: (email) => p.ev((e) => window.__fakeAdmin.inviteUser(e), email), addOwner: (email, camp) => p.ev((e, c) => window.__fakeAdmin.addOwner(e, c), email, camp.id), makeAdmin: (email) => p.ev((e) => window.__fakeAdmin.makeAdmin(e), email) },
+    // "Already listed? Claim your camp": search, pick, fill in, send (the form service is answered here; nothing leaves the test)
+    async claimCamp(search, camp, { name = 'Dana Director', email = 'dana@camp.test' } = {}) {
+      await go('portal');
+      await p.ev(() => { if (window.__posted) return; window.__posted = []; var f = window.fetch; window.fetch = function (u, o) { if (/^https:\/\/formspree\.io\//.test(String(u))) { window.__posted.push(JSON.parse(o.body)); return Promise.resolve(new Response('{}', { status: 200 })); } return f.apply(this, arguments); }; });
+      await p.fill(T('claim-search'), search); await p.click(T('claim-row', camp.id)); await shown(T('claim-selected'), 'the chosen camp');
+      const selected = await text(T('claim-selected'));
+      await p.fill(T('claim-name'), name); await p.fill(T('claim-email'), email); await p.click(T('claim-submit')); await shown(T('claim-done'), 'claim sent');
+      return { selected, posted: await p.ev(() => window.__posted) };
+    },
+    // The owner login (a link by email; the fake "clicks" it at once). Waits for the owner page, the admin page, or, for
+    // someone who is neither, for the sign-in to settle.
+    async logIn(email) {
+      await go('portal'); await p.fill(T('owner-email'), email); await start(); await p.click(T('owner-login-send'));
+      await p.until(() => !!localStorage.getItem('__fake_session'), 'signed in by the link');
+      for (const t0 = Date.now(); Date.now() - t0 < 600;) { if (await visible(T('page-owner')) || await visible(T('page-admin'))) break; await p.sleep(30); }
+      if (await visible(T('page-admin'))) await p.until((r, e) => !!document.querySelector(r) || !!document.querySelector(e), 'the requests', T('admin-request'), T('admin-empty'));
+      return { owner: await visible(T('page-owner')), admin: await visible(T('page-admin')), form: await visible(T('owner-form')) };
+    },
+    async logOut() { await start(); await p.click(T('owner-logout')); await message(/Logged out/); },
+    // "Is this your camp? Claim listing" on a camp page: the camp the claim form then names
+    async claimFromCampPage(camp) { await openCamp(camp); await p.click(T('claim-listing')); await shown(T('claim-selected')); return text(T('claim-selected')); },
+    // The listing row as the database has it now (sample row + changes)
+    storedCamp: (id) => p.ev(async (c) => (await window.supabase.createClient().from('camps').select('*').eq('id', c).single()).data, id),
+    formShown: () => visible(T('owner-form')),
+    title: () => text(T('page-owner')),
+    read: () => p.ev((fields, wk, wf) => {
+      var v = (x, root) => { var e = (root || document).querySelector(x); return e ? e.value : null; }, out = { weeks: [] };
+      Object.keys(fields).forEach((k) => { out[k] = v(fields[k]); });
+      document.querySelectorAll(wk).forEach((w) => { var o = { id: w.dataset.testId }; Object.keys(wf).forEach((k) => { o[k] = v(wf[k], w); }); out.weeks.push(o); });
+      return out;
+    }, Object.fromEntries(Object.entries(OWNER_FIELDS).map(([k, n]) => [k, T(n)])), T('owner-week'), Object.fromEntries(Object.entries(WEEK_FIELDS).map(([k, n]) => [k, T(n)]))),
+    // fields: { name, hours, … }; change: [{ id, start, … }]; add: [{ start, end, label, ageMin, ageMax }]; remove: [ids]
+    async edit({ fields = {}, change = [], add = [], remove = [] } = {}) {
+      for (const [k, v] of Object.entries(fields)) await p.fill(T(OWNER_FIELDS[k]), v);
+      for (const { id, ...set } of change) await fillWeek(T('owner-week', id), set);
+      for (const w of add) { await p.click(T('owner-add-week')); await fillWeek(`${T('owner-week')}:last-of-type`, w); }
+      for (const id of remove) await p.click(`${T('owner-week', id)} ${T('owner-week-remove')}`);
+    },
+    // Sends the form. Returns the message, or the problems shown (the line above the button and each one in red)
+    async send() {
+      await start(); await p.click(T('owner-submit'));
+      await p.until((m, e) => window.__messages.length > m || getComputedStyle(document.querySelector(e)).display !== 'none', 'sent or refused', mark, T('owner-form-error'));
+      const said = (await messages()).pop() || null;
+      return { message: said, error: await oneText(T('owner-form-error')), problems: (await p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => !e.hidden).map((e) => e.textContent), T('owner-error'))) };
+    },
+    // Signed in as this user, sends a request straight to the database (as a crafted request would come)
+    sendRaw: (campId, edits) => p.ev(async (c, e) => { var s = JSON.parse(localStorage.getItem('__fake_session')).user.id, r = await window.supabase.createClient().from('camp_edit_requests').insert({ camp_id: c, user_id: s, status: 'pending', edits: e }); return r.error ? r.error.code : null; }, campId, edits),
+    // The admin page: one entry per pending request
+    requests: () => p.ev((card, camp, by, ch, ig) => [].map.call(document.querySelectorAll(card), (c) => ({ camp: c.querySelector(camp).textContent, by: c.querySelector(by).textContent, changes: [].map.call(c.querySelectorAll(ch), (r) => [].map.call(r.children, (td) => td.textContent).join(' | ')), ignored: (c.querySelector(ig) || {}).textContent || null })), T('admin-request'), T('admin-camp'), T('admin-by'), T('admin-change'), T('admin-ignored')),
+    // Approve or reject the request of this camp; returns the message, or the error shown on that request
+    async review(campName, how = 'approve') {
+      const id = await p.until((card, camp, n) => { var c = [].find.call(document.querySelectorAll(card), (x) => x.querySelector(camp).textContent === n); return c ? c.dataset.testId : false; }, `request of ${campName}`, T('admin-request'), T('admin-camp'), campName);
+      const card = T('admin-request', id); await start(); await p.click(`${card} ${T(how === 'approve' ? 'admin-approve' : 'admin-reject')}`);
+      await p.until((m, c, e) => window.__messages.length > m || (document.querySelector(c) && getComputedStyle(document.querySelector(c + ' ' + e)).display !== 'none') || (document.querySelector(c) && !document.querySelector(c + ' button').disabled && false), 'reviewed', mark, card, T('admin-error'));
+      return { message: (await messages()).pop() || null, error: await oneText(`${card} ${T('admin-error')}`) };
+    },
+  };
+
   const page = {
+    owner,
     resize: p.resize, sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies
     buddyChoices: () => idsOf(T('buddy-option')),
@@ -200,7 +266,7 @@ export async function newPage(site, cfg) {
       await p.until((x) => !!document.querySelector(x), 'card', sel);
       const get = (n) => oneText(`${sel} ${T(n)}`);
       const on = await idsOf(`${sel} ${T('summer-week-on')}`), off = await idsOf(`${sel} ${T('summer-week-off')}`);
-      const out = { dates: await get('card-dates'), meta: await get('card-meta'), reg: await get('card-reg'), multi: await get('card-multi'), on, weeks: [...on, ...off].sort(), months: await texts(`${sel} ${T('summer-month')}`) };
+      const out = { dates: await get('card-dates'), meta: await get('card-meta'), reg: await get('card-reg'), multi: await get('card-multi'), updated: await get('card-updated'), on, weeks: [...on, ...off].sort(), months: await texts(`${sel} ${T('summer-month')}`) };
       if (provider) await go('search');
       return out;
     },
