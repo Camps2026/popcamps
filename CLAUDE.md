@@ -34,19 +34,24 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 - Row-level security (RLS) is ON for every table.
 - The `listing_status` column of `camps` is not used by the site. Don't build on it.
 - Owner edits to hours, ages and dates go to the 2027 tables (`camp_seasons`, `camp_sessions`) through review: the owner sends a request, an admin approves it on the admin page.
-- Written, not yet run (Dec 1, 2026): `~/Documents/popcamps-backups/2026-12-01/sql/owner-rules-2026-12-01.sql` (admins-only camps updates, requests only from a camp's owner, admins can delete weeks) and its `.UNDO.sql`.
+- Rule change, run by P on Dec 1, 2026 (`~/Documents/popcamps-backups/2026-12-01/sql/owner-rules-2026-12-01.sql`, undo: `.UNDO.sql`). Live rules since then:
+  1. Only admins update `camps` (owners no longer can; their edits go through review).
+  2. Edit requests only from the camp's owner (`auth.uid() = user_id` and a `camp_owners` row for that camp).
+  3. Admins can delete `camp_sessions` rows.
+  The rules before the change are saved in `~/Documents/popcamps-backups/2026-12-01/sql/owner-rules-2026-12-01.BEFORE.txt`.
+- The site reads `notes` on camp_seasons ('Full 2027 schedule posted') and camp_sessions ('Drop-in'). Don't stop loading notes without replacing those two uses.
 
 ## Supabase tables
-- `camps` — main camp listings. Policy: anyone can read; only that camp's owner or an admin can update; nobody can add or delete through the website key.
+- `camps` — main camp listings. Policy: anyone can read; only an admin can update (since Dec 1, 2026); nobody can add or delete through the website key.
 - `camp_owners` — links `auth.users.id` to `camps.id` (plain integer, no FK). Policy: each user sees only their own ownership rows; owners are added only by P in the dashboard.
 - `site_admins` — stores admin user_id. Policy: a signed-in user can see only their own admin row; nobody can add admins through the website key.
-- `camp_edit_requests` — staging table for owner edits pending admin review. Policy: signed-in users can submit requests and see their own; admins see all and are the only ones who can update them. Note: any signed-in user can submit a request for any camp (it still needs admin approval).
+- `camp_edit_requests` — staging table for owner edits pending admin review. Policy: a camp's owner can submit requests for that camp and see their own; admins see all and are the only ones who can update them (since Dec 1, 2026). Requests carry the sender's email as `edits.owner_email` (shown on the review page, never applied).
 - `user_profiles` — stores parent user name, email, zip. Policy: each parent can read and change only their own rows.
 - `user_children` — stores children profiles per parent user. Policy: each parent can read and change only their own rows.
 - `user_schedules` — stores camps added to each child's calendar. Policy: each parent can read and change only their own rows.
 - `user_saved_camps` — stores saved/favorited camps per user. Policy: each parent can read and change only their own rows.
 - `camp_seasons` — one row per camp per year (2027 onward): status, schedule note, hours/price if different, registration fields, source_url, check timestamps. 1,084 rows for 2027 as of Nov 24, 2026, all `not_posted` (928 standard + 152 sub-programs + the 4 umbrellas without sub-programs). Unique (camp_id, season_year); deleted automatically if its camp is deleted. Policy: anyone can read; only admins (site_admins) can add or change; nobody can delete through the website key.
-- `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). Empty as of Nov 24, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons.
+- `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). 449 rows as of Dec 1, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons, plus admins can delete (since Dec 1, 2026).
 - Storage bucket: `camp-photos` (public, unused — photo upload feature removed)
 
 ## camps table key columns
@@ -151,7 +156,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 
 ## Known 2027 issue
 - `session_dates` have no year (e.g. "Jun 22–26"). The date search hardcodes 2026 in `parseSessionDate()` and `campHasSessionInRange()`, so any 2027 date search returns nothing. The My Calendar full-summer view in `renderSchedule()` also hardcodes summer 2026. To be fixed in the 2027 data phase.
-- The new `camp_seasons` / `camp_sessions` tables exist (Nov 24, 2026), but the site doesn't read them yet.
+- The site reads the 2027 tables (`camp_seasons`, `camp_sessions`) for dates, hours, ages and registration.
 
 ## Scheduled work
 - **Supabase keep-alive**: GitHub Actions workflow `.github/workflows/keep-alive.yml`. Reads one camp every 3 days so Supabase doesn't pause. If Supabase doesn't answer, the run fails and GitHub emails P (commit 7effc7d). GitHub turns scheduled workflows off after 60 days with no commits.
