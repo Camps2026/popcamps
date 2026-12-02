@@ -171,7 +171,11 @@
     camp_sessions: { cols: { id: int, camp_season_id: int, start_date: date, end_date: date, label: 0, age_min: num, age_max: num, hours: 0, price_text: 0, notes: 0, created_at: 0, updated_at: 0 }, notNull: ['camp_season_id', 'start_date', 'end_date'] },
     camp_edit_requests: { cols: { id: 0, camp_id: int, user_id: 0, status: 0, edits: 0, created_at: 0, reviewed_at: 0 }, notNull: ['camp_id', 'user_id', 'status'] },
     camp_owners: { cols: { user_id: 0, camp_id: int } },
-    site_admins: { cols: { user_id: 0 } }
+    site_admins: { cols: { user_id: 0 } },
+    // Not in the live database yet (planned; see popcamps-sweep/PHOTOS_PLAN.md). Setting photos: 'on' = it exists with
+    // photos.sample.json, 'denied' = it exists but can't be read; otherwise it doesn't exist (as live today). Rules as planned:
+    // everyone reads approved photos; a camp's owner also reads their camp's, admins all.
+    camp_photos: { cols: { id: int, camp_id: int, storage_path: 0, alt_text: 0, width: int, height: int, sort_order: int, is_cover: 0, status: 0, uploaded_by: 0, created_at: 0 }, notNull: ['camp_id', 'storage_path', 'status'] }
   };
   function isAdmin(d, uid) { return !!uid && (d.tables.site_admins || []).some(function (r) { return r.user_id === uid; }); }
   function owns(d, uid, campId) { return !!uid && (d.tables.camp_owners || []).some(function (r) { return r.user_id === uid && String(r.camp_id) === String(campId); }); }
@@ -181,6 +185,7 @@
     if (t === 'camps') return op === 'select' || (op === 'update' && (admin || (before && owns(d, uid, row.id))));
     if (t === 'camp_seasons') return op === 'select' || ((op === 'insert' || op === 'update') && admin);
     if (t === 'camp_sessions') return op === 'select' || ((op === 'insert' || op === 'update') && admin) || (op === 'delete' && admin && !before);
+    if (t === 'camp_photos') return op === 'select' && (row.status === 'approved' || admin || owns(d, uid, row.camp_id));
     if (t === 'camp_edit_requests') {
       if (op === 'select') return admin || (!!uid && row.user_id === uid);
       if (op === 'insert') return !!uid && row.user_id === uid && (before || owns(d, uid, row.camp_id));
@@ -196,6 +201,11 @@
   }
   function tableRows(t, c, d) {   // the stored rows (a copy for the camps), or null when the table can't be read
     if (t === 'camps') return campRows(c, d);
+    if (t === 'camp_photos') {
+      if (c.photos === 'denied') return null;
+      if (c.photos !== 'on') return undefined;
+      if (!d.tables[t]) d.tables[t] = JSON.parse(JSON.stringify(window.__FAKE_PHOTOS || []));
+    }
     if (t === 'camp_seasons' || t === 'camp_sessions') {
       if (c.seasons === 'denied') return null;
       if (!d.tables[t]) d.tables[t] = c.seasons === 'on' ? JSON.parse(JSON.stringify((window.__FAKE_SEASONS || {})[t] || [])) : [];
@@ -217,6 +227,7 @@
   Query.prototype.ownerTables = function (c) {
     var d = db(), t = this.t, s = session(), uid = s && s.user.id, self = this, spec = OWNER_TABLES[t], e;
     var rows = tableRows(t, c, d);
+    if (rows === undefined) return err('42P01', 'relation "public.' + t + '" does not exist');
     if (!rows) return err('42501', 'permission denied for table ' + t);
     var known = function (k) { return !spec.cols || spec.cols[k] !== undefined; };
     var bad = this.filters.map(function (f) { return f[0]; }).concat(this.cols && this.cols !== '*' ? this.cols.split(',').map(function (x) { return x.trim(); }) : []).find(function (k) { return !known(k); });

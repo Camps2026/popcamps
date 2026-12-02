@@ -152,6 +152,14 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 /* ── Camp card ── */
 .camp-card{position:relative;border-radius:22px;padding:12px 16px 16px;color:var(--ink);background:var(--tint,#E5EAE7);}
 .camp-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-right:-5px;}
+/* A camp with an approved photo: the photo on top (16:9), the type and the heart over it; everything below as without */
+.camp-card.has-photo{padding-top:0;}
+.card-photo{position:relative;margin:0 -16px;aspect-ratio:16/9;border-radius:22px 22px 0 0;overflow:hidden;background:rgba(0,0,0,.06);}
+.card-photo img{display:block;width:100%;height:100%;object-fit:cover;}
+.card-photo::after{content:'';position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0));}
+.camp-card.has-photo .top{position:absolute;top:12px;left:16px;right:11px;margin:0;z-index:2;pointer-events:none;}
+.camp-card.has-photo .top .heart{pointer-events:auto;}
+.camp-card.has-photo h3{margin-top:12px;}
 .heart{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;position:relative;z-index:2;}
 .heart i{width:34px;height:34px;border-radius:999px;background:var(--white);display:flex;align-items:center;justify-content:center;}
 .heart svg{fill:none;stroke:var(--ink);stroke-width:2;}
@@ -223,6 +231,23 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 
 /* ── Camp page ── */
 .camp-hero{border-radius:28px;padding:20px 20px 22px;background:var(--tint,#E5EAE7);margin-top:4px;}
+.gallery{position:relative;margin:4px 0 10px;}
+.gal-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:28px;}
+.gal-row::-webkit-scrollbar{display:none;}
+.gal-item{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/9;border-radius:28px;overflow:hidden;padding:0;background:rgba(0,0,0,.06);}
+.gal-row.many .gal-item{flex-basis:88%;}
+.gal-item img{display:block;width:100%;height:100%;object-fit:cover;}
+.gal-count{position:absolute;right:14px;bottom:12px;background:#1F2523;color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;pointer-events:none;}
+.viewer{position:fixed;inset:0;z-index:1000;background:#111;display:flex;align-items:center;justify-content:center;}
+.viewer[hidden]{display:none;}
+.viewer img{width:100%;height:100%;object-fit:contain;}
+.viewer .vbtn{position:absolute;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.94);color:#111;display:flex;align-items:center;justify-content:center;}
+.viewer .vbtn[hidden]{display:none;}
+.viewer .v-close{top:max(12px,env(safe-area-inset-top));right:12px;}
+.viewer .v-prev{left:12px;top:50%;transform:translateY(-50%);}
+.viewer .v-next{right:12px;top:50%;transform:translateY(-50%);}
+.viewer .v-count{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.7);font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;}
+body.viewer-open{overflow:hidden;}
 .camp-hero h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:12px 0 6px;}
 .camp-hero p{font-size:15px;color:var(--soft);}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;}
@@ -323,7 +348,19 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .diff-wrap{overflow-x:auto;}
 .diff-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;}
 .diff-table th{text-align:left;font-size:13px;font-weight:600;color:var(--soft);padding:8px 10px;background:var(--bg);}
-.diff-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word;}
+.diff-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:normal;overflow-wrap:break-word;hyphens:manual;}
+.diff-table td.diff-what{color:var(--soft);font-weight:600;}
+/* Phones: each change is a small block, What / Now / After on separate lines (no word is split) */
+@media (max-width:640px){
+  .diff-table,.diff-table tbody,.diff-table tr,.diff-table td{display:block;width:auto;}
+  .diff-table thead{display:none;}
+  .diff-table tr{padding:10px 0;border-bottom:1px solid var(--line);}
+  .diff-table td{border:0;padding:2px 0;}
+  .diff-table td.diff-what{color:var(--ink);}
+  .diff-table td[data-label]::before{content:attr(data-label) " ";color:var(--soft);font-weight:600;}
+}
+.age-hint{margin:4px 0 0;font-size:13px;color:var(--soft);}
+.diff-table .nw{white-space:nowrap;}
 .diff-old{color:var(--danger);}
 .diff-new{color:var(--deep);font-weight:600;}
 .review-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
@@ -556,6 +593,13 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 </div>
 
 <!-- ═══════════ CAMP PAGE ═══════════ -->
+<div class="viewer" id="photo-viewer" data-test="photo-viewer" role="dialog" aria-modal="true" aria-label="Photos" hidden>
+  <img id="viewer-photo" data-test="viewer-photo" alt="">
+  <button type="button" class="vbtn v-close" id="viewer-close" data-test="viewer-close" aria-label="Close photos" onclick="closeViewer()"></button>
+  <button type="button" class="vbtn v-prev" id="viewer-prev" data-test="viewer-prev" aria-label="Previous photo" onclick="moveViewer(-1)"></button>
+  <button type="button" class="vbtn v-next" id="viewer-next" data-test="viewer-next" aria-label="Next photo" onclick="moveViewer(1)"></button>
+  <div class="v-count" id="viewer-count" data-test="viewer-count" aria-live="polite"></div>
+</div>
 <div data-test="page-camp" id="page-detail" class="page">
   <div class="wrap">
     <div class="backrow">
@@ -564,6 +608,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
     </div>
     <div class="camp-cols">
       <div>
+        <section class="gallery" id="detail-gallery" aria-label="Photos" hidden></section>
         <section class="camp-hero" id="detail-hero">
           <span class="pill" id="detail-type" data-test="camp-type"></span>
           <h1 data-test="camp-name" id="detail-name">Camp</h1>
@@ -1174,6 +1219,94 @@ async function loadSeasonRows() {
     return map;
   } catch (e) { console.warn('2027 dates not readable, using the listing data:', e.message); return null; }
 }
+/* ─── CAMP PHOTOS (display only; owners can't send photos yet) ───
+   Planned table camp_photos (see PHOTOS_PLAN.md). Each photo is in the public Storage bucket camp-photos in two sizes:
+   <storage_path>-card.webp (about 800 wide, cards and the camp page row) and <storage_path>-full.webp (about 1600 wide,
+   only the full-screen viewer). Only approved photos are loaded. No table, or not readable: no photos, the site as before. */
+var PHOTO_BASE = SUPABASE_URL + '/storage/v1/object/public/camp-photos/';
+var _photoRows = null; // null: no photos; otherwise Map of camps.id → approved photos, cover first
+// A photo's address is only ever built from the bucket and its storage_path, and only for a plain path:
+// letters, digits, - _ and single slashes; never "..", "://" or anything else.
+function safePhotoPath(v) {
+  v = typeof v === 'string' ? v : '';
+  return v.length > 0 && v.length <= 200 && v.indexOf('..') < 0 && v.indexOf('://') < 0 && /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(v);
+}
+function photoUrl(p, size) { return PHOTO_BASE + p.storage_path + (size === 'full' ? '-full.webp' : '-card.webp'); }
+function photoAlt(p, camp) { var a = String(p.alt_text || '').trim(); return a || 'Photo of ' + camp.name; }
+async function loadPhotoRows() {
+  try {
+    var rows = await readAllRows('camp_photos', 'id,camp_id,storage_path,alt_text,width,height,sort_order,is_cover,status', ['status', 'approved']);
+    var map = new Map();
+    rows.filter(function(p){ return p.status === 'approved' && safePhotoPath(p.storage_path); }).forEach(function(p){
+      if (!map.has(p.camp_id)) map.set(p.camp_id, []);
+      map.get(p.camp_id).push(p);
+    });
+    map.forEach(function(list){ list.sort(function(a, b){ return (b.is_cover === true) - (a.is_cover === true) || (a.sort_order == null ? 1e9 : a.sort_order) - (b.sort_order == null ? 1e9 : b.sort_order) || a.id - b.id; }); });
+    return map.size ? map : null;
+  } catch (e) { return null; } // no table yet, or not readable: no photos
+}
+function campPhotos(camp) { return (_photoRows && camp && _photoRows.get(camp.supabaseId)) || []; }
+// The card's photo: the cover (or the first by sort order), card size, 16:9, loaded only when near the screen
+function cardPhotoHtml(camp) {
+  var p = campPhotos(camp)[0];
+  return p ? '<div class="card-photo"><img data-test="card-photo" src="' + esc(photoUrl(p, 'card')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="800" height="450" loading="lazy" decoding="async"></div>' : '';
+}
+// The camp page: a row of photos to swipe, with "1 / N"
+function renderGallery(camp) {
+  var el = document.getElementById('detail-gallery'), list = campPhotos(camp);
+  el.hidden = !list.length;
+  if (!list.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="gal-row' + (list.length > 1 ? ' many' : '') + '" data-test="gallery">' + list.map(function(p, i){
+    return '<button type="button" class="gal-item" data-test="gallery-photo" data-i="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + list.length + ' full screen" onclick="openViewer(' + i + ',this)">' +
+      '<img src="' + esc(photoUrl(p, 'card')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="800" height="450"' + (i ? ' loading="lazy"' : '') + ' decoding="async"></button>';
+  }).join('') + '</div>' + (list.length > 1 ? '<div class="gal-count" data-test="gallery-count">1 / ' + list.length + '</div>' : '');
+  var row = el.querySelector('.gal-row'), count = el.querySelector('.gal-count');
+  if (count) row.addEventListener('scroll', function(){
+    var item = row.firstElementChild, step = item.getBoundingClientRect().width + 10;
+    count.textContent = Math.min(list.length, Math.round(row.scrollLeft / step) + 1) + ' / ' + list.length;
+  }, { passive: true });
+}
+/* Full screen: the large size, whole photo on dark; swipe, ← →, Escape or the close button; focus goes back to the photo tapped */
+var _viewer = { i: 0, list: [], camp: null, from: null };
+function openViewer(i, from) {
+  _viewer = { i: i, list: campPhotos(currentCamp), camp: currentCamp, from: from };
+  if (!_viewer.list.length) return;
+  var v = document.getElementById('photo-viewer');
+  if (!v.dataset.ready) { v.dataset.ready = '1'; document.getElementById('viewer-close').innerHTML = icon('close', 20); document.getElementById('viewer-prev').innerHTML = icon('back', 20); document.getElementById('viewer-next').innerHTML = icon('next', 20); }
+  v.setAttribute('aria-label', 'Photos of ' + currentCamp.name);
+  v.hidden = false; document.body.classList.add('viewer-open');
+  showViewerPhoto();
+  document.getElementById('viewer-close').focus();
+}
+function showViewerPhoto() {
+  var n = _viewer.list.length, p = _viewer.list[_viewer.i], img = document.getElementById('viewer-photo');
+  img.src = photoUrl(p, 'full'); img.alt = photoAlt(p, _viewer.camp);
+  document.getElementById('viewer-count').textContent = (_viewer.i + 1) + ' / ' + n;
+  document.getElementById('viewer-prev').hidden = document.getElementById('viewer-next').hidden = n < 2;
+}
+function moveViewer(d) { var n = _viewer.list.length; if (n < 2) return; _viewer.i = (_viewer.i + d + n) % n; showViewerPhoto(); }
+function closeViewer() {
+  var v = document.getElementById('photo-viewer'); if (!v || v.hidden) return;
+  v.hidden = true; document.body.classList.remove('viewer-open');
+  document.getElementById('viewer-photo').removeAttribute('src');
+  var from = _viewer.from; _viewer.from = null;
+  if (from && document.body.contains(from)) from.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', function(e) {
+  var v = document.getElementById('photo-viewer'); if (!v || v.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeViewer(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); moveViewer(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); moveViewer(1); }
+  else if (e.key === 'Tab') { // keep the keyboard inside the viewer
+    var b = [].filter.call(v.querySelectorAll('button'), function(x){ return !x.hidden; }), k = b.indexOf(document.activeElement);
+    e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+  }
+});
+(function() { var x0 = null;
+  document.addEventListener('touchstart', function(e){ x0 = e.target.closest && e.target.closest('#photo-viewer') ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', function(e){ if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) moveViewer(dx < 0 ? 1 : -1); }, { passive: true });
+})();
+
 function knownHours(h) { h = String(h || '').trim(); return /^(see website|tbd|n\/a|overnight|-|—)?$/i.test(h) ? '' : h; }
 function ageText(n) { return n % 1 ? (Math.floor(n) || '') + '½' : String(n); }
 // "5–12", "3½ and up", "up to 10", "" when unknown
@@ -1493,6 +1626,7 @@ async function loadCampsFromSupabase() {
     var client = sbClient;
     var allRows = [];
     var seasonRows = loadSeasonRows(); // at the same time; never throws
+    var photoRows = loadPhotoRows();   // also; never throws
     var from = 0;
     var batchSize = 1000;
 
@@ -1536,7 +1670,8 @@ async function loadCampsFromSupabase() {
     // The 2027 dates: wait for them a little, so cards don't first say "not yet posted"; if they are slower, redraw when they come
     var settled = false;
     seasonRows.then(function(rows){ if (rows === _seasonRows) return; _seasonRows = rows; if (settled) redrawAll(); });
-    await Promise.race([seasonRows, new Promise(function(r){ setTimeout(r, 4000); })]);
+    photoRows.then(function(rows){ if (rows === _photoRows) return; _photoRows = rows; if (settled) redrawAll(); });
+    await Promise.race([Promise.all([seasonRows, photoRows]), new Promise(function(r){ setTimeout(r, 4000); })]);
     settled = true;
     loadState = 'ready';
 
@@ -1596,9 +1731,9 @@ function multiText(camp) {
 }
 // undated: listed under "Camps that haven't posted 2027 dates yet" in a date search
 function campCard(c, test, undated) {
-  var s = getCampSeason(c), multi = multiText(c);
-  return '<article data-test="' + (test || 'camp-card') + '" data-test-id="' + c.supabaseId + '"' + (undated ? ' data-test-group="undated"' : '') + ' class="camp-card" style="' + tintStyle(c) + '">' +
-    '<div class="top"><span class="pill" data-test="card-type">' + esc(typeLabel(c)) + '</span>' + heartHtml(c, 'card-heart') + '</div>' +
+  var s = getCampSeason(c), multi = multiText(c), photo = cardPhotoHtml(c);
+  return '<article data-test="' + (test || 'camp-card') + '" data-test-id="' + c.supabaseId + '"' + (undated ? ' data-test-group="undated"' : '') + ' class="camp-card' + (photo ? ' has-photo' : '') + '" style="' + tintStyle(c) + '">' +
+    photo + '<div class="top"><span class="pill" data-test="card-type">' + esc(typeLabel(c)) + '</span>' + heartHtml(c, 'card-heart') + '</div>' +
     '<h3><button type="button" class="card-link" data-test="card-name" onclick="openCampById(' + c.id + ')">' + esc(c.name) + '</button></h3>' +
     '<div class="meta" data-test="card-meta">' + esc(metaLine(c)) + '</div>' +
     (isFresh(c.ownerUpdatedAt, 30) ? '<div class="upd" data-test="card-updated">Updated by the camp</div>' : '') +
@@ -2059,6 +2194,7 @@ function renderCampPage(c) {
   $('detail-hero').style.cssText = $('detail-tiles').style.cssText = tintStyle(c);
   $('detail-type').textContent = typeLabel(c);
   $('detail-name').textContent = c.name;
+  renderGallery(c);
   var provider = c.displayType === 'sub-program' && c.parentId && c.name.indexOf(c.parentId) < 0 ? c.parentId : (c.subject && c.subject !== c.type && c.name.indexOf(c.subject) < 0 ? c.subject : '');
   $('detail-loc').textContent = [provider, c.location, c.overnight ? 'Overnight' : ''].filter(Boolean).join(' · ');
   $('detail-heart').innerHTML = heartHtml(c, 'camp-heart', true);
@@ -2854,6 +2990,7 @@ function toggleMenu(open) {
 }
 function showPage(p) {
   toggleMenu(false);
+  closeViewer();
   if (p !== 'search') toggleMobileFilters(false);
   document.querySelectorAll('.page').forEach(function(el){ el.classList.remove('active'); });
   document.querySelectorAll('.nav-links button').forEach(function(el){ el.classList.remove('active'); el.removeAttribute('aria-current'); });
@@ -3123,8 +3260,9 @@ function ownerWeekRow(x) {
     '<div class="two"><div class="field"><label for="' + f('start') + '">Start date</label><input id="' + f('start') + '" data-test="owner-week-start" data-k="start_date" type="date" min="2027-01-01" max="2027-12-31" value="' + v('start_date') + '"></div>' +
     '<div class="field"><label for="' + f('end') + '">End date</label><input id="' + f('end') + '" data-test="owner-week-end" data-k="end_date" type="date" min="2027-01-01" max="2027-12-31" value="' + v('end_date') + '"></div></div>' +
     '<div class="field" style="margin-top:8px"><label for="' + f('label') + '">Label (optional)</label><input id="' + f('label') + '" data-test="owner-week-label" data-k="label" type="text" placeholder="e.g. Session 1" value="' + v('label') + '"></div>' +
-    '<div class="two"><div class="field"><label for="' + f('min') + '">Youngest age</label><input id="' + f('min') + '" data-test="owner-week-age-min" data-k="age_min" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_min') + '"></div>' +
-    '<div class="field"><label for="' + f('max') + '">Oldest age</label><input id="' + f('max') + '" data-test="owner-week-age-max" data-k="age_max" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_max') + '"></div></div>' +
+    '<div class="two"><div class="field"><label for="' + f('min') + '">Youngest age</label><input id="' + f('min') + '" data-test="owner-week-age-min" data-k="age_min" aria-describedby="' + f('agehint') + '" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_min') + '"></div>' +
+    '<div class="field"><label for="' + f('max') + '">Oldest age</label><input id="' + f('max') + '" data-test="owner-week-age-max" data-k="age_max" aria-describedby="' + f('agehint') + '" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_max') + '"></div></div>' +
+    '<p class="age-hint" id="' + f('agehint') + '" data-test="owner-age-hint">Use .5 for half years (3.5 = 3½)</p>' +
     '<p class="field-err" data-test="owner-error" hidden></p>' +
     (x ? '<label class="check" style="margin-top:6px"><input type="checkbox" data-test="owner-week-remove">Remove this week</label>'
        : '<button type="button" class="link danger plain" data-test="owner-week-drop" style="margin-top:4px">Don’t add this week</button>');
@@ -3291,7 +3429,9 @@ async function loadAdminRequests() {
     var camp = (cr.data || []).find(function(c){ return c.id === req.camp_id; }) || {}, season = seasons.find(function(s){ return s.camp_id === req.camp_id; }) || null;
     var sessions = season ? (xr.data || []).filter(function(x){ return x.camp_season_id === season.id; }) : [], plan = cleanEdits(req.edits);
     _adminData[req.id] = { req: req, camp: camp, season: season, sessions: sessions, plan: plan };
-    function row(label, before, after) { return '<tr data-test="admin-change"><td style="color:var(--soft);font-weight:600">' + esc(label) + '</td><td class="diff-old">' + esc(before) + '</td><td class="diff-new">' + esc(after) + '</td></tr>'; }
+    // a date or age range (Aug 2–6, 3½–11) never breaks at its dash
+    function keep(v) { return esc(v).replace(/[^\s–]+–[^\s–]+/g, function(m){ return '<span class="nw">' + m + '</span>'; }); }
+    function row(label, before, after) { return '<tr data-test="admin-change"><td class="diff-what">' + esc(label) + '</td><td class="diff-old" data-label="Now:">' + keep(before) + '</td><td class="diff-new" data-label="After:">' + keep(after) + '</td></tr>'; }
     function table(rows) { return rows.length ? '<div class="diff-wrap"><table class="diff-table"><thead><tr><th>What</th><th>Now</th><th>After</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<p class="muted" style="font-size:14px">No changes</p>'; }
     var listingRows = Object.keys(plan.listing).filter(function(k){ return String(camp[k] == null ? '' : camp[k]) !== String(plan.listing[k] == null ? '' : plan.listing[k]); })
       .map(function(k){ return row(FIELD_NAMES[k], shownValue(k, camp[k]), shownValue(k, plan.listing[k])); });

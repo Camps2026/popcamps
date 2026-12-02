@@ -16,6 +16,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INDEX = process.env.SITE_INDEX || path.join(HERE, '..', 'index.html');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SDK = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js(@[\w.]+)?(\/|$)/;
+// The camp photos' public address (Supabase Storage, bucket camp-photos): answered from tests-site/photos/, every request recorded
+const STORAGE = 'https://ikhvkrbwwnapeofqpxdb.supabase.co/storage/v1/object/public/camp-photos/';
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 export const OLD_RULE = process.env.SCHEDULES_UNIQUE === 'old';
 // The only outside addresses the page itself names; stopped like all others.
@@ -62,6 +64,8 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   const fake = fs.readFileSync(path.join(HERE, 'fake-supabase.js'), 'utf8');
   const camps = fs.readFileSync(path.join(HERE, 'camps.sample.json'), 'utf8');
   const seasons = fs.readFileSync(path.join(HERE, 'seasons.sample.json'), 'utf8');
+  const photos = fs.readFileSync(path.join(HERE, 'photos.sample.json'), 'utf8');
+  const photoRequests = [];
   let onLoad = null;
   const listen = (m) => {
     if (m.sessionId !== sessionId) return;
@@ -71,8 +75,14 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     if (m.method === 'Fetch.requestPaused') {
       const { requestId, request: { url } } = m.params;
       if (url.startsWith(`${origin}/`)) s('Fetch.continueRequest', { requestId }).catch(() => {});
-      else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\n${fake}`).toString('base64') }).catch(() => {});
+      else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\nwindow.__FAKE_PHOTOS = ${photos};\n${fake}`).toString('base64') }).catch(() => {});
       else if (/^(data|blob):/.test(url)) s('Fetch.continueRequest', { requestId }).catch(() => {});
+      else if (url.startsWith(STORAGE)) {
+        const rel = decodeURIComponent(url.slice(STORAGE.length).split('?')[0]), file = path.join(HERE, 'photos', path.normalize(rel));
+        photoRequests.push(rel);
+        const ok = file.startsWith(path.join(HERE, 'photos') + path.sep) && fs.existsSync(file);
+        s('Fetch.fulfillRequest', ok ? { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'image/webp' }], body: fs.readFileSync(file).toString('base64') } : { requestId, responseCode: 404, responseHeaders: [], body: '' }).catch(() => {});
+      }
       else { blocked.push(url); s('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {}); }
     }
   };
@@ -89,7 +99,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   };
   const base = { schedulesUnique: cfg.schedulesUnique || (OLD_RULE ? 'old' : 'new') };   // kept when a test changes the other settings
   const page = {
-    ev, errors, blocked, dialogs, origin, sleep, go,
+    ev, errors, blocked, dialogs, origin, sleep, go, photoRequests,
     onNewDocument: (source) => s('Page.addScriptToEvaluateOnNewDocument', { source }),
     async cfg(c) { await ev((x) => localStorage.setItem('__fake_cfg', JSON.stringify(x)), { ...base, ...c }); },
     async reloadHere() { const done = new Promise((r) => { onLoad = r; }); await s('Page.reload'); await done; onLoad = null; },
@@ -136,6 +146,8 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     }),
     // A picture of the whole page (for the report's screenshots; no test uses it)
     async shot(file) { const { contentSize: c } = await s('Page.getLayoutMetrics'); const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(c.width), height: Math.min(Math.ceil(c.height), 6000), scale: 1 } }); fs.writeFileSync(file, Buffer.from(data, 'base64')); },
+    // Presses one key on the keyboard (Escape, ArrowLeft, ArrowRight, Tab, Enter)
+    async key(k) { const vk = { Escape: 27, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Enter: 13 }[k]; for (const type of ['rawKeyDown', 'keyUp']) await s('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); },
     async clickAt(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); },
     async fill(sel, v) { await page.until((x, val) => { var e = [].find.call(document.querySelectorAll(x), function (y) { return y.getClientRects().length; }); if (!e) return false; e.focus(); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, `field ${sel}`, sel, v); },
     // End of every test: no script errors, nothing sent to Supabase, nothing outside asked for but the page's own tags (stopped).

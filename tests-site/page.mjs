@@ -209,6 +209,13 @@ export async function newPage(site, cfg) {
     // "Is this your camp? Claim listing" on a camp page: the camp the claim form then names
     async claimFromCampPage(camp) { await openCamp(camp); await p.click(T('claim-listing')); await shown(T('claim-selected')); return text(T('claim-selected')); },
     // The listing row as the database has it now (sample row + changes)
+    // The admin page on this screen: whether each change is a stacked block, and any word split over two lines
+    reviewLayout: () => p.ev((ch) => {
+      var rows = [].slice.call(document.querySelectorAll(ch)), split = [];
+      rows.forEach((r) => [].forEach.call(r.children, (td) => { var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) { var re = /\S+/g, m; while ((m = re.exec(t.data))) { var rg = document.createRange(); rg.setStart(t, m.index); rg.setEnd(t, m.index + m[0].length); var tops = new Set([].map.call(rg.getClientRects(), (x) => Math.round(x.top))); if (tops.size > 1) split.push(m[0]); } } }));
+      return { stacked: rows.length > 0 && rows.every((r) => getComputedStyle(r.children[1]).display === 'block'), split };
+    }, T('admin-change')),
+    ageHints: () => texts(T('owner-age-hint')),
     storedCamp: (id) => p.ev(async (c) => (await window.supabase.createClient().from('camps').select('*').eq('id', c).single()).data, id),
     formShown: () => visible(T('owner-form')),
     title: () => text(T('page-owner')),
@@ -245,8 +252,41 @@ export async function newPage(site, cfg) {
     },
   };
 
+  // ---- camp photos (display only) ----
+  const photos = {
+    // Every photo address the page asked for, as a path in the bucket (e.g. camp-36/sun-card.webp)
+    requested: () => p.photoRequests.slice(),
+    // The card's photo, or null: its address, alt, how it loads, its frame, and whether the type and the heart sit over it
+    async onCard(camp) {
+      await showCamps(); const sel = T('camp-card', camp.id); await p.until((x) => !!document.querySelector(x), 'card', sel);
+      return p.ev((card, ph, type, heart) => {
+        var c = document.querySelector(card), img = c.querySelector(ph); if (!img) return null;
+        var r = img.getBoundingClientRect(), cr = c.getBoundingClientRect(), inside = (e) => { var b = c.querySelector(e).getBoundingClientRect(); return b.top >= r.top && b.bottom <= r.bottom && b.left >= r.left && b.right <= r.right; };
+        return { src: img.getAttribute('src'), alt: img.alt, loading: img.getAttribute('loading'), size: [img.getAttribute('width'), img.getAttribute('height')], first: c.firstElementChild.contains(img),
+          ratio: Math.round(r.width / r.height * 100) / 100, fullWidth: Math.abs(r.width - cr.width) < 1 && Math.abs(r.top - cr.top) < 1, fit: getComputedStyle(img).objectFit, typeOver: inside(type), heartOver: inside(heart) };
+      }, sel, T('card-photo'), T('card-type'), T('card-heart'));
+    },
+    // What a card shows, in order (names of the parts and their words), to compare a card with and without a photo
+    async cardParts(camp) {
+      await showCamps(); const sel = T('camp-card', camp.id); await p.until((x) => !!document.querySelector(x), 'card', sel);
+      return p.ev((card) => [].map.call(document.querySelector(card).querySelectorAll('[data-test]'), (e) => e.dataset.test + ': ' + e.textContent.replace(/\s+/g, ' ').trim()).filter((x) => !/^card-photo/.test(x)), sel);
+    },
+    // The camp page's photos: null when none; otherwise the count shown and each photo's address and alt
+    gallery: () => p.ev((g, ph, cnt) => { var el = document.querySelector(g); if (!el || !el.getClientRects().length) return null; var c = document.querySelector(cnt);
+      return { count: c ? c.textContent : null, photos: [].map.call(el.querySelectorAll(ph + ' img'), (i) => [i.getAttribute('src').split('/camp-photos/')[1], i.alt]) }; }, T('gallery'), T('gallery-photo'), T('gallery-count')),
+    async swipeTo(i) { await p.ev((g, k) => { var row = document.querySelector(g), item = row.children[k]; row.scrollLeft = item.offsetLeft - row.firstElementChild.offsetLeft; row.dispatchEvent(new Event('scroll')); }, T('gallery'), i); await p.sleep(50); return text(T('gallery-count')); },
+    async open(i) { await p.click(`${T('gallery-photo')}[data-i="${i}"]`); await shown(T('photo-viewer'), 'photo viewer'); return photos.viewer(); },
+    viewer: () => p.ev((v, ph, cnt) => { var el = document.querySelector(v); if (el.hidden) return null; var img = document.querySelector(ph);
+      return { photo: (img.getAttribute('src') || '').split('/camp-photos/')[1], alt: img.alt, count: document.querySelector(cnt).textContent, fit: getComputedStyle(img).objectFit, covers: el.getBoundingClientRect().width === innerWidth && el.getBoundingClientRect().height === innerHeight, focus: document.activeElement.dataset.test }; }, T('photo-viewer'), T('viewer-photo'), T('viewer-count')),
+    key: (k) => p.key(k),
+    next: () => p.click(T('viewer-next')),
+    close: () => p.click(T('viewer-close')),
+    // Which part has the keyboard focus now (its name and, for a gallery photo, its place)
+    focus: () => p.ev(() => { var e = document.activeElement; return e && e.dataset.test ? e.dataset.test + (e.dataset.i != null ? ' ' + e.dataset.i : '') : null; }),
+  };
+
   const page = {
-    owner,
+    owner, photos,
     resize: p.resize, shot: p.shot, sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies
     buddyChoices: () => idsOf(T('buddy-option')),
