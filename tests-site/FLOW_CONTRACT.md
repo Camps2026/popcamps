@@ -103,3 +103,17 @@ Build 1 is done only when every test passes on the redesigned site.
 - Failure tests name the stored step that fails (e.g. `user_schedules.delete`). If the redesign stores things in another order, P decides whether that test's step changes; the guarantee does not.
 - One test breaks the account box through the site's function `renderProfileAccount` (in `page.mjs`); it stops with a clear message if that function is gone.
 - Words the tests check on purpose (messages, "Added for Maya (Jul 5–9)", "Add to My Calendar") are behavior. A new wording is P's decision.
+
+## Session 2, Dec 1, 2026 [session2]
+- The fake database follows the live rules since owner-rules-2026-12-01.sql ran (Dec 1, 2026) by default; setting `rules: 'before'` gives the earlier ones.
+- An owner's request carries `owner_email`; the review page shows it (older requests: the account number). It is never applied.
+- Review page on a phone: each change is a block (What / Now / After); no word or date range is split.
+- Owner form: "Use .5 for half years (3.5 = 3½)" under each week's ages.
+
+## Camp photos (display only) [photos]
+- Photos come from the planned table `camp_photos`, approved rows only; no table or not readable = no photos, no error, nothing asked for.
+- Card: the cover (else the lowest sort_order) at the top, 16:9, `-card.webp`, lazy; type and heart over it; the card's words unchanged.
+- Camp page: a row of the photos (cover first), "1 / N" when more than one; a tap opens the full-screen viewer (`-full.webp`, whole photo on dark),
+  ← → / swipe / arrows move, Escape or close shuts it and the focus returns to the photo tapped; the keyboard stays inside while open.
+- Addresses are only the bucket + a plain storage_path; a path with "..", "://" or other characters is ignored. Lists never ask for `-full`.
+- In the tests: setting `photos: 'on'` (photos.sample.json) or `'denied'`; the photo files are tests-site/photos/ (made by make-photos.mjs).
