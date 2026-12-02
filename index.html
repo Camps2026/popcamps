@@ -152,13 +152,14 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 /* ── Camp card ── */
 .camp-card{position:relative;border-radius:22px;padding:12px 16px 16px;color:var(--ink);background:var(--tint,#E5EAE7);}
 .camp-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-right:-5px;}
-/* The camp's cover photo (if any): a 72 px square in the top-right corner, its top level with the type pill's top
-   (the 44 px row is centered: the 28.9 px pill starts 7.55 px down). The heart stays where it is on every card, over the
-   photo's top-right area. The name and the "City · Ages" line keep 84 px free on the right on EVERY card, and the name
-   block reaches at least the photo's bottom, so a card is the same size, and everything in the same place, with or without. */
-.camp-card .card-thumb{position:absolute;top:calc(12px + (44px - 28.9px) / 2);right:16px;width:72px;height:72px;border-radius:12px;object-fit:cover;display:block;background:rgba(0,0,0,.06);}
-.camp-card .namebox{display:flow-root;min-height:calc((44px - 28.9px) / 2 + 72px - 44px);}
-.camp-card .namebox h3,.camp-card .namebox .meta{margin-right:84px;}
+/* The camp's cover photo (if any): a 68 px square in the top-right corner, 16 px from the card's top and right edges.
+   The heart stays where it is on every card, over the photo's top-right area. Only the camp NAME keeps 80 px free on the
+   right (68 + 12 gap), on EVERY card; the "City · Ages" line uses the full width (it starts below the photo). The name
+   block reaches at least the photo's bottom (16 + 68 = 84 px, minus the 12 px padding and the 44 px top row), so a card
+   is the same size, and everything in the same place, with or without its photo. */
+.camp-card .card-thumb{position:absolute;top:16px;right:16px;width:68px;height:68px;border-radius:12px;object-fit:cover;display:block;background:rgba(0,0,0,.06);}
+.camp-card .namebox{display:flow-root;min-height:calc(16px + 68px - 12px - 44px);}
+.camp-card .namebox h3{margin-right:80px;}
 .heart{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;position:relative;z-index:2;}
 .heart i{width:34px;height:34px;border-radius:999px;background:var(--white);display:flex;align-items:center;justify-content:center;}
 .heart svg{fill:none;stroke:var(--ink);stroke-width:2;}
@@ -1249,11 +1250,11 @@ async function loadPhotoRows() {
   } catch (e) { return null; } // no table yet, or not readable: no photos
 }
 function campPhotos(camp) { return (_photoRows && camp && _photoRows.get(camp.supabaseId)) || []; }
-// The card's one photo: the cover (with one approved photo, that one; otherwise the first by order until the owner picks),
+// The card's one photo (68 px square): the cover (with one approved photo, that one; otherwise the first by order until the owner picks),
 // the 160 px square (-thumb) size, loaded only when near the screen. It comes first in the card, so the card's link covers it.
 function cardPhotoHtml(camp) {
   var p = campPhotos(camp)[0];
-  return p ? '<img class="card-thumb" data-test="card-photo" src="' + esc(photoUrl(p, 'thumb')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="72" height="72" loading="lazy" decoding="async">' : '';
+  return p ? '<img class="card-thumb" data-test="card-photo" src="' + esc(photoUrl(p, 'thumb')) + '" alt="' + esc(photoAlt(p, camp)) + '" width="68" height="68" loading="lazy" decoding="async">' : '';
 }
 // The camp page: a row of photos to swipe, with "1 / N"
 function renderGallery(camp) {
