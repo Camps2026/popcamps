@@ -145,7 +145,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
       return { unnamed, small: [...new Set(small)], faint: [...new Set(faint)] };
     }),
     // A picture of the whole page (for the report's screenshots; no test uses it)
-    async shot(file) { const { contentSize: c } = await s('Page.getLayoutMetrics'); const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(c.width), height: Math.min(Math.ceil(c.height), 6000), scale: 1 } }); fs.writeFileSync(file, Buffer.from(data, 'base64')); },
+    async shot(file, { full = true } = {}) { const { contentSize: c } = await s('Page.getLayoutMetrics'); const { data } = await s('Page.captureScreenshot', full ? { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(c.width), height: Math.min(Math.ceil(c.height), 6000), scale: 1 } } : { format: 'png' }); fs.writeFileSync(file, Buffer.from(data, 'base64')); },
     // Presses one key on the keyboard (Escape, ArrowLeft, ArrowRight, Tab, Enter)
     async key(k) { const vk = { Escape: 27, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Enter: 13 }[k]; for (const type of ['rawKeyDown', 'keyUp']) await s('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); },
     async clickAt(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); },
