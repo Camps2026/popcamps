@@ -138,20 +138,14 @@ export async function newPage(site, cfg) {
   };
   const editDates = async (child, camp, startDate, a, b) => { await openEntry(child, camp, startDate); await pickDate('popup-start', a); await pickDate('popup-end', b); await start(); await p.click(T('popup-save')); const m = await message(); await closeEntry(); return m; };
   const saveNote = async (child, camp, startDate, note, { stay = false } = {}) => { await openEntry(child, camp, startDate); await start(); await p.fill(T('popup-note'), note); await p.click(T('popup-save')); const m = await message(); if (!stay) await closeEntry(); return m; };
-  const listButton = async (camp, startDate, name) => {   // the list under the calendar: the row of this camp with these dates
-    const i = await p.until((row, nm, dt, n, d) => { var k = [].findIndex.call(document.querySelectorAll(row), (e) => e.querySelector(nm).textContent.trim() === n && new RegExp('^' + d + '(?!\\d)').test(e.querySelector(dt).textContent)); return k < 0 ? false : k + 1; }, `${camp.name} in the list`, T('list-entry'), T('list-name'), T('list-dates'), camp.name, shownDates(startDate, startDate).split('–')[0]);
-    return `${T('list-entry', await p.ev((row, k) => document.querySelectorAll(row)[k].dataset.testId, T('list-entry'), i - 1))} ${T(name)}`;
+  // Both from the entry sheet (the list that repeated the calendar was removed on Dec 1, 2026)
+  const markRegistered = async (child, camp, startDate) => {
+    await selectChild(child); await openEntry(child, camp, startDate); await p.click(T((await readPopup()).registered ? 'popup-registered-no' : 'popup-registered-yes'));
+    await start(); await p.click(T('popup-save')); const m = await message(); await closeEntry(); return m;
   };
-  // via 'popup' or 'list' (the list below the calendar)
-  const markRegistered = async (child, camp, startDate, { via = 'popup' } = {}) => {
-    await selectChild(child); let sel = T('popup-save');
-    if (via === 'list') sel = await listButton(camp, startDate, 'list-registered'); else { await openEntry(child, camp, startDate); await p.click(T((await readPopup()).registered ? 'popup-registered-no' : 'popup-registered-yes')); }
-    await start(); await p.click(sel); const m = await message(); await closeEntry(); return m;
-  };
-  const removeEntry = async (child, camp, startDate, { via = 'popup' } = {}) => {
-    await selectChild(child); let sel = T('popup-remove');
-    if (via === 'list') sel = await listButton(camp, startDate, 'list-remove'); else await openEntry(child, camp, startDate);
-    await start(); await p.click(sel); const m = await message(); await closeEntry(); return m;
+  const removeEntry = async (child, camp, startDate) => {
+    await selectChild(child); await openEntry(child, camp, startDate);
+    await start(); await p.click(T('popup-remove')); const m = await message(); await closeEntry(); return m;
   };
   // What a child's calendar shows, earliest first: [{ camp, start, end, registered, note, overlap }]. Each entry is opened, so
   // this is what the parent sees and can change; the dates on the calendar itself must say the same.
@@ -165,7 +159,6 @@ export async function newPage(site, cfg) {
       if (e.start) assert.equal(dates, shownDates(e.start, e.end), 'the dates on the calendar');
       out.push({ ...e, overlap: /conflict|overlap/i.test(status) });
     }
-    assert.equal((await texts(T('list-entry'))).length, list.length, 'the list shows the same entries');
     return out.sort((x, y) => (`${x.start} ${x.camp}` < `${y.start} ${y.camp}` ? -1 : 1));
   };
   const childNames = async () => (await childTabs()).map((x) => x.replace(/,[^,]*$/, '').replace(/^[^A-Za-z]+/, ''));
@@ -216,7 +209,13 @@ export async function newPage(site, cfg) {
     homeIds: () => idsOf(T('home-card')), seeAll: () => p.click(T('see-all')),
     // search and filters
     async search({ city = '', age = 'Any', start: a, end: b }) { await goHome(); await p.fill(T('search-city'), city); await p.fill(T('search-age'), age); await clearDate('search-start'); await clearDate('search-end'); if (a) await pickDate('search-start', a); if (b) await pickDate('search-end', b); await p.click(T('search-submit')); await shown(T('results-view'), 'results'); },
-    resultIds: async () => (await idsOf(T('camp-card'))), resultCount: async () => Number((await text(T('results-count'))).match(/^\d+/)[0]), noResults: () => oneText(T('no-results')),
+    resultIds: async () => (await idsOf(T('camp-card'))),
+    // A date search: the camps on those dates, and below the heading the ones without 2027 dates
+    async resultGroups() { const all = await idsOf(T('camp-card')), undated = await idsOf(`${T('camp-card')}[data-test-group="undated"]`); return { dated: all.filter((x) => !undated.includes(x)), undated, heading: await oneText(T('undated-head')), none: await oneText(T('no-dated-results')) }; },
+    moreButton: () => oneText(T('results-more')),
+    // Taps "Show more camps"; returns where the page was scrolled before and after
+    async showMore() { const before = await p.ev((x) => { var b = document.querySelector(x); b.scrollIntoView({ block: 'center' }); return window.scrollY; }, T('results-more')); const n = (await idsOf(T('camp-card'))).length; await p.click(T('results-more')); await p.until((x, k) => document.querySelectorAll(x).length > k, 'more camps', T('camp-card'), n); return [before, await p.ev(() => window.scrollY)]; },
+    resultCount: async () => Number((await text(T('results-count'))).match(/^\d+/)[0]), noResults: () => oneText(T('no-results')),
     openResult: async (camp) => { await p.click(T('camp-card', camp.id)); await shown(T('page-camp')); },
     async filters({ type, city, name, meals, overnight }) { await openFilters(); if (type) await p.click(T('filter-type', type)); if (city) { if (!(await visible(T('filter-location', city)))) await p.click(T('more-locations')); await p.click(T('filter-location', city)); } if (name) await p.fill(T('filter-name'), name); if (meals) await p.click(T('filter-meals')); if (overnight) await p.click(T('filter-overnight')); await closeFilters(); },
     async clearFilters() { await openFilters(); await p.click(T('filters-clear')); await closeFilters(); },
@@ -259,6 +258,7 @@ export async function newPage(site, cfg) {
     signUpTerms: () => p.ev((x, links) => { var e = document.querySelector(x); return { text: e.textContent.replace(/\s+/g, ' ').trim(), links: links.map((x) => e.querySelector(x)).map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]) }; }, T('signup-terms'), [T('terms-link'), T('privacy-link')]),
     async accountTexts() { await go('profile'); const box = await text(T('profile-account')); await p.click(T('nav-account')); await untilOpen('account'); const panel = await text(T('account-panel')); await p.clickAt(5, 5); await untilClosed('account'); return [box, panel]; },
     async clearData() { await go('profile'); await start(); await p.click(T('clear-data')); await message(); },
+    dialogs: () => p.dialogs.slice(),
     signedIn: async () => !/log in/i.test(await text(T('nav-account'))),
     navFits: () => p.ev((nav, menu) => { var h = document.querySelector(menu).getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth && document.querySelector(nav).scrollWidth <= innerWidth && h.right <= innerWidth; }, T('nav'), T('nav-menu')),
     // Makes drawing the account box fail (one function of the site is named here; if it goes away in a redesign, break something else the nav draws).
@@ -274,7 +274,10 @@ export async function newPage(site, cfg) {
     // camps and adding them
     openCamp, openProgram, heart, tapHeart, addButton: () => text(T('add-to-calendar')), untilAddButton: (re) => p.until((x, src) => new RegExp(src).test(document.querySelector(x).textContent), `button ${re}`, T('add-to-calendar'), re.source),
     tapAddToCalendar, chooseChild, chooseDates, answerRegistered, asksRegistered, addToCalendar, childOptions, addFormText: () => text(T('add-form')),
-    campName: () => text(T('camp-name')), async backFromCamp() { await p.click(T('camp-back')); }, umbrellaName: () => text(T('umbrella-name')),
+    campName: () => text(T('camp-name')),
+    // "How to contact this camp": the page it opens, and its "Add to My Calendar"
+    async contactPage() { await p.click(T('contact-camp')); await shown(T('page-register')); return { text: await text(T('page-register')), link: await p.ev((x) => { var a = document.querySelector(x); return a && [a.textContent, a.getAttribute('href'), a.target, a.rel, getComputedStyle(a).fontWeight, getComputedStyle(a).textDecorationLine]; }, T('contact-website')) }; },
+    contactAddToCalendar: () => p.click(T('contact-add-to-calendar')), async backFromCamp() { await p.click(T('camp-back')); }, umbrellaName: () => text(T('umbrella-name')),
     // calendar
     readCalendar, calendarIs, editDates, saveNote, markRegistered, removeEntry, openEntry, closeEntry,
     noteField: async () => ({ text: await value(T('popup-note')), canSave: await visible(T('popup-save')) }), saveNoteAgain: async () => { await start(); await p.click(T('popup-save')); return message(); },

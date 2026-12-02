@@ -146,6 +146,8 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .state h3{font-size:18px;margin-bottom:8px;}
 .state p{font-size:15px;color:var(--soft);line-height:1.5;margin-bottom:16px;}
 .state .btn{width:auto;display:inline-flex;}
+.undated-head{grid-column:1/-1;font-size:19px;padding:22px 4px 4px;}
+.undated-note{grid-column:1/-1;font-size:15px;color:var(--soft);background:var(--white);border-radius:18px;padding:14px 16px;}
 
 /* ── Camp card ── */
 .camp-card{position:relative;border-radius:22px;padding:12px 16px 16px;color:var(--ink);background:var(--tint,#E5EAE7);}
@@ -283,13 +285,6 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .gap .find{flex:none;display:inline-flex;align-items:center;font-size:14px;font-weight:700;min-height:44px;white-space:nowrap;}
 .gap .more svg{transition:transform .15s;}
 .gap .more[aria-expanded="true"] svg{transform:rotate(180deg);}
-.mycamps{background:var(--white);border-radius:24px;padding:18px;margin-top:20px;}
-.mycamps h2{font-size:18px;}
-.li{padding:12px 0;border-top:1px solid var(--line);}
-.li:first-of-type{margin-top:10px;}
-.li .n{font-size:15px;font-weight:700;line-height:1.3;}
-.li .d{font-size:13px;color:var(--soft);margin-top:2px;}
-.li .a{display:flex;justify-content:space-between;align-items:center;gap:10px;}
 .fine{font-size:13px;line-height:1.6;color:var(--soft);margin:18px 4px 0;}
 .choice{font-size:15px;font-weight:700;padding:10px;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);text-align:center;}
 .choice[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff;}
@@ -348,8 +343,6 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .route-step-num{display:inline-block;min-width:22px;font-weight:700;}
 .phone-num{font-size:26px;font-weight:700;}
 .script-line{font-size:14px;line-height:1.6;padding:8px 0;border-top:1px solid var(--line);}
-.interest-option{display:flex;gap:10px;align-items:center;width:100%;border:1px solid var(--line);border-radius:18px;padding:12px 16px;min-height:56px;margin-bottom:8px;font-size:14px;}
-.interest-option.sel{border:2.5px solid var(--deep);}
 
 /* ── Legal pages ── */
 .legal{max-width:760px;margin:0 auto;padding:8px 20px 48px;}
@@ -404,8 +397,6 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   .camp-hero{padding:30px 32px 32px;}
   .camp-hero h1{font-size:36px;}
   .h1{font-size:34px;}
-  .cal-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;}
-  .cal-cols .mycamps{margin-top:18px;position:sticky;top:78px;max-height:calc(100vh - 98px);overflow-y:auto;}
   .kidlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
@@ -548,6 +539,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <div>
         <div class="count" id="results-count" data-test="results-count" aria-live="polite">Loading camps…</div>
         <div id="camps-grid" class="camps-grid"></div>
+        <button type="button" class="btn-white" data-test="results-more" id="results-more" style="margin-top:12px" onclick="showMoreCamps()" hidden>Show more camps</button>
       </div>
     </div>
   </div>
@@ -601,7 +593,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 </div>
 
 <!-- ═══════════ INQUIRY / PHONE REGISTRATION ═══════════ -->
-<div id="page-register" class="page">
+<div id="page-register" data-test="page-register" class="page">
   <div class="reg-router-page">
     <div><button type="button" class="back-btn" onclick="showPage('detail')">Back to camp</button></div>
     <section class="camp-hero" id="router-hero"><h1 id="router-name"></h1><p id="router-meta"></p></section>
@@ -677,14 +669,14 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   <div class="legal">
     <button type="button" class="back-btn" onclick="history.back()" >Back</button>
     <div data-custom-class="body">
-      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>PRIVACY POLICY</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated November 24, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div>
+      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>PRIVACY POLICY</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 1, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div>
 
       <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>SUMMARY OF KEY POINTS</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>What personal information do we process?</strong> Names (or nicknames), email addresses, children's ages, and camp schedule data you provide directly.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we process any sensitive personal information?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we collect information from third parties?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we sell your data?</strong> No. We do not sell or share your personal information for advertising purposes.</span></div><div><br></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>How do you exercise your rights?</strong> Visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> to update or delete your account, or email us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>How do you exercise your rights?</strong> Visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> to clear your data (your children's profiles, your calendar and your saved camps). To also close your login, email us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div>
 
       <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>TABLE OF CONTENTS</h2></span></strong></div>
       <div style="line-height:1.5;"><a href="#pp-infocollect" data-custom-class="link">1. WHAT INFORMATION DO WE COLLECT?</a></div>
@@ -734,7 +726,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
       <div><br></div>
       <div id="pp-inforetain" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>4. HOW LONG DO WE KEEP YOUR INFORMATION?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">We keep your personal information for as long as you have an account with us. When you delete your account, we delete your data from our active databases. We may retain some information in our files to prevent fraud, troubleshoot problems, or comply with legal requirements.</span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">We keep your personal information for as long as you have an account with us. When you use "Clear My Data" on your profile page, we delete your children's profiles, your calendar and your saved camps from our active databases. When you ask us by email to close your login, we delete it too. We may retain some information in our files to prevent fraud, troubleshoot problems, or comply with legal requirements.</span></div>
 
       <div><br></div>
       <div id="pp-infosafe" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>5. HOW DO WE KEEP YOUR INFORMATION SAFE?</h2></span></strong></div>
@@ -742,11 +734,11 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
       <div><br></div>
       <div id="pp-infominors" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>6. DO WE COLLECT INFORMATION FROM MINORS?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">We do not knowingly collect data from or market to children under 18. Our Services are intended for parents and guardians. When adding a child's profile, parents provide the child's first name (or nickname) and age — we do not require a child's full name. For users who are not logged in, child profile information is stored only in your browser's local storage on your own device and is never transmitted to our servers. For logged-in users, this data is stored securely in our database and is permanently deleted when you delete your account. If you become aware of any data we may have collected from children under 18, please contact us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">We do not knowingly collect data from or market to children under 18. Our Services are intended for parents and guardians. When adding a child's profile, parents provide the child's first name (or nickname) and age — we do not require a child's full name. For users who are not logged in, child profile information is stored only in your browser's local storage on your own device and is never transmitted to our servers. For logged-in users, this data is stored securely in our database and is permanently deleted when you use "Clear My Data" on your profile page. If you become aware of any data we may have collected from children under 18, please contact us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div>
 
       <div><br></div>
       <div id="pp-privacyrights" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>7. WHAT ARE YOUR PRIVACY RIGHTS?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">You may review, change, or terminate your account at any time. To update your account information or delete your account, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> or contact us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div><div><br></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">You may review, change, or terminate your account at any time. To clear your data, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a>. To close your login, contact us at <a href="mailto:camps2026@outlook.com" data-custom-class="link">camps2026@outlook.com</a>.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">You may withdraw consent at any time by contacting us. This will not affect the lawfulness of processing before withdrawal.</span></div>
 
       <div><br></div>
@@ -950,7 +942,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
 <!-- ═══════════ MY CALENDAR ═══════════ -->
 <div data-test="page-calendar" id="page-schedule" class="page">
-  <div class="wrap" style="padding-bottom:32px">
+  <div class="wrap" style="padding-bottom:32px;max-width:860px">
     <h1 class="h1" style="margin:4px 4px 0">My Calendar</h1>
     <div class="tabs children-tabs" id="child-tabs" role="group" aria-label="Children"></div>
     <div class="subtabs" role="group" aria-label="View">
@@ -1591,9 +1583,10 @@ function multiText(camp) {
   var cities = (window.subPrograms || []).filter(function(p){ return p.parentId === camp.name; }).map(function(p){ return p.location; }).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
   return cities.length > 1 ? 'See all ' + cities.length + ' locations →' : 'See all ' + camp.programCount + ' program' + (camp.programCount === 1 ? '' : 's') + ' →';
 }
-function campCard(c, test) {
+// undated: listed under "Camps that haven't posted 2027 dates yet" in a date search
+function campCard(c, test, undated) {
   var s = getCampSeason(c), multi = multiText(c);
-  return '<article data-test="' + (test || 'camp-card') + '" data-test-id="' + c.supabaseId + '" class="camp-card" style="' + tintStyle(c) + '">' +
+  return '<article data-test="' + (test || 'camp-card') + '" data-test-id="' + c.supabaseId + '"' + (undated ? ' data-test-group="undated"' : '') + ' class="camp-card" style="' + tintStyle(c) + '">' +
     '<div class="top"><span class="pill" data-test="card-type">' + esc(typeLabel(c)) + '</span>' + heartHtml(c, 'card-heart') + '</div>' +
     '<h3><button type="button" class="card-link" data-test="card-name" onclick="openCampById(' + c.id + ')">' + esc(c.name) + '</button></h3>' +
     '<div class="meta" data-test="card-meta">' + esc(metaLine(c)) + '</div>' +
@@ -1667,8 +1660,12 @@ let savedCamps = new Set();
 let currentCamp = null;
 let currentFilteredData = null;
 
+// Results come 30 at a time; "Show more camps" adds 30. Any change of the search or filters starts again at 30.
+var RESULTS_PAGE = 30, _resultsShown = RESULTS_PAGE;
+var _undatedFrom = -1; // in a date search: where the camps without 2027 dates start in the list (-1: none)
 function renderCamps(data) {
-  const grid = document.getElementById('camps-grid');
+  const grid = document.getElementById('camps-grid'), more = document.getElementById('results-more');
+  more.hidden = true;
   if (loadState === 'error') { grid.innerHTML = loadErrorHtml(); return; }
   if (loadState === 'loading') { grid.innerHTML = '<div class="state" role="status"><p style="margin:0">Loading camps…</p></div>'; return; }
   if (!data.length) {
@@ -1677,9 +1674,37 @@ function renderCamps(data) {
       (is2027 ? '<button type="button" class="btn" data-test="search-without-dates" onclick="setSearchDates(\'\',\'\');applyFilters()">Search without dates</button>' : '<button type="button" class="btn" onclick="clearFilters()">Clear filters</button>') + '</div>';
     return;
   }
-  var cards = data.map(function(c){ return campCard(c); }), at = window.innerWidth >= 700 ? 6 : 5;
-  if (!currentUser && cards.length >= at) cards.splice(at, 0, nudgeHtml());
-  grid.innerHTML = cards.join('');
+  grid.innerHTML = resultCardsHtml(data, 0, Math.min(_resultsShown, data.length));
+  syncMoreButton(data);
+}
+// The cards from position `from` up to `to`, with the heading of the camps without 2027 dates and the sign-up card in their places
+function resultCardsHtml(data, from, to) {
+  var out = [], at = window.innerWidth >= 700 ? 6 : 5;
+  for (var i = from; i < to; i++) {
+    if (i === _undatedFrom) {
+      if (i === 0) out.push('<p class="undated-note" data-test="no-dated-results">No camps with posted ' + SEASON_YEAR + ' dates run on these dates yet.</p>');
+      out.push('<h2 class="undated-head" data-test="undated-head">Camps that haven\'t posted ' + SEASON_YEAR + ' dates yet (' + (data.length - _undatedFrom) + ')</h2>');
+    }
+    if (i === at && !currentUser) out.push(nudgeHtml());
+    out.push(campCard(data[i], null, _undatedFrom >= 0 && i >= _undatedFrom));
+  }
+  return out.join('');
+}
+function syncMoreButton(data) {
+  var more = document.getElementById('results-more'), left = data.length - _resultsShown;
+  more.hidden = left <= 0;
+  if (left > 0) more.textContent = 'Show more camps';
+}
+// Adds the next 30 under the ones already there; the page stays where it is
+function showMoreCamps() {
+  var data = currentFilteredData || [], grid = document.getElementById('camps-grid'), y = window.scrollY, from = _resultsShown;
+  if (from >= data.length) return;
+  _resultsShown += RESULTS_PAGE;
+  grid.insertAdjacentHTML('beforeend', resultCardsHtml(data, from, Math.min(_resultsShown, data.length)));
+  syncMoreButton(data);
+  window.scrollTo(0, y);
+  var first = grid.querySelectorAll('.camp-card')[from], link = first && first.querySelector('.card-link');
+  if (link) link.focus({ preventScroll: true }); // keyboard users go on from the first new camp
 }
 
 // The home and filter date fields always show the same dates
@@ -1765,11 +1790,6 @@ function applyFilters() {
   }
 
   var d = searchDates();
-  if (d.start || d.end) {
-    var filterStart = d.start ? new Date(d.start + 'T00:00:00') : new Date(2000, 0, 1);
-    var filterEnd = d.end ? new Date(d.end + 'T23:59:59') : new Date(2099, 11, 31);
-    data = data.filter(function(c){ return campHasSessionInRange(c, filterStart, filterEnd); });
-  }
 
   if (activeFilters.type.length) data = data.filter(c => activeFilters.type.some(t => c.type.includes(t)));
   if (locChipsActive) {
@@ -1783,7 +1803,25 @@ function applyFilters() {
   if (checked('filter-overnight')) data = data.filter(c => c.overnight);
   if (activeFilters.fresh) { var f = freshCamps(); data = data.filter(c => f.indexOf(c) >= 0); }
 
+  // Dates last, after every other filter: the camps running on those dates first; below them the camps that match
+  // everything else but haven't posted 2027 dates (never one "not running", never one whose dates are other days)
+  var undated = [];
+  if (d.start || d.end) {
+    var filterStart = d.start ? new Date(d.start + 'T00:00:00') : new Date(2000, 0, 1);
+    var filterEnd = d.end ? new Date(d.end + 'T23:59:59') : new Date(2099, 11, 31);
+    var inRange = [];
+    data.forEach(function(c) {
+      if (campHasSessionInRange(c, filterStart, filterEnd)) { inRange.push(c); return; }
+      var st = getCampSeason(c).status;
+      if (st !== 'dates' && st !== 'not_running') undated.push(c);
+    });
+    data = inRange;
+  }
   data = bySoonest(data, d.start, d.end);
+  var dated = data.length;
+  _undatedFrom = undated.length ? dated : -1;
+  data = data.concat(undated);
+  _resultsShown = RESULTS_PAGE;
 
   // Removable filter chips
   window._filterTagRemovers = [];
@@ -1812,7 +1850,7 @@ function applyFilters() {
   document.getElementById('sum-top').textContent = places + (isNearbyOn() && (query || locChipsActive) ? ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age ' + ageVal : 'Any age');
   document.getElementById('sum-dates').textContent = d.start && d.end ? wideRange(d.start, d.end) : d.start ? 'From ' + longDay(d.start) : d.end ? 'Until ' + longDay(d.end) : 'Any dates';
   var n = data.length, word = n + ' camp' + (n === 1 ? '' : 's');
-  document.getElementById('results-count').innerHTML = loadState === 'ready' ? '<b>' + word + '</b>' + (n && data.some(function(c){ return getCampSeason(c).status === 'dates'; }) ? ' · soonest start first' : '') : 'Loading camps…';
+  document.getElementById('results-count').innerHTML = loadState === 'ready' ? '<b>' + word + '</b>' + (undated.length ? ' · ' + dated + ' with ' + SEASON_YEAR + ' dates on these days' : n && data.some(function(c){ return getCampSeason(c).status === 'dates'; }) ? ' · soonest start first' : '') : 'Loading camps…';
   document.getElementById('filters-show').textContent = 'Show ' + word;
 
   currentFilteredData = data;
@@ -2047,7 +2085,7 @@ function buildDetailCTA(c, link) {
   var cta = document.getElementById('detail-cta-card'), sub = c.displayType === 'sub-program', type = sub || c.regType === 'native' ? 'external' : c.regType;
   var parts = [];
   if (sub && umbrellaCurrentCamp) parts.push('<p class="muted" style="font-size:14px;margin:0 8px">This program registers through ' + esc(umbrellaCurrentCamp.name) + '.</p>');
-  if (type === 'contact') parts.push('<p class="muted" style="font-size:14px;margin:0 8px">This camp prefers to connect with families first. Send a quick inquiry and they will respond within 1 to 2 business days.</p><button type="button" class="btn" onclick="openRegFlow(\'contact\')">Send an inquiry</button>');
+  if (type === 'contact') parts.push('<p class="muted" style="font-size:14px;margin:0 8px">This camp asks families to contact them before registering.</p><button type="button" class="btn" data-test="contact-camp" onclick="openRegFlow(\'contact\')">How to contact this camp</button>');
   else if (type === 'phone') parts.push('<p class="muted" style="font-size:14px;margin:0 8px">This camp uses phone registration. Call them directly to check availability and reserve your spot.</p><button type="button" class="btn" onclick="openRegFlow(\'phone\')">Get phone number and script</button>');
   else if (link) parts.push('<a class="btn" id="detail-reg-btn" data-test="register-link" href="' + esc(link) + '" target="_blank" rel="noopener">Register on the camp’s website</a>');
   else parts.push('<p class="muted" style="font-size:15px;font-weight:600;text-align:center;padding:10px">Website link being updated</p>');
@@ -2073,22 +2111,13 @@ function openRegFlow(type) {
 }
 
 /* ── CONTACT FLOW ── */
+// PopCamps sends nothing to the camp: the page says how to reach the camp, and the calendar works as everywhere else
 function buildContactFlow(c) {
-  var n = esc(c.name), kid = children[0] || { name: '', age: '' };
-  function step(i, t) { return '<div class="route-step"><span class="route-step-num">' + i + '</span> ' + t + '</div>'; }
-  function option(sel, a, b) { return '<button type="button" class="interest-option' + (sel ? ' sel' : '') + '" aria-pressed="' + sel + '" onclick="selectInterest(this)"><span><strong style="display:block">' + a + '</strong><span class="muted">' + b + '</span></span></button>'; }
-  return '<div class="card-box"><div class="route-type-title">Send an inquiry to ' + n + '</div><div class="route-type-subtitle">Camp will respond within 1–2 business days</div>' +
-      '<p class="route-type-desc">This camp prefers to connect with families before enrolling. Fill out your inquiry below — we\'ll send it on your behalf and notify you the moment they respond.</p><div style="margin-top:8px">' +
-      step(1, 'Fill in your inquiry below') + step(2, 'We email it to ' + n + ' with your details') + step(3, 'Camp replies to you (usually within 48 hrs)') + step(4, 'We hold your spot in your schedule while you wait') + '</div></div>' +
-    '<div class="card-box"><h3>Your inquiry</h3><span class="lbl" style="margin-bottom:8px">I\'m interested in...</span>' +
-      option(true, 'Enrolling my child for summer', 'Looking to register for a specific session') + option(false, 'Getting more information first', 'Not ready to commit, just exploring') + option(false, 'Asking about financial aid or discounts', 'Want to discuss payment options') +
-      '<div class="form-grid" style="margin-top:8px"><div class="field"><label for="inq-name">Child\'s name</label><input id="inq-name" type="text" value="' + esc(kid.name) + '"></div>' +
-      '<div class="field"><label for="inq-age">Child\'s age</label><input id="inq-age" type="text" value="' + esc(kid.age === '?' ? '' : kid.age) + '"></div>' +
-      '<div class="field"><label for="inq-session">Session interested in</label><input id="inq-session" type="text" placeholder="e.g. any week in July"></div>' +
-      '<div class="field"><label for="inq-phone">Your phone</label><input id="inq-phone" type="tel" autocomplete="tel" placeholder="(206) 555-0100"></div>' +
-      '<div class="field full"><label for="inq-msg">Message to camp</label><textarea id="inq-msg"></textarea></div></div></div>' +
-    '<div class="card-box"><h3>What happens after you send this</h3><div>' + step('', 'We email your inquiry to ' + n + ' on your behalf — you don\'t need to find their contact info') + step('', 'You\'ll get a PopCamps notification the moment they reply') + step('', 'We add ' + n + ' to your schedule marked "Inquiry Sent" so you can track it') + step('', 'If no reply in 3 days, we\'ll follow up with the camp for you') + '</div></div>' +
-    '<button type="button" class="btn" onclick="completeContact()">Send my inquiry</button>';
+  var link = campLink(c);
+  return '<div class="card-box" data-test="contact-flow"><p class="route-type-title" data-test="contact-text">This camp asks families to contact them before registering.</p>' +
+      (link ? '<p style="margin-top:10px;font-size:16px"><a data-test="contact-website" href="' + esc(link) + '" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--deep)" onclick="track(\'visit_camp_website\', { camp_id: ' + c.supabaseId + ' })">' + esc(c.website) + '</a></p>'
+        : '<p class="muted" style="margin-top:10px;font-size:15px">Website link being updated.</p>') + '</div>' +
+    '<button type="button" class="btn-white" data-test="contact-add-to-calendar" onclick="completeContact()">Add to My Calendar</button>';
 }
 
 /* ── PHONE FLOW ── */
@@ -2109,9 +2138,6 @@ function buildPhoneFlow(c) {
 
 function completeContact() { if (currentCamp) requireAccount(ensureChildThenSchedule, 'calendar'); }
 function completePhone() { if (currentCamp) requireAccount(ensureChildThenSchedule, 'calendar'); }
-function selectInterest(el) {
-  document.querySelectorAll('.interest-option').forEach(function(o){ o.classList.toggle('sel', o === el); o.setAttribute('aria-pressed', String(o === el)); });
-}
 
 function downloadICS(item, camp) {
   var s = item.customStart, e = item.customEnd;
@@ -2326,16 +2352,6 @@ async function putCalendarRowsBack(childId, rows) {
 
 
 /* ─── CALENDAR ENTRIES ─── */
-async function toggleRegisteredById(localId) {
-  var item = scheduleItems.find(function(i){ return i.localId === localId; });
-  if (!item) return;
-  var registered = !item.registered;
-  if (currentUser && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').update({registered: registered}).eq('id', item.dbId); }))) return;
-  item.registered = registered;
-  renderSchedule();
-  showToast(item.registered ? 'Marked as Registered' : 'Marked as Not Yet Registered');
-}
-
 async function removeFromScheduleById(localId) {
   var item = scheduleItems.find(function(i){ return i.localId === localId; });
   if (!item) return;
@@ -2519,8 +2535,8 @@ function renderSchedule() {
   if (undated.length) html += '<div><div class="week-label">Dates not chosen yet</div><div class="week-blocks">' + cardsOf(undated).map(function(g){ return block(g, ''); }).join('') + '</div></div>';
 
   planEl.innerHTML = summaryCard(kids, entries, all) + overlapNote +
-    '<div class="cal-cols"><div><div class="weeks">' + html + '</div>' +
-    '<p class="fine">“Registered” is your own note that you signed up on the camp’s website. PopCamps doesn’t register you.</p></div>' + myCampsList(entries, all) + '</div>';
+    '<div class="weeks">' + html + '</div>' +
+    '<p class="fine">“Registered” is your own note that you signed up on the camp’s website. PopCamps doesn’t register you.</p>';
 }
 function toggleGap(first) { openGaps[first] = !openGaps[first]; renderSchedule(); }
 
@@ -2537,17 +2553,6 @@ function summaryCard(kids, entries, all) {
       (all ? '' : '<div class="sl" data-test="summary-line">' + weeksText + ' planned' + (mine.length ? ' · ' + regText + ' camp' + (mine.length === 1 ? '' : 's') + ' registered' : '') + '</div>') +
       summerBar(on, 'plan' + (all ? ' small' : ''), 'Planned weeks of') + '</div>';
   }).join('') + '</section>';
-}
-// All entries in one list, with quick "registered" and "remove"
-function myCampsList(entries, all) {
-  var reg = entries.filter(function(e){ return e.item.registered; }).length;
-  return '<section class="mycamps"><h2>My camps</h2><p class="muted" style="font-size:14px">' + reg + ' of ' + entries.length + ' registered with the camp</p>' + entries.map(function(e) {
-    var dates = e.range && e.range.chosen ? rangeText(e.range.start, e.range.end) : 'Dates not chosen yet';
-    return '<div class="li" data-test="list-entry" data-test-id="' + e.item.localId + '">' + (all ? '<div style="font-size:14px;font-weight:700;margin-bottom:4px">' + kidHtml(e.child) + '</div>' : '') +
-      '<div class="n" data-test="list-name">' + esc(e.camp.name) + '</div><div class="d" data-test="list-dates">' + dates + '</div>' +
-      '<div class="a"><button type="button" class="link" style="font-size:14px" data-test="list-registered" onclick="toggleRegisteredById(\'' + e.item.localId + '\')">' + (e.item.registered ? 'Registered · undo' : 'Mark registered') + '</button>' +
-      '<button type="button" class="link danger" style="font-size:14px;font-weight:600" data-test="list-remove" aria-label="Remove ' + esc(e.camp.name) + ', ' + dates + '" onclick="removeFromScheduleById(\'' + e.item.localId + '\')">Remove</button></div></div>';
-  }).join('') + '<button type="button" class="btn-white lined" style="margin-top:12px" onclick="goHome()">Find more camps</button></section>';
 }
 // "All kids": a card shared by several children asks whose entry to open
 function chooseEntry(ids) {
@@ -3319,10 +3324,11 @@ async function logOut() {
 
 async function deleteAccount() {
   if (!currentUser) return;
-  if (!confirm('Are you sure? This will permanently delete all your saved data — your children\'s profiles, your camp schedule, and your login. This cannot be undone.')) return;
+  if (!confirm('This permanently deletes your children\'s profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at camps2026@outlook.com.')) return;
   var uid = currentUser.id;
   if (!(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid); }))) return;
-  if (!(await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('user_id', uid); })) ||
+  if (!(await saveToAccount(function(){ return sbClient.from('user_saved_camps').delete().eq('user_id', uid); })) ||
+      !(await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('user_id', uid); })) ||
       !(await saveToAccount(function(){ return sbClient.from('user_profiles').delete().eq('id', uid); }))) {
     await loadUserData(uid); // part of it is gone: show what is left
     return;
@@ -3375,7 +3381,7 @@ function renderProfileAccount() {
       '</div>' +
       '<button type="button" class="btn-white lined" data-test="log-out" onclick="logOut()" style="margin-top:16px">Log out</button>' +
       '<div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">' +
-        '<p class="muted" style="font-size:14px">Want to remove your account and all saved data from PopCamps?</p>' +
+        '<p class="muted" style="font-size:14px">Want to remove your children’s profiles, your calendar and your saved camps from PopCamps?</p>' +
         '<button type="button" class="link danger" data-test="clear-data" onclick="deleteAccount()">Clear My Data</button>' +
       '</div>';
   } else {
@@ -3497,7 +3503,7 @@ function showLoginModal(onSuccess, ctx) {
       var loaded = await loadUserData(signInResp.data.user.id);
       if (!loaded) return; // loadUserData has said so; don't go on with an empty calendar
       var firstName = (profile && profile.full_name ? profile.full_name.trim().split(' ')[0] : '');
-      showToast('Welcome back' + (firstName ? ', ' + firstName : '') + '! 👋');
+      showToast('Welcome back' + (firstName ? ', ' + firstName : '') + '!');
       if (onSuccess) onSuccess();
     } catch(err) {
       var msg = (err && err.message === 'timeout')

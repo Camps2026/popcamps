@@ -28,7 +28,7 @@ t('#1 returning parent: reload, the session found only by the fallback check', {
 });
 t('#1 returning parent: log out, log in — child and camp show, nav has a name, the login window closes', {}, async (p) => {
   await p.newFamily(); await p.logOut(); assert.deepEqual(await p.readCalendar(), {}, 'nothing left on screen');
-  await p.logIn(); assert.equal(await p.message(/Welcome back/), 'Welcome back! 👋'); assert.deepEqual(await p.openForms(), []);
+  await p.logIn(); assert.equal(await p.message(/Welcome back/), 'Welcome back!'); assert.deepEqual(await p.openForms(), []);
   await showsFamily(p); await navOk(p); assert.deepEqual((await p.childTabs()).length, 1, 'one tab, not two');
 });
 t('#1 logging in while the camps are still loading: the calendar fills when they arrive', {}, async (p) => {
@@ -142,7 +142,7 @@ t('#7 two quick taps on "Not yet" add it once', { latency: 120 }, async (p) => {
 });
 t('#7 the label follows: after a reload it is there; removing the camp brings "Add to My Calendar" back; so does logging out', {}, async (p) => {
   await p.newFamily(); await p.reload(); await showsFamily(p); await p.openCamp(steve); assert.match(await p.addButton(), /Added for Maya/);
-  await p.removeEntry('Maya', steve, J5, { via: 'list' }); await p.openCamp(steve); await p.untilAddButton(/Add to My Calendar/); assert.deepEqual(await rowsOf(p), []);
+  await p.removeEntry('Maya', steve, J5); await p.openCamp(steve); await p.untilAddButton(/Add to My Calendar/); assert.deepEqual(await rowsOf(p), []);
   assert.match(await p.addToCalendar('Maya', J5, J9), /Added/); await p.openCamp(steve); await p.logOut(); await p.untilAddButton(/Add to My Calendar/);
 });
 t('a camp added as already registered is stored and shown as registered', {}, async (p) => {
@@ -224,13 +224,13 @@ t('#13 removing a child: the child step fails and the rows can\'t be put back ei
   await familyOfTwo(p); await p.cfg({ fail: { 'user_children.delete': 1, 'user_schedules.insert': true } }); await p.removeChild('Maya', { fails: true }); await p.message(RETRY);
   await p.closeForm('edit child'); await p.calendarIs(BOTH); await p.removeChild('Maya'); await p.message(/Removed Maya/); await p.calendarIs({ Leo: [S1] }); assert.deepEqual(await storedFamily(p), LEO);
 });
-for (const via of ['popup', 'list']) {
+for (const via of ['popup']) {   // the list under the calendar (the other way) was removed on Dec 1, 2026
   t(`#13 marking registered, and removing a camp, fail (${via}): nothing changes on screen; trying again works`, {}, async (p) => {
     await p.newFamily(); await p.cfg({ fail: { 'user_schedules.update': 1, 'user_schedules.delete': 1 } });
-    assert.match(await p.markRegistered('Maya', steve, J5, { via }), RETRY); await showsFamily(p); assert.match(await p.removeEntry('Maya', steve, J5, { via }), RETRY); await showsFamily(p);
-    assert.match(await p.markRegistered('Maya', steve, J5, { via }), /Marked as Registered/); await p.calendarIs({ Maya: [`${S1} registered`] }); assert.equal((await p.stored('user_schedules'))[0].registered, true);
-    assert.match(await p.markRegistered('Maya', steve, J5, { via }), /Not Yet Registered/); await showsFamily(p); assert.equal((await p.stored('user_schedules'))[0].registered, false);
-    assert.match(await p.removeEntry('Maya', steve, J5, { via }), /Removed/); await p.calendarIs({ Maya: [] }); assert.deepEqual(await rowsOf(p), []);
+    assert.match(await p.markRegistered('Maya', steve, J5, ), RETRY); await showsFamily(p); assert.match(await p.removeEntry('Maya', steve, J5, ), RETRY); await showsFamily(p);
+    assert.match(await p.markRegistered('Maya', steve, J5, ), /Marked as Registered/); await p.calendarIs({ Maya: [`${S1} registered`] }); assert.equal((await p.stored('user_schedules'))[0].registered, true);
+    assert.match(await p.markRegistered('Maya', steve, J5, ), /Not Yet Registered/); await showsFamily(p); assert.equal((await p.stored('user_schedules'))[0].registered, false);
+    assert.match(await p.removeEntry('Maya', steve, J5, ), /Removed/); await p.calendarIs({ Maya: [] }); assert.deepEqual(await rowsOf(p), []);
   });
 }
 t('#13 changing dates: really saved; on failure a retry message and the old dates', {}, async (p) => {
@@ -266,7 +266,10 @@ t('#13 the profile row fails at sign-up: says so; "Try again" finishes without a
 });
 t('#13 "Clear My Data" fails: says so, still signed in, data still there; then works', {}, async (p) => {
   await p.newFamily(); await p.cfg({ fail: { 'user_schedules.delete': 1 } }); await p.clearData(); await p.message(RETRY); assert.equal(await p.signedIn(), true); await showsFamily(p); assert.deepEqual(await kidsOf(p), ['Maya']);
-  await p.clearData(); await p.message(/has been cleared/); assert.equal(await p.signedIn(), false); for (const x of ['user_children', 'user_schedules', 'user_profiles']) assert.deepEqual(await p.stored(x), [], x);
+  await p.openCamp(arena); await p.tapHeart(); await p.message(/Saved/); assert.equal((await p.stored('user_saved_camps')).length, 1);
+  await p.clearData(); await p.message(/has been cleared/); assert.equal(await p.signedIn(), false); for (const x of ['user_children', 'user_schedules', 'user_saved_camps', 'user_profiles']) assert.deepEqual(await p.stored(x), [], x);
+  assert.equal((await p.dialogs()).pop(), "This permanently deletes your children's profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at camps2026@outlook.com.");
+  assert.equal((await p.accounts()).length, 1, 'the login itself stays (closing it is done by email)');
 });
 t('#13 the calendar can\'t be read at login: says so, and no "Add your child first" over an unread calendar', {}, async (p) => {
   await p.newFamily(); await p.logOut(); await p.cfg({ fail: { 'user_children.select': true } }); await startAdd(p, arena); await p.logIn(); await p.message(/couldn't load your calendar/i); assert.deepEqual(await p.openForms(), []);

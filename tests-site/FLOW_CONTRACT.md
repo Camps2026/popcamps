@@ -18,7 +18,7 @@ Build 1 is done only when every test passes on the redesigned site.
 - A wrong password shows a message; the right one then works.
 - Logging in says "Welcome back", closes the window and opens nothing else.
 - Logging out empties the screen.
-- "Clear My Data" asks first; if it fails the parent is told, stays signed in and keeps the data; when it works the children, calendar and profile are gone and the parent is signed out.
+- "Clear My Data" asks first, saying it deletes the children's profiles, the calendar and the saved camps and that closing the login is done by email; if it fails the parent is told, stays signed in and keeps the data; when it works the children, calendar, saved camps and profile are gone, the login stays, and the parent is signed out.
 
 ## Returning parents [flow, journey]
 - After a reload the child, the camps, the dates, the notes and the registered marks are there: whichever of camps and account check comes first, and when only the fallback check finds the session.
@@ -53,14 +53,14 @@ Build 1 is done only when every test passes on the redesigned site.
 - If saving fails (refused, or no connection): the retry message, nothing added, the window stays; trying again works.
 
 ## Calendar [flow, journey]
-- Each child's calendar shows that child's camps with the right dates; the list shows the same entries.
+- Each child's calendar shows that child's camps with the right dates; there is no second list repeating them (removed Dec 1, 2026).
 - Everything is in summer 2027: full summer = the 14 Mondays Jun 7 to Sep 6; no 2025 or 2026 in the calendar or the add-camp window, also for a camp without dates; a camp without chosen dates is placed in 2027.
 - "Find a camp" in an open week searches that week (Monday to Friday).
 - Overlaps are marked for the same child only, and only on the entries that overlap, not on another week of the same camp.
 - Dates can be changed: really saved; a change that would overlap the same camp is refused; moving to a free week, or keeping part of its own, works.
 - A note is really saved, survives a reload, and can be emptied; a failed save says so, keeps what was typed, and does not show it as saved.
-- Marked registered / not registered is saved, from the entry and from the list.
-- Removing one entry removes only that one, from the entry and from the list.
+- Marked registered / not registered is saved, from the entry.
+- Removing one entry removes only that one, from the entry.
 - Each of these that fails shows "That wasn't saved. Please check your connection and try again." and leaves the screen as it was.
 
 ## Saved camps (heart) [flow]
@@ -74,10 +74,26 @@ Build 1 is done only when every test passes on the redesigned site.
 - Filters, date search, sorting, "New 2027 dates this week", providers, saved camps, All kids and one Save in the entry sheet.
 - No emoji on any page; nothing wider than the screen; every control named and 44 px; text contrast 4.5.
 
+## Session 1, Dec 1, 2026 [session1]
+- Results: 30 at a time, "Show more camps" adds 30 without moving the page; the count is the total; any filter change starts at 30 again.
+- Date search: the camps on those dates first; below "Camps that haven't posted 2027 dates yet (N)" the camps that match every other filter without 2027 dates; never "not running in 2027", never camps whose 2027 dates are other days; paging counts both; the 2027 message only when both are empty.
+- A camp that asks families to contact it: "This camp asks families to contact them before registering.", its website (bold, underlined, new tab) and "Add to My Calendar"; no message form, no promise that PopCamps sends anything or that the camp replies.
+- No emoji in the site; "Registration opens Feb 1, 2099" only in test fixtures; the footer says 2027.
+
+## Camp owners and the review [owner]
+- Only the camp's approved owner sees the edit form; a signed-in user without a camp_owners row, or a parent, never does.
+- The form has "Listing details" and "Summer 2027" (hours, price, registration opens, registration link, the weeks), filled in from the 2027 tables; a request stores only what changed: { listing, season, sessions: { add, update, remove } }.
+- Before sending: end not before start, dates in 2027, ages 3–18 with min ≤ max, registration link starting with https://, each said next to its field.
+- The claim picker picks the camp by its id, also when its place in the list is another number.
+- The admin sees, per request, the camp and each change before → after, weeks added / changed / removed.
+- Approve applies only the allowed fields, creates the 2027 season when there is none, adds and changes weeks, removes weeks only after a confirm that lists them, sets confirmed / last changed / "camp owner", and marks the request approved only when every step worked; otherwise it names the step and the request stays pending. Reject is checked too.
+- After approval the camp's card shows the new 2027 dates and hours and "Updated by the camp".
+
 ## Database rules the site must live with [harness, constraint]
 - OLD rule (one row per child and camp): a second week shows the retry message; nothing is added, nothing is lost.
 - NEW rule (child, camp and dates): a second week is stored; an exact repeat is still refused, also when it was added in another tab.
 - The fake database has the real keys, required columns, unique rules, links (deleting a child deletes its rows; deleting a login deletes everything of that person) and "own rows" security, from the schema snapshot of 2026-11-30.
+- It also has the listing, the 2027 tables and the camp-owner tables with the live rules: everyone reads camps, seasons and sessions; only admins change camps and add or change seasons and sessions; nobody deletes sessions (until owner-rules-2026-12-01.sql: admins); a signed-in user sends requests only as themself; only admins review them. As in Postgres, a change a rule doesn't allow changes 0 rows without an error.
 - No test reaches the network or Supabase.
 
 ## The whole journey [journey], one child and two, both rules

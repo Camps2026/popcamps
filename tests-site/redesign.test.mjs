@@ -130,10 +130,11 @@ t('filters: type, city, name, options and dates each narrow the results; the cou
   await p.filters({ type: 'STEM', overnight: true }); assert.deepEqual(await p.resultIds(), []); assert.deepEqual([await p.filterTags(), await p.filterCount()], [['STEM', 'Overnight'], '2']);
   await p.removeTag('Overnight'); assert.equal((await p.resultIds()).length, 2); await p.clearFilters(); assert.deepEqual(await p.filterTags(), []);
 });
-t('date search: 2027 sessions are found by their real dates; nothing found gives the 2027 message', ON, async (p) => {
-  await p.search({ start: '2027-07-05', end: '2027-07-09' }); assert.deepEqual((await p.resultIds()).sort(), [steve, orkila, stem, umbrella].map((c) => String(c.id)).sort());
-  await p.search({ start: '2027-07-27', end: '2027-07-28' }); assert.deepEqual(await p.resultIds(), [String(steve.id)], 'a break week of the STEM camp');
-  await p.search({ start: '2027-11-01', end: '2027-11-05' }); assert.match(await p.noResults(), /Most camps haven't posted 2027 dates yet/);
+t('date search: 2027 sessions are found by their real dates; nothing found at all gives the 2027 message', ON, async (p) => {
+  await p.search({ start: '2027-07-05', end: '2027-07-09' }); assert.deepEqual((await p.resultGroups()).dated.sort(), [steve, orkila, stem, umbrella].map((c) => String(c.id)).sort());
+  await p.search({ start: '2027-07-27', end: '2027-07-28' }); assert.deepEqual((await p.resultGroups()).dated, [String(steve.id)], 'a break week of the STEM camp');
+  await p.search({ start: '2027-11-01', end: '2027-11-05' }); assert.deepEqual((await p.resultGroups()).dated, []); assert.equal(await p.noResults(), null, 'the camps without 2027 dates are still listed');
+  await p.filters({ name: 'zzzz' }); assert.match(await p.noResults(), /Most camps haven't posted 2027 dates yet/);
 });
 t('soonest start first; camps without 2027 dates after them; home and filter dates are one', ON, async (p) => {
   await p.search({}); const ids = await p.resultIds(); assert.deepEqual(ids.slice(0, 5), [stem, steve, orkila, umbrella, sealth].map((c) => String(c.id)));
@@ -161,7 +162,7 @@ t('saved camps: listed in My Calendar with their number; the heart takes them of
 const PLACES = ['home', 'results', 'filters', 'camp', 'provider', 'calendar', 'all kids', 'entry', 'family', 'add child', 'saved', 'portal', 'privacy', 'sign up'];
 t('no emoji or old pictures on any page; nothing wider than the screen (320 and 390 wide)', ON, async (p) => {
   await p.newFamily(); await p.addChild('Leo', '6'); await p.openCamp(steve); await p.addToCalendar('Leo', J5, J9);
-  for (const width of [320, 390]) for (const place of PLACES) { await p.resize(width, 844); await p.visit(place); const x = await p.screen(); assert.doesNotMatch(x.text.replace('Welcome back! 👋', ''), /[\p{Emoji_Presentation}♥♡⚠✏☀]/u, place); assert.ok(x.width <= width, `${place} is ${x.width} wide on ${width}`); }
+  for (const width of [320, 390]) for (const place of PLACES) { await p.resize(width, 844); await p.visit(place); const x = await p.screen(); assert.doesNotMatch(x.text, /[\p{Emoji_Presentation}♥♡⚠✏☀]/u, place); assert.ok(x.width <= width, `${place} is ${x.width} wide on ${width}`); }
 });
 t('every button, link and field has a name and is at least 44 px high (text links in a sentence excepted); text contrast is at least 4.5', ON, async (p) => {
   await p.newFamily(); await p.addChild('Leo', '6'); await p.openCamp(steve); await p.addToCalendar('Leo', J5, J9);
