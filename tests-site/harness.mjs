@@ -134,6 +134,8 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
       }
       return { unnamed, small: [...new Set(small)], faint: [...new Set(faint)] };
     }),
+    // A picture of the whole page (for the report's screenshots; no test uses it)
+    async shot(file) { const { contentSize: c } = await s('Page.getLayoutMetrics'); const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(c.width), height: Math.min(Math.ceil(c.height), 6000), scale: 1 } }); fs.writeFileSync(file, Buffer.from(data, 'base64')); },
     async clickAt(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); },
     async fill(sel, v) { await page.until((x, val) => { var e = [].find.call(document.querySelectorAll(x), function (y) { return y.getClientRects().length; }); if (!e) return false; e.focus(); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, `field ${sel}`, sel, v); },
     // End of every test: no script errors, nothing sent to Supabase, nothing outside asked for but the page's own tags (stopped).

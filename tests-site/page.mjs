@@ -247,7 +247,7 @@ export async function newPage(site, cfg) {
 
   const page = {
     owner,
-    resize: p.resize, sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
+    resize: p.resize, shot: p.shot, sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies
     buddyChoices: () => idsOf(T('buddy-option')),
     async buddiesOn(place) { const [where, name] = BUDDY_PLACES[place]; if (where) await go(where); await shown(T(name)); return idsOf(`${T(name)} ${T('buddy')}`); },
