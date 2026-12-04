@@ -268,7 +268,7 @@ t('#13 "Clear My Data" fails: says so, still signed in, data still there; then w
   await p.newFamily(); await p.cfg({ fail: { 'user_schedules.delete': 1 } }); await p.clearData(); await p.message(RETRY); assert.equal(await p.signedIn(), true); await showsFamily(p); assert.deepEqual(await kidsOf(p), ['Maya']);
   await p.openCamp(arena); await p.tapHeart(); await p.message(/Saved/); assert.equal((await p.stored('user_saved_camps')).length, 1);
   await p.clearData(); await p.message(/has been cleared/); assert.equal(await p.signedIn(), false); for (const x of ['user_children', 'user_schedules', 'user_saved_camps', 'user_profiles']) assert.deepEqual(await p.stored(x), [], x);
-  assert.equal((await p.dialogs()).pop(), "This permanently deletes your children's profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at camps2026@outlook.com.");
+  assert.equal((await p.dialogs()).pop(), "This permanently deletes your children's profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at hello@popcamps.one.");
   assert.equal((await p.accounts()).length, 1, 'the login itself stays (closing it is done by email)');
 });
 t('#13 the calendar can\'t be read at login: says so, and no "Add your child first" over an unread calendar', {}, async (p) => {
