@@ -446,6 +446,27 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   .h1{font-size:34px;}
   .kidlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;}
 }
+/* ── For camp owners: the owner page and its two forms (built from .hero, .card-box, .form, .btn) ── */
+.owner-hero{padding-bottom:24px;}
+.owner-hero h1{font-size:34px;line-height:1.1;margin-top:6px;}
+.owner-hero .q{font-size:17px;font-weight:600;color:var(--kicker);margin-top:8px;line-height:1.3;}
+.owner-hero svg{width:92px;height:81px;color:var(--deep);}
+.owner-choices{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+.owner-choice h2{margin-bottom:4px;}
+.owner-choice p{font-size:15px;color:var(--soft);margin-bottom:14px;}
+.copy-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:10px;font-size:15px;}
+.copy-row b{font-weight:600;}
+.add-matches{background:var(--bg);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.chosen-camp{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.chosen-camp b{display:block;font-size:17px;}
+.chosen-camp small{display:block;font-size:14px;color:var(--soft);}
+.owner-view h1:focus{outline:none;}
+@media(min-width:900px){
+  .owner-hero{padding:40px 48px 44px;}
+  .owner-hero h1{font-size:44px;}
+  .owner-hero .q{font-size:19px;}
+  .owner-hero svg{width:150px;height:131px;}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
 
 /* legal text keeps its own markup; only its look follows the site */
@@ -621,7 +642,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <div id="detail-more"></div>
     </div>
     <p class="disclaimer">PopCamps lists camps for your convenience, from publicly available information. Dates, ages, hours, availability and prices can change; always confirm with the camp before you register.</p>
-    <button type="button" class="link plain" id="detail-claim-btn" data-test="claim-listing" style="color:var(--soft);font-size:14px;margin:6px 4px 24px" onclick="claimFromDetail()">Is this your camp? Claim listing</button>
+    <p class="muted" data-test="change-camp-line" style="font-size:14px;margin:6px 4px 24px">Is this your camp? <button type="button" class="link" data-test="change-from-camp" style="font-size:14px" onclick="openChangeFromCamp()">Change this camp's info</button></p>
+    <!-- Now unused (Session 8): the old claim link. Kept, hidden, until P decides. -->
+    <button type="button" class="link plain" id="detail-claim-btn" data-test="claim-listing" hidden style="color:var(--soft);font-size:14px;margin:6px 4px 24px" onclick="claimFromDetail()">Is this your camp? Claim listing</button>
   </div>
 </div>
 
@@ -942,9 +965,86 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   </div>
 </div>
 
-<!-- ═══════════ LIST / CLAIM YOUR CAMP ═══════════ -->
+<!-- ═══════════ FOR CAMP OWNERS (Session 8): three choices, "Add my camp", "Change my camp's info" ═══════════
+     No logins for owners: every form only sends a request by email (Formspree); P approves every change. -->
 <div data-test="page-portal" id="page-portal" class="page">
-  <div class="narrow" style="max-width:860px;display:flex;flex-direction:column;gap:12px">
+  <div class="narrow owner-view" data-portal-view="home" data-test="owner-home">
+    <section class="hero owner-hero">
+      <div class="t" data-test="owner-hero-text">
+        <div class="k" data-test="owner-kicker">Washington summer camps</div>
+        <h1 tabindex="-1" data-test="owner-heading">For camp owners</h1>
+        <p class="q" data-test="owner-question">What would you like to do?</p>
+      </div>
+      <svg aria-hidden="true" data-test="owner-hero-drawing" width="128" height="112" viewBox="0 0 128 112" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="100" cy="22" r="10"/>
+        <path d="M100 4v4M100 36v4M82 22h4M114 22h4M87 9l3 3M110 32l3 3M113 9l-3 3M90 32l-3 3"/>
+        <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path d="M54 18l16 5-16 5" fill="currentColor"/><path d="M47 90l7-14 7 14z" fill="currentColor"/>
+        <path d="M10 90h108"/>
+      </svg>
+    </section>
+    <div class="owner-choices">
+      <section class="card-box owner-choice" data-test="owner-choice" data-test-id="add">
+        <h2 data-test="owner-choice-title">My camp is not on Popcamps</h2>
+        <p data-test="owner-choice-line">Add your camp to the directory.</p>
+        <button type="button" class="btn" data-test="owner-add-open" onclick="openAddForm()">Add my camp</button>
+      </section>
+      <section class="card-box owner-choice" data-test="owner-choice" data-test-id="change">
+        <h2 data-test="owner-choice-title">My camp is on Popcamps</h2>
+        <p data-test="owner-choice-line">Tell us what should change on your camp's page.</p>
+        <button type="button" class="btn" data-test="owner-change-open" onclick="openChangeSearch()">Change my camp's info</button>
+      </section>
+      <section class="card-box owner-choice" data-test="owner-choice" data-test-id="other">
+        <h2 data-test="owner-choice-title">Something else</h2>
+        <p data-test="owner-choice-line">A question, a problem, or a camp that should come off the site.</p>
+        <a class="btn-outline" data-test="owner-email-us" href="mailto:hello@popcamps.one?subject=Something%20else">Email us</a>
+        <div class="copy-row" data-test="email-fallback"><span>Or write to <b data-test="email-address">hello@popcamps.one</b></span><button type="button" class="link" data-test="copy-email" onclick="copyEmail(this)">Copy email address</button><span class="muted" role="status" data-test="copy-done"></span></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="narrow owner-view" data-portal-view="add" data-test="owner-add" hidden>
+    <button type="button" class="back-btn" data-test="owner-back" onclick="portalView('home')">Back</button>
+    <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Add my camp</h1>
+    <div class="card-box">
+      <form class="form" id="add-form" data-test="owner-add-form" novalidate onsubmit="event.preventDefault();submitAddCamp()">
+        <div class="field"><label for="add-camp-name">Camp name</label><input id="add-camp-name" data-test="add-camp-name" type="text" autocomplete="off" oninput="showAddMatches()"></div>
+        <div class="add-matches" id="add-matches" data-test="add-matches" role="region" aria-labelledby="add-matches-h" hidden><span class="lbl" id="add-matches-h" data-test="add-matches-head">Already listed? Tap your camp.</span><div id="add-match-list" class="owner-choices" style="margin:0;gap:8px"></div></div>
+        <div class="field"><label for="add-website">Camp website</label><input id="add-website" data-test="add-website" type="url" inputmode="url" autocomplete="url" placeholder="https://"></div>
+        <div class="field"><label for="add-sender-name">Your name</label><input id="add-sender-name" data-test="add-sender-name" type="text" autocomplete="name"></div>
+        <div class="field"><label for="add-sender-email">Your email</label><input id="add-sender-email" data-test="add-sender-email" type="email" autocomplete="email"></div>
+        <input type="text" name="_gotcha" id="add-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+        <p class="msg-err" role="alert" id="add-form-error" data-test="add-form-error" style="margin:0"></p>
+        <button type="submit" class="btn" id="add-send" data-test="add-send">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="narrow owner-view" data-portal-view="change-search" data-test="owner-change-search" hidden>
+    <button type="button" class="back-btn" data-test="owner-back" onclick="portalView('home')">Back</button>
+    <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Change my camp's info</h1>
+    <div class="card-box form">
+      <div class="field"><label for="change-search-input">Find your camp</label><input id="change-search-input" data-test="change-search" type="text" autocomplete="off" placeholder="Camp name or city" aria-describedby="change-search-hint" oninput="showChangeResults()"></div>
+      <p class="muted" id="change-search-hint" style="font-size:14px">Type at least 2 letters of your camp's name or city.</p>
+      <div id="change-results" data-test="change-results" class="owner-choices" style="margin:0;gap:8px" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="narrow owner-view" data-portal-view="change-form" data-test="owner-change" hidden>
+    <button type="button" class="back-btn" data-test="owner-back" onclick="changeFormBack()">Back</button>
+    <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Change my camp's info</h1>
+    <div id="change-form-box"></div>
+  </div>
+
+  <div class="narrow owner-view" data-portal-view="done" data-test="owner-done" hidden>
+    <div class="card-box" style="margin-top:12px">
+      <h2 tabindex="-1" data-test="owner-thanks">Thanks. We received your request.</h2>
+      <button type="button" class="link" data-test="owner-home-link" onclick="portalView('home')">Back to the owner page</button>
+    </div>
+  </div>
+
+  <!-- Now unused (Session 8): the old owner login, "List your camp" and "Already listed? Claim your camp". Kept in place until P decides.
+       Not linked anywhere. Only the login box opens, at the private address popcamps.one/#admin-login (P's admin sign-in). -->
+  <div class="narrow owner-view" data-portal-view="admin-login" data-test="admin-login" hidden style="max-width:860px;display:flex;flex-direction:column;gap:12px">
     <div id="owner-login-section" class="card-box">
       <h2 style="margin-bottom:4px">Camp owner login</h2>
       <p class="muted" style="font-size:14px;margin-bottom:14px">Already claimed your camp? Log in to manage your listing.</p>
@@ -955,6 +1055,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       </div>
     </div>
 
+    <div id="portal-legacy-forms" hidden>
     <h1 class="h1" style="margin:12px 4px 0">List your camp</h1>
     <div class="card-box">
       <h2>Basic information</h2>
@@ -993,6 +1094,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         </div>
       </div>
     </div>
+    </div><!-- /portal-legacy-forms -->
   </div>
 </div>
 
@@ -1470,6 +1572,7 @@ function parseSupabaseRecord(row, index) {
     time:           row.hours || '',
     desc:           row.description || '',
     website:        website ? website.replace(/^https?:\/\//, '') : null,
+    websiteUrl:     website,   // as stored (the owner form shows and sends this exact value)
     phone:          phone || null,
     displayType:    displayType,
     parentId:       parentId,
@@ -3002,6 +3105,7 @@ function showPage(p) {
   document.getElementById('page-' + p).classList.add('active');
   var navEl = document.getElementById('nav-' + p);
   if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
+  if (p === 'portal') portalView('home', true); // "For camp owners" always opens on the three choices
   window.scrollTo(0, 0);
 }
 // child: shows that child's buddy at the start of the message
@@ -3012,6 +3116,390 @@ function showToast(msg, ms, child) {
   clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove('show'); }, ms || 3200);
 }
 
+/* ═══════════════════════════════════════════════
+   FOR CAMP OWNERS (Session 8)
+   Three choices. "Add my camp" and "Change my camp's info" only SEND a request by email (Formspree); nothing here writes
+   to the database, and P approves every change. The Change form is built from CHANGE_FIELDS and sends every value in the
+   exact format the database stores, keyed by the column name (popcamps-sweep/OWNER_FORM_FIELD_MAP.md).
+═══════════════════════════════════════════════ */
+var FORMSPREE_ADD = 'https://formspree.io/f/mdapagpg';    // the List Your Camp form
+var FORMSPREE_CHANGE = 'https://formspree.io/f/xqegeqgl'; // the Claim Your Camp form
+var OWNER_EMAIL = 'hello@popcamps.one';
+
+// Shows one part of the owner page: home, add, change-search, change-form, done, admin-login (the private sign-in)
+function portalView(name, quiet) {
+  var shown = null;
+  document.querySelectorAll('#page-portal [data-portal-view]').forEach(function(v){ var on = v.dataset.portalView === name; v.hidden = !on; if (on) shown = v; });
+  window.scrollTo(0, 0);
+  var h = !quiet && shown && shown.querySelector('h1[tabindex],h2[tabindex]');
+  if (h) h.focus({ preventScroll: true });
+}
+// "Copy email address", for owners without a mail app
+function copyEmail(btn) {
+  var done = btn.parentNode.querySelector('[data-test="copy-done"]');
+  function said(ok) { done.textContent = ok ? 'Copied' : 'Press and hold the address to copy it'; clearTimeout(done._t); done._t = setTimeout(function(){ done.textContent = ''; }, 4000); }
+  function old() { var t = document.createElement('textarea'), ok = false; t.value = OWNER_EMAIL; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok; }
+  try { navigator.clipboard.writeText(OWNER_EMAIL).then(function(){ said(true); }, function(){ said(old()); }); } catch (e) { said(old()); }
+}
+
+/* ─── CAMP-NAME MATCHING: one matcher for the Add form's "Already listed?" box and the Change form's camp search ───
+   Both sides: lower case, no accents, "&" = "and", no apostrophes or punctuation. Every typed word (filler words left out
+   unless they are all there is) must start or sit inside a word of the camp's name or city, in any order; a typed word of
+   5+ letters may be one letter off (added, missing, wrong, or two swapped). Only the camps already loaded; no network. */
+var MATCH_FILLER = ['camp', 'camps', 'the', 'of', 'at', 'and', 'day'];
+function matchText(s) {
+  return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/&/g, ' and ').replace(/['’‘`´]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function oneEditApart(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    var d = []; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) d.push(i);
+    return d.length === 1 || (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]);
+  }
+  var s = a.length < b.length ? a : b, l = a.length < b.length ? b : a, j = 0;
+  while (j < s.length && s[j] === l[j]) j++;
+  return s.slice(j) === l.slice(j + 1);
+}
+function wordHit(w, cw) {
+  if (cw.indexOf(w) >= 0) return true;
+  if (w.length < 5) return false;
+  return oneEditApart(w, cw) || [w.length - 1, w.length, w.length + 1].some(function(n){ return n < cw.length && oneEditApart(w, cw.slice(0, n)); });
+}
+// The best `max` camps for what was typed: every word found as a whole word first, then names that start with the text,
+// then the rest. null when fewer than 2 letters or digits are typed.
+function matchCamps(query, list, max) {
+  if (matchText(String(query == null ? '' : query).replace(/&/g, ' ')).replace(/ /g, '').length < 2) return null; // punctuation alone ("&&" too) is not a search
+  var q = matchText(query);
+  var words = q.split(' '), real = words.filter(function(w){ return MATCH_FILLER.indexOf(w) < 0; }), out = [];
+  if (real.length) words = real;
+  list.forEach(function(c, i) {
+    var name = matchText(c.name), hay = (name + ' ' + matchText(cityText(c.location))).split(' ');
+    if (!words.every(function(w){ return hay.some(function(cw){ return wordHit(w, cw); }); })) return;
+    out.push({ c: c, i: i, rank: words.every(function(w){ return hay.indexOf(w) >= 0; }) ? 0 : name.indexOf(q) === 0 ? 1 : 2 });
+  });
+  return out.sort(function(a, b){ return a.rank - b.rank || a.c.name.localeCompare(b.c.name) || a.i - b.i; }).slice(0, max).map(function(x){ return x.c; });
+}
+function ownerCampList() { return camps.concat(window.subPrograms || []); }
+function campPickRow(c, test, action, source) {
+  var where = [cityText(c.location), c.displayType === 'sub-program' && c.parentId ? 'Part of ' + c.parentId : ''].filter(Boolean).join(' · ');
+  return '<button type="button" class="claim-row" data-test="' + test + '" data-test-id="' + c.supabaseId + '" onclick="openChangeForm(' + c.id + ',\'' + source + '\')">' +
+    '<span class="n">' + esc(c.name) + '<small>' + esc(where) + '</small></span><span class="link" style="font-size:14px;flex:none">' + action + '</span></button>';
+}
+function campsNotReady() { return loadState !== 'ready' ? '<p class="muted" data-test="change-loading" style="font-size:15px">' + (loadState === 'error' ? 'The camp list could not be loaded. Please reload the page.' : 'Loading the camp list…') + '</p>' : ''; }
+
+/* ─── Errors under a field, in red; the field marked ─── */
+function ownerClearErrors(root) {
+  root.querySelectorAll('.field-err').forEach(function(p){ p.hidden = true; p.textContent = ''; });
+  root.querySelectorAll('.bad').forEach(function(e){ e.classList.remove('bad'); e.removeAttribute('aria-invalid'); });
+  root.querySelectorAll('.msg-err').forEach(function(m){ m.style.display = 'none'; m.textContent = ''; });
+}
+// problems: [{ el, msg }]; el is a field (input, select, or the hidden input of a date) or a session row (fieldset)
+function ownerShowErrors(problems, top) {
+  problems.forEach(function(p) {
+    var row = p.el.tagName === 'FIELDSET', el = !row && p.el.type === 'hidden' ? document.getElementById(p.el.id + '-btn') : p.el;
+    var box = row ? p.el.querySelector('.field-err') : document.getElementById(p.el.id + '-err');
+    if (!row) {
+      el.classList.add('bad'); el.setAttribute('aria-invalid', 'true');
+      if (!box) { box = document.createElement('p'); box.className = 'field-err'; box.id = p.el.id + '-err'; box.dataset.test = 'owner-field-error'; el.closest('.field').appendChild(box); }
+      var by = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); if (by.indexOf(box.id) < 0) el.setAttribute('aria-describedby', by.concat(box.id).join(' '));
+    }
+    box.textContent = box.hidden || !box.textContent ? p.msg : box.textContent + ' ' + p.msg; box.hidden = false;
+  });
+  top.textContent = problems.length === 1 ? 'Please fix the problem marked in red, then send again.' : 'Please fix the ' + problems.length + ' problems marked in red, then send again.';
+  top.style.display = 'block';
+  var first = problems[0].el, f = first.tagName === 'FIELDSET' ? first.querySelector('.datebtn') : first.type === 'hidden' ? document.getElementById(first.id + '-btn') : first;
+  f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true });
+}
+function cleanText(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); } // DATA_STANDARDS §0
+function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function senderProblems(nameEl, mailEl, work) {
+  var out = [], mail = mailEl.value.trim();
+  if (!cleanText(nameEl.value)) out.push({ el: nameEl, msg: 'Please enter your name.' });
+  if (!mail) out.push({ el: mailEl, msg: work ? 'Please enter your work email.' : 'Please enter your email.' });
+  else if (!emailOk(mail)) out.push({ el: mailEl, msg: 'Please check your email address.' });
+  return out;
+}
+async function ownerPost(url, body) { try { var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) }); return r.ok; } catch (e) { return false; } }
+
+/* ─── ADD MY CAMP ─── */
+function openAddForm() { showPage('portal'); portalView('add'); showAddMatches(); }
+// "Already listed? Tap your camp.": up to 3 camps like the name typed; no box when none
+function showAddMatches() {
+  var list = loadState === 'ready' ? matchCamps(document.getElementById('add-camp-name').value, ownerCampList(), 3) : null;
+  document.getElementById('add-matches').hidden = !(list && list.length);
+  document.getElementById('add-match-list').innerHTML = list ? list.map(function(c){ return campPickRow(c, 'add-match', 'This is my camp', 'owner_page'); }).join('') : '';
+}
+async function submitAddCamp() {
+  var $ = function(id){ return document.getElementById(id); }, form = $('add-form'), top = $('add-form-error'), btn = $('add-send'), problems = [];
+  ownerClearErrors(form);
+  var name = cleanText($('add-camp-name').value), site = $('add-website').value.trim();
+  if (!name) problems.push({ el: $('add-camp-name'), msg: 'Please enter your camp’s name.' });
+  if (!site) problems.push({ el: $('add-website'), msg: 'Please enter your camp’s website.' });
+  else if (!/^https:\/\/\S+\.\S+/i.test(site)) problems.push({ el: $('add-website'), msg: 'The website must start with https://' });
+  problems = problems.concat(senderProblems($('add-sender-name'), $('add-sender-email')));
+  if (problems.length) { ownerShowErrors(problems, top); return; }
+  var mail = $('add-sender-email').value.trim();
+  var body = { request_type: 'add_camp', camp_name: name, website_url: site, sender_name: cleanText($('add-sender-name').value), sender_email: mail,
+    submitted_at: new Date().toISOString(), _replyto: mail, _subject: 'Add my camp: ' + name, _gotcha: $('add-gotcha').value };
+  btn.disabled = true; btn.textContent = 'Sending…';
+  var ok = await ownerPost(FORMSPREE_ADD, body);
+  btn.disabled = false; btn.textContent = 'Send';
+  if (!ok) { top.textContent = 'Your request wasn’t sent. Please check your connection and try again.'; top.style.display = 'block'; top.scrollIntoView({ block: 'center' }); return; }
+  track('list_your_camp');
+  form.reset(); showAddMatches();
+  portalView('done');
+}
+
+/* ─── CHANGE MY CAMP'S INFO ─── */
+function openChangeSearch() { showPage('portal'); portalView('change-search'); showChangeResults(); }
+function showChangeResults() {
+  var el = document.getElementById('change-results'), wait = campsNotReady();
+  if (wait) { el.innerHTML = wait; return; }
+  var list = matchCamps(document.getElementById('change-search-input').value, ownerCampList(), 8);
+  if (!list) { el.innerHTML = ''; return; }
+  el.innerHTML = list.length ? list.map(function(c){ return campPickRow(c, 'change-row', 'Choose', 'owner_page'); }).join('')
+    : '<p class="muted" data-test="change-nomatch" style="font-size:15px">No match. Try fewer words, or <button type="button" class="link" data-test="change-nomatch-add" style="font-size:15px" onclick="openAddForm()">add your camp</button>.</p>';
+}
+function openChangeFromCamp() { if (currentCamp) openChangeForm(currentCamp.id, 'camp_page'); }
+
+// Camp types: the 9 allowed values (DATA_STANDARDS §4), and how the old values read (its mapping table)
+var TYPE_CHOICES = ['Sports', 'Arts', 'STEM', 'Outdoor / Nature', 'Music', 'Dance', 'Cooking', 'Academic', 'Variety'];
+var TYPE_OLD = { Outdoor: 'Outdoor / Nature', 'Arts & Crafts': 'Arts', Chess: 'Academic', Language: 'Academic', Leadership: 'Academic' };
+function formTypes(stored) {
+  var out = [];
+  String(stored || '').split(',').forEach(function(t){ t = t.trim(); t = TYPE_OLD[t] || t; if (TYPE_CHOICES.indexOf(t) >= 0 && out.indexOf(t) < 0) out.push(t); });
+  return out.slice(0, 2);
+}
+// Hours (DATA_STANDARDS §2): "09:00" + "15:30" → "9am–3:30pm"; noon "12pm". And back, for a single range only.
+function timeText(hhmm) { var h = Number(hhmm.slice(0, 2)), m = hhmm.slice(3, 5); return (h % 12 || 12) + (m === '00' ? '' : ':' + m) + (h < 12 ? 'am' : 'pm'); }
+function hoursText(a, b) { return timeText(a) + '–' + timeText(b); }
+function hoursTimes(text) {
+  var m = String(text || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*[–-]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
+  if (!m) return null;
+  function t(h, mm, ap) { h = Number(h); if (h < 1 || h > 12) return null; h = h % 12 + (/pm/i.test(ap) ? 12 : 0); return String(h).padStart(2, '0') + ':' + (mm || '00'); }
+  var a = t(m[1], m[2], m[3]), b = t(m[4], m[5], m[6]);
+  return a && b && a < b ? [a, b] : null;
+}
+function sessionsSorted(list) { return list.slice().sort(function(a, b){ return a.start_date + a.end_date < b.start_date + b.end_date ? -1 : a.start_date + a.end_date > b.start_date + b.end_date ? 1 : 0; }); }
+// How the site writes session dates (DATA_STANDARDS §1), with its own tightRange(): "Jun 21–25, Jun 28–Jul 2"
+function sessionsText(list) { return sessionsSorted(list).map(function(x){ return tightRange(x.start_date, x.end_date); }).join(', '); }
+function sessionDatesKey(list) { return sessionsSorted(list).map(function(x){ return x.start_date + '|' + x.end_date; }).join(','); }
+
+// What the site has for this camp now, in the stored format (only the data already loaded; no network)
+function changeOriginals(c) {
+  var s = getCampSeason(c), own = _seasonRows && _seasonRows.get(c.supabaseId);
+  var dated = own && (own.season.status === 'partial' || own.season.status === 'confirmed') ? own.sessions : [];
+  var aged = s.status === 'dates' && s.sessions.some(function(x){ return x.ageMin != null || x.ageMax != null; });
+  var timed = s.status === 'dates' && s.sessions.some(function(x){ return x.hours; });
+  var o = {
+    camp_name: c.name, camp_type: c.type === 'Default' ? '' : c.type, website_url: c.websiteUrl || '', city_state: c.location || '', description: c.desc || '',
+    age_min: s.ageMin ? s.ageMin : '', age_max: s.ageMax != null && s.ageMax < 99 ? s.ageMax : '', hours: s.hours || '',
+    sessions: sessionsSorted(dated.map(function(x){ var r = { id: x.id, start_date: String(x.start_date).slice(0, 10), end_date: String(x.end_date).slice(0, 10) }; if (x.label) r.label = x.label; return r; }))
+  };
+  o.ages_source = aged ? 'camp_sessions ' + SEASON_YEAR : o.age_min !== '' || o.age_max !== '' ? 'camps (2026 listing)' : '';
+  o.hours_source = timed ? 'camp_seasons / camp_sessions ' + SEASON_YEAR : o.hours ? 'camps (2026 listing)' : '';
+  return o;
+}
+function cityValue(v) { v = cleanText(v).replace(/,?\s*(WA|Washington)\.?$/i, '').replace(/,\s*$/, '').trim(); return v ? v + ', WA' : ''; }
+
+/* The fields of the Change form, in order. To add one later: one line here (a new kind also needs its entry in CHANGE_KINDS).
+   key = the column name (also the request's key); perProgram = belongs to each program of an umbrella (dates, ages, hours). */
+var CHANGE_FIELDS = [
+  { key: 'camp_name', label: 'Camp name', kind: 'text', required: 'Please keep a camp name.' },
+  { key: 'camp_type', label: 'Camp type', kind: 'type' },
+  { key: 'website_url', label: 'Website', kind: 'url' },
+  { key: 'city_state', label: 'City', kind: 'city' },
+  { key: 'age_min', label: 'Youngest age', kind: 'age', perProgram: true },
+  { key: 'age_max', label: 'Oldest age', kind: 'age', perProgram: true },
+  { key: 'hours', label: 'Daily hours', kind: 'hours', perProgram: true },
+  { key: 'sessions', label: 'Session dates', kind: 'sessions', perProgram: true },
+  { key: 'description', label: 'Description', kind: 'textarea' }
+];
+// Each kind: html (pre-filled), start (the value as pre-filled), value (now, in the stored format), problems
+function chgEl(key, part) { return document.getElementById('chg-' + key + (part ? '-' + part : '')); }
+function chgInput(f, type, value, extra) { return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><input id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '" type="' + type + '" value="' + esc(value) + '"' + (extra || '') + '></div>'; }
+function chgSelect(id, test, label, first, value) {
+  return '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '" data-test="change-field" data-test-id="' + test + '"><option value="">' + first + '</option>' +
+    TYPE_CHOICES.map(function(t){ return '<option' + (t === value ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>';
+}
+var CHANGE_KINDS = {
+  text: { html: function(f, o){ return chgInput(f, 'text', o[f.key]); }, start: function(f, o){ return cleanText(o[f.key]); }, value: function(f){ return cleanText(chgEl(f.key).value); },
+    problems: function(f, v){ return f.required && !v ? [{ el: chgEl(f.key), msg: f.required }] : []; } },
+  url: { html: function(f, o){ return chgInput(f, 'url', o[f.key], ' inputmode="url" placeholder="https://"'); }, start: function(f, o){ return String(o[f.key] || '').trim(); }, value: function(f){ return chgEl(f.key).value.trim(); },
+    problems: function(f, v, o){ return v === CHANGE_KINDS.url.start(f, o) || /^https:\/\/\S+\.\S+/i.test(v) ? [] : [{ el: chgEl(f.key), msg: 'The website must start with https://' }]; } },
+  city: { html: function(f, o){ return chgInput(f, 'text', cityText(o[f.key]), ' autocomplete="address-level2" aria-describedby="chg-city-hint"').replace(/<\/div>$/, '<p class="age-hint" id="chg-city-hint">Washington only, for example Seattle</p></div>'); },
+    start: function(f, o){ return cityValue(cityText(o[f.key])); }, value: function(f){ return cityValue(chgEl(f.key).value); },
+    problems: function(f, v, o){ return v || v === CHANGE_KINDS.city.start(f, o) ? [] : [{ el: chgEl(f.key), msg: 'Please enter the city.' }]; } },
+  type: { html: function(f, o){ var t = formTypes(o[f.key]); return chgSelect('chg-camp_type', 'camp_type', 'Camp type', 'Choose a type', t[0]) + chgSelect('chg-camp_type-2', 'camp_type_2', 'Second type (optional)', 'None', t[1]); },
+    start: function(f, o){ return formTypes(o[f.key]).join(', '); },
+    value: function(){ return [chgEl('camp_type').value, chgEl('camp_type', '2').value].filter(function(t, i, a){ return t && a.indexOf(t) === i; }).join(', '); },
+    problems: function(f, v, o){ return chgEl('camp_type').value || v === CHANGE_KINDS.type.start(f, o) ? [] : [{ el: chgEl('camp_type'), msg: 'Please choose a camp type.' }]; } },
+  age: { html: function(f, o){ return chgInput(f, 'number', o[f.key], ' inputmode="decimal" min="0" max="21" step="0.5" aria-describedby="chg-age-hint"'); }, start: function(f, o){ return o[f.key]; },
+    value: function(f){ var v = chgEl(f.key).value.trim(); return v === '' ? '' : Number(v); },
+    problems: function(f, v){
+      var el = chgEl(f.key); if (el.validity && el.validity.badInput) return [{ el: el, msg: 'Please enter a number.' }];
+      if (v !== '' && (isNaN(v) || v < 0 || v > 21)) return [{ el: el, msg: 'Ages must be from 0 to 21.' }];
+      if (v !== '' && v * 2 % 1) return [{ el: el, msg: 'Use whole or half years (3.5 = 3½).' }];
+      var lo = CHANGE_KINDS.age.value({ key: 'age_min' });
+      return f.key === 'age_max' && v !== '' && lo !== '' && !isNaN(lo) && lo > v ? [{ el: el, msg: 'The youngest age can’t be above the oldest age.' }] : [];
+    } },
+  hours: { html: function(f, o){ var t = hoursTimes(o.hours) || ['', ''];
+      return '<div class="two"><div class="field"><label for="chg-hours-start">Daily start time</label><input id="chg-hours-start" data-test="change-field" data-test-id="hours_start" type="time" value="' + t[0] + '"></div>' +
+        '<div class="field"><label for="chg-hours-end">Daily end time</label><input id="chg-hours-end" data-test="change-field" data-test-id="hours_end" type="time" value="' + t[1] + '"></div></div>' +
+        (o.hours && !hoursTimes(o.hours) ? '<p class="age-hint" data-test="change-hours-now">Now on Popcamps: ' + esc(o.hours) + '. Fill in both times to replace it.</p>' : ''); },
+    start: function(f, o){ var t = hoursTimes(o.hours); return t ? hoursText(t[0], t[1]) : o.hours; },
+    value: function(f, o){ var a = chgEl('hours', 'start').value, b = chgEl('hours', 'end').value; return a && b ? hoursText(a, b) : a || b ? null : hoursTimes(o.hours) ? '' : o.hours; },
+    problems: function(f, v){
+      var a = chgEl('hours', 'start').value, b = chgEl('hours', 'end').value;
+      if (v === null) return [{ el: a ? chgEl('hours', 'end') : chgEl('hours', 'start'), msg: 'Please fill in both times.' }];
+      return a && b && b <= a ? [{ el: chgEl('hours', 'end'), msg: 'The end time must be after the start time.' }] : [];
+    } },
+  sessions: { html: function(){ return '<div class="field" role="group" aria-labelledby="chg-sessions-h"><span class="lbl" id="chg-sessions-h">Session dates (' + SEASON_YEAR + ')</span>' +
+      '<p class="muted" data-test="change-sessions-none" id="chg-sessions-none" style="font-size:14px">No ' + SEASON_YEAR + ' sessions on Popcamps yet.</p><div class="owner-weeks" id="chg-sessions"></div>' +
+      '<button type="button" class="btn-white lined" data-test="change-session-add" onclick="addChangeSession(null, true)">+ Add another session</button></div>'; },
+    start: function(f, o){ return o.sessions; }, value: function(){ return readChangeSessions().list; }, problems: function(){ return readChangeSessions().problems; },
+    same: function(a, b){ return sessionDatesKey(a) === sessionDatesKey(b); } },
+  textarea: { html: function(f, o){ return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><textarea id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '">' + esc(o[f.key]) + '</textarea></div>'; },
+    start: function(f, o){ return cleanText(o[f.key]); }, value: function(f){ return cleanText(chgEl(f.key).value); }, problems: function(){ return []; } }
+};
+function changeSame(f, a, b) { var k = CHANGE_KINDS[f.kind]; return k.same ? k.same(a, b) : String(a) === String(b); }
+
+// One session row: Start and End with the site's own date picker; "Remove this session"
+var _sessKey = 0;
+function addChangeSession(x, focus) {
+  var k = ++_sessKey, id = 'chg-sess-' + k, row = document.createElement('fieldset');
+  row.className = 'week-row'; row.dataset.test = 'change-session'; row.dataset.testId = x ? String(x.id) : 'new-' + k;
+  if (x) { row.dataset.sessionId = x.id; if (x.label) row.dataset.label = x.label; }
+  row.innerHTML = '<legend data-test="change-session-name">' + esc(x ? x.label || tightRange(x.start_date, x.end_date) : 'New session') + '</legend>' +
+    '<div class="two">' + dateField({ id: id + '-start', label: 'Start date', test: 'change-session-start', pair: id + '-end', value: x ? x.start_date : '' }) +
+    dateField({ id: id + '-end', label: 'End date', test: 'change-session-end', pair: id + '-start', end: true, value: x ? x.end_date : '' }) + '</div>' +
+    '<p class="field-err" data-test="owner-field-error" hidden></p>' +
+    '<button type="button" class="link danger plain" data-test="change-session-remove">Remove this session</button>';
+  row.querySelector('[data-test="change-session-remove"]').onclick = function() { row.remove(); syncChangeSessions(); document.querySelector('[data-test="change-session-add"]').focus(); };
+  chgEl('sessions').appendChild(row); syncDateFields(row); syncChangeSessions();
+  if (focus) row.querySelector('.datebtn').focus();
+}
+function syncChangeSessions() { var none = document.getElementById('chg-sessions-none'); if (none) none.hidden = !!chgEl('sessions').children.length; }
+function readChangeSessions() {
+  var list = [], problems = [];
+  [].forEach.call(chgEl('sessions').children, function(row) {
+    var s = row.querySelector('[data-role="start"]').value, e = row.querySelector('[data-role="end"]').value;
+    if (!s && !e && !row.dataset.sessionId) return; // an empty new row
+    if (!s || !e) problems.push({ el: row, msg: 'Please choose both dates.' });
+    else if (e < s) problems.push({ el: row, msg: 'The end date can’t be before the start date.' });
+    else if (s.slice(0, 4) !== String(SEASON_YEAR) || e.slice(0, 4) !== String(SEASON_YEAR)) problems.push({ el: row, msg: 'Dates must be in ' + SEASON_YEAR + '.' });
+    var r = { start_date: s, end_date: e };
+    if (row.dataset.sessionId) { r = { id: Number(row.dataset.sessionId), start_date: s, end_date: e }; if (row.dataset.label) r.label = row.dataset.label; }
+    list.push(r);
+  });
+  return { list: sessionsSorted(list), problems: problems };
+}
+
+var _change = null; // { camp, source, orig, programs }
+// Opens the Change form for this camp (its id in the list), pre-filled from the data already loaded
+function openChangeForm(id, source) {
+  var c = getCampById(id); if (!c) return;
+  var programs = c.umbrella ? (window.subPrograms || []).filter(function(p){ return p.parentId === c.name; }) : [];
+  _change = { camp: c, source: source === 'camp_page' ? 'camp_page' : 'owner_page', orig: changeOriginals(c), programs: programs };
+  showPage('portal'); renderChangeForm(); portalView('change-form');
+}
+function changeFormBack() { if (_change && _change.source === 'camp_page' && currentCamp) showPage('detail'); else openChangeSearch(); }
+function changeFields() { return CHANGE_FIELDS.filter(function(f){ return !(f.perProgram && _change.programs.length); }); }
+function campWebsite(c) { var p = c.displayType === 'sub-program' ? camps.find(function(x){ return x.name === c.parentId; }) : null; return c.websiteUrl || (p && p.websiteUrl) || ''; }
+function renderChangeForm() {
+  var ch = _change, c = ch.camp, o = ch.orig, html = '', fields = changeFields(), domain = siteDomain(campWebsite(c));
+  var where = [cityText(c.location), c.displayType === 'sub-program' && c.parentId ? 'Part of ' + c.parentId : ''].filter(Boolean).join(' · ');
+  CHANGE_FIELDS.forEach(function(f) {
+    if (f.perProgram && ch.programs.length) { if (f.key === 'age_min') html += '<div class="add-matches" data-test="change-programs"><span class="lbl">Ages, hours and session dates are set for each program. To change those, choose the program:</span>' + ch.programs.map(function(p){ return campPickRow(p, 'change-program', 'Choose', ch.source); }).join('') + '</div>'; return; }
+    var h = CHANGE_KINDS[f.kind].html(f, o);
+    if (f.key === 'age_min') html += '<div><div class="two">' + h;
+    else if (f.key === 'age_max') html += h + '</div><p class="age-hint" id="chg-age-hint">Use .5 for half years (3.5 = 3½)</p></div>';
+    else html += h;
+  });
+  document.getElementById('change-form-box').innerHTML =
+    '<div class="card-box chosen-camp" data-test="change-camp" style="margin-bottom:12px"><div style="min-width:0"><b data-test="change-camp-name">' + esc(c.name) + '</b><small>' + esc(where) + '</small></div>' +
+      '<button type="button" class="link" data-test="change-camp-switch" style="flex:none" onclick="openChangeSearch()">Change camp</button></div>' +
+    '<form class="form" id="change-form" data-test="change-form" novalidate onsubmit="event.preventDefault();submitChange()">' +
+      '<div class="card-box form">' + html + '<label class="check"><input type="checkbox" id="chg-closed" data-test="change-closed">This camp is closed or not running</label></div>' +
+      '<div class="card-box form"><div><h2 style="margin-bottom:4px">Who is sending this?</h2><p class="muted" style="font-size:14px">We use your email to check that you work at this camp.</p></div>' +
+        '<div class="field"><label for="chg-sender-name">Your name</label><input id="chg-sender-name" data-test="change-sender-name" type="text" autocomplete="name"></div>' +
+        '<div class="field"><label for="chg-sender-email">Your work email</label><input id="chg-sender-email" data-test="change-sender-email" type="email" autocomplete="email" placeholder="you@' + esc(domain || 'yourcamp.org') + '"></div>' +
+        '<div class="field"><label for="chg-sender-phone">Phone (optional)</label><input id="chg-sender-phone" data-test="change-sender-phone" type="tel" autocomplete="tel"></div>' +
+        '<input type="text" name="_gotcha" id="chg-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">' +
+        '<p class="msg-err" role="alert" id="change-form-error" data-test="change-form-error" style="margin:0"></p>' +
+        '<p class="note" data-test="change-confirm">By sending, you confirm you work at this camp.</p>' +
+        '<button type="submit" class="btn" id="change-send" data-test="change-send">Send</button></div>' +
+    '</form>';
+  if (fields.some(function(f){ return f.kind === 'sessions'; })) { o.sessions.forEach(function(x){ addChangeSession(x); }); syncChangeSessions(); }
+}
+
+// "Email matches camp website" when the sender's email domain is the website's domain (a leading "www." ignored, subdomains
+// allowed either way); free email services always "Needs checking". Only a label to help P, not a security check.
+var FREE_MAIL = ['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'yahoo.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'proton.me', 'protonmail.com', 'comcast.net'];
+function siteDomain(url) { var m = String(url || '').trim().match(/^(?:https?:\/\/)?([^\/?#:\s]+)/i); return m ? m[1].toLowerCase().replace(/^www\./, '').replace(/\.$/, '') : ''; }
+function emailCheck(email, url) {
+  var d = (String(email || '').trim().toLowerCase().split('@')[1] || '').replace(/^www\./, ''), site = siteDomain(url);
+  if (!site || d.indexOf('.') < 0 || FREE_MAIL.indexOf(d) >= 0) return 'Needs checking';
+  return d === site || d.slice(-site.length - 1) === '.' + site || site.slice(-d.length - 1) === '.' + d ? 'Email matches camp website' : 'Needs checking';
+}
+
+// Reads the form: every field's value now and whether it differs from what was pre-filled; the problems that stop sending
+function readChange() {
+  var o = _change.orig, out = { fields: [], problems: [] };
+  changeFields().forEach(function(f) {
+    var k = CHANGE_KINDS[f.kind], v = k.value(f, o);
+    out.problems = out.problems.concat(k.problems(f, v, o)); // a field left as it was never stops the request
+    out.fields.push({ f: f, value: v, changed: !changeSame(f, v, k.start(f, o)) });
+  });
+  out.closed = chgEl('closed').checked;
+  out.problems = out.problems.concat(senderProblems(chgEl('sender-name'), chgEl('sender-email'), true));
+  return out;
+}
+function shownValue2(f, v) { return f.kind === 'sessions' ? sessionsText(v) || '(none)' : v === '' || v == null ? '(empty)' : String(v); }
+// The request, in the stored formats, keyed by the column names
+function changeRequest(r) {
+  var ch = _change, c = ch.camp, o = ch.orig, mail = chgEl('sender-email').value.trim(), changed = [], lines = [];
+  var body = { request_type: 'change_camp_info', camp_id: c.supabaseId, camp_name_original: o.camp_name, season: SEASON_YEAR, source: ch.source, submitted_at: new Date().toISOString(),
+    display_type: c.displayType, parent_camp_id: c.parentId || '' };
+  CHANGE_FIELDS.forEach(function(f) {
+    var got = r.fields.find(function(x){ return x.f === f; });
+    if (!got) { body['original_' + f.key] = ''; body['new_' + f.key] = ''; if (f.kind === 'sessions') { body.original_sessions_text = ''; body.new_sessions_text = ''; } return; }
+    var now = got.changed ? got.value : o[f.key];
+    if (f.kind === 'sessions') {
+      body.original_sessions = JSON.stringify(o.sessions); body.original_sessions_text = sessionsText(o.sessions);
+      body.new_sessions = JSON.stringify(now); body.new_sessions_text = sessionsText(now);
+    } else { body['original_' + f.key] = o[f.key]; body['new_' + f.key] = now; }
+    if (got.changed) { changed.push(f.key); lines.push(f.label + ': ' + shownValue2(f, o[f.key]) + ' -> ' + shownValue2(f, now)); }
+  });
+  if (ch.programs.length) body.not_offered = CHANGE_FIELDS.filter(function(f){ return f.perProgram; }).map(function(f){ return f.key; }).join(',') + ' (an umbrella: these are set on each program)';
+  else { body.original_ages_source = o.ages_source; body.original_hours_source = o.hours_source; }
+  body.closed_or_not_running = r.closed;
+  if (r.closed) { changed.push('closed_or_not_running'); lines.push('Closed or not running: yes'); }
+  body.changed_fields = changed.join(',');
+  body.sender_name = cleanText(chgEl('sender-name').value); body.sender_email = mail; body.sender_phone = cleanText(chgEl('sender-phone').value);
+  body.email_check = emailCheck(mail, campWebsite(c));
+  body.summary = lines.concat('Email check: ' + body.email_check).join('\n');
+  body._replyto = mail; body._subject = 'Change camp info: ' + o.camp_name + ' (id ' + c.supabaseId + ')'; body._gotcha = chgEl('gotcha').value;
+  return body;
+}
+async function submitChange() {
+  var form = document.getElementById('change-form'), top = document.getElementById('change-form-error'), btn = document.getElementById('change-send');
+  ownerClearErrors(form);
+  var r = readChange();
+  if (r.problems.length) { ownerShowErrors(r.problems, top); return; }
+  if (!r.closed && !r.fields.some(function(x){ return x.changed; })) { top.textContent = 'Change at least one thing before sending.'; top.style.display = 'block'; top.scrollIntoView({ block: 'center' }); return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  var ok = await ownerPost(FORMSPREE_CHANGE, changeRequest(r));
+  btn.disabled = false; btn.textContent = 'Send';
+  if (!ok) { top.textContent = 'Your request wasn’t sent. Please check your connection and try again.'; top.style.display = 'block'; top.scrollIntoView({ block: 'center' }); return; }
+  track('claim_your_camp', { camp_id: _change.camp.supabaseId });
+  portalView('done');
+}
+
+/* ─── Now unused (Session 8): the old claim and list forms below (claimFromDetail, claimSearch, selectClaimCamp,
+   submitListing, submitClaim). Not reachable from the site any more; kept until P decides. ─── */
 function claimFromDetail() {
   if (currentCamp) {
     selectClaimCamp(currentCamp.id);
@@ -3946,6 +4434,8 @@ window.addEventListener('DOMContentLoaded', function() {
   // popcamps.one/#terms and #privacy open those pages (the sign-up form links to them)
   if (location.hash === '#terms') showPage('terms');
   if (location.hash === '#privacy') showPage('privacy');
+  // popcamps.one/#admin-login: P's private sign-in for the review page (the old owner login box; not linked anywhere)
+  if (location.hash === '#admin-login') { showPage('portal'); portalView('admin-login', true); }
   // "Loading" until the real data arrives from Supabase
   redrawAll();
 
