@@ -139,3 +139,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - Change form City box: suggestions while typing, from the same city list and dropdown as the parent search, Washington names only ("… , WA"; "Statewide, WA" included, as in the parent search), at most 8, never an invented city ("Cann" offers nothing). A tap fills "City, WA". A town not in the list can still be typed (sent as "Town, WA"). Each suggestion 44 px; the list never wider than the screen (320 and 390 px).
 - Both forms (Add and Change): a checkbox "I confirm I work at this camp." (no "By sending…" sentence). Not ticked: Send is refused, "Please tick the box to confirm you work at this camp." in red under it, listed last among the problems; nothing sent. Ticked: the request carries `work_confirmed: "yes"`.
 - Change form order: Camp name, Camp type (and second type), Website, City, Description, Youngest/Oldest age, Daily times, Session dates, "closed or not running". An umbrella: Description under City, above its programs. The request's keys are unchanged (plus `work_confirmed`); `changed_fields` and the summary follow the form's order.
+
+## Session 10, Dec 4, 2026: the Filters button [session10]
+- The Filters button (phones) shows the usual filter drawing (three lines with slider knobs, about 18 px, in the button's own colour, hidden from screen readers) before "Filters"; its name stays "Filters", or "Filters 2" with two filters on. The count is hidden with no filters.
+- The "Filters" heading (computer panel and phone sheet) has the same drawing.
+- At 320 and 390 px the button is at least 44 px tall, inside the screen, contrast 4.5, with or without the count. How filters work is unchanged.

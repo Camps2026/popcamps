@@ -442,6 +442,16 @@ export async function newPage(site, cfg) {
     openResult: async (camp) => { await p.click(T('camp-card', camp.id)); await shown(T('page-camp')); },
     async filters({ type, city, name, meals, overnight }) { await openFilters(); if (type) await p.click(T('filter-type', type)); if (city) { if (!(await visible(T('filter-location', city)))) await p.click(T('more-locations')); await p.click(T('filter-location', city)); } if (name) await p.fill(T('filter-name'), name); if (meals) await p.click(T('filter-meals')); if (overnight) await p.click(T('filter-overnight')); await closeFilters(); },
     async clearFilters() { await openFilters(); await p.click(T('filters-clear')); await closeFilters(); },
+    // Session 10: the Filters button and the "Filters" heading. name = what a screen reader says (aria-label, else the text
+    // without anything hidden); icons = the drawings in it hidden from screen readers; same = both drawings are the same one
+    filterLook: () => p.ev((btn, head, ico, count) => {
+      var say = (e) => { if (e.getAttribute('aria-label')) return e.getAttribute('aria-label'); var c = e.cloneNode(true); [].forEach.call(c.querySelectorAll('[aria-hidden="true"],[hidden]'), (x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+      var b = document.querySelector(btn), h = document.querySelector(head), bi = b.querySelectorAll(ico), hi = h.querySelectorAll(ico), r = b.getBoundingClientRect(), n = document.querySelector(count);
+      var hid = (l) => [].filter.call(l, (e) => e.tagName.toLowerCase() === 'svg' && e.getAttribute('aria-hidden') === 'true').length;
+      return { button: { name: say(b), icons: hid(bi), first: b.firstElementChild === bi[0], iconSize: bi[0] ? Math.round(bi[0].getBoundingClientRect().width) : 0, iconColor: bi[0] ? getComputedStyle(bi[0]).stroke : '', color: getComputedStyle(b).color, height: Math.round(r.height), inside: r.left >= 0 && r.right <= innerWidth },
+        heading: { name: say(h), icons: hid(hi), first: h.firstElementChild === hi[0] }, same: !!(bi[0] && hi[0]) && bi[0].innerHTML === hi[0].innerHTML,
+        count: { shown: n.getClientRects().length > 0, text: n.textContent.trim(), height: Math.round(n.getBoundingClientRect().height), width: Math.round(n.getBoundingClientRect().width) }, fits: document.documentElement.scrollWidth <= innerWidth };
+    }, T('filters-open'), '#filters-title', T('filter-icon'), T('filter-count')),
     filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelector(x).children, (e) => e.textContent).join('|'), T('search-summary')),
     // calendar
     showAllKids, summary: async () => ({ line: await text(T('summary-line')), on: await idsOf(`${T('summary')} ${T('summer-week-on')}`) }),
