@@ -134,3 +134,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - Every camp page: "Is this your camp? Change this camp's info" under the note (source `camp_page`); no "Claim listing", no "Report wrong info".
 - No response times promised anywhere on the site.
 
+
+## Session 9, Dec 4, 2026: owner form tweaks [session9]
+- Change form City box: suggestions while typing, from the same city list and dropdown as the parent search, Washington names only ("… , WA"; "Statewide, WA" included, as in the parent search), at most 8, never an invented city ("Cann" offers nothing). A tap fills "City, WA". A town not in the list can still be typed (sent as "Town, WA"). Each suggestion 44 px; the list never wider than the screen (320 and 390 px).
+- Both forms (Add and Change): a checkbox "I confirm I work at this camp." (no "By sending…" sentence). Not ticked: Send is refused, "Please tick the box to confirm you work at this camp." in red under it, listed last among the problems; nothing sent. Ticked: the request carries `work_confirmed: "yes"`.
+- Change form order: Camp name, Camp type (and second type), Website, City, Description, Youngest/Oldest age, Daily times, Session dates, "closed or not running". An umbrella: Description under City, above its programs. The request's keys are unchanged (plus `work_confirmed`); `changed_fields` and the summary follow the form's order.

@@ -109,6 +109,7 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .field textarea,textarea.inp{min-height:88px;resize:vertical;}
 .inp:focus,.field input:focus,.field select:focus,.field textarea:focus,.datebtn:focus{outline:2px solid var(--deep);outline-offset:0;background:var(--white);}
 .inp.bad,.field input.bad,.field select.bad{border:2px solid var(--danger);}
+.check input.bad{outline:2px solid var(--danger);outline-offset:2px;}
 ::placeholder{color:#66706C;opacity:1;}
 .datebtn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .datebtn.empty{color:#66706C;}
@@ -1012,6 +1013,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <div class="field"><label for="add-website">Camp website</label><input id="add-website" data-test="add-website" type="url" inputmode="url" autocomplete="url" placeholder="https://"></div>
         <div class="field"><label for="add-sender-name">Your name</label><input id="add-sender-name" data-test="add-sender-name" type="text" autocomplete="name"></div>
         <div class="field"><label for="add-sender-email">Your email</label><input id="add-sender-email" data-test="add-sender-email" type="email" autocomplete="email"></div>
+        <div class="field"><label class="check"><input type="checkbox" id="add-work" data-test="add-work-confirm">I confirm I work at this camp.</label></div>
         <input type="text" name="_gotcha" id="add-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <p class="msg-err" role="alert" id="add-form-error" data-test="add-form-error" style="margin:0"></p>
         <button type="submit" class="btn" id="add-send" data-test="add-send">Send</button>
@@ -1685,18 +1687,23 @@ function populateCityAutocomplete(cities) {
   _allCities = cities.filter(function(c){ return c !== 'Multiple locations, WA'; });
 }
 
+// The one city dropdown (parent search and the owner's Change form): up to 8 names from _allCities containing what was typed.
+// pick = the function a tap calls with the name ("Seattle, WA"); waOnly = only names ending ", WA" (owner forms).
+function fillCityDropdown(dd, typed, pick, test, waOnly) {
+  var val = String(typed || '').trim().toLowerCase();
+  var matches = !val ? [] : _allCities.filter(function(c){ return (!waOnly || /, WA$/.test(c)) && c.toLowerCase().indexOf(val) !== -1; }).slice(0, 8);
+  dd.innerHTML = matches.map(function(c){
+    return '<button type="button" data-test="' + test + '" data-city="' + esc(c) + '" onclick="' + pick + '(this.dataset.city)" onmousedown="event.preventDefault()">' + esc(c) + '</button>';
+  }).join('');
+  dd.style.display = matches.length ? 'block' : 'none';
+}
+
 function onCityInput() {
   var val = (document.getElementById('location-input').value || '').trim().toLowerCase();
   var dd = document.getElementById('city-dropdown');
   if (!dd) return;
   showNearbyToggleHero(val.length > 1);
-  if (!val) { dd.style.display = 'none'; return; }
-  var matches = _allCities.filter(function(c){ return c.toLowerCase().indexOf(val) !== -1; }).slice(0, 8);
-  if (!matches.length) { dd.style.display = 'none'; return; }
-  dd.innerHTML = matches.map(function(c){
-    return '<button type="button" data-test="city-option" data-city="' + esc(c) + '" onclick="selectCity(this.dataset.city)" onmousedown="event.preventDefault()">' + esc(c) + '</button>';
-  }).join('');
-  dd.style.display = 'block';
+  fillCityDropdown(dd, val, 'selectCity', 'city-option');
 }
 
 function selectCity(city) {
@@ -3221,6 +3228,8 @@ function senderProblems(nameEl, mailEl, work) {
   else if (!emailOk(mail)) out.push({ el: mailEl, msg: 'Please check your email address.' });
   return out;
 }
+// "I confirm I work at this camp." must be ticked (both owner forms); the request then carries work_confirmed=yes
+function workProblems(box) { return box.checked ? [] : [{ el: box, msg: 'Please tick the box to confirm you work at this camp.' }]; }
 async function ownerPost(url, body) { try { var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) }); return r.ok; } catch (e) { return false; } }
 
 /* ─── ADD MY CAMP ─── */
@@ -3238,10 +3247,10 @@ async function submitAddCamp() {
   if (!name) problems.push({ el: $('add-camp-name'), msg: 'Please enter your camp’s name.' });
   if (!site) problems.push({ el: $('add-website'), msg: 'Please enter your camp’s website.' });
   else if (!/^https:\/\/\S+\.\S+/i.test(site)) problems.push({ el: $('add-website'), msg: 'The website must start with https://' });
-  problems = problems.concat(senderProblems($('add-sender-name'), $('add-sender-email')));
+  problems = problems.concat(senderProblems($('add-sender-name'), $('add-sender-email')), workProblems($('add-work')));
   if (problems.length) { ownerShowErrors(problems, top); return; }
   var mail = $('add-sender-email').value.trim();
-  var body = { request_type: 'add_camp', camp_name: name, website_url: site, sender_name: cleanText($('add-sender-name').value), sender_email: mail,
+  var body = { request_type: 'add_camp', camp_name: name, website_url: site, sender_name: cleanText($('add-sender-name').value), sender_email: mail, work_confirmed: 'yes',
     submitted_at: new Date().toISOString(), _replyto: mail, _subject: 'Add my camp: ' + name, _gotcha: $('add-gotcha').value };
   btn.disabled = true; btn.textContent = 'Sending…';
   var ok = await ownerPost(FORMSPREE_ADD, body);
@@ -3303,6 +3312,10 @@ function changeOriginals(c) {
   return o;
 }
 function cityValue(v) { v = cleanText(v).replace(/,?\s*(WA|Washington)\.?$/i, '').replace(/,\s*$/, '').trim(); return v ? v + ', WA' : ''; }
+// The Change form's City box: suggestions while typing; a tap fills the stored format "City, WA"
+function onChangeCityInput() { var dd = document.getElementById('chg-city-dd'); if (dd) fillCityDropdown(dd, chgEl('city_state').value, 'pickChangeCity', 'change-city-option', true); }
+function pickChangeCity(city) { var el = chgEl('city_state'); if (el) el.value = city; hideChangeCityDropdown(); }
+function hideChangeCityDropdown() { var dd = document.getElementById('chg-city-dd'); if (dd) dd.style.display = 'none'; }
 
 /* The fields of the Change form, in order. To add one later: one line here (a new kind also needs its entry in CHANGE_KINDS).
    key = the column name (also the request's key); perProgram = belongs to each program of an umbrella (dates, ages, hours). */
@@ -3311,11 +3324,11 @@ var CHANGE_FIELDS = [
   { key: 'camp_type', label: 'Camp type', kind: 'type' },
   { key: 'website_url', label: 'Website', kind: 'url' },
   { key: 'city_state', label: 'City', kind: 'city' },
+  { key: 'description', label: 'Description', kind: 'textarea' }, // Session 9: right under City, never below a long list of sessions
   { key: 'age_min', label: 'Youngest age', kind: 'age', perProgram: true },
   { key: 'age_max', label: 'Oldest age', kind: 'age', perProgram: true },
   { key: 'hours', label: 'Daily hours', kind: 'hours', perProgram: true },
-  { key: 'sessions', label: 'Session dates', kind: 'sessions', perProgram: true },
-  { key: 'description', label: 'Description', kind: 'textarea' }
+  { key: 'sessions', label: 'Session dates', kind: 'sessions', perProgram: true }
 ];
 // Each kind: html (pre-filled), start (the value as pre-filled), value (now, in the stored format), problems
 function chgEl(key, part) { return document.getElementById('chg-' + key + (part ? '-' + part : '')); }
@@ -3329,7 +3342,11 @@ var CHANGE_KINDS = {
     problems: function(f, v){ return f.required && !v ? [{ el: chgEl(f.key), msg: f.required }] : []; } },
   url: { html: function(f, o){ return chgInput(f, 'url', o[f.key], ' inputmode="url" placeholder="https://"'); }, start: function(f, o){ return String(o[f.key] || '').trim(); }, value: function(f){ return chgEl(f.key).value.trim(); },
     problems: function(f, v, o){ return v === CHANGE_KINDS.url.start(f, o) || /^https:\/\/\S+\.\S+/i.test(v) ? [] : [{ el: chgEl(f.key), msg: 'The website must start with https://' }]; } },
-  city: { html: function(f, o){ return chgInput(f, 'text', cityText(o[f.key]), ' autocomplete="address-level2" aria-describedby="chg-city-hint"').replace(/<\/div>$/, '<p class="age-hint" id="chg-city-hint">Washington only, for example Seattle</p></div>'); },
+  // City: the site's own city dropdown (Washington names only) under the box; a town not in the list can still be typed
+  city: { html: function(f, o){ return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><div class="city-in">' +
+      '<input id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '" type="text" value="' + esc(cityText(o[f.key])) + '" autocomplete="off" aria-describedby="chg-city-hint" aria-controls="chg-city-dd"' +
+      ' oninput="onChangeCityInput()" onkeydown="if(event.key===\'Escape\')hideChangeCityDropdown()" onblur="setTimeout(hideChangeCityDropdown,180)">' +
+      '<div id="chg-city-dd" class="city-dd" data-test="change-city-suggestions"></div></div><p class="age-hint" id="chg-city-hint">Washington only, for example Seattle</p></div>'; },
     start: function(f, o){ return cityValue(cityText(o[f.key])); }, value: function(f){ return cityValue(chgEl(f.key).value); },
     problems: function(f, v, o){ return v || v === CHANGE_KINDS.city.start(f, o) ? [] : [{ el: chgEl(f.key), msg: 'Please enter the city.' }]; } },
   type: { html: function(f, o){ var t = formTypes(o[f.key]); return chgSelect('chg-camp_type', 'camp_type', 'Camp type', 'Choose a type', t[0]) + chgSelect('chg-camp_type-2', 'camp_type_2', 'Second type (optional)', 'None', t[1]); },
@@ -3427,9 +3444,9 @@ function renderChangeForm() {
         '<div class="field"><label for="chg-sender-name">Your name</label><input id="chg-sender-name" data-test="change-sender-name" type="text" autocomplete="name"></div>' +
         '<div class="field"><label for="chg-sender-email">Your work email</label><input id="chg-sender-email" data-test="change-sender-email" type="email" autocomplete="email" placeholder="you@' + esc(domain || 'yourcamp.org') + '"></div>' +
         '<div class="field"><label for="chg-sender-phone">Phone (optional)</label><input id="chg-sender-phone" data-test="change-sender-phone" type="tel" autocomplete="tel"></div>' +
+        '<div class="field"><label class="check"><input type="checkbox" id="chg-work" data-test="change-work-confirm">I confirm I work at this camp.</label></div>' +
         '<input type="text" name="_gotcha" id="chg-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">' +
         '<p class="msg-err" role="alert" id="change-form-error" data-test="change-form-error" style="margin:0"></p>' +
-        '<p class="note" data-test="change-confirm">By sending, you confirm you work at this camp.</p>' +
         '<button type="submit" class="btn" id="change-send" data-test="change-send">Send</button></div>' +
     '</form>';
   if (fields.some(function(f){ return f.kind === 'sessions'; })) { o.sessions.forEach(function(x){ addChangeSession(x); }); syncChangeSessions(); }
@@ -3454,7 +3471,7 @@ function readChange() {
     out.fields.push({ f: f, value: v, changed: !changeSame(f, v, k.start(f, o)) });
   });
   out.closed = chgEl('closed').checked;
-  out.problems = out.problems.concat(senderProblems(chgEl('sender-name'), chgEl('sender-email'), true));
+  out.problems = out.problems.concat(senderProblems(chgEl('sender-name'), chgEl('sender-email'), true), workProblems(chgEl('work')));
   return out;
 }
 function shownValue2(f, v) { return f.kind === 'sessions' ? sessionsText(v) || '(none)' : v === '' || v == null ? '(empty)' : String(v); }
@@ -3479,6 +3496,7 @@ function changeRequest(r) {
   if (r.closed) { changed.push('closed_or_not_running'); lines.push('Closed or not running: yes'); }
   body.changed_fields = changed.join(',');
   body.sender_name = cleanText(chgEl('sender-name').value); body.sender_email = mail; body.sender_phone = cleanText(chgEl('sender-phone').value);
+  body.work_confirmed = 'yes'; // only sent once the box is ticked
   body.email_check = emailCheck(mail, campWebsite(c));
   body.summary = lines.concat('Email check: ' + body.email_check).join('\n');
   body._replyto = mail; body._subject = 'Change camp info: ' + o.camp_name + ' (id ' + c.supabaseId + ')'; body._gotcha = chgEl('gotcha').value;

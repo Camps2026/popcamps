@@ -272,6 +272,8 @@ export async function newPage(site, cfg) {
     await p.until((d, e) => [].some.call(document.querySelectorAll(d), (x) => x.getClientRects().length) || getComputedStyle(document.querySelector(e)).display !== 'none', 'sent or refused', T('owner-done'), top);
     return { thanks: await visible(T('owner-done')) ? await text(T('owner-thanks')) : null, error: await oneText(top), problems: await shownTexts(T('owner-field-error')), sent: await sentForms() };
   };
+  // Ticks or unticks a checkbox the way a person does (a tap), only when it isn't already so
+  const setBox = async (sel, on) => { if ((await p.ev((x) => document.querySelector(x).checked, sel)) !== on) await p.click(sel); };
   const campOwner = {
     answerForms, sentForms,
     navLabels: () => texts(T('nav-portal')),
@@ -298,9 +300,11 @@ export async function newPage(site, cfg) {
     // Types a camp name: the "Already listed?" box (null when not shown): its heading and the camps in it
     async typeAddName(v) { await p.fill(T('add-camp-name'), v); return (await visible(T('add-matches'))) ? { head: await text(T('add-matches-head')), ids: await rowIds(T('add-match')), rows: await shownTexts(T('add-match')) } : null; },
     async tapAddMatch(camp) { await p.click(T('add-match', camp.id)); await shown(T('change-form'), 'the Change form'); },
-    async sendAdd({ name, website, sender, email } = {}) {
+    // confirm: whether "I confirm I work at this camp." is ticked when sending (Session 9; ticked unless a test says otherwise)
+    async sendAdd({ name, website, sender, email, confirm = true } = {}) {
       await answerForms();
       for (const [k, v] of [['add-camp-name', name], ['add-website', website], ['add-sender-name', sender], ['add-sender-email', email]]) if (v != null) await p.fill(T(k), v);
+      await setBox(T('add-work-confirm'), confirm);
       await p.click(T('add-send')); return afterSend(T('add-form-error'));
     },
     // ---- Change my camp's info ----
@@ -327,13 +331,24 @@ export async function newPage(site, cfg) {
     removeSession: (id) => p.click(`${T('change-session', id)} ${T('change-session-remove')}`),
     tickClosed: () => p.click(T('change-closed')),
     async chooseProgram(camp) { await p.click(T('change-program', camp.id)); await p.until((x, n) => document.querySelector(x).textContent.trim() === n, 'the program chosen', T('change-camp-name'), camp.name); },
-    async sendChange({ name, email, phone, status = 200 } = {}) {
+    async sendChange({ name, email, phone, status = 200, confirm = true } = {}) {
       await answerForms(status);
       for (const [k, v] of [['change-sender-name', name], ['change-sender-email', email], ['change-sender-phone', phone]]) if (v != null) await p.fill(T(k), v);
+      await setBox(T('change-work-confirm'), confirm);
       await p.click(T('change-send')); return afterSend(T('change-form-error'));
     },
     senderValues: async () => [await value(T('change-sender-name')), await value(T('change-sender-email'))],
-    confirmLine: () => oneText(T('change-confirm')),
+    // "I confirm I work at this camp." in each form: its words and whether it is ticked (null when the form has none)
+    confirmBox: (form) => p.ev((x) => { var b = document.querySelector(x); return b ? { text: b.closest('label').textContent.replace(/\s+/g, ' ').trim(), checked: b.checked, type: b.type } : null; }, T(form === 'add' ? 'add-work-confirm' : 'change-work-confirm')),
+    // The Change form's parts top to bottom: each field by its key, then 'programs' (an umbrella), 'sessions' and 'closed'
+    formOrder: () => p.ev((fld, prog, sess, closed) => [].map.call(document.querySelectorAll([fld, prog, sess, closed].join(',')), (e) => e.matches(fld) ? e.dataset.testId : e.matches(prog) ? 'programs' : e.matches(sess) ? 'sessions' : 'closed'),
+      T('change-field'), T('change-programs'), T('change-session-add'), T('change-closed')),
+    // The Change form's City box (Session 9): types, and gives the suggestions shown (none: [])
+    async typeCity(v) { await p.fill(T('change-field', 'city_state'), v); return shownTexts(T('change-city-option')); },
+    async tapCity(name) { await p.click(T('change-city-option'), name); await gone(T('change-city-option'), 'the city suggestions closed'); return value(T('change-field', 'city_state')); },
+    // The suggestions on this screen: each one's height, and whether the list fits inside the screen
+    cityLayout: () => p.ev((x) => { var r = [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+      return { heights: r.map((b) => Math.round(b.height)), inside: r.every((b) => b.left >= 0 && b.right <= innerWidth), fits: document.documentElement.scrollWidth <= innerWidth }; }, T('change-city-option')),
     adminLoginShown: async () => visible(T('owner-email')),
   };
 

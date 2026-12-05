@@ -21,7 +21,7 @@ const KEYS = ['request_type', 'camp_id', 'camp_name_original', 'season', 'source
   'original_camp_name', 'new_camp_name', 'original_camp_type', 'new_camp_type', 'original_website_url', 'new_website_url', 'original_city_state', 'new_city_state',
   'original_age_min', 'new_age_min', 'original_age_max', 'new_age_max', 'original_hours', 'new_hours',
   'original_sessions', 'original_sessions_text', 'new_sessions', 'new_sessions_text', 'original_description', 'new_description',
-  'original_ages_source', 'original_hours_source', 'closed_or_not_running', 'changed_fields', 'sender_name', 'sender_email', 'sender_phone', 'email_check', 'summary', '_replyto', '_subject', '_gotcha'];
+  'original_ages_source', 'original_hours_source', 'closed_or_not_running', 'changed_fields', 'sender_name', 'sender_email', 'sender_phone', 'work_confirmed', 'email_check', 'summary', '_replyto', '_subject', '_gotcha'];
 
 // ---------------- the owner page ----------------
 t('the menu says "For camp owners" (computer and phone menu); it opens the owner page', CFG, async (p) => {
@@ -68,7 +68,7 @@ t('Add my camp: sent to the List Your Camp form with request_type=add_camp and t
   const r = await p.campOwner.sendAdd({ name: '  Wildwood   Ranch ', website: 'https://wildwood.org/camp', sender: 'Jo Park', email: 'jo@wildwood.org' });
   assert.equal(r.thanks, 'Thanks. We received your request.'); assert.equal(r.sent.length, 1); assert.equal(r.sent[0].url, ADD_URL);
   const { submitted_at: at, ...body } = r.sent[0].body; assert.ok(Date.now() - Date.parse(at) < 60000, 'an ISO time');
-  assert.deepEqual(body, { request_type: 'add_camp', camp_name: 'Wildwood Ranch', website_url: 'https://wildwood.org/camp', sender_name: 'Jo Park', sender_email: 'jo@wildwood.org', _replyto: 'jo@wildwood.org', _subject: 'Add my camp: Wildwood Ranch', _gotcha: '' });
+  assert.deepEqual(body, { request_type: 'add_camp', camp_name: 'Wildwood Ranch', website_url: 'https://wildwood.org/camp', sender_name: 'Jo Park', sender_email: 'jo@wildwood.org', work_confirmed: 'yes', _replyto: 'jo@wildwood.org', _subject: 'Add my camp: Wildwood Ranch', _gotcha: '' });
 });
 t('Add my camp: "Already listed? Tap your camp." under the name, at most 3, from the camps already loaded; tapping one opens the Change form for it; no box when nothing matches', CFG, async (p) => {
   await p.campOwner.openAdd();
@@ -109,7 +109,7 @@ t('the Change form opens pre-filled with what the site has now: listing fields, 
   assert.equal(f.camp, stem.name);
   assert.deepEqual(f.fields, { camp_name: stem.name, camp_type: 'STEM', camp_type_2: '', website_url: 'https://www.arenasports.net/camps/summer-camp/', city_state: 'Issaquah', age_min: '3.5', age_max: '11', hours_start: '09:00', hours_end: '15:00', description: '' });
   assert.deepEqual(f.sessions, STEM_ROWS); assert.equal(f.closed, false); assert.equal(f.hoursNow, null);
-  assert.equal(await p.campOwner.confirmLine(), 'By sending, you confirm you work at this camp.');
+  assert.deepEqual(await p.campOwner.confirmBox('change'), { text: 'I confirm I work at this camp.', checked: false, type: 'checkbox' }, 'Session 9: a checkbox, not a sentence');
   await p.campOwner.switchCamp(); assert.equal((await p.campOwner.search('Sealth')).ids[0], sealth.id, '"Change camp" goes back to the search');
 });
 t('a camp with only last summer\'s hours: they are pre-filled ("8:30am–3:30pm" → 08:30 and 15:30) and named as 2026 in the request', CFG, async (p) => {
@@ -141,10 +141,10 @@ t('the request: every key, each value in the stored format (ages as numbers, "8:
     original_sessions: JSON.stringify(STEM_SESSIONS), original_sessions_text: 'Jun 21–25, Jun 28–Jul 2, Jul 5–9, Jul 12–16, Jul 19–23, Aug 2–6',
     new_sessions: JSON.stringify(newSessions), new_sessions_text: 'Jun 21–25, Jun 28–Jul 2, Jul 5–9, Jul 12–16, Jul 19–23, Aug 9–13',
     original_description: '', new_description: 'Robots, coding and soccer.', original_ages_source: 'camp_sessions 2027', original_hours_source: 'camp_seasons / camp_sessions 2027',
-    closed_or_not_running: false, changed_fields: 'camp_name,camp_type,age_min,age_max,hours,sessions,description',
-    sender_name: 'Dana Director', sender_email: 'dana@arenasports.net', sender_phone: '(425) 555-0100', email_check: 'Email matches camp website',
-    summary: ['Camp name: Arena Sports + STEM Camp – Issaquah -> Arena STEM Camp – Issaquah', 'Camp type: STEM -> STEM, Outdoor / Nature', 'Youngest age: 3.5 -> 5', 'Oldest age: 11 -> 12', 'Daily hours: 9am–3pm -> 8:30am–3:30pm',
-      'Session dates: Jun 21–25, Jun 28–Jul 2, Jul 5–9, Jul 12–16, Jul 19–23, Aug 2–6 -> Jun 21–25, Jun 28–Jul 2, Jul 5–9, Jul 12–16, Jul 19–23, Aug 9–13', 'Description: (empty) -> Robots, coding and soccer.', 'Email check: Email matches camp website'].join('\n'),
+    closed_or_not_running: false, changed_fields: 'camp_name,camp_type,description,age_min,age_max,hours,sessions',
+    sender_name: 'Dana Director', sender_email: 'dana@arenasports.net', sender_phone: '(425) 555-0100', work_confirmed: 'yes', email_check: 'Email matches camp website',
+    summary: ['Camp name: Arena Sports + STEM Camp – Issaquah -> Arena STEM Camp – Issaquah', 'Camp type: STEM -> STEM, Outdoor / Nature', 'Description: (empty) -> Robots, coding and soccer.', 'Youngest age: 3.5 -> 5', 'Oldest age: 11 -> 12', 'Daily hours: 9am–3pm -> 8:30am–3:30pm',
+      'Session dates: Jun 21–25, Jun 28–Jul 2, Jul 5–9, Jul 12–16, Jul 19–23, Aug 2–6 -> Jun 21–25, Jun 28–Jul 2, Jul 5–9, Jul 12–16, Jul 19–23, Aug 9–13', 'Email check: Email matches camp website'].join('\n'),
     _replyto: 'dana@arenasports.net', _subject: `Change camp info: ${stem.name} (id 36)`, _gotcha: '' });
 });
 t('a city typed as "Bellevue, Washington" is sent as "Bellevue, WA"; changing a session\'s dates keeps its id and label', CFG, async (p) => {
