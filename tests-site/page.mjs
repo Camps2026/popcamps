@@ -199,7 +199,8 @@ export async function newPage(site, cfg) {
     // The owner login (a link by email; the fake "clicks" it at once). Waits for the owner page, the admin page, or, for
     // someone who is neither, for the sign-in to settle.
     async logIn(email) {
-      await go('portal'); await p.fill(T('owner-email'), email); await start(); await p.click(T('owner-login-send'));
+      // Since Session 8 the login box opens only at the private address #admin-login (P's admin sign-in; not linked anywhere)
+      await page.open({ hash: '#admin-login', ready: false }); await shown(T('owner-email'), 'the admin sign-in'); await p.fill(T('owner-email'), email); await start(); await p.click(T('owner-login-send'));
       await p.until(() => !!localStorage.getItem('__fake_session'), 'signed in by the link');
       for (const t0 = Date.now(); Date.now() - t0 < 600;) { if (await visible(T('page-owner')) || await visible(T('page-admin'))) break; await p.sleep(30); }
       if (await visible(T('page-admin'))) await p.until((r, e) => !!document.querySelector(r) || !!document.querySelector(e), 'the requests', T('admin-request'), T('admin-empty'));
@@ -252,6 +253,90 @@ export async function newPage(site, cfg) {
     },
   };
 
+  // ---- for camp owners (Session 8): three choices; "Add my camp" and "Change my camp's info" only send a request (Formspree) ----
+  // The form service is answered here, nothing leaves the test. status: 200 (sent), 500 (refused), 0 (no connection).
+  const answerForms = (status = 200) => p.ev((st) => {
+    window.__formStatus = st; if (window.__forms) return; window.__forms = []; var f = window.fetch;
+    window.fetch = function (u, o) { if (/^https:\/\/formspree\.io\//.test(String(u))) { window.__forms.push({ url: String(u), body: JSON.parse(o.body) }); return window.__formStatus ? Promise.resolve(new Response('{}', { status: window.__formStatus })) : Promise.reject(new TypeError('Failed to fetch')); } return f.apply(this, arguments); };
+  }, status);
+  const sentForms = () => p.ev(() => window.__forms || []);
+  const shownTexts = (sel) => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length && !e.hidden).map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean), sel);
+  const rowIds = (sel) => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length).map((e) => Number(e.dataset.testId)), sel);
+  const pickDateIn = async (scope, field, iso) => {
+    await p.click(`${scope} ${T(`${field}-open`)}`); await shown(T('date-sheet'), 'date sheet');
+    for (let m = await monthShown(); m !== iso.slice(0, 7); m = await monthShown()) await p.click(T(m < iso ? 'date-next' : 'date-prev'));
+    await p.click(T('date-day', iso)); await gone(T('date-sheet'), 'the date sheet closed by itself');
+  };
+  // After "Send": the thank-you, or the problems shown (the line above the button and each one in red under its field)
+  const afterSend = async (top) => {
+    await p.until((d, e) => [].some.call(document.querySelectorAll(d), (x) => x.getClientRects().length) || getComputedStyle(document.querySelector(e)).display !== 'none', 'sent or refused', T('owner-done'), top);
+    return { thanks: await visible(T('owner-done')) ? await text(T('owner-thanks')) : null, error: await oneText(top), problems: await shownTexts(T('owner-field-error')), sent: await sentForms() };
+  };
+  const campOwner = {
+    answerForms, sentForms,
+    navLabels: () => texts(T('nav-portal')),
+    async openPage() { // from anywhere, also from another part of the owner page: the menu always opens the three choices
+      if (await visible(T('page-portal'))) { if (!(await visible(T('nav-portal')))) await p.click(T('nav-menu')); await p.click(T('nav-portal')); } else await go('portal');
+      await shown(T('owner-home'), 'the owner page');
+    },
+    // The hero and the three choices: title, line, button, and the link of "Email us"
+    home: () => p.ev((home, k, hd, q, ch, ti, li, btn) => ({ text: document.querySelector(home).textContent.replace(/\s+/g, ' ').trim(),
+      kicker: document.querySelector(k).textContent.trim(), heading: document.querySelector(hd).textContent.trim(), question: document.querySelector(q).textContent.trim(),
+      sizes: [hd, q].map((x) => parseFloat(getComputedStyle(document.querySelector(x)).fontSize)),
+      choices: [].map.call(document.querySelectorAll(ch), (e) => { var b = e.querySelector(btn); return { id: e.dataset.testId, title: e.querySelector(ti).textContent.trim(), line: e.querySelector(li).textContent.trim(), button: b.textContent.trim(), href: b.getAttribute('href'), height: Math.round(b.getBoundingClientRect().height) }; }) }),
+      T('owner-home'), T('owner-kicker'), T('owner-heading'), T('owner-question'), T('owner-choice'), T('owner-choice-title'), T('owner-choice-line'), [T('owner-add-open'), T('owner-change-open'), T('owner-email-us')].join(',')),
+    // Whether the hero's words and its drawing overlap, and whether anything is wider than the screen
+    layout: () => p.ev((words, drawing) => { var h = document.querySelector(words).getBoundingClientRect(), d = document.querySelector(drawing).getBoundingClientRect();
+      return { overlap: h.right > d.left && h.left < d.right && h.bottom > d.top && h.top < d.bottom, drawing: [Math.round(d.width), Math.round(d.height)], fits: document.documentElement.scrollWidth <= innerWidth }; }, T('owner-hero-text'), T('owner-hero-drawing')),
+    async copyEmail() {
+      await p.ev(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } } }); });
+      await p.click(T('copy-email')); await p.until((x) => document.querySelector(x).textContent, 'copied', T('copy-done'));
+      return { address: await text(T('email-address')), said: await text(T('copy-done')), copied: await p.ev(() => window.__copied) };
+    },
+    // ---- Add my camp ----
+    async openAdd() { await campOwner.openPage(); await p.click(T('owner-add-open')); await shown(T('owner-add-form'), 'the Add form'); },
+    // Types a camp name: the "Already listed?" box (null when not shown): its heading and the camps in it
+    async typeAddName(v) { await p.fill(T('add-camp-name'), v); return (await visible(T('add-matches'))) ? { head: await text(T('add-matches-head')), ids: await rowIds(T('add-match')), rows: await shownTexts(T('add-match')) } : null; },
+    async tapAddMatch(camp) { await p.click(T('add-match', camp.id)); await shown(T('change-form'), 'the Change form'); },
+    async sendAdd({ name, website, sender, email } = {}) {
+      await answerForms();
+      for (const [k, v] of [['add-camp-name', name], ['add-website', website], ['add-sender-name', sender], ['add-sender-email', email]]) if (v != null) await p.fill(T(k), v);
+      await p.click(T('add-send')); return afterSend(T('add-form-error'));
+    },
+    // ---- Change my camp's info ----
+    async openChange() { await campOwner.openPage(); await p.click(T('owner-change-open')); await shown(T('owner-change-search'), 'the camp search'); },
+    // The camp search: the camps listed (ids, best first), and the "No match" line
+    async search(q) { await p.fill(T('change-search'), q); return { ids: await rowIds(T('change-row')), noMatch: await oneText(T('change-nomatch')) }; },
+    async noMatchAdd() { await p.click(T('change-nomatch-add')); await shown(T('owner-add-form'), 'the Add form'); },
+    async choose(q, camp) { await campOwner.openChange(); await campOwner.search(q); await p.click(T('change-row', camp.id)); await shown(T('change-form'), 'the Change form'); },
+    async fromCampPage(camp) { if (!(await visible(T('page-camp'))) || (await text(T('camp-name'))) !== camp.name) await openCamp(camp); await p.click(T('change-from-camp')); await shown(T('change-form'), 'the Change form'); },
+    campPageLine: () => oneText(T('change-camp-line')),
+    oldClaimShown: () => visible(T('claim-listing')),
+    async back() { await p.click(`${T('owner-change')} ${T('owner-back')}`); },
+    async switchCamp() { await p.click(T('change-camp-switch')); await shown(T('owner-change-search'), 'the camp search'); },
+    // The form as pre-filled: the camp named, every field by its key, the session rows, the programs of an umbrella
+    read: () => p.ev((name, fld, row, st, en, prog, now, closed, legend) => {
+      var out = { camp: document.querySelector(name).textContent.trim(), fields: {}, sessions: [], programs: [].map.call(document.querySelectorAll(prog), (e) => Number(e.dataset.testId)), hoursNow: (document.querySelector(now) || {}).textContent || null, closed: document.querySelector(closed).checked };
+      [].forEach.call(document.querySelectorAll(fld), (e) => { out.fields[e.dataset.testId] = e.value; });
+      [].forEach.call(document.querySelectorAll(row), (r) => { out.sessions.push([r.dataset.testId, r.querySelector(st).value, r.querySelector(en).value, r.querySelector(legend).textContent]); });
+      return out;
+    }, T('change-camp-name'), T('change-field'), T('change-session'), T('change-session-start'), T('change-session-end'), T('change-program'), T('change-hours-now'), T('change-closed'), T('change-session-name')),
+    set: async (fields) => { for (const [k, v] of Object.entries(fields)) await p.fill(T('change-field', k), v); },
+    async setSession(id, { start: a, end: b }) { if (a) await pickDateIn(T('change-session', id), 'change-session-start', a); if (b) await pickDateIn(T('change-session', id), 'change-session-end', b); },
+    async addSession({ start: a, end: b }) { await p.click(T('change-session-add')); const last = `${T('change-session')}:last-of-type`; if (a) await pickDateIn(last, 'change-session-start', a); if (b) await pickDateIn(last, 'change-session-end', b); },
+    removeSession: (id) => p.click(`${T('change-session', id)} ${T('change-session-remove')}`),
+    tickClosed: () => p.click(T('change-closed')),
+    async chooseProgram(camp) { await p.click(T('change-program', camp.id)); await p.until((x, n) => document.querySelector(x).textContent.trim() === n, 'the program chosen', T('change-camp-name'), camp.name); },
+    async sendChange({ name, email, phone, status = 200 } = {}) {
+      await answerForms(status);
+      for (const [k, v] of [['change-sender-name', name], ['change-sender-email', email], ['change-sender-phone', phone]]) if (v != null) await p.fill(T(k), v);
+      await p.click(T('change-send')); return afterSend(T('change-form-error'));
+    },
+    senderValues: async () => [await value(T('change-sender-name')), await value(T('change-sender-email'))],
+    confirmLine: () => oneText(T('change-confirm')),
+    adminLoginShown: async () => visible(T('owner-email')),
+  };
+
   // ---- camp photos (display only) ----
   const photos = {
     // Every photo address the page asked for, as a path in the bucket (e.g. camp-36/sun-thumb.webp)
@@ -302,7 +387,7 @@ export async function newPage(site, cfg) {
   };
 
   const page = {
-    owner, photos,
+    owner, photos, campOwner,
     resize: p.resize, shot: p.shot, ev: p.ev, // ev: only for scripts outside the tests (screenshots); the test files may not use it
     sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies
@@ -369,7 +454,8 @@ export async function newPage(site, cfg) {
       if (await visible(T('home-view'))) await p.click(T('browse-all'));
       await p.until((x, id) => document.querySelectorAll(x).length > 5 && !!document.querySelector(id), 'camps shown', T('camp-card'), T('camp-card', CAMP.steve.id));
     },
-    async reload(o) { mark = 0; await p.reloadHere(); if (o?.ready !== false) await page.campsReady(); },
+    // (after the private #admin-login address, a reload opens the site's own address again, as a visitor coming back would)
+    async reload(o) { mark = 0; if (await p.ev(() => location.hash === '#admin-login')) await p.go(`${p.origin}/`); else await p.reloadHere(); if (o?.ready !== false) await page.campsReady(); },
     finish: p.finish,
     // Stores an entry as another tab of the same parent would (this page is not told)
     storeEntryElsewhere: (camp, dates) => p.ev(async (c, d) => { var u = JSON.parse(localStorage.getItem('__fake_session')).user.id, k = JSON.parse(localStorage.getItem('__fake_db')).tables.user_children[0].id, r = await window.supabase.createClient().from('user_schedules').insert({ user_id: u, child_id: k, camp_supabase_id: c, custom_dates: d }); if (r.error) throw new Error(r.error.message); }, camp.id, dates),

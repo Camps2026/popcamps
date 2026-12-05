@@ -17,9 +17,9 @@ const weeksOf = async (p, seasonId) => (await p.stored('camp_sessions')).filter(
 const STEM_WEEKS = [['1', '2027-06-21', '2027-06-25', 'Session 1', '5', '11'], ['2', '2027-06-28', '2027-07-02', 'Session 2', '5', '11'], ['3', '2027-07-05', '2027-07-09', 'Session 3', '5', '11'], ['4', '2027-07-12', '2027-07-16', 'Session 4', '5', '11'], ['5', '2027-07-19', '2027-07-23', 'Session 5', '5', '11'], ['6', '2027-08-02', '2027-08-06', 'Session 6', '3.5', '11']];
 
 // ---------------- B8: the whole journey ----------------
-t('B8 claim → P approves the claim → the owner logs in, changes the listing, the hours, two new weeks and one week → P sees before/after and approves → the card shows it', CFG, async (p) => {
+t('B8 P approves an owner → the owner logs in (at the private address, since Session 8), changes the listing, the hours, two new weeks and one week → P sees before/after and approves → the card shows it', CFG, async (p) => {
   const o = p.owner;
-  const claim = await o.claimCamp('STEM Camp – Issaquah', stem); assert.match(claim.selected, /^Arena Sports \+ STEM Camp – Issaquah/); assert.equal(claim.posted[0]['Camp Name'], stem.name);
+  // (Session 8: the claim form is gone; owners send "Change my camp's info" instead, see session8.test.mjs)
   await approved(p);
   assert.deepEqual(await o.logIn(OWNER), { owner: true, admin: false, form: true });
   const f = await o.read();
@@ -78,10 +78,10 @@ t('B2 nothing changed: says so and sends nothing', CFG, async (p) => {
 });
 
 // ---------------- B4 ----------------
-t('B4 the claim picker picks the camp by its id, also when its place in the list is another number', CFG, async (p) => {
-  assert.match((await p.owner.claimCamp('STEM Camp – Issaquah', stem)).selected, /^Arena Sports \+ STEM Camp – Issaquah/);
-  await p.reload(); assert.match((await p.owner.claimCamp('Steve', steve)).selected, /^Steve & Kate's Camp/);
-  await p.reload(); assert.match(await p.owner.claimFromCampPage(stem), /^Arena Sports \+ STEM Camp – Issaquah/, 'from "Is this your camp?" on the camp page');
+t('B4 the camp picker ("Change my camp\'s info", Session 8) picks the camp by its id, also when its place in the list is another number', CFG, async (p) => {
+  await p.campOwner.choose('STEM Camp – Issaquah', stem); assert.equal((await p.campOwner.read()).camp, stem.name);
+  await p.reload(); await p.campOwner.choose('Steve', steve); assert.equal((await p.campOwner.read()).camp, steve.name);
+  await p.reload(); await p.campOwner.fromCampPage(stem); assert.equal((await p.campOwner.read()).camp, stem.name, 'from "Is this your camp?" on the camp page');
 });
 
 // ---------------- B6 ----------------

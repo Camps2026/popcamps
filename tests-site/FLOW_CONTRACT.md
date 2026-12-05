@@ -84,7 +84,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - Only the camp's approved owner sees the edit form; a signed-in user without a camp_owners row, or a parent, never does.
 - The form has "Listing details" and "Summer 2027" (hours, price, registration opens, registration link, the weeks), filled in from the 2027 tables; a request stores only what changed: { listing, season, sessions: { add, update, remove } }.
 - Before sending: end not before start, dates in 2027, ages 3–18 with min ≤ max, registration link starting with https://, each said next to its field.
-- The claim picker picks the camp by its id, also when its place in the list is another number.
+- The camp picker (Session 8: "Change my camp's info"; before: the claim picker) picks the camp by its id, also when its place in the list is another number.
+- Since Session 8 the owner login box opens only at the private address `#admin-login` (P's admin sign-in); it is not linked anywhere.
 - The admin sees, per request, the camp and each change before → after, weeks added / changed / removed.
 - Approve applies only the allowed fields, creates the 2027 season when there is none, adds and changes weeks, removes weeks only after a confirm that lists them, sets confirmed / last changed / "camp owner", and marks the request approved only when every step worked; otherwise it names the step and the request stays pending. Reject is checked too.
 - After approval the camp's card shows the new 2027 dates and hours and "Updated by the camp".
@@ -122,3 +123,14 @@ Build 1 is done only when every test passes on the redesigned site.
   ← → / swipe / arrows move, Escape or close shuts it and the focus returns to the photo tapped; the keyboard stays inside while open.
 - Addresses are only the bucket + a plain storage_path; a path with "..", "://" or other characters is ignored. Lists ask only for `-thumb` (never `-card` or `-full`).
 - In the tests: setting `photos: 'on'` (photos.sample.json) or `'denied'`; the photo files are tests-site/photos/ (made by make-photos.mjs).
+
+## Session 8, Dec 4, 2026: for camp owners [session8]
+- The menu says "For camp owners". The page: kicker "Washington summer camps", heading "For camp owners" (the largest text: 34 px phone, 44 px computer), "What would you like to do?" (17 / 19 px), a drawing that never touches the words, and exactly three choices: "Add my camp", "Change my camp's info", "Email us" (mailto:hello@popcamps.one, subject "Something else", the address shown with "Copy email address" → "Copied"). No login, claim, account or timeline words.
+- Both forms only send a request to Formspree (Add: the List Your Camp form; Change: the Claim Your Camp form), with the empty spam trap `_gotcha`; nothing is written to the database. "Thanks. We received your request." only after it was sent; a failure says "Your request wasn't sent. Please check your connection and try again." and keeps everything typed.
+- Add: camp name, website (https://), your name, your email, each said under its field when missing or wrong. Under the name, "Already listed? Tap your camp." with at most 3 camps; a tap opens the Change form for that camp; no box when none match.
+- One camp-name matcher (Add box and Change search): any word order, filler words ("camp", "the", "and" …) left out, "&" = "and", no apostrophes or punctuation, one-letter typos in words of 5+ letters, the city counts; at least 2 letters; at most 8 in the search; "No match. Try fewer words, or add your camp." leads to the Add form.
+- Change: pre-filled from the data already loaded (2027 sessions, ages and hours; last summer's dates never). It sends every field as `original_<column>` and `new_<column>` in the stored format (ages as numbers, hours "8:30am–3:30pm", sessions as ISO dates with ids plus the site's own date text), `changed_fields`, `closed_or_not_running`, the sender, `email_check` ("Email matches camp website" for the website's domain or a subdomain; free email services "Needs checking") and `summary` (one "Field: old -> new" line per change, then the email check). Nothing changed and not closed: "Change at least one thing before sending."
+- An umbrella with programs: only the camp-wide fields, plus its programs to choose; a program's form is its own (its `parent_camp_id` sent).
+- Every camp page: "Is this your camp? Change this camp's info" under the note (source `camp_page`); no "Claim listing", no "Report wrong info".
+- No response times promised anywhere on the site.
+
