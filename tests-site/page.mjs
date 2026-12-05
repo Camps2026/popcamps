@@ -352,6 +352,48 @@ export async function newPage(site, cfg) {
     adminLoginShown: async () => visible(T('owner-email')),
   };
 
+  // ---- motion (Session 11): only with cfg.motion ('on', or 'reduce' for the phone's "reduce motion" setting) ----
+  const animsIn = (sel) => p.ev((x) => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest(x))
+    .map((a) => ({ name: a.animationName || a.transitionProperty, part: a.effect.target.getAttribute('class') || a.effect.target.tagName.toLowerCase(), state: a.playState })), sel);
+  const heroSel = { home: `${T('home-view')} section svg`, owner: T('owner-hero-drawing') };
+  const motion = {
+    // The animations in a hero drawing now: [{ name, part, state }]
+    hero: (which = 'home') => animsIn(heroSel[which]),
+    async openHome() { await goHome(); await p.ev(() => window.scrollTo(0, 0)); },
+    openOwner: () => campOwner.openPage(),
+    // Scrolls so the home hero is off screen (true when it is), or back to the top
+    scrollPastHero: () => p.ev((x) => { var h = document.querySelector(x).closest('section'); window.scrollTo(0, h.getBoundingClientRect().bottom + window.scrollY + 40); return h.getBoundingClientRect().bottom < 0; }, heroSel.home),
+    scrollTop: () => p.ev(() => window.scrollTo(0, 0)),
+    // Waits until every animation of the home hero is in this state ('running' or 'paused')
+    heroState: (state) => p.until((x, st) => { var l = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest(x)); return l.length > 0 && l.every((a) => a.playState === st); }, `hero ${state}`, heroSel.home, state),
+    // Every motion rule of the site: the properties each @keyframes changes, and every transition's properties
+    rules: () => p.ev(() => {
+      var keyframes = {}, transitions = [];
+      (function walk(list) { [].forEach.call(list, (r) => {
+        if (r.cssRules && !(r instanceof CSSKeyframesRule)) walk(r.cssRules);
+        if (r instanceof CSSKeyframesRule) { var props = new Set(); [].forEach.call(r.cssRules, (k) => { for (var i = 0; i < k.style.length; i++) props.add(k.style[i]); }); keyframes[r.name] = [...props].sort(); }
+        else if (r.style && r.style.transitionProperty) r.style.transitionProperty.split(',').forEach((t) => transitions.push(t.trim()));
+      }); })([].flatMap.call(document.styleSheets, (sh) => { try { return [...sh.cssRules]; } catch (e) { return []; } }));
+      return { keyframes, transitions: [...new Set(transitions)].sort() };
+    }),
+    // Every address the page has asked for so far (the page itself, scripts, fonts …), without the query part
+    requests: () => p.ev(() => [...new Set([location.href.split(/[?#]/)[0]].concat(performance.getEntriesByType('resource').map((e) => e.name.split(/[?#]/)[0])))].sort()),
+    // The motion a sheet has as it opens: the backdrop's and the sheet's animation names (none: 'none')
+    async openDateSheet() { await openDate('search-start'); return p.ev((x) => { var w = document.querySelector(x); return [getComputedStyle(w).animationName, getComputedStyle(w.firstElementChild).animationName]; }, T('date-sheet')); },
+    async closeDateSheet() { await p.key('Escape'); return visible(T('date-sheet')); },   // false at once: closing is instant
+    async openFiltersSheet() { await p.click(T('filters-open')); await shown(T('filters-show'), 'filters'); return p.ev((sc, x) => [getComputedStyle(document.querySelector(sc)).animationName, getComputedStyle(document.querySelector(x)).animationName], T('filters-scrim'), T('filters')); },
+    // Anything moving inside the open sheets (date sheet, Filters sheet) now
+    sheetAnims: () => p.ev((d, f) => document.getAnimations().filter((a) => a.effect && a.effect.target && (a.effect.target.closest(d) || a.effect.target.closest(f))).length, T('date-sheet'), T('filters')),
+    // The heart of a card: taps it; then whether it is saved and the pop its white circle has
+    async tapCardHeart(camp) { const sel = `${T('camp-card', camp.id)} ${T('card-heart')}`; await p.click(sel); return p.ev((x) => { var b = document.querySelector(x); return { saved: b.getAttribute('aria-pressed') === 'true', pop: getComputedStyle(b.firstElementChild).animationName }; }, sel); },
+    // Now, on the page's own clock; then the cards whose fade-in started at or after that moment, or is about to (their ids)
+    now: () => p.ev(() => document.timeline.currentTime),
+    cardsStartedSince: (t0) => p.ev((x, t) => document.getAnimations().filter((a) => a.animationName === 'm-rise' && (a.startTime == null || a.startTime >= t) && a.effect.target.matches(x)).map((a) => Number(a.effect.target.dataset.testId)), T('camp-card'), t0),
+    cardIds: () => idsOf(T('camp-card')),
+    // Main-thread work (seconds) and frames drawn over `ms` milliseconds, from Chrome's own counters
+    async cost(ms) { const a = await p.metrics(); await p.sleep(ms); const b = await p.metrics(); const d = (k) => +(b[k] - a[k]).toFixed(4); return { task: d('TaskDuration'), style: d('RecalcStyleDuration'), layout: d('LayoutDuration'), frames: d('Frames') }; },
+  };
+
   // ---- camp photos (display only) ----
   const photos = {
     // Every photo address the page asked for, as a path in the bucket (e.g. camp-36/sun-thumb.webp)
@@ -402,7 +444,7 @@ export async function newPage(site, cfg) {
   };
 
   const page = {
-    owner, photos, campOwner,
+    owner, photos, campOwner, motion,
     resize: p.resize, shot: p.shot, ev: p.ev, // ev: only for scripts outside the tests (screenshots); the test files may not use it
     sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies

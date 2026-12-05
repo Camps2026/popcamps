@@ -144,3 +144,9 @@ Build 1 is done only when every test passes on the redesigned site.
 - The Filters button (phones) shows the usual filter drawing (three lines with slider knobs, about 18 px, in the button's own colour, hidden from screen readers) before "Filters"; its name stays "Filters", or "Filters 2" with two filters on. The count is hidden with no filters.
 - The "Filters" heading (computer panel and phone sheet) has the same drawing.
 - At 320 and 390 px the button is at least 44 px tall, inside the screen, contrast 4.5, with or without the count. How filters work is unchanged.
+
+## Session 11, Dec 4, 2026: a gently alive hero and small touches [session11]
+- Motion is CSS only and changes only transform and opacity; no new files or requests. With "reduce motion" nothing moves (hero still, sheets open at once).
+- Home hero: rays turn once in 60 s; the sun glows (1 → 1.06, 4 s); the flag rests, then flutters briefly about every 3.6 s; the two water lines sway 3 px, out of step; the bird (the small mark top left) bobs 3 px over 4 s; the two dots stay still. The owner hero (same drawing, fewer parts): rays, sun, flag. The hero pauses off screen or in a hidden tab (one IntersectionObserver).
+- Buttons press to 0.97; the heart pops (1.2) only when saving. Sheets animate opening only (phone: slide up, the Filters sheet too; computer: fade and rise 16 px); closing stays instant. Results cards that weren't on screen fade in and rise 8 px (first load, "Show more camps", new matches); cards already shown stay still. The toast slides in a little softer (0.28 s).
+- The test harness keeps all motion off except where a test sets `motion: 'on'` or `'reduce'` (Session 11 tests only).

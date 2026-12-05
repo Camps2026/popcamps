@@ -400,7 +400,7 @@ body.viewer-open{overflow:hidden;}
 .legal ul,.legal ol{padding-left:22px;}
 .legal a{color:var(--deep);text-underline-offset:3px;}
 
-.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:0 auto;width:fit-content;max-width:min(420px,calc(100vw - 32px));background:var(--deep);color:#fff;padding:14px 20px;border-radius:22px;font-weight:600;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(29,36,34,.25);transform:translateY(24px);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s;z-index:900;pointer-events:none;}
+.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:0 auto;width:fit-content;max-width:min(420px,calc(100vw - 32px));background:var(--deep);color:#fff;padding:14px 20px;border-radius:22px;font-weight:600;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(29,36,34,.25);transform:translateY(24px);opacity:0;visibility:hidden;transition:opacity .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1);z-index:900;pointer-events:none;}
 .toast.show{transform:none;opacity:1;visibility:visible;}
 .toast .buddy{display:inline-block;vertical-align:-4px;margin-right:4px;}
 footer.foot{max-width:1120px;margin:0 auto;width:100%;padding:28px 20px 32px;font-size:13px;line-height:1.6;color:var(--soft);}
@@ -468,6 +468,38 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   .owner-hero .q{font-size:19px;}
   .owner-hero svg{width:150px;height:131px;}
 }
+/* ── Motion (Session 11): only transform and opacity. The hero loops pause off screen or in a hidden tab (.hero.still);
+   everything stops with "reduce motion" (the rule just below). ── */
+.hero svg .m-sun,.hero svg .m-rays,.hero svg .m-flag,.hero svg .m-wave1,.hero svg .m-wave2,.hero svg .m-bird{transform-box:view-box;}
+.hero svg .m-rays{transform-origin:100px 22px;animation:m-turn 60s linear infinite;}
+.hero svg .m-sun{transform-origin:100px 22px;animation:m-glow 4s ease-in-out infinite alternate;}
+.hero svg .m-flag{transform-origin:54px 23px;animation:m-flutter 3.6s ease-in-out infinite;}
+.hero svg .m-wave1{animation:m-sway 5s ease-in-out infinite alternate;}
+.hero svg .m-wave2{animation:m-sway 5.8s ease-in-out -2.4s infinite alternate-reverse;}
+.hero svg .m-bird{animation:m-bob 4s ease-in-out infinite alternate;}
+.hero.still svg *{animation-play-state:paused;}
+@keyframes m-turn{to{transform:rotate(360deg);}}
+@keyframes m-glow{from{transform:scale(1);}to{transform:scale(1.06);}}
+@keyframes m-flutter{0%,76%,100%{transform:none;}81%{transform:skewY(-7deg);}87%{transform:skewY(5deg);}93%{transform:skewY(-2deg);}}
+@keyframes m-sway{from{transform:translateX(-1.5px);}to{transform:translateX(1.5px);}}
+@keyframes m-bob{from{transform:translateY(0);}to{transform:translateY(-3px);}}
+/* A soft press on tap */
+.btn,.btn-white,.btn-outline,.filters-btn,.chip,.iconbtn,.pick,.sum-pill{transition:transform .12s ease-out;}
+.btn:active,.btn-white:active,.btn-outline:active,.filters-btn:active,.chip:active,.iconbtn:active,.pick:active,.sum-pill:active{transform:scale(.97);}
+/* The heart pops when a camp is saved (not when un-saved) */
+.heart.pop i{animation:m-pop .28s ease-out;}
+@keyframes m-pop{0%{transform:scale(1);}45%{transform:scale(1.2);}100%{transform:scale(1);}}
+/* Sheets open: slide up on a phone (and the Filters sheet), fade and rise on a computer; closing stays instant */
+.sheet-wrap{animation:m-fade .22s ease-out;}
+.sheet{animation:m-up .26s cubic-bezier(.2,.8,.2,1);}
+@media(min-width:700px){.sheet{animation-name:m-rise16;}}
+@media(max-width:899px){.filters-panel.mobile-open{animation:m-up .26s cubic-bezier(.2,.8,.2,1);}.scrim:not([hidden]){animation:m-fade .22s ease-out;}}
+@keyframes m-fade{from{opacity:0;}}
+@keyframes m-up{from{transform:translateY(100%);}}
+@keyframes m-rise16{from{opacity:0;transform:translateY(16px);}}
+/* Results cards that weren't on screen before fade in and rise */
+#camps-grid .camp-card.enter{animation:m-rise .24s ease-out both;}
+@keyframes m-rise{from{opacity:0;transform:translateY(8px);}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
 
 /* legal text keeps its own markup; only its look follows the site */
@@ -515,13 +547,13 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <h1>Find your kid's summer camp</h1>
       </div>
       <svg aria-hidden="true" width="128" height="112" viewBox="0 0 128 112" fill="none" stroke="#1D2422" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="100" cy="22" r="10"/>
-        <path d="M100 4v4M100 36v4M82 22h4M114 22h4M87 9l3 3M110 32l3 3M113 9l-3 3M90 32l-3 3"/>
-        <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path d="M54 18l16 5-16 5" fill="#1D2422"/><path d="M47 90l7-14 7 14z" fill="#1D2422"/>
+        <circle class="m-sun" cx="100" cy="22" r="10"/>
+        <path class="m-rays" d="M100 4v4M100 36v4M82 22h4M114 22h4M87 9l3 3M110 32l3 3M113 9l-3 3M90 32l-3 3"/>
+        <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path class="m-flag" d="M54 18l16 5-16 5" fill="#1D2422"/><path d="M47 90l7-14 7 14z" fill="#1D2422"/>
         <path d="M10 90h108"/><path d="M104 90V66M104 52l-9 14h18zM104 44l-7 10h14z"/>
-        <path d="M14 100c6 0 6 3 12 3s6-3 12-3M80 102c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/>
+        <path class="m-wave1" d="M14 100c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/><path class="m-wave2" d="M80 102c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/>
         <circle cx="28" cy="58" r="1.6" fill="#1D2422" stroke="none"/><circle cx="76" cy="50" r="1.6" fill="#1D2422" stroke="none"/>
-        <path d="M18 34l2 4M16 38l4-2" stroke-width="1.6"/>
+        <path class="m-bird" d="M18 34l2 4M16 38l4-2" stroke-width="1.6"/>
       </svg>
     </section>
     <form class="search-card" onsubmit="event.preventDefault();hideCityDropdown();showResults()">
@@ -554,7 +586,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <span id="filter-tags" class="chips" style="display:contents"></span>
     </div>
     <div class="main-layout">
-      <div class="scrim" id="filters-scrim" hidden onclick="toggleMobileFilters(false)"></div>
+      <div class="scrim" id="filters-scrim" data-test="filters-scrim" hidden onclick="toggleMobileFilters(false)"></div>
       <aside class="filters-panel" id="filters-panel-aside" data-test="filters" aria-labelledby="filters-title">
         <div class="filters-scroll">
           <div class="grab"></div>
@@ -977,9 +1009,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <p class="q" data-test="owner-question">What would you like to do?</p>
       </div>
       <svg aria-hidden="true" data-test="owner-hero-drawing" width="128" height="112" viewBox="0 0 128 112" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="100" cy="22" r="10"/>
-        <path d="M100 4v4M100 36v4M82 22h4M114 22h4M87 9l3 3M110 32l3 3M113 9l-3 3M90 32l-3 3"/>
-        <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path d="M54 18l16 5-16 5" fill="currentColor"/><path d="M47 90l7-14 7 14z" fill="currentColor"/>
+        <circle class="m-sun" cx="100" cy="22" r="10"/>
+        <path class="m-rays" d="M100 4v4M100 36v4M82 22h4M114 22h4M87 9l3 3M110 32l3 3M113 9l-3 3M90 32l-3 3"/>
+        <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path class="m-flag" d="M54 18l16 5-16 5" fill="currentColor"/><path d="M47 90l7-14 7 14z" fill="currentColor"/>
         <path d="M10 90h108"/>
       </svg>
     </section>
@@ -1935,9 +1967,14 @@ function renderCamps(data) {
       (is2027 ? '<button type="button" class="btn" data-test="search-without-dates" onclick="setSearchDates(\'\',\'\');applyFilters()">Search without dates</button>' : '<button type="button" class="btn" onclick="clearFilters()">Clear filters</button>') + '</div>';
     return;
   }
+  var was = shownCardIds(grid);
   grid.innerHTML = resultCardsHtml(data, 0, Math.min(_resultsShown, data.length));
+  markNewCards(grid, was);
   syncMoreButton(data);
 }
+// Cards that weren't on screen a moment ago fade in and rise (CSS .enter); the ones already there stay still (no flicker while typing)
+function shownCardIds(grid) { var ids = new Set(); grid.querySelectorAll('.camp-card [data-heart]').forEach(function(h){ ids.add(h.dataset.heart); }); return ids; }
+function markNewCards(grid, was) { grid.querySelectorAll('.camp-card').forEach(function(c){ var h = c.querySelector('[data-heart]'); if (!h || !was.has(h.dataset.heart)) c.classList.add('enter'); }); }
 // The cards from position `from` up to `to`, with the heading of the camps without 2027 dates and the sign-up card in their places
 function resultCardsHtml(data, from, to) {
   var out = [], at = window.innerWidth >= 700 ? 6 : 5;
@@ -1961,7 +1998,9 @@ function showMoreCamps() {
   var data = currentFilteredData || [], grid = document.getElementById('camps-grid'), y = window.scrollY, from = _resultsShown;
   if (from >= data.length) return;
   _resultsShown += RESULTS_PAGE;
+  var was = shownCardIds(grid);
   grid.insertAdjacentHTML('beforeend', resultCardsHtml(data, from, Math.min(_resultsShown, data.length)));
+  markNewCards(grid, was);
   syncMoreButton(data);
   window.scrollTo(0, y);
   var first = grid.querySelectorAll('.camp-card')[from], link = first && first.querySelector('.card-link');
@@ -2432,6 +2471,17 @@ function fmtDateRange(startStr, endStr) {
   var em = months[e.getMonth()], ed = e.getDate();
   if (sm === em) return sm + ' ' + sd + '\u2013' + ed;
   return sm + ' ' + sd + ' \u2013 ' + em + ' ' + ed;
+}
+
+// The hero drawings move only while on screen and the tab is shown: one observer adds .still (paused) otherwise
+function watchHeroes() {
+  var heroes = [].slice.call(document.querySelectorAll('.hero')), onScreen = new Map();
+  function sync(h) { h.classList.toggle('still', document.hidden || !onScreen.get(h)); }
+  heroes.forEach(function(h){ h.classList.add('still'); });
+  if (!('IntersectionObserver' in window)) return; // an old browser: the drawings simply stay still
+  var io = new IntersectionObserver(function(list){ list.forEach(function(e){ onScreen.set(e.target, e.isIntersecting); sync(e.target); }); });
+  heroes.forEach(function(h){ io.observe(h); });
+  document.addEventListener('visibilitychange', function(){ heroes.forEach(sync); });
 }
 
 function closeOverlay(id) {
@@ -3067,6 +3117,8 @@ async function toggleSave(id) {
   var save = !savedCamps.has(id);
   function show(on) { if (on) savedCamps.add(id); else savedCamps.delete(id); syncHearts(id); }
   show(save);
+  // A small pop when saved (none when un-saved): restart the class on every heart of this camp
+  document.querySelectorAll('[data-heart="' + id + '"]').forEach(function(b){ b.classList.remove('pop'); if (save) { void b.offsetWidth; b.classList.add('pop'); } });
   if (currentUser && camp) {
     _savingCamps.add(id);
     var uid = currentUser.id;
@@ -4505,6 +4557,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
   // Load live data from Supabase (then restores the session)
   loadCampsFromSupabase();
+  watchHeroes();
 
   document.addEventListener('click', function(e) {
     var menu = document.getElementById('mob-menu');

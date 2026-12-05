@@ -95,8 +95,10 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   listeners.add(listen);
   await s('Page.enable'); await s('Runtime.enable'); await s('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
   await s('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });   // iPhone size
-  // Animations off, so a click lands on what is there.
-  await s('Page.addScriptToEvaluateOnNewDocument', { source: "document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}';document.head.appendChild(st);});" });
+  // Animations off, so a click lands on what is there. Session 11, only for the motion tests: cfg.motion 'on' keeps the
+  // site's own motion; 'reduce' keeps it too, with the phone's "reduce motion" setting on.
+  if (!cfg.motion) await s('Page.addScriptToEvaluateOnNewDocument', { source: "document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}';document.head.appendChild(st);});" });
+  if (cfg.motion === 'reduce') await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   const go = async (url) => { const done = new Promise((r) => { onLoad = r; }); await s('Page.navigate', { url }); await done; onLoad = null; };
   const ev = async (fn, ...args) => {
     const r = await s('Runtime.evaluate', { expression: `(${fn})(${args.map((a) => JSON.stringify(a)).join(',')})`, awaitPromise: true, returnByValue: true });
@@ -107,6 +109,8 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   const page = {
     ev, errors, blocked, dialogs, origin, sleep, go, photoRequests,
     onNewDocument: (source) => s('Page.addScriptToEvaluateOnNewDocument', { source }),
+    // Chrome's own counters for this tab (Session 11: to measure what the hero's motion costs); seconds of work so far
+    async metrics() { await s('Performance.enable'); return Object.fromEntries((await s('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); },
     async cfg(c) { await ev((x) => localStorage.setItem('__fake_cfg', JSON.stringify(x)), { ...base, ...c }); },
     async reloadHere() { const done = new Promise((r) => { onLoad = r; }); await s('Page.reload'); await done; onLoad = null; },
     async until(fn, what, ...args) { const t0 = Date.now(); for (;;) { let v; try { v = await ev(fn, ...args); } catch { v = false; } if (v) return v; if (Date.now() - t0 > 4000) throw new assert.AssertionError({ message: `never happened: ${what || fn}` }); await sleep(25); } },
