@@ -163,6 +163,7 @@
   // As in Postgres: rows a rule hides are simply not there for select, update and delete (no error, 0 rows);
   // an insert (or the new version of an updated row) a rule refuses is an error 42501.
   // Settings: seasons: 'on' = the 2027 tables start with seasons.sample.json, 'denied' = they can't be read, otherwise empty.
+  //   moreSeasons: { camp_seasons: [...], camp_sessions: [...] } = rows added to the sample (with seasons: 'on').
   // copies: n = the listing n+1 times (copies get new ids and names), for paging. "NOW" in the sample = the moment of the test.
   var int = function (v) { return /^-?\d+$/.test(String(v)); }, num = function (v) { return !isNaN(Number(v)); }, date = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v)); };
   var OWNER_TABLES = {
@@ -214,7 +215,7 @@
     }
     if (t === 'camp_seasons' || t === 'camp_sessions') {
       if (c.seasons === 'denied') return null;
-      if (!d.tables[t]) d.tables[t] = c.seasons === 'on' ? JSON.parse(JSON.stringify((window.__FAKE_SEASONS || {})[t] || [])) : [];
+      if (!d.tables[t]) d.tables[t] = c.seasons === 'on' ? JSON.parse(JSON.stringify((window.__FAKE_SEASONS || {})[t] || [])).concat((c.moreSeasons || {})[t] || []) : [];
     }
     return d.tables[t] || (d.tables[t] = []);
   }
@@ -285,7 +286,17 @@
   var emit = function (ev, s) { listeners.forEach(function (f) { f(ev, s); }); };
   var publicUser = function (u) { return { id: u.id, email: u.email, created_at: u.created_at }; };
   var auth = {
-    onAuthStateChange: function (f) { listeners.push(f); setTimeout(function () { if (!cfg().noInitialSession) f('INITIAL_SESSION', session()); }, cfg().authDelay || 0); return { data: { subscription: { unsubscribe: function () {} } } }; },
+    // recovery: 'email' = the page was opened from the reset link sent to that address: like the real library, the link
+    // signs the person in and the page hears PASSWORD_RECOVERY (and, here, nothing else: the site must not need SIGNED_IN).
+    onAuthStateChange: function (f) {
+      listeners.push(f);
+      setTimeout(function () {
+        var c = cfg(), u = c.recovery && db().users.find(function (x) { return x.email === c.recovery; });
+        if (u) { delete c.recovery; write('__fake_cfg', c); var s = { user: publicUser(u) }; write('__fake_session', s); f('PASSWORD_RECOVERY', s); return; }
+        if (!c.noInitialSession) f('INITIAL_SESSION', session());
+      }, cfg().authDelay || 0);
+      return { data: { subscription: { unsubscribe: function () {} } } };
+    },
     getSession: async function () { await wait(1); return { data: { session: session() }, error: null }; },
     signUp: async function (o) {
       await wait(cfg().latency == null ? 5 : cfg().latency);
@@ -297,13 +308,27 @@
     },
     signInWithPassword: async function (o) {
       await wait(cfg().latency == null ? 5 : cfg().latency);
+      if (shouldFail('auth.signInWithPassword')) return { data: { user: null }, error: { message: 'simulated failure: Email not confirmed' } };
       var u = db().users.find(function (x) { return x.email === o.email && x.password === o.password; });
       if (!u) return { data: { user: null }, error: { message: 'Invalid login credentials' } };
       var s = { user: publicUser(u) }; write('__fake_session', s); emit('SIGNED_IN', s);
       return { data: { user: s.user, session: s }, error: null };
     },
     signOut: async function () { await wait(1); localStorage.removeItem('__fake_session'); emit('SIGNED_OUT', null); return { error: null }; },
-    resetPasswordForEmail: async function () { return { error: null }; }, updateUser: async function () { return { error: null }; },
+    // The reset email (never really sent): each address asked for is in window.__fakeResets. fail: "auth.resetPasswordForEmail" / "auth.updateUser".
+    resetPasswordForEmail: async function (email) {
+      await wait(cfg().latency == null ? 5 : cfg().latency);
+      if (shouldFail('auth.resetPasswordForEmail')) return { data: null, error: { message: 'simulated failure: For security purposes, you can only request this after 52 seconds.' } };
+      (window.__fakeResets = window.__fakeResets || []).push(email); return { data: {}, error: null };
+    },
+    updateUser: async function (o) {
+      await wait(cfg().latency == null ? 5 : cfg().latency);
+      if (shouldFail('auth.updateUser')) return { data: { user: null }, error: { message: 'simulated failure: New password should be different from the old password.' } };
+      var s = session(), d = db(), u = s && d.users.find(function (x) { return x.id === s.user.id; });
+      if (!u) return { data: { user: null }, error: { message: 'Auth session missing!' } };
+      if (o && o.password) u.password = o.password; saveDb(d); emit('USER_UPDATED', s);
+      return { data: { user: publicUser(u) }, error: null };
+    },
     // The owner's login link. Setting magicLink: 'click' = the owner at once clicks the link in the email (signed in); otherwise only "sent".
     signInWithOtp: async function (o) {
       await wait(cfg().latency == null ? 5 : cfg().latency);

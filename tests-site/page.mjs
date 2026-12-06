@@ -7,7 +7,7 @@ import fs from 'node:fs';
 
 export const T = (name, id) => `[data-test="${name}"]${id == null ? '' : `[data-test-id="${id}"]`}`;
 // Which windows can be open, and how each is closed without saving
-const FORMS = { 'sign up': ['signup-form', 'signup-cancel'], 'log in': ['login-form', 'login-cancel'], 'add child': ['child-form', 'child-cancel'], 'edit child': ['edit-child-form', 'edit-child-cancel'], 'add camp': ['add-form', 'add-cancel'], entry: ['entry-popup', 'popup-close'], account: ['account-panel', null] };
+const FORMS = { 'sign up': ['signup-form', 'signup-cancel'], 'log in': ['login-form', 'login-close'], 'add child': ['child-form', 'child-cancel'], 'edit child': ['edit-child-form', 'edit-child-cancel'], 'add camp': ['add-form', 'add-cancel'], entry: ['entry-popup', 'popup-close'], account: ['account-panel', null] };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // How the site writes a date range: "Jul 5–9", "Jun 28 – Jul 2"
 export const shownDates = (a, b) => { const [, m1, d1] = a.split('-').map(Number), [, m2, d2] = b.split('-').map(Number); return m1 === m2 ? `${MONTHS[m1 - 1]} ${d1}–${d2}` : `${MONTHS[m1 - 1]} ${d1} – ${MONTHS[m2 - 1]} ${d2}`; };
@@ -531,6 +531,42 @@ export async function newPage(site, cfg) {
     signUpAgain: () => p.click(T('signup-submit')), signUpError: async () => (await visible(T('signup-error')) ? text(T('signup-error')) : ''),
     untilSignUpError: (re) => p.until((x, src) => { var e = document.querySelector(x); return e && e.getClientRects().length && new RegExp(src, 'i').test(e.textContent); }, `sign-up message ${re}`, T('signup-error'), re.source),
     untilLogInError: () => shown(T('login-error'), 'log-in message'),
+    logInError: () => text(T('login-error')),
+    async openPrivacy() { await p.click(T('foot-privacy')); await shown(T('page-privacy'), 'privacy page'); },
+    // Session 12: the sign-in windows. Each one's ✕ (its name) and the names of all its buttons (soft exits like "Cancel" or "Maybe later" included).
+    signin: {
+      async windows() {
+        const look = (form, close) => p.ev((f, c) => { var w = document.querySelector(f), x = w.querySelector(c); return { close: x && x.getAttribute('aria-label'), buttons: [].map.call(w.querySelectorAll('[type="button"]'), (b) => b.getAttribute('aria-label') || b.textContent.trim()) }; }, T(form), T(close));
+        const out = {};
+        await openSignUp(); out.signUp = await look('signup-form', 'signup-close');
+        await p.click(T('signup-login-link')); await untilOpen('log in'); out.logIn = await look('login-form', 'login-close');
+        await p.click(T('login-forgot')); await shown(T('forgot-form'), 'reset window'); out.reset = await look('forgot-form', 'forgot-close');
+        await p.click(T('forgot-close')); await gone(T('forgot-form'));
+        return out;
+      },
+      async openReset() { await openLogIn(); await p.click(T('login-forgot')); await shown(T('forgot-form'), 'reset window'); },
+      // Asks for a reset link; returns what the window then shows: its title, words, buttons and any message, and the addresses the service was asked to send to
+      async sendReset(email, { fails = false } = {}) {
+        await p.fill(T('forgot-email'), email); await p.click(T('forgot-submit'));
+        if (fails) await shown(T('forgot-error'), 'reset message'); else await shown(T('forgot-done'), 'Done');
+        return page.signin.resetWindow();
+      },
+      // field: the email box is there
+      resetWindow: () => p.ev((f, e, d, title, body, inp) => { var w = document.querySelector(f); if (!w) return null; var err = w.querySelector(e);
+        return { title: w.querySelector(title).textContent.trim(), text: w.querySelector(body).innerText.replace(/\s+/g, ' ').trim(), buttons: [].map.call(w.querySelectorAll('[type="button"]'), (b) => b.getAttribute('aria-label') || b.textContent.trim()),
+          field: !!w.querySelector(inp), error: err && err.getClientRects().length ? err.textContent : null, focus: document.activeElement === w.querySelector(d), sentTo: window.__fakeResets || [] }; }, T('forgot-form'), T('forgot-error'), T('forgot-done'), T('sheet-title'), T('sheet-body'), T('forgot-email')),
+      async done() { await p.click(T('forgot-done')); await gone(T('forgot-form')); },
+      async closeReset() { await p.click(T('forgot-close')); await gone(T('forgot-form')); },
+      // The page as opened from the reset link (the fake signs in that address and says PASSWORD_RECOVERY)
+      // (cfg: the test's own settings, kept: p.cfg replaces them)
+      async openResetLink(email, cfg = {}) { await p.cfg({ ...cfg, recovery: email }); await page.reload({ ready: false }); await shown(T('new-password-form'), 'new password window'); },
+      newPasswordWindow: () => p.ev((f, e, title) => { var w = document.querySelector(f); if (!w) return null; var err = w.querySelector(e); return { title: w.querySelector(title).textContent.trim(), buttons: [].map.call(w.querySelectorAll('[type="button"]'), (b) => b.getAttribute('aria-label') || b.textContent.trim()), error: err && err.getClientRects().length ? err.textContent : null }; }, T('new-password-form'), T('new-password-error'), T('sheet-title')),
+      async saveNewPassword(pass, { fails = false } = {}) {
+        await start(); await p.fill(T('new-password'), pass); await p.click(T('new-password-submit'));
+        if (fails) { await p.until((b, e) => !document.querySelector(b).disabled && document.querySelector(e).getClientRects().length > 0, 'new password message', T('new-password-submit'), T('new-password-error')); return page.signin.newPasswordWindow(); }
+        await gone(T('new-password-form')); return message();
+      },
+    },
     signUpTerms: () => p.ev((x, links) => { var e = document.querySelector(x); return { text: e.textContent.replace(/\s+/g, ' ').trim(), links: links.map((x) => e.querySelector(x)).map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]) }; }, T('signup-terms'), [T('terms-link'), T('privacy-link')]),
     async accountTexts() { await go('profile'); const box = await text(T('profile-account')); await p.click(T('nav-account')); await untilOpen('account'); const panel = await text(T('account-panel')); await p.clickAt(5, 5); await untilClosed('account'); return [box, panel]; },
     async clearData() { await go('profile'); await start(); await p.click(T('clear-data')); await message(); },
