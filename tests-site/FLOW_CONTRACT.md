@@ -158,3 +158,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - Every sign-in window (sign up, log in, reset, new password) closes with its ✕. Log in has no "Cancel"; only sign up keeps "Maybe later".
 - The camp page counts date ranges, not rows: several groups on the same dates are one week ("Jun 21 – Aug 6 · 7 weeks"); ranges longer than a week: "N sessions"; one range: just the dates. Cards and the umbrella page show no count.
 - Privacy Policy (last updated December 5, 2026): Formspree delivers the camp owners' forms; Resend sends account emails such as password reset links; camp owners don't have accounts and send changes through a form, reviewed before they appear; "Camp owners who contact us: their name, work email, an optional phone number, and the camp details they send". "Send administrative information — such as password reset emails" (no email login links). No "one-time link" for camp owners.
+
+## Session 13, Dec 5, 2026: more room in the home hero drawing [session13]
+- Home drawing (viewBox 0 -14 142 126): the sun at (122, 6), radius 9, its rays end at y 23, 21 units above the tree top (y 44); the tree at x 114; the ground line to x 134; the right water line from x 88; the roof dot at (88, 46). Tent, flag, door, bird, left water line and left dot unchanged.
+- Size: phones 128 × 114 px (today's width, so the headline wraps as before: 5 lines at 320 px, 2 at 390); computer 250 × 222 px. The headline and the drawing never touch; nothing wider than the screen.
+- The home sun glows and its rays turn around the sun's own centre (122px 6px, its own rule); the owner page drawing is unchanged (100px 22px).

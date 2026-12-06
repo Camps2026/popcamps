@@ -360,6 +360,19 @@ export async function newPage(site, cfg) {
     // The animations in a hero drawing now: [{ name, part, state }]
     hero: (which = 'home') => animsIn(heroSel[which]),
     async openHome() { await goHome(); await p.ev(() => window.scrollTo(0, 0)); },
+    // Session 13: the home drawing in its own units (viewBox): the sun's centre, the rays' lowest end, the tree's top; and the
+    // turning point the page sets for the sun and the rays
+    homeArt: () => p.ev((svg, tree, su, ra) => { var d = document.querySelector(svg), sun = d.querySelector(su), rays = d.querySelector(ra), r = rays.getBBox(), t = d.querySelector(tree).getBBox();
+      return { viewBox: d.getAttribute('viewBox'), sun: [sun.cx.baseVal.value, sun.cy.baseVal.value], raysBottom: r.y + r.height, raysBox: [r.x, r.y, r.x + r.width, r.y + r.height], treeTop: t.y, origins: [getComputedStyle(sun).transformOrigin, getComputedStyle(rays).transformOrigin] }; }, T('home-hero-drawing'), T('home-hero-tree'), T('home-hero-sun'), T('home-hero-rays')),
+    // Stops the rays' turn at the given point (seconds into the 60 s turn) and the sun's glow at its largest; returns, on screen,
+    // the sun's centre, the rays' centre and how far the rays have turned (degrees)
+    stopSunAt: (sec) => p.ev((svg, ms, su, ra) => { var d = document.querySelector(svg), sun = d.querySelector(su), rays = d.querySelector(ra);
+      var turn = rays.getAnimations()[0], glow = sun.getAnimations()[0]; turn.pause(); turn.currentTime = ms; glow.pause(); glow.currentTime = 4000;
+      var c = (e) => { var b = e.getBoundingClientRect(); return [Math.round((b.left + b.width / 2) * 10) / 10, Math.round((b.top + b.height / 2) * 10) / 10]; };
+      var m = new DOMMatrix(getComputedStyle(rays).transform); return { sun: c(sun), rays: c(rays), turned: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI) }; }, T('home-hero-drawing'), sec * 1000, T('home-hero-sun'), T('home-hero-rays')),
+    // Whether the home hero's words and drawing overlap; the gap between them (px); how many lines the headline takes; nothing wider than the screen
+    homeLayout: () => p.ev((words, drawing) => { var h = document.querySelector(words), hr = h.getBoundingClientRect(), d = document.querySelector(drawing).getBoundingClientRect(), h1 = h.lastElementChild;
+      return { overlap: hr.right > d.left && hr.left < d.right && hr.bottom > d.top && hr.top < d.bottom, gap: Math.round(d.left - hr.right), lines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), drawing: [Math.round(d.width), Math.round(d.height)], inside: d.right <= innerWidth, fits: document.documentElement.scrollWidth <= innerWidth }; }, T('home-hero-text'), T('home-hero-drawing')),
     openOwner: () => campOwner.openPage(),
     // Scrolls so the home hero is off screen (true when it is), or back to the top
     scrollPastHero: () => p.ev((x) => { var h = document.querySelector(x).closest('section'); window.scrollTo(0, h.getBoundingClientRect().bottom + window.scrollY + 40); return h.getBoundingClientRect().bottom < 0; }, heroSel.home),

@@ -427,7 +427,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   .hero{padding:44px 64px 84px 48px;}
   .hero h1{font-size:46px;max-width:10em;}
   .hero .k{font-size:15px;}
-  .hero svg{width:232px;height:203px;}
+  .hero svg{width:250px;height:222px;}
   .search-card{margin:-52px 40px 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.9fr) auto;align-items:end;padding:20px;gap:12px;}
   .search-card .btn{width:auto;padding-left:26px;padding-right:26px;}
   .home-list{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -473,6 +473,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 .hero svg .m-sun,.hero svg .m-rays,.hero svg .m-flag,.hero svg .m-wave1,.hero svg .m-wave2,.hero svg .m-bird{transform-box:view-box;}
 .hero svg .m-rays{transform-origin:100px 22px;animation:m-turn 60s linear infinite;}
 .hero svg .m-sun{transform-origin:100px 22px;animation:m-glow 4s ease-in-out infinite alternate;}
+.hero svg.home-art .m-sun,.hero svg.home-art .m-rays{transform-origin:122px 6px;} /* the home drawing's sun (Session 13); the owner drawing keeps 100px 22px */
 .hero svg .m-flag{transform-origin:54px 23px;animation:m-flutter 3.6s ease-in-out infinite;}
 .hero svg .m-wave1{animation:m-sway 5s ease-in-out infinite alternate;}
 .hero svg .m-wave2{animation:m-sway 5.8s ease-in-out -2.4s infinite alternate-reverse;}
@@ -542,17 +543,17 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div data-test="page-search" id="page-search" class="page active">
   <div class="wrap" id="home-view" data-test="home-view">
     <section class="hero">
-      <div class="t">
+      <div class="t" data-test="home-hero-text">
         <div class="k">Washington · Summer 2027</div>
         <h1>Find your kid's summer camp</h1>
       </div>
-      <svg aria-hidden="true" width="128" height="112" viewBox="0 0 128 112" fill="none" stroke="#1D2422" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle class="m-sun" cx="100" cy="22" r="10"/>
-        <path class="m-rays" d="M100 4v4M100 36v4M82 22h4M114 22h4M87 9l3 3M110 32l3 3M113 9l-3 3M90 32l-3 3"/>
+      <svg aria-hidden="true" class="home-art" data-test="home-hero-drawing" width="128" height="114" viewBox="0 -14 142 126" fill="none" stroke="#1D2422" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle class="m-sun" data-test="home-hero-sun" cx="122" cy="6" r="9"/>
+        <path class="m-rays" data-test="home-hero-rays" d="M122 -11v4M122 19v4M105 6h4M135 6h4M110 -6l3 3M131 15l3 3M134 -6l-3 3M113 15l-3 3"/>
         <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path class="m-flag" d="M54 18l16 5-16 5" fill="#1D2422"/><path d="M47 90l7-14 7 14z" fill="#1D2422"/>
-        <path d="M10 90h108"/><path d="M104 90V66M104 52l-9 14h18zM104 44l-7 10h14z"/>
-        <path class="m-wave1" d="M14 100c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/><path class="m-wave2" d="M80 102c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/>
-        <circle cx="28" cy="58" r="1.6" fill="#1D2422" stroke="none"/><circle cx="76" cy="50" r="1.6" fill="#1D2422" stroke="none"/>
+        <path d="M10 90h124"/><path data-test="home-hero-tree" d="M114 90V66M114 52l-9 14h18zM114 44l-7 10h14z"/>
+        <path class="m-wave1" d="M14 100c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/><path class="m-wave2" d="M88 102c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/>
+        <circle cx="28" cy="58" r="1.6" fill="#1D2422" stroke="none"/><circle cx="88" cy="46" r="1.6" fill="#1D2422" stroke="none"/>
         <path class="m-bird" d="M18 34l2 4M16 38l4-2" stroke-width="1.6"/>
       </svg>
     </section>
