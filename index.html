@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#F2F4F3">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>popcamps | Washington Summer Camp Directory</title>
+<title>PopCamps | Washington Summer Camp Directory</title>
 <meta name="description" content="Browse hundreds of summer camps for kids across Seattle, the Eastside, and communities throughout Washington state. Find the right camp for your family on popcamps.">
 <link rel="canonical" href="https://popcamps.one/">
 <meta name="google-site-verification" content="UpzpVcPfNDCPpKCylyfHxS3nozoHgnAhgIpDpE0A6jo">
@@ -455,6 +455,14 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 .owner-choices{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
 .owner-choice h2{margin-bottom:4px;}
 .owner-choice p{font-size:15px;color:var(--soft);margin-bottom:14px;}
+.owner-note{font-size:15px;color:var(--soft);margin:14px 4px 0;line-height:1.4;}
+.owner-choice p.owner-small{font-size:14px;margin:12px 0 0;line-height:1.4;}
+.owner-small a{color:var(--deep);font-weight:600;text-decoration:underline;overflow-wrap:anywhere;}
+/* Session 14: a checkbox inside a field (for its red line) looks exactly like any other .check */
+.field>label.check{display:flex;font-size:15px;font-weight:500;color:inherit;}
+.owner-more{font-size:14px;color:var(--soft);margin:4px 2px 0;}
+.thanks-text{font-size:16px;line-height:1.5;margin:6px 0 14px;overflow-wrap:anywhere;}
+.thanks-links{display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
 .copy-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:10px;font-size:15px;}
 .copy-row b{font-weight:600;}
 .add-matches{background:var(--bg);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;}
@@ -1008,7 +1016,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <div class="t" data-test="owner-hero-text">
         <div class="k" data-test="owner-kicker">Washington summer camps</div>
         <h1 tabindex="-1" data-test="owner-heading">For camp owners</h1>
-        <p class="q" data-test="owner-question">What would you like to do?</p>
+        <p class="q" data-test="owner-question">What would you like to&nbsp;do?</p>
       </div>
       <svg aria-hidden="true" data-test="owner-hero-drawing" width="128" height="112" viewBox="0 0 128 112" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle class="m-sun" cx="100" cy="22" r="10"/>
@@ -1017,16 +1025,18 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <path d="M10 90h108"/>
       </svg>
     </section>
+    <p class="owner-note" data-test="owner-no-account">You don't need an account. Just send us a form.</p>
     <div class="owner-choices">
       <section class="card-box owner-choice" data-test="owner-choice" data-test-id="add">
-        <h2 data-test="owner-choice-title">My camp is not on Popcamps</h2>
+        <h2 data-test="owner-choice-title">My camp is not on PopCamps</h2>
         <p data-test="owner-choice-line">Add your camp to the directory.</p>
         <button type="button" class="btn" data-test="owner-add-open" onclick="openAddForm()">Add my camp</button>
       </section>
       <section class="card-box owner-choice" data-test="owner-choice" data-test-id="change">
-        <h2 data-test="owner-choice-title">My camp is on Popcamps</h2>
+        <h2 data-test="owner-choice-title">My camp is on PopCamps</h2>
         <p data-test="owner-choice-line">Tell us what should change on your camp's page.</p>
         <button type="button" class="btn" data-test="owner-change-open" onclick="openChangeSearch()">Change my camp's info</button>
+        <p class="owner-small" data-test="owner-several">Same change for several locations? Email us at <a data-test="owner-several-email" href="mailto:hello@popcamps.one?subject=Several%20locations">hello@popcamps.one</a> and list them.</p>
       </section>
       <section class="card-box owner-choice" data-test="owner-choice" data-test-id="other">
         <h2 data-test="owner-choice-title">Something else</h2>
@@ -1044,9 +1054,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <form class="form" id="add-form" data-test="owner-add-form" novalidate onsubmit="event.preventDefault();submitAddCamp()">
         <div class="field"><label for="add-camp-name">Camp name</label><input id="add-camp-name" data-test="add-camp-name" type="text" autocomplete="off" oninput="showAddMatches()"></div>
         <div class="add-matches" id="add-matches" data-test="add-matches" role="region" aria-labelledby="add-matches-h" hidden><span class="lbl" id="add-matches-h" data-test="add-matches-head">Already listed? Tap your camp.</span><div id="add-match-list" class="owner-choices" style="margin:0;gap:8px"></div></div>
-        <div class="field"><label for="add-website">Camp website</label><input id="add-website" data-test="add-website" type="url" inputmode="url" autocomplete="url" placeholder="https://"></div>
+        <div class="field"><label for="add-website">Camp website</label><input id="add-website" data-test="add-website" type="url" inputmode="url" autocomplete="url" placeholder="mycamp.org" oninput="addEmailHint()"></div>
         <div class="field"><label for="add-sender-name">Your name</label><input id="add-sender-name" data-test="add-sender-name" type="text" autocomplete="name"></div>
-        <div class="field"><label for="add-sender-email">Your email</label><input id="add-sender-email" data-test="add-sender-email" type="email" autocomplete="email"></div>
+        <div class="field"><label for="add-sender-email">Your work email</label><input id="add-sender-email" data-test="add-sender-email" type="email" autocomplete="email" placeholder="you@yourcamp.org" aria-describedby="add-email-hint"><p class="age-hint" id="add-email-hint" data-test="add-email-hint">An email at your camp's website helps us confirm it's you.</p></div>
         <div class="field"><label class="check"><input type="checkbox" id="add-work" data-test="add-work-confirm">I confirm I work at this camp.</label></div>
         <input type="text" name="_gotcha" id="add-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <p class="msg-err" role="alert" id="add-form-error" data-test="add-form-error" style="margin:0"></p>
@@ -1073,8 +1083,10 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
   <div class="narrow owner-view" data-portal-view="done" data-test="owner-done" hidden>
     <div class="card-box" style="margin-top:12px">
-      <h2 tabindex="-1" data-test="owner-thanks">Thanks. We received your request.</h2>
-      <button type="button" class="link" data-test="owner-home-link" onclick="portalView('home')">Back to the owner page</button>
+      <h2 tabindex="-1" data-test="owner-thanks">Thanks.</h2>
+      <p class="thanks-text" data-test="owner-thanks-text"></p>
+      <div class="thanks-links"><button type="button" class="link" data-test="owner-back-to-camp" hidden onclick="backToSentCamp()"></button>
+      <button type="button" class="link" data-test="owner-home-link" onclick="portalView('home')">Back to the owner page</button></div>
     </div>
   </div>
 
@@ -3242,7 +3254,9 @@ function matchCamps(query, list, max) {
     if (!words.every(function(w){ return hay.some(function(cw){ return wordHit(w, cw); }); })) return;
     out.push({ c: c, i: i, rank: words.every(function(w){ return hay.indexOf(w) >= 0; }) ? 0 : name.indexOf(q) === 0 ? 1 : 2 });
   });
-  return out.sort(function(a, b){ return a.rank - b.rank || a.c.name.localeCompare(b.c.name) || a.i - b.i; }).slice(0, max).map(function(x){ return x.c; });
+  var shown = out.sort(function(a, b){ return a.rank - b.rank || a.c.name.localeCompare(b.c.name) || a.i - b.i; }).slice(0, max).map(function(x){ return x.c; });
+  shown.total = out.length; // how many match in all (Session 14: "Showing 8 of N")
+  return shown;
 }
 function ownerCampList() { return camps.concat(window.subPrograms || []); }
 function campPickRow(c, test, action, source) {
@@ -3285,6 +3299,33 @@ function senderProblems(nameEl, mailEl, work) {
   return out;
 }
 // "I confirm I work at this camp." must be ticked (both owner forms); the request then carries work_confirmed=yes
+// A camp website as typed ("mycamp.org", "www.mycamp.org", "http://mycamp.org") → "https://…"; null when it clearly
+// isn't a web address (spaces, no dot, another scheme)
+function siteUrl(v) {
+  v = String(v == null ? '' : v).trim().replace(/^https?:\/\//i, '');
+  if (!v || /\s/.test(v) || /^[a-z][a-z0-9+.-]*:/i.test(v)) return null;
+  var host = v.split(/[\/?#]/)[0];
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?$/i.test(host) ? 'https://' + v : null;
+}
+var SITE_BAD = 'Enter your camp\'s website, for example mycamp.org';
+// The thank-you screen (Session 14): "Thanks, <first name>.", what happens next, the email we'll write to; "Back to <camp>" when the
+// owner came from that camp's page
+var _sentCamp = null;
+function ownerThanks(kind, name, mail, camp) {
+  var first = cleanText(name).split(' ')[0], v = document.querySelector('[data-portal-view="done"]');
+  v.querySelector('[data-test="owner-thanks"]').textContent = 'Thanks' + (first ? ', ' + first : '') + '.';
+  var t = v.querySelector('[data-test="owner-thanks-text"]');
+  t.textContent = (kind === 'add' ? 'We\'ll review your camp and its website before it appears on PopCamps.' : 'We\'ll check your changes against your camp\'s website before they appear on PopCamps.') + ' If we need anything, we\'ll email you at ';
+  var b = document.createElement('b'); b.textContent = mail; t.appendChild(b); t.appendChild(document.createTextNode('.'));
+  _sentCamp = camp || null;
+  var back = v.querySelector('[data-test="owner-back-to-camp"]'); back.hidden = !camp; back.textContent = camp ? 'Back to ' + camp.name : '';
+  portalView('done');
+}
+function backToSentCamp() { if (_sentCamp) openCampById(_sentCamp.id); }
+// "Showing 8 of 23. Add a city to narrow it down." under a list when more camps match than are shown
+function moreMatches(list, test) { return list && list.total > list.length ? '<p class="owner-more" data-test="' + test + '">Showing ' + list.length + ' of ' + list.total + '. Add a city to narrow it down.</p>' : ''; }
+// The Add form's email placeholder follows the website typed: you@<its domain>
+function addEmailHint() { var d = siteDomain(siteUrl(document.getElementById('add-website').value) || ''); document.getElementById('add-sender-email').placeholder = 'you@' + (d || 'yourcamp.org'); }
 function workProblems(box) { return box.checked ? [] : [{ el: box, msg: 'Please tick the box to confirm you work at this camp.' }]; }
 async function ownerPost(url, body) { try { var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) }); return r.ok; } catch (e) { return false; } }
 
@@ -3294,16 +3335,16 @@ function openAddForm() { showPage('portal'); portalView('add'); showAddMatches()
 function showAddMatches() {
   var list = loadState === 'ready' ? matchCamps(document.getElementById('add-camp-name').value, ownerCampList(), 3) : null;
   document.getElementById('add-matches').hidden = !(list && list.length);
-  document.getElementById('add-match-list').innerHTML = list ? list.map(function(c){ return campPickRow(c, 'add-match', 'This is my camp', 'owner_page'); }).join('') : '';
+  document.getElementById('add-match-list').innerHTML = list ? list.map(function(c){ return campPickRow(c, 'add-match', 'This is my camp', 'owner_page'); }).join('') + moreMatches(list, 'add-more') : '';
 }
 async function submitAddCamp() {
   var $ = function(id){ return document.getElementById(id); }, form = $('add-form'), top = $('add-form-error'), btn = $('add-send'), problems = [];
   ownerClearErrors(form);
-  var name = cleanText($('add-camp-name').value), site = $('add-website').value.trim();
+  var name = cleanText($('add-camp-name').value), typed = $('add-website').value.trim(), site = siteUrl(typed);
   if (!name) problems.push({ el: $('add-camp-name'), msg: 'Please enter your camp’s name.' });
-  if (!site) problems.push({ el: $('add-website'), msg: 'Please enter your camp’s website.' });
-  else if (!/^https:\/\/\S+\.\S+/i.test(site)) problems.push({ el: $('add-website'), msg: 'The website must start with https://' });
-  problems = problems.concat(senderProblems($('add-sender-name'), $('add-sender-email')), workProblems($('add-work')));
+  if (!typed) problems.push({ el: $('add-website'), msg: 'Please enter your camp’s website.' });
+  else if (!site) problems.push({ el: $('add-website'), msg: SITE_BAD });
+  problems = problems.concat(senderProblems($('add-sender-name'), $('add-sender-email'), true), workProblems($('add-work')));
   if (problems.length) { ownerShowErrors(problems, top); return; }
   var mail = $('add-sender-email').value.trim();
   var body = { request_type: 'add_camp', camp_name: name, website_url: site, sender_name: cleanText($('add-sender-name').value), sender_email: mail, work_confirmed: 'yes',
@@ -3313,8 +3354,8 @@ async function submitAddCamp() {
   btn.disabled = false; btn.textContent = 'Send';
   if (!ok) { top.textContent = 'Your request wasn’t sent. Please check your connection and try again.'; top.style.display = 'block'; top.scrollIntoView({ block: 'center' }); return; }
   track('list_your_camp');
-  form.reset(); showAddMatches();
-  portalView('done');
+  form.reset(); showAddMatches(); addEmailHint();
+  ownerThanks('add', body.sender_name, mail, null);
 }
 
 /* ─── CHANGE MY CAMP'S INFO ─── */
@@ -3324,7 +3365,7 @@ function showChangeResults() {
   if (wait) { el.innerHTML = wait; return; }
   var list = matchCamps(document.getElementById('change-search-input').value, ownerCampList(), 8);
   if (!list) { el.innerHTML = ''; return; }
-  el.innerHTML = list.length ? list.map(function(c){ return campPickRow(c, 'change-row', 'Choose', 'owner_page'); }).join('')
+  el.innerHTML = list.length ? list.map(function(c){ return campPickRow(c, 'change-row', 'Choose', 'owner_page'); }).join('') + moreMatches(list, 'change-more')
     : '<p class="muted" data-test="change-nomatch" style="font-size:15px">No match. Try fewer words, or <button type="button" class="link" data-test="change-nomatch-add" style="font-size:15px" onclick="openAddForm()">add your camp</button>.</p>';
 }
 function openChangeFromCamp() { if (currentCamp) openChangeForm(currentCamp.id, 'camp_page'); }
@@ -3396,8 +3437,10 @@ function chgSelect(id, test, label, first, value) {
 var CHANGE_KINDS = {
   text: { html: function(f, o){ return chgInput(f, 'text', o[f.key]); }, start: function(f, o){ return cleanText(o[f.key]); }, value: function(f){ return cleanText(chgEl(f.key).value); },
     problems: function(f, v){ return f.required && !v ? [{ el: chgEl(f.key), msg: f.required }] : []; } },
-  url: { html: function(f, o){ return chgInput(f, 'url', o[f.key], ' inputmode="url" placeholder="https://"'); }, start: function(f, o){ return String(o[f.key] || '').trim(); }, value: function(f){ return chgEl(f.key).value.trim(); },
-    problems: function(f, v, o){ return v === CHANGE_KINDS.url.start(f, o) || /^https:\/\/\S+\.\S+/i.test(v) ? [] : [{ el: chgEl(f.key), msg: 'The website must start with https://' }]; } },
+  // Session 14: "mycamp.org" or "http://…" is sent as "https://…"; a website left as it was is never checked
+  url: { html: function(f, o){ return chgInput(f, 'url', o[f.key], ' inputmode="url" placeholder="mycamp.org"'); }, start: function(f, o){ return String(o[f.key] || '').trim(); },
+    value: function(f, o){ var v = chgEl(f.key).value.trim(); return v === CHANGE_KINDS.url.start(f, o) ? v : siteUrl(v) || v; },
+    problems: function(f, v, o){ return v === CHANGE_KINDS.url.start(f, o) || siteUrl(v) ? [] : [{ el: chgEl(f.key), msg: SITE_BAD }]; } },
   // City: the site's own city dropdown (Washington names only) under the box; a town not in the list can still be typed
   city: { html: function(f, o){ return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><div class="city-in">' +
       '<input id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '" type="text" value="' + esc(cityText(o[f.key])) + '" autocomplete="off" aria-describedby="chg-city-hint" aria-controls="chg-city-dd"' +
@@ -3421,7 +3464,7 @@ var CHANGE_KINDS = {
   hours: { html: function(f, o){ var t = hoursTimes(o.hours) || ['', ''];
       return '<div class="two"><div class="field"><label for="chg-hours-start">Daily start time</label><input id="chg-hours-start" data-test="change-field" data-test-id="hours_start" type="time" value="' + t[0] + '"></div>' +
         '<div class="field"><label for="chg-hours-end">Daily end time</label><input id="chg-hours-end" data-test="change-field" data-test-id="hours_end" type="time" value="' + t[1] + '"></div></div>' +
-        (o.hours && !hoursTimes(o.hours) ? '<p class="age-hint" data-test="change-hours-now">Now on Popcamps: ' + esc(o.hours) + '. Fill in both times to replace it.</p>' : ''); },
+        (o.hours && !hoursTimes(o.hours) ? '<p class="age-hint" data-test="change-hours-now">Now on PopCamps: ' + esc(o.hours) + '. Fill in both times to replace it.</p>' : ''); },
     start: function(f, o){ var t = hoursTimes(o.hours); return t ? hoursText(t[0], t[1]) : o.hours; },
     value: function(f, o){ var a = chgEl('hours', 'start').value, b = chgEl('hours', 'end').value; return a && b ? hoursText(a, b) : a || b ? null : hoursTimes(o.hours) ? '' : o.hours; },
     problems: function(f, v){
@@ -3430,7 +3473,7 @@ var CHANGE_KINDS = {
       return a && b && b <= a ? [{ el: chgEl('hours', 'end'), msg: 'The end time must be after the start time.' }] : [];
     } },
   sessions: { html: function(){ return '<div class="field" role="group" aria-labelledby="chg-sessions-h"><span class="lbl" id="chg-sessions-h">Session dates (' + SEASON_YEAR + ')</span>' +
-      '<p class="muted" data-test="change-sessions-none" id="chg-sessions-none" style="font-size:14px">No ' + SEASON_YEAR + ' sessions on Popcamps yet.</p><div class="owner-weeks" id="chg-sessions"></div>' +
+      '<p class="muted" data-test="change-sessions-none" id="chg-sessions-none" style="font-size:14px">No ' + SEASON_YEAR + ' sessions on PopCamps yet.</p><div class="owner-weeks" id="chg-sessions"></div>' +
       '<button type="button" class="btn-white lined" data-test="change-session-add" onclick="addChangeSession(null, true)">+ Add another session</button></div>'; },
     start: function(f, o){ return o.sessions; }, value: function(){ return readChangeSessions().list; }, problems: function(){ return readChangeSessions().problems; },
     same: function(a, b){ return sessionDatesKey(a) === sessionDatesKey(b); } },
@@ -3569,7 +3612,7 @@ async function submitChange() {
   btn.disabled = false; btn.textContent = 'Send';
   if (!ok) { top.textContent = 'Your request wasn’t sent. Please check your connection and try again.'; top.style.display = 'block'; top.scrollIntoView({ block: 'center' }); return; }
   track('claim_your_camp', { camp_id: _change.camp.supabaseId });
-  portalView('done');
+  ownerThanks('change', cleanText(chgEl('sender-name').value), chgEl('sender-email').value.trim(), _change.source === 'camp_page' ? _change.camp : null);
 }
 
 /* ─── Now unused (Session 8): the old claim and list forms below (claimFromDetail, claimSearch, selectClaimCamp,

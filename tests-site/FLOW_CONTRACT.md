@@ -163,3 +163,13 @@ Build 1 is done only when every test passes on the redesigned site.
 - Home drawing (viewBox 0 -14 142 126): the sun at (122, 6), radius 9, its rays end at y 23, 21 units above the tree top (y 44); the tree at x 114; the ground line to x 134; the right water line from x 88; the roof dot at (88, 46). Tent, flag, door, bird, left water line and left dot unchanged.
 - Size: phones 128 × 114 px (today's width, so the headline wraps as before: 5 lines at 320 px, 2 at 390); computer 250 × 222 px. The headline and the drawing never touch; nothing wider than the screen.
 - The home sun glows and its rays turn around the sun's own centre (122px 6px, its own rule); the owner page drawing is unchanged (100px 22px).
+
+## Session 14, Dec 6, 2026: owner flow fixes [session14] (replaces the older wording above where they differ)
+- "I confirm I work at this camp." looks exactly like "This camp is closed or not running" (box and words on one line, 15 px, 12 px apart); the red outline never covers a letter (both forms, 320/390/1280 px).
+- Thank-you: "Thanks, <first name>." Change: "We'll check your changes against your camp's website before they appear on PopCamps. If we need anything, we'll email you at <email>." Add: "We'll review your camp and its website before it appears on PopCamps. If we need anything, we'll email you at <email>." "Back to <camp>" (opens it) only when the Change form was opened from that camp's page; always "Back to the owner page". Name and email shown as typed (never as page code). No timeline, "approved" or "live".
+- Websites (both forms): "mycamp.org", "www.mycamp.org", "http://…" are sent as "https://…". Spaces, no dot or another scheme: "Enter your camp's website, for example mycamp.org". A Change-form website left as it was is never checked. Placeholders "mycamp.org".
+- Add form: "Your work email", placeholder "you@yourcamp.org" (you@<domain> once a website is typed), hint "An email at your camp's website helps us confirm it's you."; empty: "Please enter your work email."
+- More matches than shown: "Showing 8 of N. Add a city to narrow it down." under the Change search; "Showing 3 of N. …" in the Add box. Nothing when all are shown.
+- Owner page: "You don't need an account. Just send us a form." above the three choices; on "My camp is on PopCamps": "Same change for several locations? Email us at hello@popcamps.one and list them." (mailto, subject "Several locations").
+- "PopCamps" everywhere people read it, the tab title too ("PopCamps | Washington Summer Camp Directory"); the domain and code names stay lower case.
+- The owner hero question never leaves one word alone on a line ("to do?" kept together).

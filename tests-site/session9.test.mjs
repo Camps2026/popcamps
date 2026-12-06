@@ -53,7 +53,7 @@ t('Change form: the box starts unticked; not ticked, Send is refused with the re
   let r = await p.campOwner.sendChange({ ...SENDER, confirm: false });
   assert.deepEqual(r.problems, [TICK]); assert.equal(r.error, 'Please fix the problem marked in red, then send again.'); assert.deepEqual(r.sent, []); assert.equal(r.thanks, null);
   r = await p.campOwner.sendChange({ confirm: true });
-  assert.equal(r.thanks, 'Thanks. We received your request.'); assert.equal(r.sent[0].body.work_confirmed, 'yes');
+  assert.equal(r.thanks, 'Thanks, Dana.'); assert.equal(r.sent[0].body.work_confirmed, 'yes');
 });
 t('Add form: the same box; not ticked, Send is refused with the red line; ticked, the request carries work_confirmed=yes', CFG, async (p) => {
   await p.campOwner.openAdd();
@@ -62,12 +62,12 @@ t('Add form: the same box; not ticked, Send is refused with the red line; ticked
   let r = await p.campOwner.sendAdd({ ...ADD, confirm: false });
   assert.deepEqual(r.problems, [TICK]); assert.deepEqual(r.sent, []); assert.equal(r.thanks, null);
   r = await p.campOwner.sendAdd({ confirm: true });
-  assert.equal(r.thanks, 'Thanks. We received your request.'); assert.equal(r.sent[0].body.work_confirmed, 'yes');
+  assert.equal(r.thanks, 'Thanks, Jo.'); assert.equal(r.sent[0].body.work_confirmed, 'yes');
 });
 t('the unticked box is listed with the other problems, last (after the sender)', CFG, async (p) => {
   await p.campOwner.openAdd();
   const r = await p.campOwner.sendAdd({ confirm: false });
-  assert.deepEqual(r.problems, ['Please enter your camp’s name.', 'Please enter your camp’s website.', 'Please enter your name.', 'Please enter your email.', TICK]);
+  assert.deepEqual(r.problems, ['Please enter your camp’s name.', 'Please enter your camp’s website.', 'Please enter your name.', 'Please enter your work email.', TICK]);
   assert.equal(r.error, 'Please fix the 5 problems marked in red, then send again.');
 });
 for (const [w, h] of [[390, 844], [1280, 800]]) {

@@ -33,11 +33,11 @@ t('the owner page: "For camp owners", "What would you like to do?", exactly thre
   await p.campOwner.openPage(); const h = await p.campOwner.home();
   assert.deepEqual([h.kicker, h.heading, h.question], ['Washington summer camps', 'For camp owners', 'What would you like to do?']);
   assert.deepEqual(h.choices.map((c) => [c.title, c.line, c.button, c.href]), [
-    ['My camp is not on Popcamps', 'Add your camp to the directory.', 'Add my camp', null],
-    ['My camp is on Popcamps', "Tell us what should change on your camp's page.", "Change my camp's info", null],
+    ['My camp is not on PopCamps', 'Add your camp to the directory.', 'Add my camp', null],
+    ['My camp is on PopCamps', "Tell us what should change on your camp's page.", "Change my camp's info", null],
     ['Something else', 'A question, a problem, or a camp that should come off the site.', 'Email us', 'mailto:hello@popcamps.one?subject=Something%20else']]);
   assert.ok(h.choices.every((c) => c.height >= 44), 'buttons at least 44 px');
-  assert.doesNotMatch(h.text, /log ?in|account|claim|request access|remove my camp|business day|within \d|24 hours/i, 'no login, claim or timelines on the owner page');
+  assert.doesNotMatch(h.text, /log ?in|(?<!need an )account|claim|request access|remove my camp|business day|within \d|24 hours/i, 'no login, claim or timelines on the owner page');
 });
 for (const [w, hgt, big, small] of [[390, 844, 34, 17], [1280, 800, 44, 19]]) {
   t(`the owner page at ${w} px: the heading is the largest text (${big} px), the question ${small} px; the words never touch the drawing; nothing wider than the screen`, CFG, async (p) => {
@@ -58,15 +58,15 @@ t('the private address #admin-login still opens the admin sign-in (and only ther
 t('Add my camp: each missing or wrong field is said under it; nothing is sent', CFG, async (p) => {
   await p.campOwner.openAdd();
   let r = await p.campOwner.sendAdd();
-  assert.deepEqual(r.problems, ['Please enter your camp’s name.', 'Please enter your camp’s website.', 'Please enter your name.', 'Please enter your email.']);
+  assert.deepEqual(r.problems, ['Please enter your camp’s name.', 'Please enter your camp’s website.', 'Please enter your name.', 'Please enter your work email.']);
   assert.equal(r.error, 'Please fix the 4 problems marked in red, then send again.'); assert.equal(r.thanks, null);
-  r = await p.campOwner.sendAdd({ name: 'Wildwood Ranch', website: 'wildwood.org', sender: 'Jo', email: 'jo@wildwood' });
-  assert.deepEqual(r.problems, ['The website must start with https://', 'Please check your email address.']); assert.deepEqual(r.sent, []);
+  r = await p.campOwner.sendAdd({ name: 'Wildwood Ranch', website: 'wildwood', sender: 'Jo', email: 'jo@wildwood' });
+  assert.deepEqual(r.problems, ["Enter your camp's website, for example mycamp.org", 'Please check your email address.']); assert.deepEqual(r.sent, []);
 });
-t('Add my camp: sent to the List Your Camp form with request_type=add_camp and the spam trap; then "Thanks. We received your request." and a way back', CFG, async (p) => {
+t('Add my camp: sent to the List Your Camp form with request_type=add_camp and the spam trap; then "Thanks, Jo." and a way back', CFG, async (p) => {
   await p.campOwner.openAdd();
   const r = await p.campOwner.sendAdd({ name: '  Wildwood   Ranch ', website: 'https://wildwood.org/camp', sender: 'Jo Park', email: 'jo@wildwood.org' });
-  assert.equal(r.thanks, 'Thanks. We received your request.'); assert.equal(r.sent.length, 1); assert.equal(r.sent[0].url, ADD_URL);
+  assert.equal(r.thanks, 'Thanks, Jo.'); assert.equal(r.sent.length, 1); assert.equal(r.sent[0].url, ADD_URL);
   const { submitted_at: at, ...body } = r.sent[0].body; assert.ok(Date.now() - Date.parse(at) < 60000, 'an ISO time');
   assert.deepEqual(body, { request_type: 'add_camp', camp_name: 'Wildwood Ranch', website_url: 'https://wildwood.org/camp', sender_name: 'Jo Park', sender_email: 'jo@wildwood.org', work_confirmed: 'yes', _replyto: 'jo@wildwood.org', _subject: 'Add my camp: Wildwood Ranch', _gotcha: '' });
 });
@@ -122,7 +122,7 @@ t('nothing changed: "Change at least one thing before sending."; nothing sent. T
   await p.campOwner.choose('Issaquah', stem);
   let r = await p.campOwner.sendChange(SENDER); assert.equal(r.error, 'Change at least one thing before sending.'); assert.deepEqual(r.sent, []);
   await p.campOwner.tickClosed(); r = await p.campOwner.sendChange();
-  assert.equal(r.thanks, 'Thanks. We received your request.');
+  assert.equal(r.thanks, 'Thanks, Dana.');
   const b = r.sent[0].body; assert.deepEqual([b.closed_or_not_running, b.changed_fields, b.summary], [true, 'closed_or_not_running', 'Closed or not running: yes\nEmail check: Email matches camp website']);
 });
 t('the request: every key, each value in the stored format (ages as numbers, "8:30am–3:30pm", ISO session dates plus the site\'s own date text), only the changed fields listed, and the summary P reads first', CFG, async (p) => {
@@ -130,7 +130,7 @@ t('the request: every key, each value in the stored format (ages as numbers, "8:
   await p.campOwner.set({ camp_name: 'Arena  STEM Camp – Issaquah ', camp_type_2: 'Outdoor / Nature', age_min: '5', age_max: '12', hours_start: '08:30', hours_end: '15:30', description: 'Robots,\ncoding and   soccer.' });
   await p.campOwner.removeSession(6); await p.campOwner.addSession({ start: '2027-08-09', end: '2027-08-13' });
   const r = await p.campOwner.sendChange(SENDER);
-  assert.equal(r.thanks, 'Thanks. We received your request.'); assert.equal(r.sent[0].url, CHANGE_URL);
+  assert.equal(r.thanks, 'Thanks, Dana.'); assert.equal(r.sent[0].url, CHANGE_URL);
   const b = r.sent[0].body; assert.deepEqual(Object.keys(b).sort(), [...KEYS].sort()); assert.ok(Date.now() - Date.parse(b.submitted_at) < 60000);
   const newSessions = [...STEM_SESSIONS.slice(0, 5), { start_date: '2027-08-09', end_date: '2027-08-13' }];
   assert.deepEqual({ ...b, submitted_at: null }, {
@@ -160,12 +160,12 @@ for (const [email, check] of [['dana@arenasports.net', 'Email matches camp websi
     const b = (await p.campOwner.sendChange({ ...SENDER, email })).sent[0].body; assert.equal(b.email_check, check); assert.match(b.summary, new RegExp(`Email check: ${check}$`));
   });
 }
-t('before sending: a cleared name or city, a website without https://, ages outside 0–21 or youngest above oldest, one time only, a session ending before it starts, no sender: each said under its field; nothing sent', CFG, async (p) => {
+t('before sending: a cleared name or city, a website that is not a web address, ages outside 0–21 or youngest above oldest, one time only, a session ending before it starts, no sender: each said under its field; nothing sent', CFG, async (p) => {
   await p.campOwner.choose('Issaquah', stem);
-  await p.campOwner.set({ camp_name: ' ', website_url: 'http://arenasports.net', city_state: '', age_min: '12', age_max: '5', hours_start: '', hours_end: '16:00' });
+  await p.campOwner.set({ camp_name: ' ', website_url: 'arena sports', city_state: '', age_min: '12', age_max: '5', hours_start: '', hours_end: '16:00' });
   await p.campOwner.setSession(1, { start: '2027-06-28' });
   let r = await p.campOwner.sendChange();
-  assert.deepEqual(r.problems, ['Please keep a camp name.', 'The website must start with https://', 'Please enter the city.', 'The youngest age can’t be above the oldest age.', 'Please fill in both times.',
+  assert.deepEqual(r.problems, ['Please keep a camp name.', "Enter your camp's website, for example mycamp.org", 'Please enter the city.', 'The youngest age can’t be above the oldest age.', 'Please fill in both times.',
     'The end date can’t be before the start date.', 'Please enter your name.', 'Please enter your work email.']);
   assert.equal(r.error, 'Please fix the 8 problems marked in red, then send again.'); assert.deepEqual(r.sent, []);
   await p.campOwner.set({ age_min: '22', age_max: '3.3', hours_start: '17:00' });
@@ -178,7 +178,7 @@ t('sending fails (no connection, or the form service refuses): a clear message, 
   assert.equal(r.thanks, null); assert.equal(r.error, 'Your request wasn’t sent. Please check your connection and try again.');
   assert.equal((await p.campOwner.read()).fields.description, 'New words.'); assert.deepEqual(await p.campOwner.senderValues(), [SENDER.name, SENDER.email]);
   r = await p.campOwner.sendChange({ status: 500 }); assert.equal(r.thanks, null);
-  r = await p.campOwner.sendChange({ status: 200 }); assert.equal(r.thanks, 'Thanks. We received your request.'); assert.equal(r.sent.length, 3);
+  r = await p.campOwner.sendChange({ status: 200 }); assert.equal(r.thanks, 'Thanks, Dana.'); assert.equal(r.sent.length, 3);
 });
 t('an umbrella: only the camp-wide fields; its programs are listed, and choosing one opens that program\'s own form (its 2027 hours, "Part of", parent_camp_id)', CFG, async (p) => {
   await p.campOwner.choose('Dandylyon Drama', umbrella);

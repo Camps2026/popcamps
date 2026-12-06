@@ -283,7 +283,7 @@ export async function newPage(site, cfg) {
     },
     // The hero and the three choices: title, line, button, and the link of "Email us"
     home: () => p.ev((home, k, hd, q, ch, ti, li, btn) => ({ text: document.querySelector(home).textContent.replace(/\s+/g, ' ').trim(),
-      kicker: document.querySelector(k).textContent.trim(), heading: document.querySelector(hd).textContent.trim(), question: document.querySelector(q).textContent.trim(),
+      kicker: document.querySelector(k).textContent.trim(), heading: document.querySelector(hd).textContent.trim(), question: document.querySelector(q).textContent.replace(/\u00a0/g, ' ').trim(), // (a non-breaking space reads as a space)
       sizes: [hd, q].map((x) => parseFloat(getComputedStyle(document.querySelector(x)).fontSize)),
       choices: [].map.call(document.querySelectorAll(ch), (e) => { var b = e.querySelector(btn); return { id: e.dataset.testId, title: e.querySelector(ti).textContent.trim(), line: e.querySelector(li).textContent.trim(), button: b.textContent.trim(), href: b.getAttribute('href'), height: Math.round(b.getBoundingClientRect().height) }; }) }),
       T('owner-home'), T('owner-kicker'), T('owner-heading'), T('owner-question'), T('owner-choice'), T('owner-choice-title'), T('owner-choice-line'), [T('owner-add-open'), T('owner-change-open'), T('owner-email-us')].join(',')),
@@ -338,6 +338,36 @@ export async function newPage(site, cfg) {
       await p.click(T('change-send')); return afterSend(T('change-form-error'));
     },
     senderValues: async () => [await value(T('change-sender-name')), await value(T('change-sender-email'))],
+    // ---- Session 14 ----
+    // The thank-you screen: heading, text, "Back to <camp>" (null when not shown) and the way back to the owner page
+    thanks: () => p.ev((h, t, c, home) => { var b = document.querySelector(c); return { heading: document.querySelector(h).textContent.trim(), text: document.querySelector(t).textContent.replace(/\s+/g, ' ').trim(),
+      backToCamp: b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null, home: document.querySelector(home).textContent.trim() }; }, T('owner-thanks'), T('owner-thanks-text'), T('owner-back-to-camp'), T('owner-home-link')),
+    // Taps "Back to <camp>": the camp page (or provider page) shown, and its name
+    async backToCamp() { await p.click(T('owner-back-to-camp')); await p.until((a, b) => [a, b].some((x) => document.querySelector(x).getClientRects().length), 'camp page', T('page-camp'), T('page-umbrella'));
+      return (await visible(T('page-camp'))) ? text(T('camp-name')) : text(T('umbrella-name')); },
+    async thanksHome() { await p.click(T('owner-home-link')); await shown(T('owner-home'), 'the owner page'); },
+    // "I confirm I work at this camp." next to "This camp is closed or not running" (form: 'add' or 'change'): whether box and words share one
+    // line, the space from the box's red outline (when shown) to the first letter, the words' size, and whether it looks like the other box
+    checkLook: (form) => p.ev((box, other) => {
+      var b = document.querySelector(box), l = b.closest('label'), r = b.getBoundingClientRect(), range = document.createRange(), tn = [].find.call(l.childNodes, (n) => n.nodeType === 3 && n.textContent.trim());
+      range.selectNodeContents(tn); var tr = range.getClientRects()[0], cs = getComputedStyle(b), out = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth) * (cs.outlineStyle === 'none' ? 0 : 1);
+      var look = (lab) => { var c = getComputedStyle(lab); return [c.display, c.fontSize, c.fontWeight, c.color, c.gap, c.minHeight].join(' '); };
+      var o = other && document.querySelector(other);
+      return { oneLine: Math.abs((tr.top + tr.bottom) / 2 - (r.top + r.bottom) / 2) <= 3, clear: Math.round((tr.left - (r.right + out)) * 10) / 10, red: cs.outlineStyle !== 'none', fontSize: parseFloat(getComputedStyle(l).fontSize),
+        sameAsOther: o ? look(l) === look(o.closest('label')) : null, label: look(l), inside: tr.right <= innerWidth && r.left >= 0, fits: document.documentElement.scrollWidth <= innerWidth };
+    }, T(form === 'add' ? 'add-work-confirm' : 'change-work-confirm'), form === 'add' ? null : T('change-closed')),
+    // The line under a camp list when more match than are shown (null when none): the Change search or the Add box
+    moreLine: (where) => oneText(T(where === 'add' ? 'add-more' : 'change-more')),
+    // The Add form's email: label, placeholder, hint
+    addEmail: () => p.ev((inp, hint) => { var i = document.querySelector(inp); return { label: document.querySelector('[for="' + i.id + '"]').textContent.trim(), placeholder: i.placeholder, hint: document.querySelector(hint).textContent.trim() }; }, T('add-sender-email'), T('add-email-hint')),
+    typeAddWebsite: (v) => p.fill(T('add-website'), v),
+    // The two short lines on the owner page: "no account" and "several locations" (with its email link)
+    notes: () => p.ev((na, sev, a) => ({ noAccount: document.querySelector(na).textContent.trim(), several: document.querySelector(sev).textContent.replace(/\s+/g, ' ').trim(), link: [document.querySelector(a).textContent, document.querySelector(a).getAttribute('href')],
+      noAccountSize: parseFloat(getComputedStyle(document.querySelector(na)).fontSize) }), T('owner-no-account'), T('owner-several'), T('owner-several-email')),
+    // The hero question's lines (the words on each line)
+    questionLines: () => p.ev((q) => { var e = document.querySelector(q), r = document.createRange(), out = [], words = [], tn = e.firstChild; var txt = tn.textContent, re = /\S+/g, m;
+      while ((m = re.exec(txt))) { r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); words.push([m[0], Math.round(r.getBoundingClientRect().top)]); }
+      words.forEach(([w, top]) => { var last = out[out.length - 1]; if (last && Math.abs(last.top - top) < 4) last.words.push(w); else out.push({ top, words: [w] }); }); return out.map((l) => l.words.join(' ')); }, T('owner-question')),
     // "I confirm I work at this camp." in each form: its words and whether it is ticked (null when the form has none)
     confirmBox: (form) => p.ev((x) => { var b = document.querySelector(x); return b ? { text: b.closest('label').textContent.replace(/\s+/g, ' ').trim(), checked: b.checked, type: b.type } : null; }, T(form === 'add' ? 'add-work-confirm' : 'change-work-confirm')),
     // The Change form's parts top to bottom: each field by its key, then 'programs' (an umbrella), 'sessions' and 'closed'
