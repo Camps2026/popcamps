@@ -68,6 +68,12 @@ export async function newPage(site, cfg) {
   const message = (re = ANY) => p.until((m, src, f) => window.__messages.slice(m).filter((x) => new RegExp(src, f).test(x)).pop(), `message ${re}`, mark, re.source, re.flags);
 
   // ---- children ----
+  // Session 16: a daily time picked in the time pop-up ('' clears it)
+  const pickTime = async (k, v) => {
+    await p.click(T('change-time', k)); await shown(T('time-sheet'), 'the time pop-up');
+    if (v) await p.click(T('time-option', v)); else if (await visible(T('time-clear'))) await p.click(T('time-clear')); else await p.click(T('time-close'));
+    await gone(T('time-sheet'), 'time pop-up closed');
+  };
   const addChild = async (name = 'Maya', age = '8', { fails = false, from = 'calendar', buddy } = {}) => {
     if (!(await isOpen('add child'))) { await go(from); await p.click(`${T(`page-${from}`)} ${T('add-child')}`); await untilOpen('add child'); }
     await start(); await p.fill(T('child-name'), name); await p.fill(T('child-age'), age); if (buddy) await p.click(T('buddy-option', buddy)); await p.click(T('child-save')); if (!fails) await untilClosed('add child');
@@ -283,17 +289,17 @@ export async function newPage(site, cfg) {
     },
     // The hero and the three choices: title, line, button, and the link of "Email us"
     home: () => p.ev((home, k, hd, q, ch, ti, li, btn) => ({ text: document.querySelector(home).textContent.replace(/\s+/g, ' ').trim(),
-      kicker: document.querySelector(k).textContent.trim(), heading: document.querySelector(hd).textContent.trim(), question: document.querySelector(q).textContent.replace(/\u00a0/g, ' ').trim(), // (a non-breaking space reads as a space)
+      above: [].indexOf.call(document.querySelector(hd).parentNode.children, document.querySelector(hd)), heading: document.querySelector(hd).textContent.trim(), question: document.querySelector(q).textContent.replace(/\u00a0/g, ' ').trim(), // (a non-breaking space reads as a space)
       sizes: [hd, q].map((x) => parseFloat(getComputedStyle(document.querySelector(x)).fontSize)),
       choices: [].map.call(document.querySelectorAll(ch), (e) => { var b = e.querySelector(btn); return { id: e.dataset.testId, title: e.querySelector(ti).textContent.trim(), line: e.querySelector(li).textContent.trim(), button: b.textContent.trim(), href: b.getAttribute('href'), height: Math.round(b.getBoundingClientRect().height) }; }) }),
-      T('owner-home'), T('owner-kicker'), T('owner-heading'), T('owner-question'), T('owner-choice'), T('owner-choice-title'), T('owner-choice-line'), [T('owner-add-open'), T('owner-change-open'), T('owner-email-us')].join(',')),
-    // Whether the hero's words and its drawing overlap, and whether anything is wider than the screen
+      T('owner-home'), null, T('owner-heading'), T('owner-question'), T('owner-choice'), T('owner-choice-title'), T('owner-choice-line'), [T('owner-add-open'), T('owner-change-open'), T('owner-email-us')].join(',')),
+    // Whether the hero's words and its drawing (Session 16: the mini camp scene) overlap, and whether anything is wider than the screen
     layout: () => p.ev((words, drawing) => { var h = document.querySelector(words).getBoundingClientRect(), d = document.querySelector(drawing).getBoundingClientRect();
-      return { overlap: h.right > d.left && h.left < d.right && h.bottom > d.top && h.top < d.bottom, drawing: [Math.round(d.width), Math.round(d.height)], fits: document.documentElement.scrollWidth <= innerWidth }; }, T('owner-hero-text'), T('owner-hero-drawing')),
+      return { overlap: h.right > d.left && h.left < d.right && h.bottom > d.top && h.top < d.bottom, drawing: [Math.round(d.width), Math.round(d.height)], fits: document.documentElement.scrollWidth <= innerWidth }; }, T('owner-hero-text'), T('mini-scene', 'owner')),
     async copyEmail() {
       await p.ev(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } } }); });
-      await p.click(T('copy-email')); await p.until((x) => document.querySelector(x).textContent, 'copied', T('copy-done'));
-      return { address: await text(T('email-address')), said: await text(T('copy-done')), copied: await p.ev(() => window.__copied) };
+      await start(); await p.click(T('copy-email')); const said = await message(); // Session 16: the dark message bubble, like "Saved"
+      return { address: await text(T('email-address')), said, small: await text(T('copy-done')), copied: await p.ev(() => window.__copied) };
     },
     // ---- Add my camp ----
     async openAdd() { await campOwner.openPage(); await p.click(T('owner-add-open')); await shown(T('owner-add-form'), 'the Add form'); },
@@ -325,7 +331,12 @@ export async function newPage(site, cfg) {
       [].forEach.call(document.querySelectorAll(row), (r) => { out.sessions.push([r.dataset.testId, r.querySelector(st).value, r.querySelector(en).value, r.querySelector(legend).textContent]); });
       return out;
     }, T('change-camp-name'), T('change-field'), T('change-session'), T('change-session-start'), T('change-session-end'), T('change-program'), T('change-hours-now'), T('change-closed'), T('change-session-name')),
-    set: async (fields) => { for (const [k, v] of Object.entries(fields)) await p.fill(T('change-field', k), v); },
+    // Session 16: hours are picked in the site's own time pop-up ('' = "No time"); every other field is typed
+    set: async (fields) => { for (const [k, v] of Object.entries(fields)) { if (/^hours_/.test(k)) await pickTime(k, v); else await p.fill(T('change-field', k), v); } },
+    // The time pop-up: the times it offers (HH:MM) and the one chosen; then it is closed
+    async timeChoices(k) { await p.click(T('change-time', k)); await shown(T('time-sheet'), 'the time pop-up');
+      const r = await p.ev((x) => ({ times: [].map.call(document.querySelectorAll(x), (b) => b.dataset.testId), chosen: ([].find.call(document.querySelectorAll(x), (b) => b.getAttribute('aria-pressed') === 'true') || {}).dataset?.testId || null }), T('time-option'));
+      await p.click(T('time-close')); await gone(T('time-sheet'), 'time pop-up closed'); return r; },
     async setSession(id, { start: a, end: b }) { if (a) await pickDateIn(T('change-session', id), 'change-session-start', a); if (b) await pickDateIn(T('change-session', id), 'change-session-end', b); },
     async addSession({ start: a, end: b }) { await p.click(T('change-session-add')); const last = `${T('change-session')}:last-of-type`; if (a) await pickDateIn(last, 'change-session-start', a); if (b) await pickDateIn(last, 'change-session-end', b); },
     removeSession: (id) => p.click(`${T('change-session', id)} ${T('change-session-remove')}`),
@@ -341,7 +352,7 @@ export async function newPage(site, cfg) {
     // ---- Session 14 ----
     // The thank-you screen: heading, text, "Back to <camp>" (null when not shown) and the way back to the owner page
     thanks: () => p.ev((h, t, c, home) => { var b = document.querySelector(c); return { heading: document.querySelector(h).textContent.trim(), text: document.querySelector(t).textContent.replace(/\s+/g, ' ').trim(),
-      backToCamp: b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null, home: document.querySelector(home).textContent.trim() }; }, T('owner-thanks'), T('owner-thanks-text'), T('owner-back-to-camp'), T('owner-home-link')),
+      backToCamp: b && b.getClientRects().length ? b.getAttribute('aria-label') : null, home: document.querySelector(home).textContent.trim() }; }, T('owner-thanks'), T('owner-thanks-text'), T('owner-back-to-camp'), T('owner-home-link')),
     // Taps "Back to <camp>": the camp page (or provider page) shown, and its name
     async backToCamp() { await p.click(T('owner-back-to-camp')); await p.until((a, b) => [a, b].some((x) => document.querySelector(x).getClientRects().length), 'camp page', T('page-camp'), T('page-umbrella'));
       return (await visible(T('page-camp'))) ? text(T('camp-name')) : text(T('umbrella-name')); },
@@ -385,7 +396,7 @@ export async function newPage(site, cfg) {
   // ---- motion (Session 11): only with cfg.motion ('on', or 'reduce' for the phone's "reduce motion" setting) ----
   const animsIn = (sel) => p.ev((x) => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest(x))
     .map((a) => ({ name: a.animationName || a.transitionProperty, part: a.effect.target.getAttribute('class') || a.effect.target.tagName.toLowerCase(), state: a.playState })), sel);
-  const heroSel = { home: `${T('home-view')} section svg`, owner: T('owner-hero-drawing') };
+  const heroSel = { home: `${T('home-view')} section svg`, owner: T('mini-scene', 'owner') }; // Session 16: the owner page's mini camp scene
   const motion = {
     // The animations in a hero drawing now: [{ name, part, state }]
     hero: (which = 'home') => animsIn(heroSel[which]),
@@ -513,11 +524,11 @@ export async function newPage(site, cfg) {
         loops.forEach((a) => { a.currentTime = a.effect.getComputedTiming().duration * (/pcBirds/.test(a.animationName) ? k / 56 : (2 * k / 56)); });
         Object.keys(kinds).forEach((kind) => [].forEach.call(svg.querySelectorAll(kinds[kind]), (el) => { if (!(el instanceof SVGGeometryElement)) return; var m = el.getScreenCTM().inverse();
           boxes.forEach(({ who, b }) => { for (var x = b.left; x <= b.right; x += 2) for (var y = b.top; y <= b.bottom; y += 2) { pt.x = x; pt.y = y; if (el.isPointInFill(pt.matrixTransform(m))) { hits.add(kind + ' / ' + who); return; } } }); }));
-        [].forEach.call(svg.querySelectorAll(birds + ' path'), (w) => { var m = w.getScreenCTM(), L = w.getTotalLength(); for (var s = 0; s <= L; s += 0.5) { var q = w.getPointAtLength(s).matrixTransform(m);
+        [].forEach.call(svg.querySelectorAll(birds + ' path'), (w) => { if (!w.getClientRects().length) return; var m = w.getScreenCTM(), L = w.getTotalLength(); for (var s = 0; s <= L; s += 0.5) { var q = w.getPointAtLength(s).matrixTransform(m);
           boxes.forEach(({ who, b }) => { var d = Math.hypot(Math.max(b.left - q.x, 0, q.x - b.right), Math.max(b.top - q.y, 0, q.y - b.bottom)); if (d === 0) hits.add('birds / ' + who); gap = Math.min(gap, d); }); } });
       }
       loops.forEach((a) => a.play());
-      return { hits: [...hits].sort(), birdsGap: Math.round(gap * 10) / 10, lines: boxes.length };
+      return { hits: [...hits].sort(), birdsGap: Math.round(gap * 10) / 10, lines: boxes.length, why: hits.size ? { scrollY, layers: [].map.call(svg.querySelectorAll('[data-r]'), (g) => g.getAttribute('transform')), anims: svg.getAnimations({ subtree: true }).filter((a) => !/pcCloud|pcTree|pcBirds|pcFlap/.test(a.animationName)).map((a) => a.animationName + ':' + a.playState).filter((x, i, l) => l.indexOf(x) === i) } : null };
     }, T('home-hero'), T('home-hero-text'), T('scene-mountain'), T('scene-cloud'), T('scene-trees'), T('scene-birds'), T('home-scene')),
     // The sun's glow at several moments of its 5 s loop: its centre and the sun's centre on screen
     glowAt: (sec) => p.ev((svg, ms, glow, sun) => { var s = document.querySelector(svg), halo = s.querySelector(glow), disc = s.querySelector(sun), a = halo.getAnimations()[0]; if (a) { a.pause(); a.currentTime = ms; }
@@ -532,8 +543,95 @@ export async function newPage(site, cfg) {
     pickerTiles: () => p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => ({ id: e.dataset.testId, label: e.textContent.trim(), selected: e.getAttribute('aria-pressed') === 'true', border: parseFloat(getComputedStyle(e).borderTopWidth) })), T('buddy-option')),
   };
 
+  // ---- Session 16: scenery on every page, one way to do each thing, signed-in fixes ----
+  const ART = { camp: T('camp-art'), mini: T('mini-scene'), empty: T('empty-art'), trees: T('footer-trees') };
+  // A drawing inside a part of the page: its kind, every path's d in order, its size, the sun's x, hidden from screen readers,
+  // and whether it is the first thing in that part (or inside the first thing)
+  const artIn = (root, art) => p.ev((r, a) => { var host = document.querySelector(r), s = host && host.querySelector(a); if (!s) return null; var b = s.getBoundingClientRect(), all = [].slice.call(s.querySelectorAll('*'));
+    return { id: s.dataset.testId || null, d: all.filter((e) => e.tagName === 'path').map((e) => e.getAttribute('d')), height: Math.round(b.height), width: Math.round(b.width), hidden: s.getAttribute('aria-hidden') === 'true',
+      sun: all.filter((e) => e.tagName === 'circle' && e.getAttribute('fill') === '#F6C561').map((e) => Number(e.getAttribute('cx'))), first: !!host.firstElementChild && (host.firstElementChild === s || host.firstElementChild.contains(s)),
+      bottom: Math.round(host.getBoundingClientRect().bottom - b.bottom), sides: [Math.round(b.left - host.getBoundingClientRect().left), Math.round(host.getBoundingClientRect().right - b.right)] }; }, root, art);
+  // Which of these touch a drawn shape: words by their own letters' boxes (a chip by its whole box), shapes by each drawn group
+  const boxesTouch = (art, names) => p.ev((a, n) => { var shapes = [].filter.call(document.querySelector(a).children, (c) => c.tagName !== 'defs').map((c) => c.getBoundingClientRect()).filter((r) => r.width && r.height);
+    var hit = (r) => shapes.some((d) => r.right > d.left && r.left < d.right && r.bottom > d.top && r.top < d.bottom);
+    return n.filter((x) => { var e = document.querySelector(x); if (!e || !e.getClientRects().length) return false; var cs = getComputedStyle(e);
+      if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)') return hit(e.getBoundingClientRect()); var rg = document.createRange(); rg.selectNodeContents(e); return [].some.call(rg.getClientRects(), hit); }); }, art, names);
+  const scenery = {
+    // The camp page (or provider page) header: its drawing, and which of title, place line and type chip touch it
+    async header(where = 'camp') { const [hero, name, loc, type] = where === 'camp' ? [T('camp-hero'), T('camp-name'), T('camp-loc'), T('camp-type')] : [T('umbrella-hero'), T('umbrella-name'), T('umbrella-loc'), T('umbrella-type')];
+      const art = await artIn(hero, ART.camp); const touching = await boxesTouch(`${hero} ${ART.camp}`, [name, loc, type]);
+      return { ...art, touching: touching.map((x) => ({ [name]: 'title', [loc]: 'place', [type]: 'type' })[x]) }; },
+    // The owner page header: its mini scene, the old label and outline drawing (gone), its background
+    owner: async () => ({ art: await artIn(T('owner-hero'), ART.mini), ...(await p.ev((h) => ({ label: !!document.querySelector('[data-test="owner-kicker"]'), oldDrawing: !!document.querySelector('[data-test="owner-hero-drawing"]'), sky: getComputedStyle(document.querySelector(h)).backgroundImage }), T('owner-hero'))) }),
+    // A sign-in sheet's banner: the mini scene and the grab handle sitting on it (phone)
+    banner: async (form) => ({ art: await artIn(T(form), ART.mini), ...(await p.ev((x, a) => { var s = document.querySelector(x).querySelector(a), band = s.parentNode, h = band.firstElementChild, hb = h.getBoundingClientRect(), bb = band.getBoundingClientRect();
+      return { handleOn: h !== s && h.getClientRects().length > 0 ? hb.top >= bb.top && hb.bottom <= bb.bottom && Number(getComputedStyle(h).zIndex) > 0 : null, bandHeight: Math.round(bb.height), sheetTop: Math.round(bb.top - band.parentNode.getBoundingClientRect().top) }; }, T(form), ART.mini)) }),
+    thanks: () => artIn(T('owner-done'), ART.mini),
+    // An empty screen: its picture and its words (without the picture)
+    empty: async (which) => ({ art: await artIn(T(which), ART.empty), text: await p.ev((x) => document.querySelector(x).textContent.replace(/\s+/g, ' ').trim(), T(which)) }),
+    footer: async () => ({ art: await artIn(T('footer'), ART.trees), ...(await p.ev((x) => { var f = document.querySelector(x), cs = getComputedStyle(f); return { bg: cs.backgroundColor, color: cs.color, text: f.textContent.replace(/\s+/g, ' ').trim(), width: Math.round(f.getBoundingClientRect().width) }; }, T('footer'))) }),
+    // The 2027 sessions box: each row's date column width, where its description starts (x), the date's lines
+    sessionRows: () => p.ev((x) => [].filter.call(document.querySelectorAll(x), (r) => r.getClientRects().length).map((r) => { var b = r.firstElementChild, sp = r.lastElementChild, bb = b.getBoundingClientRect();
+      return { dates: b.textContent, dateWidth: Math.round(bb.width), descX: Math.round(sp.getBoundingClientRect().left), dateLines: Math.round(bb.height / parseFloat(getComputedStyle(b).lineHeight)), descAlign: getComputedStyle(sp).textAlign }; }), T('session-row')),
+    // The back button showing now: name, size, place, look
+    back: () => p.ev((x) => { var b = [].find.call(document.querySelectorAll(x), (e) => e.getClientRects().length); if (!b) return null; var r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+      return { name: b.getAttribute('aria-label'), size: [Math.round(r.width), Math.round(r.height)], left: Math.round(r.left), cls: b.className, radius: cs.borderRadius, bg: cs.backgroundColor, arrow: b.textContent.trim() === '' && b.children.length === 1 }; }, '[data-back]'),
+    // The wash behind a pop-up (its test name), the Filters sheet or the menu
+    // (for a pop-up, the fixed layer it sits on)
+    wash: (name) => p.ev((x) => { var e = [].find.call(document.querySelectorAll(x), (y) => y.getClientRects().length); while (e && getComputedStyle(e).position !== 'fixed') e = e.parentElement; return e ? getComputedStyle(e).backgroundColor : null; }, T(name)),
+    async openMenu() { await p.click(T('nav-menu')); await p.until((x) => document.querySelector(x).getClientRects().length, 'menu open', T('menu-scrim')); },
+    async closeMenu() { await p.key('Escape'); await gone(T('menu-scrim'), 'menu closed'); },
+    // The menu items marked as the page you're on (shown ones), with their look
+    current: () => p.ev(() => [].filter.call(document.querySelectorAll('[aria-current="page"]'), (e) => e.getClientRects().length).map((e) => ({ text: e.textContent.trim(), weight: getComputedStyle(e).fontWeight, marker: getComputedStyle(e, '::before').backgroundColor }))),
+    // Every field marked "needs fixing" now: its name and its outline
+    marked: () => p.ev(() => [].filter.call(document.querySelectorAll('[aria-invalid="true"]'), (e) => e.getClientRects().length).map((e) => { var cs = getComputedStyle(e); return { field: e.dataset.testId || e.dataset.test || e.id, outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor }; })),
+    heartFill: () => p.ev((x) => getComputedStyle([].find.call(document.querySelector(x).querySelectorAll('*'), (e) => e.tagName === 'svg')).fill, T('camp-heart')),
+    // The calendar entries' badges: text, tint, tick, and how far from the entry's right edge
+    badges: () => p.ev((e, b) => [].filter.call(document.querySelectorAll(e), (x) => x.getClientRects().length).map((x) => { var g = x.querySelector(b), r = g.getBoundingClientRect();
+      return { text: g.textContent.trim(), bg: getComputedStyle(g).backgroundColor, tick: g.children.length > 0, right: Math.round(x.getBoundingClientRect().right - r.right), top: Math.round(r.top - x.getBoundingClientRect().top) }; }), T('calendar-entry'), T('entry-badge')),
+    // The Change form: how a session looks (outline, background, corners, the title inside), and the phone's time boxes left (none)
+    ownerSessions: () => p.ev((x, nm) => { var r = document.querySelector(x), cs = getComputedStyle(r), l = r.querySelector(nm).getBoundingClientRect(), rb = r.getBoundingClientRect();
+      return { border: cs.borderTopWidth, bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, titleInside: l.top >= rb.top + 4, timeBoxes: document.querySelectorAll('[type="time"]').length }; }, T('change-session'), T('change-session-name')),
+    // A page's headings (Privacy, Terms) as written
+    headings: (pg) => p.ev((x) => [].filter.call(document.querySelector(x).querySelectorAll('*'), (e) => /^H[1-4]$/.test(e.tagName)).map((e) => e.textContent.trim()), T(pg)),
+    // The account window's title (the email): the text on each line
+    async accountTitle() { await p.click(T('nav-account')); await untilOpen('account');
+      const r = await p.ev((x) => { var h = document.querySelector(x), lines = {}, tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), all = []; while (tw.nextNode()) all.push(tw.currentNode); all.forEach((n) => { var rg = document.createRange();
+        for (var i = 0; i < n.length; i++) { rg.setStart(n, i); rg.setEnd(n, i + 1); var t = Math.round(rg.getClientRects()[0].top); lines[t] = (lines[t] || '') + n.data[i]; } });
+        return { lines: Object.keys(lines).sort((a, b) => a - b).map((k) => lines[k]), size: parseFloat(getComputedStyle(h).fontSize), fits: h.scrollWidth <= h.clientWidth + 1 }; }, T('account-email'));
+      await p.clickAt(5, 5); await untilClosed('account'); return r; },
+    // My Family's Account box: its labels
+    accountBox: async () => { await go('profile'); return p.ev((x) => [].map.call(document.querySelector(x).querySelectorAll('*'), (e) => e).filter((e) => e.children.length === 2 && e.firstElementChild.tagName === 'DIV' && !e.firstElementChild.children.length).map((e) => e.firstElementChild.textContent.trim()), T('profile-account')); },
+    // The Add to calendar pop-up's sessions: text, chosen, cut off; and whether the list scrolls inside
+    addSessions: () => p.ev((x) => { var l = [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length), box = l.length && l[0].parentNode;
+      return { chips: l.map((e) => ({ text: e.textContent.trim(), chosen: e.getAttribute('aria-pressed') === 'true', cut: e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > box.getBoundingClientRect().right + 1 })),
+        innerScroll: !!box && (box.scrollHeight > box.clientHeight + 1 || /auto|scroll/.test(getComputedStyle(box).overflowY)) }; }, T('add-session')),
+    async tapSession(i) { const at = await p.ev((x, k) => { var b = [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length)[k]; b.scrollIntoView({ block: 'center' }); var r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, T('add-session'), i); await p.clickAt(at.x, at.y); },
+    searchAge: () => value(T('search-age')),
+    async findFromEmptyCalendar() { await p.click(T('calendar-find')); await shown(T('home-view'), 'home'); },
+    // My Calendar's child buttons: how many rows they take, and whether "+ Add child" is wholly on screen
+    childButtons: () => p.ev((tab, add) => { var l = [].filter.call(document.querySelectorAll(tab + ',' + add), (e) => e.getClientRects().length), a = l.find((e) => e.matches(add)).getBoundingClientRect();
+      return { rows: new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size, addOnScreen: a.left >= 0 && a.right <= innerWidth && a.width > 40 }; }, T('child-tab'), `${T('page-calendar')} ${T('add-child')}`),
+    // Animations in the new drawings now: [{ name, state, art }]
+    anims: () => p.ev(() => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest('[data-sc]')).map((a) => ({ name: a.animationName, state: a.playState, art: a.effect.target.closest('[data-sc]').dataset.sc }))),
+    scrollTo: (y) => p.ev((v) => window.scrollTo(0, v), y),
+    typeSignUpEmail: (v) => p.fill(T('signup-email'), v),
+    escape: () => p.key('Escape'),
+    // The footer treeline tiles: how many, each one's size, whether one sits in the very middle, the row covers the screen, nothing wider than the screen
+    footerTiles: () => p.ev((x) => { var l = [].slice.call(document.querySelectorAll(x)), r = l.map((e) => e.getBoundingClientRect()), mid = innerWidth / 2;
+      return { count: l.length, sizes: [...new Set(r.map((b) => Math.round(b.width) + 'x' + Math.round(b.height)))], centred: r.some((b) => Math.abs((b.left + b.right) / 2 - mid) < 1),
+        covers: r.length > 0 && Math.min(...r.map((b) => b.left)) <= 0 && Math.max(...r.map((b) => b.right)) >= innerWidth, overlaps: r.slice(1).map((b, i) => Math.round((r[i].right - b.left) * 100) / 100), fits: document.documentElement.scrollWidth <= innerWidth }; }, T('footer-trees')),
+    // My Family's Account box: the email, line by line
+    accountBoxEmail: async () => { await go('profile'); return p.ev((x) => { var h = document.querySelector(x), lines = {}, tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), rg = document.createRange();
+      while (tw.nextNode()) { var n = tw.currentNode; for (var i = 0; i < n.length; i++) { rg.setStart(n, i); rg.setEnd(n, i + 1); var t = Math.round(rg.getClientRects()[0].top); lines[t] = (lines[t] || '') + n.data[i]; } }
+      return { lines: Object.keys(lines).sort((a, b) => a - b).map((k) => lines[k]), fits: h.scrollWidth <= h.parentNode.parentNode.clientWidth + 1 }; }, T('account-box-email')); },
+    async openTerms() { await p.click(T('foot-terms')); await shown(T('page-terms'), 'terms page'); },
+    async selectAllKids() { await go('calendar'); await p.click(T('all-kids-tab')); },
+    async openProvider(id) { await showCamps(); await p.click(T('camp-card', id)); await shown(T('page-umbrella'), 'the provider page'); },
+  };
+
   const page = {
-    owner, photos, campOwner, motion, scene,
+    owner, photos, campOwner, motion, scene, scenery,
     resize: p.resize, shot: p.shot, ev: p.ev, // ev: only for scripts outside the tests (screenshots); the test files may not use it
     sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies
@@ -617,6 +715,8 @@ export async function newPage(site, cfg) {
     storeEntryElsewhere: (camp, dates) => p.ev(async (c, d) => { var u = JSON.parse(localStorage.getItem('__fake_session')).user.id, k = JSON.parse(localStorage.getItem('__fake_db')).tables.user_children[0].id, r = await window.supabase.createClient().from('user_schedules').insert({ user_id: u, child_id: k, camp_supabase_id: c, custom_dates: d }); if (r.error) throw new Error(r.error.message); }, camp.id, dates),
     // account
     openSignUp, openLogIn, signUp, logIn, logOut, navName: () => text(T('nav-account')),
+    // Session 16: signed in, the header's round badge: its letter and its name
+    navBadge: () => p.ev((x) => { var b = document.querySelector(x); return { initial: b.textContent.trim(), name: b.getAttribute('aria-label') }; }, T('nav-account')),
     signUpAgain: () => p.click(T('signup-submit')), signUpError: async () => (await visible(T('signup-error')) ? text(T('signup-error')) : ''),
     untilSignUpError: (re) => p.until((x, src) => { var e = document.querySelector(x); return e && e.getClientRects().length && new RegExp(src, 'i').test(e.textContent); }, `sign-up message ${re}`, T('signup-error'), re.source),
     untilLogInError: () => shown(T('login-error'), 'log-in message'),
@@ -658,7 +758,10 @@ export async function newPage(site, cfg) {
     },
     signUpTerms: () => p.ev((x, links) => { var e = document.querySelector(x); return { text: e.textContent.replace(/\s+/g, ' ').trim(), links: links.map((x) => e.querySelector(x)).map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]) }; }, T('signup-terms'), [T('terms-link'), T('privacy-link')]),
     async accountTexts() { await go('profile'); const box = await text(T('profile-account')); await p.click(T('nav-account')); await untilOpen('account'); const panel = await text(T('account-panel')); await p.clickAt(5, 5); await untilClosed('account'); return [box, panel]; },
-    async clearData() { await go('profile'); await start(); await p.click(T('clear-data')); await message(); },
+    // Session 16: "Clear My Data" asks in our own pop-up; this answers "Clear my data"
+    async clearData() { await go('profile'); await start(); await p.click(T('clear-data')); await shown(T('clear-data-yes'), 'the question'); const asked = await text(T('clear-data-ask')); await p.click(T('clear-data-yes')); await message(); return asked; },
+    // Session 16: "Clear My Data", then "Cancel": the question closes, nothing else happens
+    async clearDataCancel() { await go('profile'); await p.click(T('clear-data')); await shown(T('clear-data-cancel'), 'the question'); await p.click(T('clear-data-cancel')); await gone(T('clear-data-ask'), 'the question closed'); },
     dialogs: () => p.dialogs.slice(),
     signedIn: async () => !/log in/i.test(await text(T('nav-account'))),
     navFits: () => p.ev((nav, menu) => { var h = document.querySelector(menu).getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth && document.querySelector(nav).scrollWidth <= innerWidth && h.right <= innerWidth; }, T('nav'), T('nav-menu')),

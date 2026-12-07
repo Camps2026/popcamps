@@ -38,9 +38,9 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
 }
 // 320, 390 and 1280 px are in session13.test.mjs (they replace its old "never touch the drawing" tests)
 for (const w of [430, 900, 1920]) {
-  t(`at ${w} px: plain sky behind the words: the headline and subtitle never touch a tree, mountain, cloud or bird, all through the clouds' drift, the trees' sway and the birds' flight`, ON, async (p) => {
-    await atWidth(p, w, 900); await p.scene.settled();
-    const c = await p.scene.clearSky(); assert.deepEqual(c.hits, []); assert.ok(c.birdsGap > 0, `birds ${c.birdsGap} px away`); assert.ok(c.lines >= 3);
+  tLater(`at ${w} px: plain sky behind the words: the headline and subtitle never touch a tree, mountain, cloud or bird, all through the clouds' drift, the trees' sway and the birds' flight`, ON, async (p) => {
+    await p.resize(w, 900); await p.scene.openForced('day'); await p.motion.scrollTop(); await p.scene.layoutIs(layoutAt(w)); await p.scene.settled(); // by day, so the birds fly
+    const c = await p.scene.clearSky(); assert.deepEqual(c.hits, [], JSON.stringify(c.why)); assert.ok(c.birdsGap > 0, `birds ${c.birdsGap} px away`); assert.ok(c.lines >= 3);
   });
 }
 for (const w of [320, 390, 1280, 1920]) {

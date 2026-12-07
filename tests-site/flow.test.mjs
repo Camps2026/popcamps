@@ -15,7 +15,8 @@ const RETRY = /^That wasn't saved\. Please check your connection and try again\.
 const rowsOf = async (p) => (await p.stored('user_schedules')).map((x) => `${x.camp_supabase_id} ${x.custom_dates}`);
 const kidsOf = async (p) => (await p.stored('user_children')).map((c) => c.name);
 const showsFamily = (p) => p.calendarIs({ Maya: [S1] });
-const navOk = async (p) => { const n = await p.navName(); assert.match(n, /maria@example\.test|My account/, `nav shows "${n}"`); };
+// Session 16: signed in, the header shows a round badge with the email's first letter, named "Account" (was the cut-off email)
+const navOk = async (p) => { const n = await p.navBadge(); assert.deepEqual(n, { initial: 'M', name: 'Account' }, `nav shows ${JSON.stringify(n)}`); };
 const startAdd = async (p, camp) => { await p.openCamp(camp); await p.tapAddToCalendar(); };
 
 // ---------------- #1 and #10 ----------------
@@ -36,9 +37,10 @@ t('#1 logging in while the camps are still loading: the calendar fills when they
   await p.logIn(); await p.campsReady(); await showsFamily(p);
 });
 t('#1 a problem in the nav never stops the calendar from loading', {}, async (p) => { await p.newFamily(); await p.logOut(); await p.breakAccountBox(); await p.logIn(); await showsFamily(p); });
-t('#1 a parent with a stored name still sees the first name', {}, async (p) => {
+// Session 16 replaces "still sees the first name in the nav": the nav is now a badge with the email's letter; the name shows in the account window
+t('#1 a parent with a stored name: the header badge shows the email\'s letter, the account window the name', {}, async (p) => {
   await p.newFamily(); await p.changeStored('user_profiles', { full_name: 'Maria Lopez' }); await p.reload(); await showsFamily(p);
-  assert.match(await p.navName(), /Maria$/);
+  await navOk(p); assert.match((await p.accountTexts())[1], /Maria Lopez/);
 });
 t('#1 #10 right after sign-up: nav, profile and account window have no blank, "null" or "undefined"; fits a phone', {}, async (p) => {
   await p.signUp(); await p.untilOpen('add child'); await navOk(p); await p.cancelChild();
@@ -267,8 +269,10 @@ t('#13 the profile row fails at sign-up: says so; "Try again" finishes without a
 t('#13 "Clear My Data" fails: says so, still signed in, data still there; then works', {}, async (p) => {
   await p.newFamily(); await p.cfg({ fail: { 'user_schedules.delete': 1 } }); await p.clearData(); await p.message(RETRY); assert.equal(await p.signedIn(), true); await showsFamily(p); assert.deepEqual(await kidsOf(p), ['Maya']);
   await p.openCamp(arena); await p.tapHeart(); await p.message(/Saved/); assert.equal((await p.stored('user_saved_camps')).length, 1);
-  await p.clearData(); await p.message(/has been cleared/); assert.equal(await p.signedIn(), false); for (const x of ['user_children', 'user_schedules', 'user_saved_camps', 'user_profiles']) assert.deepEqual(await p.stored(x), [], x);
-  assert.equal((await p.dialogs()).pop(), "This permanently deletes your children's profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at hello@popcamps.one.");
+  const asked = await p.clearData(); await p.message(/has been cleared/); assert.equal(await p.signedIn(), false); for (const x of ['user_children', 'user_schedules', 'user_saved_camps', 'user_profiles']) assert.deepEqual(await p.stored(x), [], x);
+  // Session 16: asked in our own pop-up (was the browser's confirm()); the same words, and no browser question at all
+  assert.deepEqual(await p.dialogs(), []);
+  assert.equal(asked, "Clear my data?This permanently deletes your children's profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at hello@popcamps.one.Clear my dataCancel");
   assert.equal((await p.accounts()).length, 1, 'the login itself stays (closing it is done by email)');
 });
 t('#13 the calendar can\'t be read at login: says so, and no "Add your child first" over an unread calendar', {}, async (p) => {

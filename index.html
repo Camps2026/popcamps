@@ -38,7 +38,7 @@
 :root {
   --bg:#F2F4F3; --ink:#1D2422; --soft:#56605C; --line:#E1E6E3; --white:#fff; --fieldbg:#F7F9F8;
   --aqua:#9FD0CB; --kicker:#24433F; --deep:#143430; --off:#E6EBE8; --dash:#B9C2BE;
-  --danger:#9A2D20; --danger-bg:#FBEDEA; --warn:#8A4B00; --warn-line:#9A4F00; --warn-bg:#FFF4E5; --ok-bg:#DAE8E2;
+  --danger:#9A2D20; --danger-bg:#FBEDEA; --warn:#8A4B00; --warn-line:#9A4F00; --warn-bg:#FFF4E5; --ok-bg:#DAE8E2; --wash:rgba(20,52,48,.42); /* Session 16: one soft deep-teal wash behind every pop-up and the menu */
   --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -73,12 +73,18 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .nav-links button.active{color:var(--ink);background:var(--white);}
 .nav-right{display:flex;align-items:center;gap:8px;min-width:0;}
 .nav-account{font-size:14px;font-weight:600;background:var(--white);padding:0 15px;min-height:44px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+/* Session 16: signed in, the account button is a round badge with the email's first letter (44 px to tap, 36 px to see) */
+.nav-account.initial{width:44px;padding:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;overflow:visible;}
+.nav-account.initial span{width:36px;height:36px;border-radius:50%;background:var(--deep);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .iconbtn{width:44px;height:44px;flex:none;border-radius:999px;background:var(--white);display:flex;align-items:center;justify-content:center;color:var(--ink);text-decoration:none;}
 .iconbtn.gray{background:var(--bg);}
 .mobile-menu{display:none;position:fixed;top:66px;right:16px;left:16px;z-index:210;background:var(--white);border-radius:24px;padding:8px;box-shadow:0 12px 32px rgba(29,36,34,.16);flex-direction:column;}
 .mobile-menu.open{display:flex;}
 .mobile-menu button{font-size:17px;font-weight:600;padding:12px 16px;min-height:48px;border-radius:16px;}
 .mobile-menu button:hover{background:var(--bg);}
+.mobile-menu button{display:flex;align-items:center;gap:10px;text-align:left;}
+.mobile-menu button[aria-current="page"]{font-weight:800;}
+.mobile-menu button[aria-current="page"]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--deep);flex:none;}
 
 /* ── Buttons, pills and links: one look per meaning ── */
 .btn,.btn-primary,.btn-approve{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;font-size:16px;font-weight:700;text-decoration:none;color:#fff;background:var(--deep);border:0;padding:13px 18px;min-height:50px;border-radius:999px;line-height:1.3;}
@@ -90,10 +96,13 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .link.danger{color:var(--danger);}
 .link.plain{font-weight:600;}
 .pill{display:inline-block;font-size:13px;font-weight:600;background:var(--white);color:var(--ink);padding:6px 12px;border-radius:999px;line-height:1.3;}
+.pill.reg-yes{background:var(--ok-bg);display:inline-flex;align-items:center;gap:4px;} /* Session 16: Registered has a tick and a soft green tint */
+.pill.reg-yes .ico{stroke-width:2.6;}
 .chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:0 14px;min-height:44px;border-radius:999px;background:var(--bg);color:var(--ink);line-height:1.2;text-align:left;}
 .chip.selected{background:var(--deep);color:#fff;}
 .tagchip{background:var(--white);}
 .chips{display:flex;flex-wrap:wrap;gap:8px;}
+[data-part="sessions"] .chip{max-width:100%;white-space:normal;padding-top:8px;padding-bottom:8px;} /* Session 16: long session names wrap, never cut off */
 .backrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;}
 .back-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px;text-decoration:underline;text-underline-offset:3px;}
 .note{background:var(--warn-bg);border-radius:18px;padding:13px 16px;font-size:14px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;color:var(--ink);}
@@ -107,7 +116,7 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .inp,.field input:not([type=hidden]):not([type=checkbox]),.field select,.field textarea,.datebtn{width:100%;min-width:0;font-size:16px;padding:12px 14px;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--fieldbg);color:var(--ink);text-align:left;line-height:1.35;}
 .field textarea,textarea.inp{min-height:88px;resize:vertical;}
 .inp:focus,.field input:focus,.field select:focus,.field textarea:focus,.datebtn:focus{outline:2px solid var(--deep);outline-offset:0;background:var(--white);}
-.inp.bad,.field input.bad,.field select.bad{border:2px solid var(--danger);}
+.inp.bad,.field input.bad,.field select.bad,.field textarea.bad,.datebtn.bad{outline:2px solid var(--danger);outline-offset:2px;} /* Session 16: one error outline, like the checkbox */
 .check input.bad{outline:2px solid var(--danger);outline-offset:2px;}
 ::placeholder{color:#66706C;opacity:1;}
 .datebtn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -171,7 +180,7 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .heart{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px;position:relative;z-index:2;}
 .heart i{width:34px;height:34px;border-radius:999px;background:var(--white);display:flex;align-items:center;justify-content:center;}
 .heart svg{fill:none;stroke:var(--ink);stroke-width:2;}
-.heart[aria-pressed="true"] svg{fill:var(--ink);}
+.heart[aria-pressed="true"] svg{fill:var(--deep);}
 .heart.big i{width:44px;height:44px;}
 .camp-card h3{font-size:18px;line-height:1.3;margin-top:5px;letter-spacing:0;}
 .card-link{font:inherit;font-weight:700;display:inline;}
@@ -216,11 +225,16 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .filter-group .lbl{font-weight:700;margin-bottom:10px;}
 .filter-divider{height:1px;background:var(--line);margin:20px 0;}
 .grab{width:40px;height:5px;border-radius:9px;background:#D5DBD8;margin:0 auto 10px;}
-.scrim{position:fixed;inset:0;background:rgba(29,36,34,.35);z-index:400;}
+/* Session 16: the mini camp scene across the top of the sign-in sheets (the handle sits on it) and the owner thank-you card */
+.sc-banner{position:relative;margin:-10px -20px 14px;height:104px;border-radius:28px 28px 0 0;overflow:hidden;background:linear-gradient(#D3EAE5,#E2F1EC 60%,#F6EEDA);}
+.sc-banner .grab{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;margin:0;background:rgba(255,255,255,.7);}
+.sc-banner.thanks{margin:-18px -18px 16px;height:120px;border-radius:24px 24px 0 0;}
+.scrim{position:fixed;inset:0;background:var(--wash);z-index:400;}
+.menu-scrim{z-index:199;} /* behind the phone menu: the page is washed, the top bar stays clear */
 #filters-scrim{z-index:410;}
 
 /* ── Bottom sheets (phones) / centered windows (desktop) ── */
-.sheet-wrap{position:fixed;inset:0;z-index:500;background:rgba(29,36,34,.35);display:flex;align-items:flex-end;justify-content:center;}
+.sheet-wrap{position:fixed;inset:0;z-index:500;background:var(--wash);display:flex;align-items:flex-end;justify-content:center;}
 .sheet{background:var(--white);width:100%;max-width:100vw;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);overflow-y:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:10px 20px max(26px,env(safe-area-inset-bottom));}
 .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
 .sheet-head h2{font-size:20px;line-height:1.25;padding-top:8px;}
@@ -258,6 +272,16 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 body.viewer-open{overflow:hidden;}
 .camp-hero h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:12px 0 6px;}
 .camp-hero p{font-size:15px;color:var(--soft);}
+/* Session 16: the camp type's drawing in a 100 px strip along the header's bottom edge, below all text */
+.camp-hero.with-art{position:relative;overflow:hidden;padding-bottom:max(92px,calc(21.75% + 4px));}
+/* Session 16: the drawing keeps its 4:1 shape on wide headers (never cropped at the top), at least 100 px tall; the words end
+   4 px above its highest shape (the shapes start 13 of its 100 units down) */
+.camp-hero.with-art>.sc-art{height:auto!important;aspect-ratio:4/1;min-height:100px;}
+.camp-hero.with-art>:not(svg){position:relative;}
+/* The 2027 sessions box: dates in a 110 px column, descriptions lined up in their own column (SESSION_ROWS_APPROVED.css) */
+.rows .r[data-test="session-row"]{justify-content:flex-start;align-items:baseline;gap:20px}
+.rows .r[data-test="session-row"] b{flex:0 0 110px;max-width:none}
+.rows .r[data-test="session-row"] span{flex:1;text-align:left}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;}
 .tile{background:var(--white);border-radius:20px;padding:14px 16px;min-width:0;}
 .tile.wide{grid-column:1/-1;}
@@ -281,6 +305,7 @@ body.viewer-open{overflow:hidden;}
 /* ── My Calendar ── */
 .h1{font-size:28px;letter-spacing:-.02em;}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;margin:0 -16px;scrollbar-width:none;}
+.tabs.children-tabs{flex-wrap:wrap;overflow:visible;} /* Session 16: two or more children wrap onto a second line; "+ Add child" always shows */
 .tabs::-webkit-scrollbar{display:none;}
 .child-tab,.add-child-tab{flex:none;font-size:14px;font-weight:600;padding:0 16px;min-height:44px;border-radius:999px;background:var(--white);color:var(--ink);display:inline-flex;align-items:center;gap:6px;max-width:220px;white-space:nowrap;}
 .child-tab span{overflow:hidden;text-overflow:ellipsis;}
@@ -385,6 +410,13 @@ body.viewer-open{overflow:hidden;}
 .week-row.removed{background:var(--bg);}
 .week-row.removed .two,.week-row.removed .field{opacity:.55;}
 .week-row .two{margin-top:8px;}
+/* Session 16: the Change form's sessions are rounded cards in the form's field colour, the title inside (no outline box) */
+#chg-sessions .week-row{border:0;background:var(--fieldbg);border-radius:20px;padding:14px 16px;}
+#chg-sessions .week-row legend{float:left;width:100%;padding:0;margin:0 0 2px;font-size:16px;}
+#chg-sessions .week-row legend+*{clear:both;}
+/* The hours pop-up: times in a grid, like the date picker */
+.time-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 14px;}
+.time-grid .chip{justify-content:center;min-height:44px;padding:0 6px;}
 .field-err{color:var(--danger);font-size:14px;font-weight:600;margin-top:6px;}
 .review-card h5{font-size:14px;font-weight:700;color:var(--soft);margin:14px 0 4px;}
 .ignored{font-size:13px;color:var(--warn);margin-top:8px;}
@@ -411,8 +443,16 @@ body.viewer-open{overflow:hidden;}
 .toast.show{transform:none;opacity:1;visibility:visible;}
 .toast .buddy-icon{display:inline-block;vertical-align:-4px;margin-right:4px;}
 footer.foot{max-width:1120px;margin:0 auto;width:100%;padding:28px 20px 32px;font-size:13px;line-height:1.6;color:var(--soft);}
+/* Session 16 (FOOTER_TREELINE_APPROVED): deep forest green with the treeline across its top, light text; full width, the words
+   in the page's own column */
+footer.foot{position:relative;max-width:none;background:#143430;color:#BFD6CF;padding:96px max(20px,calc((100% - 1120px)/2 + 20px)) 32px;margin-top:24px;}
+footer.foot{overflow:hidden;}
+/* Session 16 (P, Dec 7): the phone-size treeline (400 × 76) repeated side by side, centred; a phone sees one tile, as before */
+footer.foot .ft-row{position:absolute;top:-1px;left:50%;transform:translateX(-50%);display:flex;pointer-events:none;}
+footer.foot .ft-trees{width:400px;height:76px;flex:none;display:block;}
+footer.foot .ft-trees+.ft-trees{margin-left:-1px;} /* each copy overlaps the one before by 1 px: no seam where soft edges meet (P, Dec 7) */
 footer.foot .fl{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;}
-footer.foot button{color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:44px;}
+footer.foot button{color:#E2F1EC;text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:44px;}
 
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231D2422' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:38px!important;}
 body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
@@ -420,6 +460,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   .sheet-wrap{align-items:center;padding:24px;}
   .sheet{max-width:460px;border-radius:28px;padding:18px 26px 26px;}
   .sheet .grab{display:none;}
+  .sheet .sc-banner{margin:-18px -26px 14px;}
   .camps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;}
   .home-list{grid-template-columns:repeat(2,minmax(0,1fr));}
   .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -429,7 +470,8 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 @media(min-width:900px){
   .nav-links{display:flex;}
   .hamburger{display:none!important;}
-  .wrap,nav.top .bar,footer.foot{padding-left:24px;padding-right:24px;}
+  .wrap,nav.top .bar{padding-left:24px;padding-right:24px;}
+  footer.foot{padding-left:max(24px,calc((100% - 1120px)/2 + 24px));padding-right:max(24px,calc((100% - 1120px)/2 + 24px));}
   .nav-account{max-width:260px;}
   .hero{padding:44px 64px 84px 48px;}
   .hero h1{font-size:46px;max-width:10em;}
@@ -458,10 +500,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   .kidlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;}
 }
 /* ── For camp owners: the owner page and its two forms (built from .hero, .card-box, .form, .btn) ── */
-.owner-hero{padding-bottom:24px;}
+.owner-hero{padding-bottom:150px;position:relative;overflow:hidden;background:linear-gradient(#D3EAE5,#E2F1EC 60%,#F6EEDA);} /* Session 16: sky and the mini camp scene */
 .owner-hero h1{font-size:34px;line-height:1.1;margin-top:6px;}
 .owner-hero .q{font-size:17px;font-weight:600;color:var(--kicker);margin-top:8px;line-height:1.3;}
-.owner-hero svg{width:92px;height:81px;color:var(--deep);}
 .owner-choices{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
 .owner-choice h2{margin-bottom:4px;}
 .owner-choice p{font-size:15px;color:var(--soft);margin-bottom:14px;}
@@ -481,10 +522,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 .chosen-camp small{display:block;font-size:14px;color:var(--soft);}
 .owner-view h1:focus{outline:none;}
 @media(min-width:900px){
-  .owner-hero{padding:40px 48px 44px;}
+  .owner-hero{padding:40px 48px 150px;}
   .owner-hero h1{font-size:44px;}
   .owner-hero .q{font-size:19px;}
-  .owner-hero svg{width:150px;height:131px;}
 }
 /* ── Motion (Session 11): only transform and opacity. The hero loops pause off screen or in a hidden tab (.hero.still);
    everything stops with "reduce motion" (the rule just below). ── */
@@ -540,7 +580,27 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 .pc-art .pc-stars{opacity:0;transition:opacity 1.2s;}
 .pc-art .pc-stars circle{animation:pcTw 3.2s ease-in-out infinite alternate;}
 @keyframes pcTw{from{opacity:.25;}to{opacity:1;}}
-.hero.still .pc-art *{animation-play-state:paused;} /* off screen or a hidden tab: the whole scene waits (stronger than the star and spark rules) */
+.hero.still .pc-art *{animation-play-state:paused;}
+/* Scenery (Session 16): the approved drawings on other pages. Only transform and opacity; the layers rise in once per visit
+   for each use (.st-settled afterwards); paused off screen or in a hidden tab (.still); still with "reduce motion". */
+.sc-art *{transform-box:view-box;}
+.st-in{animation:st-in 1.8s cubic-bezier(.16,.84,.3,1) both;}
+.sc-art.st-settled .st-in{animation:none;}
+@keyframes st-in{from{transform:translateY(16px);opacity:0;}to{transform:none;opacity:1;}}
+.st-halo{animation:st-halo 5s ease-in-out infinite alternate;}
+.st-halo:not([style*="transform-origin"]){transform-box:fill-box;transform-origin:center;} /* the glow grows from the sun's own centre */
+@keyframes st-halo{from{transform:scale(.85);opacity:.7;}to{transform:scale(1.15);opacity:1;}}
+.st-tw{animation:st-tw 3.2s ease-in-out infinite alternate;}
+@keyframes st-tw{from{opacity:.25;}to{opacity:1;}}
+.st-mist{animation:st-mist 12s ease-in-out infinite alternate;}
+@keyframes st-mist{from{transform:translateX(-24px);opacity:.3;}to{transform:translateX(24px);opacity:1;}}
+.st-lamp{animation:st-lamp 2.2s ease-in-out infinite alternate;}
+@keyframes st-lamp{from{opacity:.4;}to{opacity:1;}}
+.st-flame{animation:st-flame .9s ease-in-out infinite alternate;}
+@keyframes st-flame{0%{transform:scale(1,.85);}50%{transform:scale(.92,1.08);}100%{transform:scale(1.05,.95);}}
+.st-jump{animation:st-jump 2.6s ease-in-out infinite alternate;}
+@keyframes st-jump{from{transform:translateY(0);}to{transform:translateY(-1.8px);}}
+.sc-art.still *{animation-play-state:paused;} /* off screen or a hidden tab: the whole scene waits (stronger than the star and spark rules) */
 /* The one exception to "transform and opacity only": for 1.3 s while the time of day changes (at most three times a day),
    the colours fade from one theme to the next. .pc-fading is there only during that change. */
 .home-hero.pc-fading,.home-hero.pc-fading h1,.home-hero.pc-fading .sub,.home-hero.pc-fading .pc-art stop,.home-hero.pc-fading .pc-art path,.home-hero.pc-fading .pc-art circle,.home-hero.pc-fading .pc-art g{transition:fill 1.2s,stop-color 1.2s,stroke 1.2s,color 1.2s,background-color 1.2s,opacity 1.2s;}
@@ -591,11 +651,12 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
     </div>
   </div>
 </nav>
+<div class="scrim menu-scrim" id="menu-scrim" data-test="menu-scrim" hidden></div>
 <div class="mobile-menu" id="mob-menu">
-  <button type="button" data-test="nav-search" onclick="toggleMenu(false);goHome()">Find camps</button>
-  <button type="button" data-test="nav-calendar" onclick="toggleMenu(false);showPage('schedule')">My Calendar</button>
-  <button type="button" data-test="nav-profile" onclick="toggleMenu(false);showPage('profile')">My Family</button>
-  <button type="button" data-test="nav-portal" onclick="toggleMenu(false);showPage('portal')">For camp owners</button>
+  <button type="button" data-test="nav-search" data-page="search" onclick="toggleMenu(false);goHome()">Find camps</button>
+  <button type="button" data-test="nav-calendar" data-page="schedule" onclick="toggleMenu(false);showPage('schedule')">My Calendar</button>
+  <button type="button" data-test="nav-profile" data-page="profile" onclick="toggleMenu(false);showPage('profile')">My Family</button>
+  <button type="button" data-test="nav-portal" data-page="portal" onclick="toggleMenu(false);showPage('portal')">For camp owners</button>
 </div>
 <main id="pages">
 
@@ -630,7 +691,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
   <div class="wrap" id="results-view" data-test="results-view" hidden>
     <div class="sum-row">
-      <button type="button" class="iconbtn" data-test="results-back" aria-label="Back to home" onclick="goHome()" id="results-back-btn"></button>
+      <button type="button" class="iconbtn" data-back data-test="results-back" aria-label="Back to home" onclick="goHome()" id="results-back-btn"></button>
       <button type="button" class="sum-pill" data-test="search-summary" onclick="goHome();document.getElementById('location-input').focus()" aria-label="Change search"><b id="sum-top">All of Washington · Any age</b><span id="sum-dates">Any dates</span></button>
     </div>
     <div class="filter-row">
@@ -709,16 +770,16 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div data-test="page-camp" id="page-detail" class="page">
   <div class="wrap">
     <div class="backrow">
-      <button type="button" class="iconbtn" data-test="camp-back" id="detail-back-btn" aria-label="Back to results" onclick="detailGoBack()"></button>
+      <button type="button" class="iconbtn" data-back data-test="camp-back" id="detail-back-btn" aria-label="Back to results" onclick="detailGoBack()"></button>
       <span id="detail-heart"></span>
     </div>
     <div class="camp-cols">
       <div>
         <section class="gallery" id="detail-gallery" aria-label="Photos" hidden></section>
-        <section class="camp-hero" id="detail-hero">
+        <section class="camp-hero" id="detail-hero" data-test="camp-hero">
           <span class="pill" id="detail-type" data-test="camp-type"></span>
           <h1 data-test="camp-name" id="detail-name">Camp</h1>
-          <p id="detail-loc"></p>
+          <p id="detail-loc" data-test="camp-loc"></p>
         </section>
         <section class="tiles" id="detail-tiles"></section>
         <p class="checked" id="detail-checked" hidden></p>
@@ -737,13 +798,13 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div data-test="page-umbrella" id="page-umbrella" class="page">
   <div class="wrap" style="max-width:860px;padding-bottom:40px">
     <div class="backrow">
-      <button type="button" class="iconbtn" aria-label="Back to results" onclick="backToSearch()" id="umb-back-btn"></button>
+      <button type="button" class="iconbtn" data-back data-test="umbrella-back" aria-label="Back to results" onclick="backToSearch()" id="umb-back-btn"></button>
       <span id="umb-heart"></span>
     </div>
-    <section class="camp-hero" id="umb-hero">
-      <span class="pill" id="umb-type"></span>
+    <section class="camp-hero" id="umb-hero" data-test="umbrella-hero">
+      <span class="pill" id="umb-type" data-test="umbrella-type"></span>
       <h1 data-test="umbrella-name" id="umb-name"></h1>
-      <p id="umb-loc"></p>
+      <p id="umb-loc" data-test="umbrella-loc"></p>
       <p id="umb-summary" style="margin-top:6px"></p>
       <a class="link" id="umb-website-btn" href="#" target="_blank" rel="noopener" style="margin-top:6px">Camp's website ↗</a>
     </section>
@@ -758,7 +819,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ INQUIRY / PHONE REGISTRATION ═══════════ -->
 <div id="page-register" data-test="page-register" class="page">
   <div class="reg-router-page">
-    <div><button type="button" class="back-btn" onclick="showPage('detail')">Back to camp</button></div>
+    <div class="backrow"><button type="button" class="iconbtn" data-back aria-label="Back to camp" onclick="showPage('detail')"></button></div>
     <section class="camp-hero" id="router-hero"><h1 id="router-name"></h1><p id="router-meta"></p></section>
     <div id="reg-flow-container"></div>
   </div>
@@ -831,32 +892,32 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ PRIVACY POLICY ═══════════ -->
 <div data-test="page-privacy" id="page-privacy" class="page">
   <div class="legal">
-    <button type="button" class="back-btn" onclick="history.back()" >Back</button>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="history.back()"></button></div>
     <div data-custom-class="body">
-      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>PRIVACY POLICY</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 5, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
+      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>Privacy Policy</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 5, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
-      <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>SUMMARY OF KEY POINTS</h2></span></strong></div>
+      <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>Summary of key points</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>What personal information do we process?</strong> Names (or nicknames), email addresses, children's ages, and camp schedule data you provide directly.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we process any sensitive personal information?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we collect information from third parties?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we sell your data?</strong> No. We do not sell or share your personal information for advertising purposes.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>How do you exercise your rights?</strong> Visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> to clear your data (your children's profiles, your calendar and your saved camps). To also close your login, email us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
-      <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>TABLE OF CONTENTS</h2></span></strong></div>
-      <div style="line-height:1.5;"><a href="#pp-infocollect" data-custom-class="link">1. WHAT INFORMATION DO WE COLLECT?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-infouse" data-custom-class="link">2. HOW DO WE PROCESS YOUR INFORMATION?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-whoshare" data-custom-class="link">3. WHEN AND WITH WHOM DO WE SHARE YOUR PERSONAL INFORMATION?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-inforetain" data-custom-class="link">4. HOW LONG DO WE KEEP YOUR INFORMATION?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-infosafe" data-custom-class="link">5. HOW DO WE KEEP YOUR INFORMATION SAFE?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-infominors" data-custom-class="link">6. DO WE COLLECT INFORMATION FROM MINORS?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-privacyrights" data-custom-class="link">7. WHAT ARE YOUR PRIVACY RIGHTS?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-uslaws" data-custom-class="link">8. DO UNITED STATES RESIDENTS HAVE SPECIFIC PRIVACY RIGHTS?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-policyupdates" data-custom-class="link">9. DO WE MAKE UPDATES TO THIS NOTICE?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-contact" data-custom-class="link">10. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</a></div>
-      <div style="line-height:1.5;"><a href="#pp-request" data-custom-class="link">11. HOW CAN YOU REVIEW, UPDATE, OR DELETE THE DATA WE COLLECT FROM YOU?</a></div>
+      <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>Table of contents</h2></span></strong></div>
+      <div style="line-height:1.5;"><a href="#pp-infocollect" data-custom-class="link">1. What information do we collect?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-infouse" data-custom-class="link">2. How do we process your information?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-whoshare" data-custom-class="link">3. When and with whom do we share your personal information?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-inforetain" data-custom-class="link">4. How long do we keep your information?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-infosafe" data-custom-class="link">5. How do we keep your information safe?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-infominors" data-custom-class="link">6. Do we collect information from minors?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-privacyrights" data-custom-class="link">7. What are your privacy rights?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-uslaws" data-custom-class="link">8. Do United States residents have specific privacy rights?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-policyupdates" data-custom-class="link">9. Do we make updates to this notice?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-contact" data-custom-class="link">10. How can you contact us about this notice?</a></div>
+      <div style="line-height:1.5;"><a href="#pp-request" data-custom-class="link">11. How can you review, update, or delete the data we collect from you?</a></div>
 
       <div><br></div>
-      <div id="pp-infocollect" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>1. WHAT INFORMATION DO WE COLLECT?</h2></span></strong></div>
+      <div id="pp-infocollect" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>1. What information do we collect?</h2></span></strong></div>
       <div style="line-height:1.5;"><strong><span data-custom-class="heading_2">Personal information you disclose to us</span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">We collect personal information that you voluntarily provide when you register on the Services or otherwise contact us. This includes:</span></div>
       <ul><li data-custom-class="body_text">Names (a first name or nickname is sufficient — we do not require your child's full name)</li><li data-custom-class="body_text">Email addresses</li><li data-custom-class="body_text">Usernames</li><li data-custom-class="body_text">Contact or authentication data (parents: email and password, stored only in scrambled (hashed) form by our sign-in provider)</li><li data-custom-class="body_text">Camp owners who contact us: their name, work email, an optional phone number, and the camp details they send</li><li data-custom-class="body_text">Children's ages (used to filter camp recommendations)</li></ul>
@@ -866,7 +927,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Analytics and cookies.</strong> We use Google Analytics to understand how people use PopCamps, for example which searches are popular and which camps get saved or clicked. Google Analytics uses cookies and similar technology to collect general information such as pages visited, actions taken on the site, device and browser type, and approximate location (city or region). We do not send Google your name, email address, or any information about your children. You can opt out of Google Analytics on all websites by installing Google's opt-out browser add-on: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener" data-custom-class="link">https://tools.google.com/dlpage/gaoptout</a></span></div>
 
       <div><br></div>
-      <div id="pp-infouse" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>2. HOW DO WE PROCESS YOUR INFORMATION?</h2></span></strong></div>
+      <div id="pp-infouse" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>2. How do we process your information?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">We process your personal information to:</span></div>
       <ul>
         <li data-custom-class="body_text"><strong>Facilitate account creation and authentication</strong> — so you can log in and manage your account</li>
@@ -879,7 +940,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       </ul>
 
       <div><br></div>
-      <div id="pp-whoshare" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>3. WHEN AND WITH WHOM DO WE SHARE YOUR PERSONAL INFORMATION?</h2></span></strong></div>
+      <div id="pp-whoshare" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>3. When and with whom do we share your personal information?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">We may share your data with third-party service providers who perform services for us. We do not sell your personal information. Our service providers are:</span></div>
       <ul>
         <li data-custom-class="body_text"><strong>Supabase</strong> — database, authentication, and file storage</li>
@@ -890,37 +951,37 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <div style="line-height:1.5;"><span data-custom-class="body_text">We may also share information in connection with a business transfer (merger, acquisition, or sale of assets).</span></div>
 
       <div><br></div>
-      <div id="pp-inforetain" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>4. HOW LONG DO WE KEEP YOUR INFORMATION?</h2></span></strong></div>
+      <div id="pp-inforetain" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>4. How long do we keep your information?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">We keep your personal information for as long as you have an account with us. When you use "Clear My Data" on your profile page, we delete your children's profiles, your calendar and your saved camps from our active databases. When you ask us by email to close your login, we delete it too. We may retain some information in our files to prevent fraud, troubleshoot problems, or comply with legal requirements.</span></div>
 
       <div><br></div>
-      <div id="pp-infosafe" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>5. HOW DO WE KEEP YOUR INFORMATION SAFE?</h2></span></strong></div>
+      <div id="pp-infosafe" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>5. How do we keep your information safe?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">We use technical and organizational security measures including HTTPS encryption, Supabase Row Level Security (RLS), and secure sign-in: parents sign in with email and password (passwords are stored only in scrambled (hashed) form by our sign-in provider, never by PopCamps); camp owners don't have accounts; they send changes through a form, and we review every change before it appears on the site. However, no electronic transmission over the Internet can be guaranteed 100% secure. You should only access the Services within a secure environment.</span></div>
 
       <div><br></div>
-      <div id="pp-infominors" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>6. DO WE COLLECT INFORMATION FROM MINORS?</h2></span></strong></div>
+      <div id="pp-infominors" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>6. Do we collect information from minors?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">We do not knowingly collect data from or market to children under 18. Our Services are intended for parents and guardians. When adding a child's profile, parents provide the child's first name (or nickname) and age — we do not require a child's full name. For users who are not logged in, child profile information is stored only in your browser's local storage on your own device and is never transmitted to our servers. For logged-in users, this data is stored securely in our database and is permanently deleted when you use "Clear My Data" on your profile page. If you become aware of any data we may have collected from children under 18, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div>
-      <div id="pp-privacyrights" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>7. WHAT ARE YOUR PRIVACY RIGHTS?</h2></span></strong></div>
+      <div id="pp-privacyrights" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>7. What are your privacy rights?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">You may review, change, or terminate your account at any time. To clear your data, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a>. To close your login, contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">You may withdraw consent at any time by contacting us. This will not affect the lawfulness of processing before withdrawal.</span></div>
 
       <div><br></div>
-      <div id="pp-uslaws" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>8. DO UNITED STATES RESIDENTS HAVE SPECIFIC PRIVACY RIGHTS?</h2></span></strong></div>
+      <div id="pp-uslaws" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>8. Do United States residents have specific privacy rights?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">Depending on your state of residence, you may have the right to: know what personal data we process; access your personal data; correct inaccuracies; request deletion; obtain a copy of your data; and opt out of the sale or sharing of personal data (we do not sell or share data). To exercise these rights, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> or email <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>California "Shine The Light" Law:</strong> California residents may request information about personal data shared with third parties for direct marketing. We do not share data for direct marketing purposes.</span></div>
 
       <div><br></div>
-      <div id="pp-policyupdates" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>9. DO WE MAKE UPDATES TO THIS NOTICE?</h2></span></strong></div>
+      <div id="pp-policyupdates" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>9. Do we make updates to this notice?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">We may update this Privacy Notice from time to time. The updated version will be indicated by an updated "Last updated" date at the top of this notice. We encourage you to review this notice frequently.</span></div>
 
       <div><br></div>
-      <div id="pp-contact" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>10. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</h2></span></strong></div>
+      <div id="pp-contact" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>10. How can you contact us about this notice?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">If you have questions or comments about this notice, email us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div>
-      <div id="pp-request" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>11. HOW CAN YOU REVIEW, UPDATE, OR DELETE THE DATA WE COLLECT FROM YOU?</h2></span></strong></div>
+      <div id="pp-request" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>11. How can you review, update, or delete the data we collect from you?</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">You have the right to request access to the personal information we collect from you, correct inaccuracies, or delete your personal information. To do so, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> or email us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div>
@@ -932,41 +993,41 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ TERMS AND CONDITIONS ═══════════ -->
 <div data-test="page-terms" id="page-terms" class="page">
   <div class="legal">
-    <button type="button" class="back-btn" onclick="showPage('search')" >Back</button>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="showPage('search')"></button></div>
     <h1>Terms and Conditions</h1>
     <p style="font-size:.85rem;color:#888;">Last updated March 30, 2026</p>
 
-    <h2>Agreement to Our Legal Terms</h2>
+    <h2>Agreement to our legal terms</h2>
     <p>We are doing business as PopCamps ("Company," "we," "us," "our"). We operate the website <a href="https://popcamps.one">https://popcamps.one</a> (the "Site"). PopCamps is a summer camp directory that helps parents in Washington state discover and explore local summer camp programs for children. Parents can search camps by location, age range, and date. Camp operators can submit or claim their listing to keep it up to date. We do not sell products or process payments.</p>
     <p>You can contact us at: <a href="mailto:hello@popcamps.one">hello@popcamps.one</a></p>
     <p>These Legal Terms constitute a legally binding agreement. The Services are intended for users who are at least 18 years old.</p>
 
-    <h2>Table of Contents</h2>
+    <h2>Table of contents</h2>
     <ol style="font-size:.93rem;color:#333;line-height:2;padding-left:1.4rem;">
-      <li>Our Services</li><li>Intellectual Property Rights</li><li>User Representations</li>
-      <li>User Registration</li><li>Prohibited Activities</li><li>User Generated Contributions</li>
-      <li>Contribution License</li><li>Third-Party Websites and Content</li><li>Services Management</li>
-      <li>Privacy Policy</li><li>Copyright Infringements</li><li>Term and Termination</li>
-      <li>Modifications and Interruptions</li><li>Governing Law</li><li>Dispute Resolution</li>
-      <li>Corrections</li><li>Disclaimer</li><li>Limitations of Liability</li>
-      <li>Indemnification</li><li>User Data</li><li>Electronic Communications, Transactions, and Signatures</li>
-      <li>California Users and Residents</li><li>Miscellaneous</li><li>Contact Us</li>
+      <li>Our services</li><li>Intellectual property rights</li><li>User representations</li>
+      <li>User registration</li><li>Prohibited activities</li><li>User generated contributions</li>
+      <li>Contribution license</li><li>Third-party websites and content</li><li>Services management</li>
+      <li>Privacy Policy</li><li>Copyright infringements</li><li>Term and termination</li>
+      <li>Modifications and interruptions</li><li>Governing law</li><li>Dispute resolution</li>
+      <li>Corrections</li><li>Disclaimer</li><li>Limitations of liability</li>
+      <li>Indemnification</li><li>User data</li><li>Electronic communications, transactions, and signatures</li>
+      <li>California users and residents</li><li>Miscellaneous</li><li>Contact us</li>
     </ol>
 
-    <h2>1. Our Services</h2>
+    <h2>1. Our services</h2>
     <p>The information provided when using the Services is not intended for distribution to or use by any person or entity in any jurisdiction or country where such distribution or use would be contrary to law or regulation. The Services are not designed to comply with industry-specific regulations such as HIPAA, FISMA, or GLBA.</p>
 
-    <h2>2. Intellectual Property Rights</h2>
+    <h2>2. Intellectual property rights</h2>
     <p><strong>Our intellectual property.</strong> We own or are licensed to use all source code, databases, functionality, software, website designs, audio, video, text, photographs, and graphics on the Services, as well as all trademarks, service marks, and logos. This content is provided "AS IS" for your personal, non-commercial use only. You may not copy, reproduce, distribute, or create derivative works without our prior written permission. To request permission, contact <a href="mailto:hello@popcamps.one">hello@popcamps.one</a>.</p>
     <p><strong>Your submissions and contributions.</strong> By posting content to the Services, you grant us an unrestricted, unlimited, irrevocable, perpetual, non-exclusive, transferable, royalty-free, fully-paid, worldwide license to use that content in any manner. You are responsible for what you post. We may remove or edit any content at any time.</p>
 
-    <h2>3. User Representations</h2>
+    <h2>3. User representations</h2>
     <p>By using the Services, you represent that: (1) all registration information you submit is true, accurate, current, and complete; (2) you will maintain the accuracy of such information; (3) you have the legal capacity to agree to these Terms; (4) you are not a minor; (5) you will not access the Services through automated means; (6) you will not use the Services for any illegal or unauthorized purpose; and (7) your use will not violate any applicable law or regulation. Providing false information may result in suspension or termination of your account.</p>
 
-    <h2>4. User Registration</h2>
+    <h2>4. User registration</h2>
     <p>You may be required to register to use certain features. You agree to keep your password confidential and are responsible for all activity under your account. We reserve the right to remove, reclaim, or change usernames we deem inappropriate.</p>
 
-    <h2>5. Prohibited Activities</h2>
+    <h2>5. Prohibited activities</h2>
     <p>You may not use the Services for any purpose other than that for which we make them available. Prohibited activities include, but are not limited to:</p>
     <ul>
       <li>Using the Services for commercial purposes without our authorization</li>
@@ -985,35 +1046,35 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <li>Using the Services to build a competing product</li>
     </ul>
 
-    <h2>6. User Generated Contributions</h2>
+    <h2>6. User generated contributions</h2>
     <p>The Services may allow you to submit text, photos, comments, suggestions, or other content ("Contributions"). Contributions may be viewable by other users. By submitting Contributions, you represent that they do not infringe on any third-party rights; you are the creator or have necessary licenses; the content is not false, misleading, obscene, harassing, libelous, threatening, or otherwise in violation of applicable law; and the content does not involve child pornography or content that is offensive based on race, national origin, gender, sexual preference, or physical disability.</p>
 
-    <h2>7. Contribution License</h2>
+    <h2>7. Contribution license</h2>
     <p>By posting Contributions, you grant us an unrestricted, unlimited, irrevocable, perpetual, non-exclusive, transferable, royalty-free, fully-paid, worldwide license to host, use, copy, reproduce, disclose, sell, publish, broadcast, archive, store, publicly display, reformat, translate, transmit, excerpt, and distribute your Contributions in any form or media. You retain ownership of your Contributions. We have the right to edit, redact, re-categorize, or delete Contributions at any time. We have no obligation to monitor user Contributions.</p>
 
-    <h2>8. Third-Party Websites and Content</h2>
+    <h2>8. Third-party websites and content</h2>
     <p>The Services may contain links to third-party websites. We do not investigate, monitor, or check third-party websites for accuracy. We are not responsible for the content or practices of any third-party websites. Inclusion of a link does not imply our endorsement. You access third-party websites at your own risk. We are not responsible for any purchases made through third-party websites.</p>
 
-    <h2>9. Services Management</h2>
+    <h2>9. Services management</h2>
     <p>We reserve the right to: (1) monitor the Services for violations of these Legal Terms; (2) take appropriate legal action against anyone who violates the law or these Legal Terms; (3) refuse, restrict, or disable any of your Contributions; (4) remove files that are excessive in size or otherwise burdensome; and (5) otherwise manage the Services in a manner designed to protect our rights and facilitate their proper functioning.</p>
 
     <h2>10. Privacy Policy</h2>
     <p>Please review our Privacy Policy at <span role="link" tabindex="0" onclick="showPage('privacy')" style="color:var(--deep);cursor:pointer;text-decoration:underline;">popcamps.one/#privacy</span>. By using the Services, you agree to be bound by our Privacy Policy. The Services are hosted in the United States. If you access the Services from another region, you consent to the transfer of your data to the United States.</p>
 
-    <h2>11. Copyright Infringements</h2>
+    <h2>11. Copyright infringements</h2>
     <p>We respect the intellectual property rights of others. If you believe any material on the Services infringes a copyright you own, please notify us using the contact information below. Note that a copy of your notification may be sent to the person who posted the material. You may be liable for damages if you make misrepresentations in your notification.</p>
 
-    <h2>12. Term and Termination</h2>
+    <h2>12. Term and termination</h2>
     <p>These Legal Terms remain in full force while you use the Services. WE RESERVE THE RIGHT TO DENY ACCESS TO AND USE OF THE SERVICES, INCLUDING BLOCKING CERTAIN IP ADDRESSES, TO ANY PERSON FOR ANY REASON OR FOR NO REASON, INCLUDING FOR BREACH OF ANY REPRESENTATION, WARRANTY, OR COVENANT IN THESE LEGAL TERMS, WITHOUT NOTICE OR LIABILITY. WE MAY TERMINATE YOUR USE OR PARTICIPATION IN THE SERVICES OR DELETE YOUR ACCOUNT AND ANY CONTENT YOU POSTED AT ANY TIME, WITHOUT WARNING.</p>
     <p>If we terminate or suspend your account, you are prohibited from registering a new account under your name or a false name. We reserve the right to take appropriate legal action, including civil, criminal, and injunctive redress.</p>
 
-    <h2>13. Modifications and Interruptions</h2>
+    <h2>13. Modifications and interruptions</h2>
     <p>We reserve the right to change, modify, or remove the contents of the Services at any time without notice. We have no obligation to update any information on the Services. We cannot guarantee the Services will be available at all times. There may be hardware, software, or maintenance issues that result in interruptions or errors. We reserve the right to modify or discontinue the Services at any time without notice or liability. We are not liable for any inconvenience or damage caused by inability to access the Services.</p>
 
-    <h2>14. Governing Law</h2>
+    <h2>14. Governing law</h2>
     <p>These Legal Terms are governed by and construed in accordance with the laws of the State of Washington, without regard to its conflict of law principles.</p>
 
-    <h2>15. Dispute Resolution</h2>
+    <h2>15. Dispute resolution</h2>
     <p><strong>Informal Negotiations.</strong> To expedite resolution and reduce costs, the parties agree to first attempt to negotiate any dispute informally for at least thirty (30) days before initiating arbitration. Informal negotiations begin upon written notice from one party to the other.</p>
     <p><strong>Binding Arbitration.</strong> If a dispute cannot be resolved through informal negotiations, it shall be resolved by binding arbitration under the Commercial Arbitration Rules of the American Arbitration Association (AAA), including AAA's Supplementary Procedures for Consumer Related Disputes. Arbitration fees are governed by the AAA Consumer Rules. If costs are deemed excessive, we will pay all arbitration fees. Arbitration may be conducted in person, by documents, by phone, or online. The arbitrator shall make a written decision. Arbitration takes place in King County, Washington. Either party may litigate in court to compel arbitration, stay proceedings pending arbitration, or confirm, modify, vacate, or enter judgment on the award. If arbitration is not required, disputes shall be resolved in state or federal courts located in King County, Washington. The UN Convention on International Sale of Goods and UCITA are excluded.</p>
     <p><strong>Restrictions.</strong> Arbitration is limited to the dispute between the parties individually. No class-action or representative-capacity arbitration is permitted.</p>
@@ -1025,25 +1086,25 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
     <h2>17. Disclaimer</h2>
     <p>THE SERVICES ARE PROVIDED ON AN AS-IS AND AS-AVAILABLE BASIS. YOUR USE OF THE SERVICES IS AT YOUR SOLE RISK. TO THE FULLEST EXTENT PERMITTED BY LAW, WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE MAKE NO WARRANTIES ABOUT THE ACCURACY OR COMPLETENESS OF THE SERVICES' CONTENT. WE ARE NOT LIABLE FOR: (1) ERRORS OR INACCURACIES IN CONTENT; (2) PERSONAL INJURY OR PROPERTY DAMAGE; (3) UNAUTHORIZED ACCESS TO OUR SERVERS OR YOUR PERSONAL OR FINANCIAL INFORMATION; (4) INTERRUPTION OR CESSATION OF TRANSMISSION TO OR FROM THE SERVICES; (5) BUGS, VIRUSES, OR TROJAN HORSES TRANSMITTED THROUGH THE SERVICES; OR (6) ERRORS OR OMISSIONS IN ANY CONTENT. WE DO NOT ENDORSE THIRD-PARTY PRODUCTS OR SERVICES AND ARE NOT RESPONSIBLE FOR MONITORING TRANSACTIONS BETWEEN YOU AND THIRD-PARTY PROVIDERS.</p>
 
-    <h2>18. Limitations of Liability</h2>
+    <h2>18. Limitations of liability</h2>
     <p>IN NO EVENT WILL WE OR OUR DIRECTORS, EMPLOYEES, OR AGENTS BE LIABLE FOR ANY DIRECT, INDIRECT, CONSEQUENTIAL, EXEMPLARY, INCIDENTAL, SPECIAL, OR PUNITIVE DAMAGES, INCLUDING LOST PROFIT, LOST REVENUE, OR LOSS OF DATA ARISING FROM YOUR USE OF THE SERVICES. OUR LIABILITY TO YOU IS LIMITED TO THE AMOUNT YOU PAID TO US. CERTAIN STATE LAWS MAY NOT ALLOW THESE LIMITATIONS, SO SOME DISCLAIMERS OR LIMITATIONS MAY NOT APPLY TO YOU.</p>
 
     <h2>19. Indemnification</h2>
     <p>You agree to defend, indemnify, and hold us harmless, including our subsidiaries, affiliates, officers, agents, partners, and employees, from any loss, damage, liability, or claim (including attorneys' fees) arising from: (1) your Contributions; (2) your use of the Services; (3) any breach of these Legal Terms; (4) breach of your representations and warranties; (5) violation of any third-party rights, including intellectual property rights; or (6) any harmful act toward another user. We reserve the right to assume exclusive defense of any matter for which you are required to indemnify us. You agree to cooperate with our defense of such claims, and we will notify you of any such claim.</p>
 
-    <h2>20. User Data</h2>
+    <h2>20. User data</h2>
     <p>We may maintain certain data you transmit to the Services for the purpose of managing the Services, and we perform regular routine backups. You are solely responsible for all data you transmit. We have no liability to you for any loss or corruption of your data. You hereby waive any right of action against us arising from any such loss or corruption.</p>
 
-    <h2>21. Electronic Communications, Transactions, and Signatures</h2>
+    <h2>21. Electronic communications, transactions, and signatures</h2>
     <p>Visiting the Services, sending us emails, and completing online forms constitute electronic communications. You consent to receive electronic communications, and you agree that all agreements, notices, disclosures, and other communications we provide to you electronically satisfy any legal requirement that such communications be in writing. YOU AGREE TO THE USE OF ELECTRONIC SIGNATURES, CONTRACTS, ORDERS, AND RECORDS, AND TO ELECTRONIC DELIVERY OF NOTICES, POLICIES, AND RECORDS. You waive any rights or requirements under any applicable laws requiring an original signature or delivery of non-electronic records.</p>
 
-    <h2>22. California Users and Residents</h2>
+    <h2>22. California users and residents</h2>
     <p>If you are a California resident and have a complaint that is not satisfactorily resolved, you may contact the Complaint Assistance Unit of the Division of Consumer Services of the California Department of Consumer Affairs at: 1625 North Market Blvd., Suite N 112, Sacramento, California 95834, by telephone at (800) 952-5210 or (916) 445-1254.</p>
 
     <h2>23. Miscellaneous</h2>
     <p>These Legal Terms constitute the entire agreement between you and us. Our failure to exercise or enforce any right or provision of these Legal Terms shall not operate as a waiver of such right or provision. These Legal Terms operate to the fullest extent permissible by law. We may assign any or all of our rights and obligations to others at any time. We are not responsible for any loss, damage, delay, or failure to act caused by any cause beyond our reasonable control. If any provision of these Legal Terms is unlawful, void, or unenforceable, that provision is severable from these Legal Terms and does not affect the validity of the remaining provisions. There is no joint venture, partnership, employment, or agency relationship created between you and us. You agree that these Legal Terms will not be construed against us by virtue of having drafted them. You hereby waive any and all defenses you may have based on the electronic form of these Legal Terms.</p>
 
-    <h2>24. Contact Us</h2>
+    <h2>24. Contact us</h2>
     <p>To resolve a complaint regarding the Services or to receive further information:</p>
     <p>United States<br><a href="mailto:hello@popcamps.one">hello@popcamps.one</a></p>
 
@@ -1055,18 +1116,11 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
      No logins for owners: every form only sends a request by email (Formspree); P approves every change. -->
 <div data-test="page-portal" id="page-portal" class="page">
   <div class="narrow owner-view" data-portal-view="home" data-test="owner-home">
-    <section class="hero owner-hero">
+    <section class="hero owner-hero" data-test="owner-hero">
       <div class="t" data-test="owner-hero-text">
-        <div class="k" data-test="owner-kicker">Washington summer camps</div>
         <h1 tabindex="-1" data-test="owner-heading">For camp owners</h1>
         <p class="q" data-test="owner-question">What would you like to&nbsp;do?</p>
       </div>
-      <svg aria-hidden="true" data-test="owner-hero-drawing" width="128" height="112" viewBox="0 0 128 112" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle class="m-sun" cx="100" cy="22" r="10"/>
-        <path class="m-rays" d="M100 4v4M100 36v4M82 22h4M114 22h4M87 9l3 3M110 32l3 3M113 9l-3 3M90 32l-3 3"/>
-        <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path class="m-flag" d="M54 18l16 5-16 5" fill="currentColor"/><path d="M47 90l7-14 7 14z" fill="currentColor"/>
-        <path d="M10 90h108"/>
-      </svg>
     </section>
     <p class="owner-note" data-test="owner-no-account">You don't need an account. Just send us a form.</p>
     <div class="owner-choices">
@@ -1091,7 +1145,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   </div>
 
   <div class="narrow owner-view" data-portal-view="add" data-test="owner-add" hidden>
-    <button type="button" class="back-btn" data-test="owner-back" onclick="portalView('home')">Back</button>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="owner-back" aria-label="Back" onclick="portalView('home')"></button></div>
     <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Add my camp</h1>
     <div class="card-box">
       <form class="form" id="add-form" data-test="owner-add-form" novalidate onsubmit="event.preventDefault();submitAddCamp()">
@@ -1109,7 +1163,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   </div>
 
   <div class="narrow owner-view" data-portal-view="change-search" data-test="owner-change-search" hidden>
-    <button type="button" class="back-btn" data-test="owner-back" onclick="portalView('home')">Back</button>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="owner-back" aria-label="Back" onclick="portalView('home')"></button></div>
     <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Change my camp's info</h1>
     <div class="card-box form">
       <div class="field"><label for="change-search-input">Find your camp</label><input id="change-search-input" data-test="change-search" type="text" autocomplete="off" placeholder="Camp name or city" aria-describedby="change-search-hint" oninput="showChangeResults()"></div>
@@ -1119,17 +1173,18 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   </div>
 
   <div class="narrow owner-view" data-portal-view="change-form" data-test="owner-change" hidden>
-    <button type="button" class="back-btn" data-test="owner-back" onclick="changeFormBack()">Back</button>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="owner-back" aria-label="Back" onclick="changeFormBack()"></button></div>
     <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Change my camp's info</h1>
     <div id="change-form-box"></div>
   </div>
 
   <div class="narrow owner-view" data-portal-view="done" data-test="owner-done" hidden>
-    <div class="card-box" style="margin-top:12px">
+    <div class="backrow" hidden><button type="button" class="iconbtn" data-back data-test="owner-back-to-camp" aria-label="Back" onclick="backToSentCamp()"></button></div>
+    <div class="card-box" style="margin-top:12px;overflow:hidden">
+      <div class="sc-banner thanks" data-art="thanks"></div>
       <h2 tabindex="-1" data-test="owner-thanks">Thanks.</h2>
       <p class="thanks-text" data-test="owner-thanks-text"></p>
-      <div class="thanks-links"><button type="button" class="link" data-test="owner-back-to-camp" hidden onclick="backToSentCamp()"></button>
-      <button type="button" class="link" data-test="owner-home-link" onclick="portalView('home')">Back to the owner page</button></div>
+      <div class="thanks-links"><button type="button" class="link" data-test="owner-home-link" onclick="portalView('home')">Back to the owner page</button></div>
     </div>
   </div>
 
@@ -1204,9 +1259,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 </div>
 </main>
 
-<footer class="foot">
+<footer class="foot" data-test="footer">
   Listings updated weekly for summer 2027. Always confirm dates and details on the camp's own website.
-  <span class="fl"><span>© 2027 PopCamps</span><button type="button" data-test="foot-privacy" onclick="showPage('privacy')">Privacy Policy</button><button type="button" onclick="showPage('terms')">Terms and Conditions</button></span>
+  <span class="fl"><span>© 2027 PopCamps</span><button type="button" data-test="foot-privacy" onclick="showPage('privacy')">Privacy Policy</button><button type="button" data-test="foot-terms" onclick="showPage('terms')">Terms and Conditions</button></span>
   Camp listing details are for informational purposes only. Verify all information directly with the camp.
 </footer>
 <div data-test="toast" class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1251,6 +1306,7 @@ function wideRange(a, b, year) {
 var ICONS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   overlap: '<rect x="3" y="3" width="12" height="12" rx="3"/><rect x="9" y="9" width="12" height="12" rx="3" fill="rgba(154,79,0,0.18)"/>'
 };
 function icon(name, size, cls) { return '<svg aria-hidden="true" class="' + (cls || 'ico') + '" width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24">' + ICONS[name] + '</svg>'; }
@@ -1292,8 +1348,8 @@ function openSheet(o) {
   var before = document.activeElement;
   var wrap = document.createElement('div');
   wrap.id = o.id; wrap.className = 'sheet-wrap'; if (o.test) wrap.dataset.test = o.test; if (o.z) wrap.style.zIndex = o.z;
-  wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="' + o.id + '-title"><div class="grab"></div>' +
-    '<div class="sheet-head"><div style="min-width:0">' + (o.above || '') + '<h2 id="' + o.id + '-title" data-test="sheet-title">' + esc(o.title) + '</h2>' + (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') + '</div>' +
+  wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="' + o.id + '-title">' + (o.banner ? '<div class="sc-banner"><div class="grab"></div>' + miniScene('sheet', 104) + '</div>' : '<div class="grab"></div>') +
+    '<div class="sheet-head"><div style="min-width:0">' + (o.above || '') + '<h2 id="' + o.id + '-title" data-test="sheet-title">' + (o.titleHtml || esc(o.title)) + '</h2>' + (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') + '</div>' +
     '<button type="button" class="iconbtn gray" aria-label="Close"' + (o.closeTest ? ' data-test="' + o.closeTest + '"' : '') + '>' + icon('close', 16) + '</button></div><div class="sheet-body" data-test="sheet-body"></div></div>';
   function close() { closeOverlay(o.id); }
   function dismiss() { close(); if (o.onClose) o.onClose(); }
@@ -1378,7 +1434,7 @@ var TYPE_LOOK = {
 var TYPE_ALIAS = { 'Outdoor / Nature': 'Outdoor', 'Arts & Crafts': 'Arts', Chess: 'Academic', Language: 'Academic', Leadership: 'Academic', Writing: 'Academic', Science: 'STEM', Media: 'Arts', Swimming: 'Sports', Health: 'Sports' };
 function typeList(camp) { return String(camp.type || '').split(',').map(function(t){ t = t.trim(); return t === 'Outdoor / Nature' ? 'Outdoor' : t; }).filter(function(t){ return t && t !== 'Default'; }); }
 function typeLabel(camp) { return typeList(camp).join(' · ') || 'Camp'; }
-function typeLook(camp) { var t = typeList(camp)[0] || ''; return TYPE_LOOK[TYPE_ALIAS[t] || t] || TYPE_LOOK.Variety; }
+function typeLook(camp) { return TYPE_LOOK[typeKey(camp)]; }
 function tintStyle(camp) { var l = typeLook(camp); return '--tint:' + l[0] + ';--on:' + l[1]; }
 
 /* ═══════════════════════════════════════════════
@@ -1538,7 +1594,7 @@ function buildCampSeason(camp) {
   else {
     out.status = 'dates';
     withDates.forEach(function(e){ e.sessions.forEach(function(x){
-      out.sessions.push({ start: String(x.start_date).slice(0, 10), end: String(x.end_date).slice(0, 10), label: x.label || '', ageMin: x.age_min == null ? null : Number(x.age_min), ageMax: x.age_max == null ? null : Number(x.age_max), hours: knownHours(x.hours) || knownHours(e.season.hours), notes: x.notes || '' });
+      out.sessions.push({ id: x.id, start: String(x.start_date).slice(0, 10), end: String(x.end_date).slice(0, 10), label: x.label || '', ageMin: x.age_min == null ? null : Number(x.age_min), ageMax: x.age_max == null ? null : Number(x.age_max), hours: knownHours(x.hours) || knownHours(e.season.hours), notes: x.notes || '' });
     }); });
     out.sessions.sort(function(a, b){ return a.start + a.end < b.start + b.end ? -1 : a.start + a.end > b.start + b.end ? 1 : 0; });
     out.start = out.sessions[0].start;
@@ -2021,7 +2077,7 @@ function renderCamps(data) {
   if (loadState === 'loading') { grid.innerHTML = '<div class="state" role="status"><p style="margin:0">Loading camps…</p></div>'; return; }
   if (!data.length) {
     var d = searchDates(), is2027 = d.start.indexOf('2027') === 0 || d.end.indexOf('2027') === 0;
-    grid.innerHTML = '<div class="state" data-test="no-results"><h3>' + (is2027 ? "Most camps haven't posted 2027 dates yet. We're adding them as they're announced. Search without dates to browse all camps." : 'No camps match your filters') + '</h3><p></p>' +
+    grid.innerHTML = '<div class="state" data-test="no-results">' + emptyArt('search') + '<h3>' + (is2027 ? "Most camps haven't posted 2027 dates yet. We're adding them as they're announced. Search without dates to browse all camps." : 'No camps match your filters') + '</h3><p></p>' +
       (is2027 ? '<button type="button" class="btn" data-test="search-without-dates" onclick="setSearchDates(\'\',\'\');applyFilters()">Search without dates</button>' : '<button type="button" class="btn" onclick="clearFilters()">Clear filters</button>') + '</div>';
     return;
   }
@@ -2287,7 +2343,7 @@ function openUmbrellaDetail(id) {
   if (document.getElementById('page-search').classList.contains('active')) _searchScrollPos = window.scrollY;
   var c = umbrellaCurrentCamp = camps.find(function(x){ return x.id === id; });
   pbPrograms = (window.subPrograms || []).filter(function(p){ return p.parentId === c.name; });
-  document.getElementById('umb-hero').style.cssText = tintStyle(c);
+  document.getElementById('umb-hero').style.cssText = tintStyle(c); setCampArt(document.getElementById('umb-hero'), c);
   document.getElementById('umb-type').textContent = typeLabel(c);
   document.getElementById('umb-name').textContent = c.name;
   document.getElementById('umb-loc').textContent = c.location;
@@ -2405,7 +2461,7 @@ function sessionRows(s) {
 function renderCampPage(c) {
   currentCamp = c;
   var s = getCampSeason(c), $ = function(id){ return document.getElementById(id); };
-  $('detail-hero').style.cssText = $('detail-tiles').style.cssText = tintStyle(c);
+  $('detail-hero').style.cssText = $('detail-tiles').style.cssText = tintStyle(c); setCampArt($('detail-hero'), c);
   $('detail-type').textContent = typeLabel(c);
   $('detail-name').textContent = c.name;
   renderGallery(c);
@@ -2531,6 +2587,75 @@ function fmtDateRange(startStr, endStr) {
   var em = months[e.getMonth()], ed = e.getDate();
   if (sm === em) return sm + ' ' + sd + '\u2013' + ed;
   return sm + ' ' + sd + ' \u2013 ' + em + ' ' + ed;
+}
+
+/* ─── SCENERY (Session 16): the approved drawings, each stored once (design files in popcamps-sweep/design) ───
+   Camp page headers by type (CAMP_HEADER_<TYPE>_APPROVED.svg), the mini camp scene (CAMP_MINI_SCENE_APPROVED.html),
+   the empty-screen pictures (EMPTY_SCREENS_APPROVED.html) and the footer treeline (FOOTER_TREELINE_APPROVED.html), exactly as drawn. */
+var SC_HEADERS = {
+"Sports": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><clipPath id=\"spF\"><path d=\"M-10 80 C80 66 150 61 205 61 C265 61 335 68 410 78 V130 H-10z\"/></clipPath><radialGradient id=\"spSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"/></radialGradient></defs><g class=\"st-in\"><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#spSun)\" style=\"transform-origin:330px 37px\"/><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"/></g><g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#8C7322\" opacity=\".14\"/></g><g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#8C7322\" opacity=\".24\"/></g><g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 80 C80 66 150 61 205 61 C265 61 335 68 410 78 V130 H-10z\" fill=\"#8C7322\" opacity=\".42\"/><g clip-path=\"url(#spF)\"><path d=\"M205 20 L-116 130 L-72 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M205 20 L-28 130 L16 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M205 20 L60 130 L104 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M205 20 L148 130 L192 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M205 20 L236 130 L280 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M205 20 L324 130 L368 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M205 20 L412 130 L456 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M205 20 L500 130 L544 130z\" fill=\"#FFF9EC\" opacity=\".16\"/><path d=\"M-10 96 C90 84 160 81 205 81 C255 81 320 84 410 96\" fill=\"none\" stroke=\"#FFF9EC\" stroke-width=\"1.4\" opacity=\".7\"/></g></g><g class=\"st-in\" style=\"animation-delay:.45s\"><g transform=\"translate(96 69) scale(.78)\"><ellipse cx=\"2\" cy=\"0\" rx=\"9\" ry=\"2\" fill=\"#8C7322\" opacity=\".45\"/><path d=\"M-1.2 0 V-21 Q-1.2 -27 4.5 -27.6 L6.4 -27.6 V-25.4 L4.6 -25.4 Q1.2 -25 1.2 -21 V0z\" fill=\"#7A6420\"/><path d=\"M1.2 0 V-21 Q1.2 -25 4.6 -25.4 L6.4 -25.4 V-24.4 L4.8 -24.4 Q2.4 -24 2.4 -21 V0z\" fill=\"#5F4E19\"/><path d=\"M6.2 -34 H22.2 V-23.4 H6.2z\" fill=\"#FFF9EC\"/><path d=\"M22.2 -34 L23.6 -33 V-22.6 L22.2 -23.4z\" fill=\"#E3D8BD\"/><path d=\"M10.6 -30.6 H17.8 V-25.4 H10.6z\" fill=\"none\" stroke=\"#8C7322\" stroke-width=\"1\"/><path d=\"M10.2 -23.6 L11.2 -17.6 M12.6 -23.2 L13 -17.6 M15.8 -23.2 L15.4 -17.6 M18.2 -23.6 L17.2 -17.6 M10.6 -21 L17.8 -21 M11 -19.2 L17.4 -19.2 M10.2 -23.6 L15.4 -17.6 M12.6 -23.2 L17.2 -17.6 M18.2 -23.6 L13 -17.6 M15.8 -23.2 L11.2 -17.6\" stroke=\"#8C7322\" stroke-width=\".6\" opacity=\".75\" fill=\"none\"/><ellipse cx=\"14.2\" cy=\"-23.6\" rx=\"4.4\" ry=\"1.15\" fill=\"none\" stroke=\"#8C7322\" stroke-width=\"1.3\"/><path d=\"M9.8 -23.6 A4.4 1.15 0 0 0 18.6 -23.6\" fill=\"none\" stroke=\"#6B5719\" stroke-width=\"1.3\"/></g><g transform=\"translate(262 72)\"><ellipse cx=\"0\" cy=\"0\" rx=\"26\" ry=\"5\" fill=\"#B9A35A\" opacity=\".55\"/><ellipse cx=\"0\" cy=\"-.3\" rx=\"18\" ry=\"3.2\" fill=\"#C7B46E\" opacity=\".6\"/><ellipse cx=\"2\" cy=\"0\" rx=\"2.2\" ry=\".8\" fill=\"#5F4E19\"/><path d=\"M1.4 0 V-26\" stroke=\"#FFF9EC\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><path d=\"M2 -26 L15 -22.5 L2 -19z\" fill=\"#7A6420\"/><path d=\"M2 -22.5 L15 -22.5 L2 -19z\" fill=\"#5F4E19\"/></g><g transform=\"translate(176 83)\"><ellipse cx=\"1.5\" cy=\"7\" rx=\"8\" ry=\"1.76\" fill=\"#8C7322\" opacity=\".45\"/><circle r=\"7.4\" fill=\"#FFF9EC\"/><path d=\"M0 -7.4 A7.4 7.4 0 0 1 0 7.4 A5 7.4 0 0 0 0 -7.4z\" fill=\"#E6DCC4\"/><path d=\"M0 -2.6 L2.5 -.8 L1.5 2.1 L-1.5 2.1 L-2.5 -.8z\" fill=\"#6B5719\"/><path d=\"M0 -2.6 V-6 M2.5 -.8 L5.8 -2.2 M1.5 2.1 L3.6 5 M-1.5 2.1 L-3.6 5 M-2.5 -.8 L-5.8 -2.2\" stroke=\"#6B5719\" stroke-width=\".7\"/><path d=\"M-2 -7.1 L0 -6 L2 -7.1 M6.6 -3.4 L5.8 -2.2 L6.9 -.3 M4.5 5.9 L3.6 5 L1.4 6.8 M-1.4 6.8 L-3.6 5 L-4.5 5.9 M-6.9 -.3 L-5.8 -2.2 L-6.6 -3.4\" fill=\"#6B5719\" stroke=\"#6B5719\" stroke-width=\".9\" stroke-linejoin=\"round\"/></g></g></svg>",
+"STEM": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><g class=\"st-in\"><path class=\"st-tw\" d=\"M48 19.4 L48.728 21.272 L50.6 22 L48.728 22.728 L48 24.6 L47.272 22.728 L45.4 22 L47.272 21.272z\" fill=\"#4F739C\" opacity=\".5\"/><path class=\"st-tw\" d=\"M108 36.2 L108.504 37.496 L109.8 38 L108.504 38.504 L108 39.8 L107.496 38.504 L106.2 38 L107.496 37.496z\" fill=\"#4F739C\" opacity=\".5\"/><path class=\"st-tw\" d=\"M176 13.8 L176.616 15.384 L178.2 16 L176.616 16.616 L176 18.2 L175.384 16.616 L173.8 16 L175.384 15.384z\" fill=\"#4F739C\" opacity=\".5\"/><path class=\"st-tw\" d=\"M232 32.4 L232.448 33.552 L233.6 34 L232.448 34.448 L232 35.6 L231.552 34.448 L230.4 34 L231.552 33.552z\" fill=\"#4F739C\" opacity=\".5\"/><path class=\"st-tw\" d=\"M390 46 L390.56 47.44 L392 48 L390.56 48.56 L390 50 L389.44 48.56 L388 48 L389.44 47.44z\" fill=\"#4F739C\" opacity=\".5\"/><path class=\"st-tw\" d=\"M286 12.2 L286.504 13.496 L287.8 14 L286.504 14.504 L286 15.8 L285.496 14.504 L284.2 14 L285.496 13.496z\" fill=\"#4F739C\" opacity=\".5\"/><g transform=\"translate(316 32)\"><path d=\"M-17 0 A17 4.6 0 0 1 17 0\" fill=\"none\" stroke=\"#3E5C80\" stroke-width=\"2.2\" transform=\"rotate(-16)\"/><circle r=\"9\" fill=\"#A9C2DF\"/><path d=\"M0 -9 A9 9 0 0 1 0 9 A6 9 0 0 0 0 -9z\" fill=\"#86A6CC\"/><path d=\"M-6 -4 Q0 -2.6 6 -4.6 M-8 1 Q0 2.4 8 .4\" stroke=\"#FFF9EC\" stroke-width=\".8\" opacity=\".5\" fill=\"none\"/><path d=\"M-17 0 A17 4.6 0 0 0 17 0\" fill=\"none\" stroke=\"#4F739C\" stroke-width=\"2.2\" transform=\"rotate(-16)\"/></g></g><g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#4F739C\" opacity=\".14\"/></g><g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#4F739C\" opacity=\".24\"/></g><g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#4F739C\" opacity=\".42\"/></g><g class=\"st-in\" style=\"animation-delay:.45s\"><g transform=\"translate(132 80)\"><ellipse cx=\"0\" cy=\"1\" rx=\"12\" ry=\"2.64\" fill=\"#4F739C\" opacity=\".45\"/><path d=\"M0 -12 L-8 1 M0 -12 L7 1 M0 -12 L0 1\" stroke=\"#2F4766\" stroke-width=\"1.3\" stroke-linecap=\"round\" fill=\"none\"/><g transform=\"translate(0 -13) rotate(-32)\"><path d=\"M-9 -2.6 H13 V2.6 H-9z\" fill=\"#3E5C80\"/><path d=\"M-9 0.4 H13 V2.6 H-9z\" fill=\"#2F4766\"/><path d=\"M13 -3.6 H17 V3.6 H13z\" fill=\"#4F739C\"/><path d=\"M-12 -1.4 H-9 V1.4 H-12z\" fill=\"#2F4766\"/><circle cx=\"0\" cy=\"0\" r=\"1.6\" fill=\"#FFF9EC\" opacity=\".7\"/></g></g></g><g class=\"st-in\" style=\"animation-delay:.5s\"><g transform=\"translate(262 78)\"><ellipse cx=\"0\" cy=\"0\" rx=\"10\" ry=\"2.2\" fill=\"#4F739C\" opacity=\".45\"/><path d=\"M-5.4 0 V-3.6 H-2 V0z M2 0 V-3.6 H5.4 V0z\" fill=\"#2F4766\"/><rect x=\"-7.5\" y=\"-13\" width=\"15\" height=\"10\" rx=\"3\" fill=\"#DCE6F1\"/><path d=\"M2.5 -13 H4.5 Q7.5 -13 7.5 -10 V-6 Q7.5 -3 4.5 -3 H2.5z\" fill=\"#C2D1E2\"/><rect x=\"-3\" y=\"-10.4\" width=\"6\" height=\"4\" rx=\"1.2\" fill=\"#4F739C\"/><path d=\"M-7.5 -10 Q-11 -9 -10.6 -5.6 M7.5 -10 Q11 -11 11.4 -14.4\" stroke=\"#3E5C80\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/><rect x=\"-6\" y=\"-23\" width=\"12\" height=\"9.4\" rx=\"3.2\" fill=\"#FFF9EC\"/><path d=\"M2 -23 H2.8 Q6 -23 6 -19.8 V-16.8 Q6 -13.6 2.8 -13.6 H2z\" fill=\"#D9E3EE\"/><circle cx=\"-2.4\" cy=\"-18.6\" r=\"1.35\" fill=\"#2F4766\"/><circle cx=\"2.4\" cy=\"-18.6\" r=\"1.35\" fill=\"#2F4766\"/><path d=\"M-1.6 -15.8 Q0 -14.8 1.6 -15.8\" stroke=\"#2F4766\" stroke-width=\".7\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M0 -23 V-26.4\" stroke=\"#3E5C80\" stroke-width=\"1\"/><circle class=\"st-tw\" cx=\"0\" cy=\"-27.2\" r=\"1.5\" fill=\"#F6C561\"/></g></g></svg>",
+"Arts": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><radialGradient id=\"arSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"/></radialGradient></defs><g class=\"st-in\"><g><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#arSun)\" style=\"transform-origin:330px 37px\"/><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"/></g></g><g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#A35A49\" opacity=\".14\"/></g><g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#A35A49\" opacity=\".24\"/></g><g class=\"st-in\" style=\"animation-delay:.3s\"><g transform=\"translate(276 71) scale(.8)\"><ellipse cx=\"0\" cy=\"0\" rx=\"10\" ry=\"2.20\" fill=\"#A35A49\" opacity=\".45\"/><path d=\"M-6 0 L-4 -8 M6 0 L4 -8 M0 0 V-8\" stroke=\"#A9705A\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M-7 -9.6 H7 V-7.6 H-7z\" fill=\"#C98F72\"/><path d=\"M-5 -10 L5 -12.6 L5.6 -11 L-4.4 -8.4z\" fill=\"#FFF9EC\"/><path d=\"M0 -11.3 L5 -12.6 L5.6 -11 L.6 -9.7z\" fill=\"#EADFCC\"/></g></g><g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#A35A49\" opacity=\".42\"/></g><g class=\"st-in\" style=\"animation-delay:.45s\"><g transform=\"translate(150 80)\"><ellipse cx=\"1\" cy=\"1\" rx=\"14\" ry=\"3.08\" fill=\"#A35A49\" opacity=\".45\"/><path d=\"M-8 1 L-1.4 -30 L.6 -30 L-5.6 1z\" fill=\"#C98F72\"/><path d=\"M8 1 L1.4 -30 L-.6 -30 L5.6 1z\" fill=\"#A9705A\"/><path d=\"M0 -26 L2 1\" stroke=\"#A9705A\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M-10 -10.6 H10 V-8.8 H-10z\" fill=\"#A9705A\"/><path d=\"M-11 -29 H11 V-11 H-11z\" fill=\"#FFF9EC\"/><path d=\"M8.6 -29 H11 V-11 H8.6z\" fill=\"#EADFCC\"/><path d=\"M-9.4 -15.6 Q-4 -21 0 -18.4 Q4 -16 8.4 -20 V-12.6 H-9.4z\" fill=\"#A35A49\" opacity=\".55\"/><circle cx=\"4.6\" cy=\"-24.4\" r=\"2.4\" fill=\"#F6C561\"/><path d=\"M-9.4 -13.8 Q-2 -17 8.4 -14.6 V-12.6 H-9.4z\" fill=\"#8A4A3C\" opacity=\".55\"/></g><g transform=\"translate(178 82)\"><ellipse cx=\".5\" cy=\"0\" rx=\"4.6\" ry=\"1\" fill=\"#A35A49\" opacity=\".45\"/><path d=\"M-3.4 0 V-5.6 H3.4 V0z\" fill=\"#FFF9EC\"/><path d=\"M1.4 0 V-5.6 H3.4 V0z\" fill=\"#EADFCC\"/><ellipse cx=\"0\" cy=\"-5.6\" rx=\"3.4\" ry=\"1\" fill=\"#EE8A5B\"/></g><g transform=\"translate(187 83)\"><ellipse cx=\".5\" cy=\"0\" rx=\"4.6\" ry=\"1\" fill=\"#A35A49\" opacity=\".45\"/><path d=\"M-3.4 0 V-5.6 H3.4 V0z\" fill=\"#FFF9EC\"/><path d=\"M1.4 0 V-5.6 H3.4 V0z\" fill=\"#EADFCC\"/><ellipse cx=\"0\" cy=\"-5.6\" rx=\"3.4\" ry=\"1\" fill=\"#F6C561\"/></g><g transform=\"translate(196 82)\"><ellipse cx=\".5\" cy=\"0\" rx=\"4.6\" ry=\"1\" fill=\"#A35A49\" opacity=\".45\"/><path d=\"M-3.4 0 V-5.6 H3.4 V0z\" fill=\"#FFF9EC\"/><path d=\"M1.4 0 V-5.6 H3.4 V0z\" fill=\"#EADFCC\"/><ellipse cx=\"0\" cy=\"-5.6\" rx=\"3.4\" ry=\"1\" fill=\"#A35A49\"/></g><g transform=\"translate(187 77) rotate(-58)\"><path d=\"M0 -.7 H11 V.7 H0z\" fill=\"#A9705A\"/><path d=\"M11 -1 H13.4 V1 H11z\" fill=\"#D9CBB4\"/><path d=\"M13.4 -1.1 Q17 0 13.4 1.1z\" fill=\"#8A4A3C\"/></g></g></svg>",
+"Music": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><radialGradient id=\"muSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"/></radialGradient></defs><g class=\"st-in\"><g><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#muSun)\" style=\"transform-origin:330px 37px\"/><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"/></g></g><g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#76609F\" opacity=\".14\"/></g><g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#76609F\" opacity=\".24\"/></g><g class=\"st-in\" style=\"animation-delay:.3s\"><g transform=\"translate(96 69)\"><ellipse cx=\"2\" cy=\"0\" rx=\"17\" ry=\"3.4\" fill=\"#76609F\" opacity=\".45\"/><path d=\"M-12 -12 L-3 -28 L1 -27 L-6 -12z\" fill=\"#5E4C80\"/><path d=\"M-14 -12 H6 Q14 -12 15 -16 Q16 -20 11 -21 Q6 -22 4 -17 Q2 -13 -14 -14z\" fill=\"#5E4C80\"/><path d=\"M-14 -12 H6 Q14 -12 15 -16 V-11 Q14 -8 6 -8 H-14z\" fill=\"#463963\"/><path d=\"M-16 -12 H-12 V-8 H-16z\" fill=\"#FFF9EC\"/><path d=\"M-16 -12 H-12 V-10.8 H-16z\" fill=\"#463963\" opacity=\".6\"/><path d=\"M-15 -10.8 V-9.4 M-13.6 -10.8 V-9.4\" stroke=\"#463963\" stroke-width=\".5\"/><path d=\"M-12 -8 V0 M9 -8 V0 M-1 -8 V-1\" stroke=\"#463963\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M-2 -1 H4\" stroke=\"#463963\" stroke-width=\".8\"/></g></g><g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#76609F\" opacity=\".42\"/></g><g class=\"st-in\" style=\"animation-delay:.45s\"><g transform=\"translate(176 82)\"><ellipse cx=\"4\" cy=\"0\" rx=\"15\" ry=\"3.30\" fill=\"#76609F\" opacity=\".45\"/><g transform=\"translate(9 0)\"><path d=\"M-6 0 V-7 Q0 -9 6 -7 V0z\" fill=\"#5E4C80\"/><path d=\"M1.5 0 V-8.4 Q4 -8.2 6 -7 V0z\" fill=\"#463963\"/><ellipse cx=\"0\" cy=\"-7.6\" rx=\"6\" ry=\"1.5\" fill=\"#BCAFD6\"/><ellipse cx=\"0\" cy=\"-7.6\" rx=\"3.4\" ry=\".8\" fill=\"none\" stroke=\"#5E4C80\" stroke-width=\".5\"/></g><g transform=\"translate(2 0)\"><g transform=\"rotate(-24)\"><path d=\"M-.9 -34 H.9 V-14 H-.9z\" fill=\"#463963\"/><path d=\"M-1.6 -38.5 H1.6 V-34 H-1.6z\" fill=\"#463963\"/><path d=\"M-1.6 -37.4 H-3 M-1.6 -35.6 H-3 M1.6 -37.4 H3 M1.6 -35.6 H3\" stroke=\"#463963\" stroke-width=\".8\" stroke-linecap=\"round\"/><path d=\"M0 -15.5 C4.4 -15.5 5.4 -12.4 4 -10.2 C6.8 -9 7.6 -5.6 6.4 -3 C5 -.2 2 .4 0 .4 C-2 .4 -5 -.2 -6.4 -3 C-7.6 -5.6 -6.8 -9 -4 -10.2 C-5.4 -12.4 -4.4 -15.5 0 -15.5z\" fill=\"#BCAFD6\"/><path d=\"M0 -15.5 C4.4 -15.5 5.4 -12.4 4 -10.2 C6.8 -9 7.6 -5.6 6.4 -3 C5 -.2 2 .4 0 .4z\" fill=\"#5E4C80\"/><circle cx=\"0\" cy=\"-8.4\" r=\"2\" fill=\"#463963\"/><path d=\"M-2.4 -3.2 H2.4\" stroke=\"#463963\" stroke-width=\"1.1\" stroke-linecap=\"round\"/><path d=\"M-.4 -34 V-3.2 M.4 -34 V-3.2\" stroke=\"#FFF9EC\" stroke-width=\".25\" opacity=\".9\"/></g></g></g><g transform=\"translate(262 79)\"><ellipse cx=\"0.5\" cy=\"0\" rx=\"9\" ry=\"1.98\" fill=\"#76609F\" opacity=\".45\"/><path d=\"M-7 0 V-8 H7 V0z\" fill=\"#76609F\"/><path d=\"M2.5 0 V-8 H7 V0z\" fill=\"#5E4C80\"/><path d=\"M-7 -1.6 L-3.5 -6.4 L0 -1.6 L3.5 -6.4 L7 -1.6\" stroke=\"#FFF9EC\" stroke-width=\".7\" fill=\"none\" opacity=\".85\"/><ellipse cx=\"0\" cy=\"-8\" rx=\"7\" ry=\"1.7\" fill=\"#E6DFF1\"/><ellipse cx=\"0\" cy=\"0\" rx=\"7\" ry=\"1.5\" fill=\"none\" stroke=\"#463963\" stroke-width=\".8\"/><path d=\"M5 -9 L10 -15 M7 -8.6 L12.4 -13.4\" stroke=\"#5E4C80\" stroke-width=\"1.1\" stroke-linecap=\"round\"/></g></g></svg>",
+"Academic": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><radialGradient id=\"acSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"></stop><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"></stop></radialGradient></defs><g class=\"st-in\"><g><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#acSun)\" style=\"transform-origin:330px 37px\"></circle><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"></circle></g></g><g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#5A63A0\" opacity=\".14\"></path></g><g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#5A63A0\" opacity=\".24\"></path></g><g class=\"st-in\" style=\"animation-delay:.3s\"><g transform=\"translate(96 69) scale(.85)\"><ellipse cx=\"0\" cy=\"0\" rx=\"14\" ry=\"3.08\" fill=\"#5A63A0\" opacity=\".45\"></ellipse><path d=\"M-10 0 L-7 -24 L-5 -24 L-8 0z\" fill=\"#474F82\"></path><path d=\"M10 0 L7 -24 L5 -24 L8 0z\" fill=\"#363C63\"></path><path d=\"M-9.4 -23 H9.4 V-7 H-9.4z\" fill=\"#363C63\"></path><path d=\"M-8 -21.6 H8 V-8.4 H-8z\" fill=\"#474F82\"></path><path d=\"M-6 -18.6 H1 M-6 -15.6 H5 M-6 -12.6 H-1\" stroke=\"#FFF9EC\" stroke-width=\".8\" stroke-linecap=\"round\" opacity=\".85\"></path><path d=\"M2.6 -13.4 Q4 -11 6 -13.6\" stroke=\"#FFF9EC\" stroke-width=\".7\" fill=\"none\" opacity=\".8\"></path></g></g><g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#5A63A0\" opacity=\".42\"></path></g><g class=\"st-in\" style=\"animation-delay:.45s\"><g transform=\"translate(170 82)\"><ellipse cx=\"1\" cy=\"1\" rx=\"17\" ry=\"3.4\" fill=\"#5A63A0\" opacity=\".45\"></ellipse><path d=\"M-14 0 L-7 0 L-4.6 -3 L-11.6 -3z\" fill=\"#5A63A0\"></path><path d=\"M-7 0 L0 0 L2.4 -3 L-4.6 -3z\" fill=\"#E0E3F3\"></path><path d=\"M0 0 L7 0 L9.4 -3 L2.4 -3z\" fill=\"#5A63A0\"></path><path d=\"M7 0 L14 0 L16.4 -3 L9.4 -3z\" fill=\"#E0E3F3\"></path><path d=\"M-11.6 -3 L-4.6 -3 L-2.2 -6 L-9.2 -6z\" fill=\"#E0E3F3\"></path><path d=\"M-4.6 -3 L2.4 -3 L4.8 -6 L-2.2 -6z\" fill=\"#5A63A0\"></path><path d=\"M2.4 -3 L9.4 -3 L11.8 -6 L4.8 -6z\" fill=\"#E0E3F3\"></path><path d=\"M9.4 -3 L16.4 -3 L18.8 -6 L11.8 -6z\" fill=\"#5A63A0\"></path><path d=\"M-14 0 H14 V1.6 H-14z\" fill=\"#363C63\"></path><g transform=\"translate(-4 -3.4)\"><path d=\"M-3.4 0 H3.4 V-1.6 H-3.4z\" fill=\"#363C63\"></path><path d=\"M-2.4 -1.6 Q-1.4 -6 -1.8 -9 H1.8 Q1.4 -6 2.4 -1.6z\" fill=\"#474F82\"></path><path d=\"M.4 -1.6 Q1 -6 1.8 -9 Q1.4 -6 2.4 -1.6z\" fill=\"#363C63\"></path><path d=\"M-2.6 -9 H2.6 V-10.4 H-2.6z\" fill=\"#363C63\"></path><path d=\"M-1.8 -10.4 Q0 -13.6 1.8 -10.4z\" fill=\"#474F82\"></path><path d=\"M0 -12.6 V-16 M-1.4 -14.6 H1.4\" stroke=\"#363C63\" stroke-width=\"1\" stroke-linecap=\"round\"></path></g><g transform=\"translate(6 -4.4)\"><path d=\"M-2.8 0 H2.8 V-1.4 H-2.8z\" fill=\"#D2D6EE\"></path><path d=\"M-1.8 -1.4 Q-.8 -4 -1.2 -5 H1.2 Q.8 -4 1.8 -1.4z\" fill=\"#FFF9EC\"></path><path d=\"M.4 -1.4 Q1 -4 1.2 -5 Q.8 -4 1.8 -1.4z\" fill=\"#D2D6EE\"></path><circle cx=\"0\" cy=\"-6.6\" r=\"2\" fill=\"#FFF9EC\"></circle><path d=\"M0 -8.6 A2 2 0 0 1 0 -4.6 A1.2 2 0 0 0 0 -8.6z\" fill=\"#D2D6EE\"></path></g></g><g transform=\"translate(260 78) scale(.82)\"><ellipse cx=\"2\" cy=\"0\" rx=\"17\" ry=\"3\" fill=\"#5A63A0\" opacity=\".45\"></ellipse><g transform=\"translate(-14 0)\"><path d=\"M0 0 H13 V-3.6 H0z\" fill=\"#474F82\"></path><path d=\"M9.4 -.6 H13.4 V-3 H9.4z\" fill=\"#FFF9EC\"></path><path d=\"M9.6 -1.8 H13.2\" stroke=\"#E9E6DA\" stroke-width=\".35\"></path></g><g transform=\"translate(-1 0)\"><path d=\"M0 0 H6 V-18 H0z\" fill=\"#363C63\"></path><path d=\"M4.4 0 H6 V-18 H4.4z\" fill=\"#000\" opacity=\".5\"></path><path d=\"M1.2 -15.8 H4.8 M1.2 -3 H4.8\" stroke=\"#E0E3F3\" stroke-width=\".9\" opacity=\".9\"></path><path d=\"M1.8 -11.16 H4.2\" stroke=\"#E0E3F3\" stroke-width=\".7\" opacity=\".7\"></path></g><g transform=\"translate(5 0)\"><path d=\"M0 0 H5.4 V-15.5 H0z\" fill=\"#5A63A0\"></path><path d=\"M3.8 0 H5.4 V-15.5 H3.8z\" fill=\"#000\" opacity=\".5\"></path><path d=\"M1.2 -13.3 H4.2 M1.2 -3 H4.2\" stroke=\"#E0E3F3\" stroke-width=\".9\" opacity=\".9\"></path><path d=\"M1.62 -9.61 H3.78\" stroke=\"#E0E3F3\" stroke-width=\".7\" opacity=\".7\"></path></g><g transform=\"translate(10.4 0)\"><path d=\"M0 0 H5.6 V-17 H0z\" fill=\"#474F82\"></path><path d=\"M4 0 H5.6 V-17 H4z\" fill=\"#000\" opacity=\".5\"></path><path d=\"M1.2 -14.8 H4.4 M1.2 -3 H4.4\" stroke=\"#E0E3F3\" stroke-width=\".9\" opacity=\".9\"></path><path d=\"M1.68 -10.54 H3.92\" stroke=\"#E0E3F3\" stroke-width=\".7\" opacity=\".7\"></path></g><g transform=\"translate(15 0) rotate(18)\"><path d=\"M0 0 H5.4 V-17 H0z\" fill=\"#C5CAE8\"></path><path d=\"M3.8 0 H5.4 V-17 H3.8z\" fill=\"#AEB4DC\"></path><path d=\"M1 -14.8 H4.4 M1 -3 H4.4\" stroke=\"#474F82\" stroke-width=\".9\"></path></g></g></g></svg>",
+"Dance": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><radialGradient id=\"daSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"></stop><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"></stop></radialGradient></defs><g class=\"st-in\"><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#daSun)\" style=\"transform-origin:330px 37px\"></circle><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"></circle></g><g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#A0602F\" opacity=\".14\"></path></g><g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#A0602F\" opacity=\".24\"></path></g><g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#A0602F\" opacity=\".42\"></path></g><g class=\"st-in\" style=\"animation-delay:.45s\"><g transform=\"translate(148 81) scale(1.55)\"><ellipse cx=\"-2\" cy=\".4\" rx=\"8\" ry=\"1.5\" fill=\"#A0602F\" opacity=\".45\"></ellipse><path d=\"M-0.07 -14.20 L-11.84 -16.78 L-12.16 -15.62 L-0.73 -11.80z\" fill=\"#603718\"></path><circle cx=\"-12\" cy=\"-16.2\" r=\"0.6\" fill=\"#603718\"></circle><circle cx=\"-0.4\" cy=\"-13\" r=\"1.25\" fill=\"#603718\"></circle><path d=\"M-0.77 -20.78 L-7.30 -19.09 L-7.10 -18.11 L-0.43 -19.22z\" fill=\"#603718\"></path><circle cx=\"-7.2\" cy=\"-18.6\" r=\"0.5\" fill=\"#603718\"></circle><circle cx=\"-0.6\" cy=\"-20\" r=\"0.8\" fill=\"#603718\"></circle><path d=\"M-1.15 -12.97 L-0.10 -0.59 L1.10 -0.61 L1.55 -13.03z\" fill=\"#7F4B24\"></path><circle cx=\"0.5\" cy=\"-0.6\" r=\"0.6\" fill=\"#7F4B24\"></circle><circle cx=\"0.2\" cy=\"-13\" r=\"1.35\" fill=\"#7F4B24\"></circle><path d=\"M-.2 -.4 L1.6 -.4\" stroke=\"#7F4B24\" stroke-width=\"1\" stroke-linecap=\"round\"></path><ellipse cx=\"0\" cy=\"-13.4\" rx=\"6.8\" ry=\"1.9\" fill=\"#C98A5A\" transform=\"rotate(-6 0 -13.4)\"></ellipse><ellipse cx=\".2\" cy=\"-13.9\" rx=\"5.2\" ry=\"1.1\" fill=\"#E3B892\" transform=\"rotate(-6 .2 -13.9)\"></ellipse><path d=\"M-1.7 -14 Q-1.6 -17.6 -.8 -20.6 Q1.2 -21.6 3.2 -20.4 Q2.4 -17.4 1.8 -14z\" fill=\"#A0602F\"></path><path d=\"M1 -14 Q1.7 -17.4 2.6 -20.8 Q3 -20.6 3.2 -20.4 Q2.4 -17.4 1.8 -14z\" fill=\"#7F4B24\"></path><path d=\"M2.73 -19.27 L10.61 -23.14 L10.19 -24.06 L2.07 -20.73z\" fill=\"#A0602F\"></path><circle cx=\"10.4\" cy=\"-23.6\" r=\"0.5\" fill=\"#A0602F\"></circle><circle cx=\"2.4\" cy=\"-20\" r=\"0.8\" fill=\"#A0602F\"></circle><path d=\"M2.2 -21 V-22.6\" stroke=\"#7F4B24\" stroke-width=\"1.1\"></path><circle cx=\"2.8\" cy=\"-24.4\" r=\"2.3\" fill=\"#A0602F\"></circle><path d=\"M2.8 -26.7 A2.3 2.3 0 0 1 2.8 -22.1 A1.4 2.3 0 0 0 2.8 -26.7z\" fill=\"#7F4B24\"></path><circle cx=\"1.2\" cy=\"-26.4\" r=\"1.05\" fill=\"#603718\"></circle></g><g transform=\"translate(264 79)\"><ellipse cx=\"0\" cy=\".4\" rx=\"9\" ry=\"1.6\" fill=\"#A0602F\" opacity=\".38\"></ellipse><g class=\"st-jump\"><g transform=\"translate(0 -8) scale(1.5)\"><path d=\"M-0.49 -17.17 L-11.16 -14.48 L-10.84 -12.72 L0.09 -14.03z\" fill=\"#B47A4E\"></path><circle cx=\"-11\" cy=\"-13.6\" r=\"0.9\" fill=\"#B47A4E\"></circle><circle cx=\"-0.2\" cy=\"-15.6\" r=\"1.6\" fill=\"#B47A4E\"></circle><path d=\"M-11.24 -14.31 L-12.44 -13.91 L-11.96 -12.49 L-10.76 -12.89z\" fill=\"#603718\"></path><circle cx=\"-12.2\" cy=\"-13.2\" r=\"0.75\" fill=\"#603718\"></circle><circle cx=\"-11\" cy=\"-13.6\" r=\"0.75\" fill=\"#603718\"></circle><path d=\"M-0.04 -23.17 L-6.99 -26.05 L-7.41 -25.15 L-0.76 -21.63z\" fill=\"#603718\"></path><circle cx=\"-7.2\" cy=\"-25.6\" r=\"0.5\" fill=\"#603718\"></circle><circle cx=\"-0.4\" cy=\"-22.4\" r=\"0.85\" fill=\"#603718\"></circle><path d=\"M0.47 -13.92 L10.34 -16.31 L10.06 -18.09 L-0.07 -17.28z\" fill=\"#C98A5A\"></path><circle cx=\"10.2\" cy=\"-17.2\" r=\"0.9\" fill=\"#C98A5A\"></circle><circle cx=\"0.2\" cy=\"-15.6\" r=\"1.7\" fill=\"#C98A5A\"></circle><path d=\"M10.31 -16.46 L11.71 -16.66 L11.49 -18.14 L10.09 -17.94z\" fill=\"#603718\"></path><circle cx=\"11.6\" cy=\"-17.4\" r=\"0.75\" fill=\"#603718\"></circle><circle cx=\"10.2\" cy=\"-17.2\" r=\"0.75\" fill=\"#603718\"></circle><path d=\"M-2 -15 Q-2.2 -17 -1.8 -18 H2.4 Q2.6 -16.6 2.4 -15z\" fill=\"#C98A5A\"></path><path d=\"M-1.9 -17.6 Q-1.2 -20.6 -.4 -23.2 Q1.6 -24 3.4 -22.8 Q3 -20 2.5 -17.6z\" fill=\"#A0602F\"></path><path d=\"M1.2 -17.6 Q1.9 -20.4 2.9 -23.2 Q3.2 -23 3.4 -22.8 Q3 -20 2.5 -17.6z\" fill=\"#7F4B24\"></path><path d=\"M3.05 -21.85 L7.98 -28.28 L7.22 -28.92 L1.75 -22.95z\" fill=\"#A0602F\"></path><circle cx=\"7.6\" cy=\"-28.6\" r=\"0.5\" fill=\"#A0602F\"></circle><circle cx=\"2.4\" cy=\"-22.4\" r=\"0.85\" fill=\"#A0602F\"></circle><circle cx=\"2.4\" cy=\"-25.8\" r=\"2.25\" fill=\"#E3B892\"></circle><path d=\"M2.4 -28.05 A2.25 2.25 0 0 1 2.4 -23.55 A1.4 2.25 0 0 0 2.4 -28.05z\" fill=\"#C98A5A\"></path><path d=\"M.2 -26 Q.2 -28.6 2.6 -28.4 Q4.6 -28.2 4.6 -26.4 Q3.4 -27.2 1.6 -26.8 Q.9 -26.6 .2 -26z\" fill=\"#603718\"></path></g></g></g></g></svg>",
+"Cooking": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><radialGradient id=\"ckSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"></stop><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"></stop></radialGradient></defs>\n<g class=\"st-in\"><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#ckSun)\" style=\"transform-origin:330px 37px\"></circle><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"></circle></g>\n<g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#8A6B2E\" opacity=\".14\"></path></g>\n<g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#8A6B2E\" opacity=\".24\"></path></g>\n<g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#8A6B2E\" opacity=\".42\"></path></g>\n<g class=\"st-in\" style=\"animation-delay:.45s\">\n <!-- prep table (in the distance, on the middle hill) with mixing bowl, whisk, rolling pin -->\n <g transform=\"translate(110 67.8) scale(.95)\">\n  <ellipse cx=\"0\" cy=\".5\" rx=\"22\" ry=\"2\" fill=\"#8A6B2E\" opacity=\".3\"></ellipse>\n  <path d=\"M-15 -11 L-17 0 H-14.6 L-12.6 -11z\" fill=\"#6B5222\"></path><path d=\"M15 -11 L17 0 H14.6 L12.6 -11z\" fill=\"#4F3C18\"></path>\n  <path d=\"M-14 -5 H14\" stroke=\"#6B5222\" stroke-width=\"1.2\"></path>\n  <path d=\"M-11 -11 L-12.4 -3\" stroke=\"#4F3C18\" stroke-width=\"1.6\" opacity=\".7\"></path><path d=\"M11 -11 L12.4 -3\" stroke=\"#4F3C18\" stroke-width=\"1.6\" opacity=\".7\"></path><path d=\"M-17 -16.6 H17 L20 -14 H-20z\" fill=\"#D8C08C\"></path><rect x=\"-20\" y=\"-14\" width=\"40\" height=\"2.4\" rx=\".6\" fill=\"#B08F4F\"></rect><rect x=\"-20\" y=\"-11.6\" width=\"40\" height=\"1.4\" fill=\"#6B5222\"></rect>\n  <g transform=\"translate(0 -1.6)\"><path d=\"M-15 -14 A7 6.4 0 0 0 -1 -14z\" fill=\"#B08F4F\"></path><path d=\"M-8 -14 H-1 A7 6.4 0 0 1 -8 -7.6z\" fill=\"#8A6B2E\"></path><ellipse cx=\"-8\" cy=\"-14\" rx=\"7\" ry=\"1.3\" fill=\"#6B5222\"></ellipse><path d=\"M-6.5 -14.6 L-2 -24\" stroke=\"#4F3C18\" stroke-width=\"1.1\" stroke-linecap=\"round\"></path><path d=\"M-6.4 -14.4 C-9.2 -18 -6.2 -21.4 -4.6 -19.2 C-3.4 -17.4 -4.6 -15.8 -6.4 -14.4z M-6.4 -14.4 C-6.6 -17.6 -5 -19.4 -4.6 -19.2\" fill=\"none\" stroke=\"#6B5222\" stroke-width=\".7\"></path><rect x=\"3\" y=\"-17.4\" width=\"13\" height=\"3.2\" rx=\"1.6\" fill=\"#B08F4F\"></rect><rect x=\"3\" y=\"-15.6\" width=\"13\" height=\"1.4\" rx=\".7\" fill=\"#8A6B2E\"></rect><path d=\"M1 -15.8 H3 M16 -15.8 H18\" stroke=\"#6B5222\" stroke-width=\"1.4\" stroke-linecap=\"round\"></path></g></g>\n <!-- stove with frying pan, pancake and spatula, gentle steam -->\n <g transform=\"translate(266 80) scale(1.4)\">\n <ellipse cx=\"0\" cy=\".5\" rx=\"17\" ry=\"2\" fill=\"#8A6B2E\" opacity=\".45\"></ellipse>\n <rect x=\"-11\" y=\"-1.2\" width=\"3\" height=\"1.4\" fill=\"#4F3C18\"></rect><rect x=\"8\" y=\"-1.2\" width=\"3\" height=\"1.4\" fill=\"#4F3C18\"></rect>\n <path d=\"M-12 -15 H12 V-1 H-12z\" fill=\"#B08F4F\"></path><path d=\"M0 -15 H12 V-1 H0z\" fill=\"#8A6B2E\"></path>\n <circle cx=\"-7\" cy=\"-12.6\" r=\".9\" fill=\"#4F3C18\"></circle><circle cx=\"-3.5\" cy=\"-12.6\" r=\".9\" fill=\"#4F3C18\"></circle><circle cx=\"3.5\" cy=\"-12.6\" r=\".9\" fill=\"#4F3C18\"></circle><circle cx=\"7\" cy=\"-12.6\" r=\".9\" fill=\"#4F3C18\"></circle>\n <rect x=\"-8.5\" y=\"-10.6\" width=\"17\" height=\"7.6\" rx=\"1\" fill=\"#6B5222\"></rect><rect x=\"-6\" y=\"-8.2\" width=\"12\" height=\"3.6\" rx=\".8\" fill=\"#4F3C18\"></rect>\n <path d=\"M-5 -9.6 H5\" stroke=\"#D8C08C\" stroke-width=\".8\" stroke-linecap=\"round\"></path>\n <rect x=\"-13.5\" y=\"-16.8\" width=\"27\" height=\"2\" rx=\".8\" fill=\"#D8C08C\"></rect>\n <ellipse cx=\"5.8\" cy=\"-17\" rx=\"4.2\" ry=\".7\" fill=\"#4F3C18\" opacity=\".6\"></ellipse>\n <path d=\"M-12 -20 H1.6 L.4 -17.2 H-10.8z\" fill=\"#6B5222\"></path><path d=\"M-5.2 -20 H1.6 L.4 -17.2 H-5.2z\" fill=\"#4F3C18\"></path>\n <ellipse cx=\"-5.2\" cy=\"-20\" rx=\"6.8\" ry=\"1.2\" fill=\"#4F3C18\"></ellipse><ellipse cx=\"-5.2\" cy=\"-20.1\" rx=\"4\" ry=\".8\" fill=\"#D8C08C\"></ellipse>\n <path d=\"M1.4 -19.4 L12.5 -21.8\" stroke=\"#4F3C18\" stroke-width=\"1.7\" stroke-linecap=\"round\"></path>\n <path d=\"M-9 -22 L-4 -23.2 L-3.4 -21.8 L-8.4 -20.6z\" fill=\"#EFE2C4\"></path>\n <path d=\"M-3.8 -22.5 L5 -31\" stroke=\"#6B5222\" stroke-width=\"1.1\" stroke-linecap=\"round\"></path><path d=\"M3.6 -29.6 L5.6 -31.6\" stroke=\"#4F3C18\" stroke-width=\"1.8\" stroke-linecap=\"round\"></path>\n <g class=\"st-tw\" style=\"animation-delay:.3s\"><path d=\"M-10 -24.5 C-12 -27 -8 -29 -10 -32\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".9\"></path></g>\n <g class=\"st-tw\" style=\"animation-delay:1.4s\"><path d=\"M-6 -25.5 C-8 -28 -4 -30 -6 -33.5\" fill=\"none\" stroke=\"#FFFDF6\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".9\"></path></g></g>\n</g></svg>",
+"Outdoor": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><radialGradient id=\"odSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"/></radialGradient></defs>\n<g class=\"st-in\"><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#odSun)\" style=\"transform-origin:330px 37px\"/><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#4A7563\" opacity=\".14\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.1s\"><g transform=\"translate(40 56) scale(0.55)\" opacity=\"0.45\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g><g transform=\"translate(52 55.5) scale(0.45)\" opacity=\"0.45\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g><g transform=\"translate(208 56.5) scale(0.5)\" opacity=\"0.45\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g><g transform=\"translate(222 57) scale(0.42)\" opacity=\"0.45\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g></g>\n<g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#4A7563\" opacity=\".24\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.2s\"><g transform=\"translate(88 67) scale(0.8)\" opacity=\"0.8\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g><g transform=\"translate(100 66.6) scale(0.66)\" opacity=\"0.8\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g><g transform=\"translate(232 72) scale(0.75)\"><ellipse cx=\"1\" cy=\".5\" rx=\"15\" ry=\"1.8\" fill=\"#4A7563\" opacity=\".45\"/><path d=\"M0 -17 L-13 0 H0z\" fill=\"#A9C4B8\"/><path d=\"M0 -17 L13 0 H0z\" fill=\"#6E9584\"/><path d=\"M0 -17 L-4.6 0 H4.6z\" fill=\"#2B473B\"/><path d=\"M0 -17 L-1.6 0 H1.6z\" fill=\"#3A5E4F\"/><path d=\"M0 -17 L-1.2 -19.4 M0 -17 L1.2 -19.4\" stroke=\"#2B473B\" stroke-width=\".8\" stroke-linecap=\"round\"/></g><g transform=\"translate(256 72.4) scale(0.72)\" opacity=\"0.8\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g></g>\n<g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#4A7563\" opacity=\".42\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.45s\"><g transform=\"translate(124 80) scale(1.15)\" opacity=\"1\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g><g transform=\"translate(160 80) scale(1.25)\"><ellipse cx=\"1\" cy=\".5\" rx=\"15\" ry=\"1.8\" fill=\"#4A7563\" opacity=\".45\"/><path d=\"M0 -17 L-13 0 H0z\" fill=\"#A9C4B8\"/><path d=\"M0 -17 L13 0 H0z\" fill=\"#6E9584\"/><path d=\"M0 -17 L-4.6 0 H4.6z\" fill=\"#2B473B\"/><path d=\"M0 -17 L-1.6 0 H1.6z\" fill=\"#3A5E4F\"/><path d=\"M0 -17 L-1.2 -19.4 M0 -17 L1.2 -19.4\" stroke=\"#2B473B\" stroke-width=\".8\" stroke-linecap=\"round\"/></g><g transform=\"translate(298 81) scale(1.2)\" opacity=\"1\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g><g transform=\"translate(314 82) scale(0.95)\" opacity=\"1\"><ellipse cx=\"0\" cy=\".4\" rx=\"6\" ry=\"1.1\" fill=\"#4A7563\" opacity=\".4\"/><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#2B473B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#6E9584\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#6E9584\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#3A5E4F\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#6E9584\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#3A5E4F\"/></g></g>\n</svg>",
+"Variety": "<svg class=\"pc-hills\" viewBox=\"0 0 400 100\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none\"><defs><radialGradient id=\"vaSun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"/></radialGradient></defs>\n<g class=\"st-in\"><circle class=\"st-halo\" cx=\"330\" cy=\"37\" r=\"24\" fill=\"url(#vaSun)\" style=\"transform-origin:330px 37px\"/><circle cx=\"330\" cy=\"37\" r=\"8.5\" fill=\"#F6C561\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.05s\"><path d=\"M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z\" fill=\"#5E6A65\" opacity=\".14\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.15s\"><path d=\"M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z\" fill=\"#5E6A65\" opacity=\".24\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.2s\">\n <g transform=\"translate(196 64) scale(0.5)\" opacity=\"0.7\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#363F3B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#85918B\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#4A5550\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#85918B\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#4A5550\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#85918B\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#4A5550\"/></g><g transform=\"translate(206 63.2) scale(0.42)\" opacity=\"0.7\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#363F3B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#85918B\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#4A5550\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#85918B\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#4A5550\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#85918B\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#4A5550\"/></g><g transform=\"translate(352 63.6) scale(0.48)\" opacity=\"0.7\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#363F3B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#85918B\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#4A5550\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#85918B\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#4A5550\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#85918B\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#4A5550\"/></g><g transform=\"translate(362 64.2) scale(0.4)\" opacity=\"0.7\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#363F3B\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#85918B\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#4A5550\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#85918B\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#4A5550\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#85918B\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#4A5550\"/></g>\n <path d=\"M172 70 C190 60.5 300 58.5 354 63.5 C366 64.8 364 70 352 71.6 L186 78 C166 77 162 72.6 172 70z\" fill=\"#CFDAD7\"/>\n <path d=\"M176 69 C200 61.6 298 59.8 350 64.2\" fill=\"none\" stroke=\"#85918B\" stroke-width=\".7\" opacity=\".6\"/>\n <g class=\"st-tw\"><path d=\"M206 67 H226 M260 64.6 H276\" stroke=\"#F4F7F5\" stroke-width=\"1.1\" stroke-linecap=\"round\"/></g>\n <g class=\"st-tw\" style=\"animation-delay:1.2s\"><path d=\"M236 70.2 H250 M294 66.6 H314\" stroke=\"#F4F7F5\" stroke-width=\"1.1\" stroke-linecap=\"round\"/></g>\n <ellipse cx=\"330\" cy=\"64.6\" rx=\"10\" ry=\".9\" fill=\"#F6C561\" opacity=\".35\"/>\n</g>\n<g class=\"st-in\" style=\"animation-delay:.25s\"><path d=\"M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z\" fill=\"#5E6A65\" opacity=\".42\"/></g>\n<g class=\"st-in\" style=\"animation-delay:.45s\">\n <!-- picnic table -->\n <g transform=\"translate(98 81.6) scale(1.3)\">\n  <ellipse cx=\"0\" cy=\".6\" rx=\"20\" ry=\"2\" fill=\"#5E6A65\" opacity=\".45\"/>\n  <path d=\"M-11 -10.4 L-14 0 M-11 -10.4 L-8 0 M11 -10.4 L8 0 M11 -10.4 L14 0\" stroke=\"#363F3B\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>\n  <path d=\"M-15.5 -14 H15.5 L17.5 -12 H-17.5z\" fill=\"#BAC3BE\"/><rect x=\"-17.5\" y=\"-12\" width=\"35\" height=\"1.8\" rx=\".5\" fill=\"#85918B\"/><rect x=\"-17.5\" y=\"-10.4\" width=\"35\" height=\".8\" fill=\"#4A5550\"/>\n  <rect x=\"-19\" y=\"-5.6\" width=\"38\" height=\"1.6\" rx=\".5\" fill=\"#85918B\"/><rect x=\"-19\" y=\"-4.2\" width=\"38\" height=\".7\" fill=\"#4A5550\"/>\n  <path d=\"M-15 -5 L-16 0 M15 -5 L16 0\" stroke=\"#363F3B\" stroke-width=\"1.1\" stroke-linecap=\"round\"/>\n  <path d=\"M-8 -14.4 A2.6 1 0 0 0 -2.8 -14.4 L-3.4 -16.6 H-7.4z\" fill=\"#85918B\"/><path d=\"M-5.4 -16.6 H-3.4 L-2.8 -14.4 A2.6 1 0 0 1 -5.4 -13.4z\" fill=\"#4A5550\"/>\n  <ellipse cx=\"6\" cy=\"-14\" rx=\"4\" ry=\".9\" fill=\"#F4F7F5\"/><ellipse cx=\"6\" cy=\"-14.2\" rx=\"2.4\" ry=\".5\" fill=\"#85918B\"/>\n </g>\n <!-- tetherball -->\n <g transform=\"translate(286 82) scale(1.25)\">\n  <ellipse cx=\"0\" cy=\".5\" rx=\"7\" ry=\"1.5\" fill=\"#5E6A65\" opacity=\".45\"/>\n  <ellipse cx=\"0\" cy=\"-.2\" rx=\"3.2\" ry=\".9\" fill=\"#4A5550\"/>\n  <rect x=\"-.9\" y=\"-30\" width=\".9\" height=\"30\" fill=\"#85918B\"/><rect x=\"0\" y=\"-30\" width=\".9\" height=\"30\" fill=\"#4A5550\"/>\n  <circle cx=\"0\" cy=\"-30.4\" r=\".9\" fill=\"#363F3B\"/>\n  <g class=\"st-jump\"><path d=\"M0 -29.6 L9 -18.6\" stroke=\"#363F3B\" stroke-width=\".55\"/>\n   <circle cx=\"10.2\" cy=\"-17\" r=\"3.4\" fill=\"#BAC3BE\"/><path d=\"M10.2 -20.4 A3.4 3.4 0 0 1 10.2 -13.6 A2 3.4 0 0 0 10.2 -20.4z\" fill=\"#85918B\"/><path d=\"M7 -18 Q10.2 -16.4 13.4 -18\" fill=\"none\" stroke=\"#4A5550\" stroke-width=\".45\"/></g>\n </g>\n</g></svg>"
+};
+var SC_MINI = "<svg class=\"pc-strip\" viewBox=\"0 0 400 110\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\" style=\"position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;display:block;pointer-events:none\"><defs><radialGradient id=\"pssun\"><stop offset=\"0\" stop-color=\"#FCE2A0\" stop-opacity=\".9\"/><stop offset=\"1\" stop-color=\"#FCE2A0\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"psm\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0\"/><stop offset=\".5\" stop-color=\"#fff\" stop-opacity=\".7\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"psglow\"><stop offset=\"0\" stop-color=\"#FFC970\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#FFC970\" stop-opacity=\"0\"/></radialGradient></defs><g class=\"st-in\" style=\"animation-delay:.05s\"><circle class=\"st-halo\" cx=\"322\" cy=\"40\" r=\"30\" fill=\"url(#pssun)\"/><circle cx=\"322\" cy=\"40\" r=\"9\" fill=\"#F6C561\"/></g><g class=\"st-in\" style=\"animation-delay:.08s\"><path d=\"M150 70 L196 40 L214 28 L226 22 L236 26 L252 36 L290 62 L320 70z\" fill=\"#C3DFD8\"/><path d=\"M226 22 L236 26 L252 36 L290 62 L320 70 L262 70 L244 44z\" fill=\"#9CC8BE\" opacity=\".5\"/><path d=\"M206 34 L214 28 L226 22 L236 26 L248 34 L242 36 L236 31 L229 38 L222 32 L214 39z\" fill=\"#F8FCFB\"/></g><g class=\"st-in\" style=\"animation-delay:.1s\"><path d=\"M-20 70 C40 58 90 54 140 61 C190 67 230 49 290 53 C340 57 380 51 420 57 V200 H-20z\" fill=\"#B7D8D0\"/></g><rect x=\"-20\" y=\"62\" width=\"440\" height=\"18\" fill=\"url(#psm)\" class=\"st-mist\"/><g class=\"st-in\" style=\"animation-delay:.2s\"><path d=\"M-10.0 66.5 Q-7.9 72.7 -4.7 77.7 L-15.3 77.7 Q-12.1 72.7 -10.0 66.5zM-4.1 61.3 Q-2.3 69.3 0.5 75.8 L-8.7 75.8 Q-6.0 69.3 -4.1 61.3zM0.6 65.6 Q2.1 70.0 4.4 73.7 L-3.2 73.7 Q-0.9 70.0 0.6 65.6zM5.9 59.9 Q7.4 66.3 9.6 71.5 L2.2 71.5 Q4.4 66.3 5.9 59.9zM10.6 58.1 Q12.7 64.7 15.8 70.1 L5.4 70.1 Q8.5 64.7 10.6 58.1zM15.1 56.6 Q17.1 63.8 20.1 69.6 L10.0 69.6 Q13.0 63.8 15.1 56.6zM20.5 60.4 Q22.1 65.8 24.6 70.1 L16.3 70.1 Q18.8 65.8 20.5 60.4zM24.3 57.5 Q26.4 64.9 29.6 71.0 L19.0 71.0 Q22.2 64.9 24.3 57.5zM31.0 61.0 Q33.2 67.4 36.3 72.7 L25.8 72.7 Q28.9 67.4 31.0 61.0zM37.3 57.9 Q39.3 66.5 42.3 73.6 L32.3 73.6 Q35.3 66.5 37.3 57.9zM41.7 60.7 Q43.9 67.7 47.0 73.4 L36.4 73.4 Q39.6 67.7 41.7 60.7zM48.3 58.2 Q50.3 66.0 53.3 72.4 L43.3 72.4 Q46.3 66.0 48.3 58.2zM54.7 55.7 Q56.6 64.2 59.5 71.2 L49.8 71.2 Q52.7 64.2 54.7 55.7zM60.9 59.1 Q62.4 65.6 64.7 70.9 L57.1 70.9 Q59.4 65.6 60.9 59.1zM64.2 56.7 Q66.1 64.7 68.8 71.3 L59.6 71.3 Q62.4 64.7 64.2 56.7zM68.5 61.4 Q70.1 67.5 72.6 72.5 L64.3 72.5 Q66.8 67.5 68.5 61.4zM72.9 61.5 Q75.0 68.5 78.1 74.2 L67.7 74.2 Q70.8 68.5 72.9 61.5zM77.9 61.7 Q79.8 69.8 82.6 76.4 L73.2 76.4 Q76.0 69.8 77.9 61.7zM81.9 65.4 Q84.1 72.3 87.3 77.9 L76.5 77.9 Q79.8 72.3 81.9 65.4zM87.3 69.6 Q88.9 74.8 91.4 79.0 L83.1 79.0 Q85.6 74.8 87.3 69.6zM91.5 70.3 Q93.0 75.1 95.3 79.1 L87.8 79.1 Q90.0 75.1 91.5 70.3zM96.1 64.5 Q98.1 72.1 101.2 78.3 L91.0 78.3 Q94.0 72.1 96.1 64.5zM102.2 64.5 Q104.2 71.1 107.2 76.4 L97.2 76.4 Q100.2 71.1 102.2 64.5zM108.4 60.1 Q110.1 68.1 112.6 74.6 L104.1 74.6 Q106.7 68.1 108.4 60.1zM112.5 65.0 Q114.0 69.9 116.3 73.9 L108.7 73.9 Q111.0 69.9 112.5 65.0zM117.2 59.4 Q118.9 67.3 121.5 73.8 L112.9 73.8 Q115.5 67.3 117.2 59.4zM122.1 64.0 Q124.0 69.7 126.8 74.3 L117.3 74.3 Q120.2 69.7 122.1 64.0zM126.1 59.1 Q127.7 67.8 130.0 75.0 L122.3 75.0 Q124.6 67.8 126.1 59.1zM131.1 65.1 Q133.0 70.9 135.7 75.7 L126.5 75.7 Q129.3 70.9 131.1 65.1zM135.1 62.1 Q136.5 69.7 138.7 75.9 L131.4 75.9 Q133.6 69.7 135.1 62.1zM138.9 62.8 Q140.5 69.8 142.8 75.5 L134.9 75.5 Q137.3 69.8 138.9 62.8zM142.3 64.1 Q144.0 70.0 146.6 74.8 L138.0 74.8 Q140.6 70.0 142.3 64.1zM147.4 61.9 Q148.8 68.0 150.9 73.0 L143.8 73.0 Q146.0 68.0 147.4 61.9zM151.1 62.2 Q152.9 67.3 155.6 71.5 L146.6 71.5 Q149.3 67.3 151.1 62.2zM157.1 60.9 Q158.7 65.6 161.1 69.4 L153.0 69.4 Q155.4 65.6 157.1 60.9zM161.2 56.3 Q163.2 63.1 166.1 68.6 L156.3 68.6 Q159.2 63.1 161.2 56.3zM166.4 52.9 Q168.0 61.6 170.4 68.7 L162.4 68.7 Q164.8 61.6 166.4 52.9zM170.4 55.2 Q172.1 63.1 174.6 69.5 L166.3 69.5 Q168.8 63.1 170.4 55.2zM175.4 59.9 Q177.0 66.1 179.6 71.2 L171.1 71.2 Q173.7 66.1 175.4 59.9zM180.4 63.0 Q182.3 68.6 185.3 73.1 L175.4 73.1 Q178.4 68.6 180.4 63.0zM186.8 61.1 Q188.9 68.7 192.1 74.9 L181.6 74.9 Q184.7 68.7 186.8 61.1zM192.9 65.3 Q194.5 70.9 196.9 75.4 L189.0 75.4 Q191.4 70.9 192.9 65.3zM197.0 64.9 Q198.5 70.5 200.9 75.1 L193.1 75.1 Q195.4 70.5 197.0 64.9zM201.4 65.1 Q202.9 70.2 205.2 74.4 L197.5 74.4 Q199.8 70.2 201.4 65.1zM205.7 62.9 Q207.6 68.8 210.4 73.7 L201.0 73.7 Q203.8 68.8 205.7 62.9zM211.7 63.3 Q213.8 68.8 217.0 73.4 L206.5 73.4 Q209.6 68.8 211.7 63.3zM218.2 63.8 Q219.9 69.6 222.6 74.4 L213.8 74.4 Q216.5 69.6 218.2 63.8zM223.6 60.7 Q225.5 69.1 228.5 76.0 L218.7 76.0 Q221.7 69.1 223.6 60.7zM228.2 65.7 Q229.6 72.2 231.7 77.6 L224.6 77.6 Q226.7 72.2 228.2 65.7zM232.4 67.2 Q234.5 73.5 237.7 78.7 L227.0 78.7 Q230.3 73.5 232.4 67.2zM237.9 69.6 Q239.9 75.0 242.9 79.3 L232.9 79.3 Q235.9 75.0 237.9 69.6zM244.5 68.7 Q246.7 74.0 249.9 78.3 L239.2 78.3 Q242.4 74.0 244.5 68.7zM250.6 61.5 Q252.7 69.5 255.8 76.0 L245.3 76.0 Q248.4 69.5 250.6 61.5zM257.2 61.4 Q258.7 67.9 260.8 73.3 L253.6 73.3 Q255.8 67.9 257.2 61.4zM260.1 59.3 Q262.2 66.5 265.2 72.3 L255.0 72.3 Q258.1 66.5 260.1 59.3zM266.2 58.1 Q268.1 65.3 270.9 71.3 L261.5 71.3 Q264.4 65.3 266.2 58.1zM270.4 55.5 Q272.4 64.2 275.5 71.4 L265.2 71.4 Q268.3 64.2 270.4 55.5zM277.2 64.2 Q279.3 68.7 282.5 72.4 L271.8 72.4 Q275.0 68.7 277.2 64.2zM282.2 63.6 Q283.9 68.9 286.3 73.4 L278.2 73.4 Q280.6 68.9 282.2 63.6zM287.2 58.0 Q288.9 66.7 291.4 73.7 L283.1 73.7 Q285.6 66.7 287.2 58.0zM292.3 60.0 Q294.1 67.3 296.8 73.4 L287.8 73.4 Q290.5 67.3 292.3 60.0zM297.5 58.0 Q299.1 65.8 301.4 72.2 L293.6 72.2 Q296.0 65.8 297.5 58.0zM302.5 57.4 Q304.5 64.8 307.6 70.8 L297.3 70.8 Q300.4 64.8 302.5 57.4zM308.9 55.1 Q311.0 63.0 314.0 69.5 L303.8 69.5 Q306.9 63.0 308.9 55.1zM315.8 57.3 Q317.6 64.1 320.4 69.7 L311.1 69.7 Q313.9 64.1 315.8 57.3zM321.2 60.3 Q323.0 66.3 325.7 71.2 L316.6 71.2 Q319.3 66.3 321.2 60.3zM325.7 59.9 Q327.2 67.2 329.4 73.1 L322.0 73.1 Q324.2 67.2 325.7 59.9zM329.6 60.4 Q331.5 68.3 334.5 74.8 L324.7 74.8 Q327.6 68.3 329.6 60.4zM334.6 66.5 Q336.6 72.2 339.6 76.8 L329.7 76.8 Q332.6 72.2 334.6 66.5zM340.3 66.1 Q342.2 72.6 345.1 77.9 L335.6 77.9 Q338.4 72.6 340.3 66.1zM345.4 63.4 Q347.4 71.4 350.5 77.8 L340.3 77.8 Q343.4 71.4 345.4 63.4zM350.7 63.5 Q352.6 70.8 355.5 76.9 L345.9 76.9 Q348.8 70.8 350.7 63.5zM356.9 63.2 Q358.8 69.9 361.7 75.4 L352.2 75.4 Q355.0 69.9 356.9 63.2zM361.3 60.6 Q362.8 68.3 365.0 74.7 L357.5 74.7 Q359.8 68.3 361.3 60.6zM366.2 60.1 Q368.1 68.0 370.8 74.5 L361.6 74.5 Q364.4 68.0 366.2 60.1zM370.8 66.5 Q372.5 71.2 375.0 75.0 L366.6 75.0 Q369.1 71.2 370.8 66.5zM376.5 60.5 Q378.6 69.2 381.8 76.2 L371.1 76.2 Q374.3 69.2 376.5 60.5zM381.1 61.9 Q383.0 70.3 385.9 77.2 L376.2 77.2 Q379.1 70.3 381.1 61.9zM385.8 67.0 Q387.2 72.8 389.4 77.6 L382.2 77.6 Q384.4 72.8 385.8 67.0zM390.6 64.1 Q392.4 71.3 395.0 77.2 L386.2 77.2 Q388.8 71.3 390.6 64.1zM394.9 66.1 Q396.5 71.6 399.0 76.1 L390.8 76.1 Q393.3 71.6 394.9 66.1zM400.6 61.2 Q402.8 68.1 406.1 73.8 L395.1 73.8 Q398.4 68.1 400.6 61.2zM406.0 63.1 Q408.2 67.7 411.4 71.4 L400.6 71.4 Q403.8 67.7 406.0 63.1z\" fill=\"#A3CEC5\"/><path d=\"M-20 77.4 L-20 77.4 L-15 77.9 L-10 77.2 L-5 75.7 L0 73.5 L5 71.3 L10 69.8 L15 69.1 L20 69.6 L25 70.7 L30 72.0 L35 72.9 L40 73.1 L45 72.5 L50 71.5 L55 70.6 L60 70.3 L65 71.0 L70 72.5 L75 74.6 L80 76.7 L85 78.2 L90 78.7 L95 78.0 L100 76.7 L105 75.1 L110 73.8 L115 73.2 L120 73.5 L125 74.3 L130 75.1 L135 75.4 L140 74.8 L145 73.4 L150 71.5 L155 69.6 L160 68.3 L165 68.1 L170 68.9 L175 70.5 L180 72.5 L185 74.0 L190 74.9 L195 74.8 L200 74.1 L205 73.3 L210 72.9 L215 73.2 L220 74.4 L225 76.0 L230 77.6 L235 78.7 L240 78.7 L245 77.6 L250 75.8 L255 73.6 L260 71.8 L265 70.9 L270 70.8 L275 71.5 L280 72.5 L285 73.2 L290 73.1 L295 72.3 L300 71.0 L305 69.7 L310 68.9 L315 69.1 L320 70.3 L325 72.3 L330 74.5 L335 76.4 L340 77.4 L345 77.4 L350 76.5 L355 75.3 L360 74.3 L365 74.0 L370 74.4 L375 75.4 L380 76.5 L385 77.1 L390 76.8 L395 75.6 L400 73.6 L405 71.4 L410 69.5 L415 68.6 L420 68.8 L420 200 L-20 200z\" fill=\"#C4E0D9\"/></g><g class=\"st-in\" style=\"animation-delay:.3s\"><path d=\"M-10.0 68.4 Q-8.0 78.6 -5.0 87.0 L-15.0 87.0 Q-12.0 78.6 -10.0 68.4zM-3.1 66.3 Q-0.7 76.9 3.0 85.7 L-9.3 85.7 Q-5.6 76.9 -3.1 66.3zM2.7 57.0 Q4.9 72.1 8.3 84.5 L-2.9 84.5 Q0.5 72.1 2.7 57.0zM8.4 62.6 Q11.2 74.0 15.3 83.4 L1.6 83.4 Q5.7 74.0 8.4 62.6zM16.9 62.9 Q19.3 73.3 23.0 81.9 L10.8 81.9 Q14.5 73.3 16.9 62.9zM24.3 66.7 Q27.0 74.5 31.1 80.9 L17.6 80.9 Q21.6 74.5 24.3 66.7zM32.7 54.1 Q34.6 68.5 37.6 80.2 L27.8 80.2 Q30.7 68.5 32.7 54.1zM37.3 61.6 Q39.9 71.7 43.9 80.0 L30.7 80.0 Q34.7 71.7 37.3 61.6zM45.0 54.9 Q47.2 68.8 50.4 80.1 L39.7 80.1 Q42.9 68.8 45.0 54.9zM50.4 56.3 Q52.3 69.5 55.1 80.4 L45.6 80.4 Q48.5 69.5 50.4 56.3zM56.3 59.9 Q58.6 71.5 62.1 81.0 L50.4 81.0 Q53.9 71.5 56.3 59.9zM61.9 59.8 Q63.7 71.9 66.4 81.7 L57.3 81.7 Q60.0 71.9 61.9 59.8zM66.6 64.1 Q68.4 74.2 71.1 82.5 L62.0 82.5 Q64.7 74.2 66.6 64.1zM71.4 67.0 Q74.2 76.0 78.3 83.4 L64.6 83.4 Q68.7 76.0 71.4 67.0zM80.7 63.4 Q82.6 75.4 85.6 85.2 L75.7 85.2 Q78.7 75.4 80.7 63.4zM85.1 59.7 Q87.1 74.2 90.1 86.1 L80.2 86.1 Q83.2 74.2 85.1 59.7zM91.0 65.3 Q93.2 77.3 96.4 87.2 L85.7 87.2 Q88.9 77.3 91.0 65.3zM97.8 74.1 Q99.6 82.0 102.4 88.5 L93.1 88.5 Q95.9 82.0 97.8 74.1zM104.1 66.0 Q106.7 79.0 110.7 89.5 L97.6 89.5 Q101.5 79.0 104.1 66.0zM111.6 63.5 Q114.4 78.4 118.5 90.6 L104.8 90.6 Q108.9 78.4 111.6 63.5zM117.6 74.2 Q120.4 83.6 124.5 91.4 L110.8 91.4 Q114.9 83.6 117.6 74.2zM127.0 64.9 Q128.9 80.0 131.9 92.3 L122.1 92.3 Q125.0 80.0 127.0 64.9zM300.0 71.6 Q302.0 82.6 305.0 91.6 L295.0 91.6 Q298.0 82.6 300.0 71.6zM306.1 69.4 Q308.1 81.2 311.2 90.9 L300.9 90.9 Q304.0 81.2 306.1 69.4zM312.2 76.1 Q314.5 83.7 317.9 90.0 L306.5 90.0 Q309.9 83.7 312.2 76.1zM317.4 71.9 Q319.6 81.4 322.8 89.2 L312.0 89.2 Q315.3 81.4 317.4 71.9zM324.4 64.7 Q326.4 77.5 329.5 88.0 L319.3 88.0 Q322.3 77.5 324.4 64.7zM331.2 63.0 Q333.4 76.1 336.8 86.8 L325.6 86.8 Q328.9 76.1 331.2 63.0zM338.6 60.9 Q340.9 74.5 344.4 85.7 L332.8 85.7 Q336.3 74.5 338.6 60.9zM343.8 67.2 Q346.4 77.0 350.2 85.0 L337.3 85.0 Q341.2 77.0 343.8 67.2zM349.5 61.5 Q352.1 74.1 356.0 84.4 L343.0 84.4 Q346.9 74.1 349.5 61.5zM355.8 66.2 Q357.6 76.0 360.4 84.1 L351.1 84.1 Q353.9 76.0 355.8 66.2zM362.2 61.5 Q364.5 73.9 368.0 84.0 L356.4 84.0 Q359.8 73.9 362.2 61.5zM369.0 69.6 Q370.9 77.7 373.8 84.3 L364.2 84.3 Q367.1 77.7 369.0 69.6zM374.7 70.5 Q377.3 78.4 381.2 84.8 L368.3 84.8 Q372.1 78.4 374.7 70.5zM381.9 72.7 Q384.1 79.9 387.5 85.7 L376.2 85.7 Q379.6 79.9 381.9 72.7zM388.3 70.0 Q390.3 79.2 393.4 86.7 L383.2 86.7 Q386.2 79.2 388.3 70.0zM393.2 70.2 Q395.5 79.7 398.9 87.6 L387.4 87.6 Q390.9 79.7 393.2 70.2zM397.9 67.7 Q400.4 79.1 404.2 88.4 L391.5 88.4 Q395.3 79.1 397.9 67.7zM403.9 70.9 Q406.3 81.0 409.8 89.4 L398.1 89.4 Q401.6 81.0 403.9 70.9zM409.9 73.6 Q411.9 82.8 414.8 90.3 L404.9 90.3 Q407.9 82.8 409.9 73.6z\" fill=\"#76AEA2\"/><path d=\"M-20 85.8 L-20 85.8 L-15 85.0 L-10 84.0 L-5 83.0 L0 82.0 L5 81.0 L10 80.1 L15 79.2 L20 78.5 L25 77.8 L30 77.4 L35 77.1 L40 77.0 L45 77.1 L50 77.4 L55 77.8 L60 78.5 L65 79.2 L70 80.1 L75 81.0 L80 82.0 L85 83.0 L90 84.0 L95 85.0 L100 85.8 L105 86.7 L110 87.4 L115 88.1 L120 88.6 L125 89.1 L130 89.5 L135 89.9 L140 90.1 L145 90.3 L150 90.5 L155 90.6 L160 90.7 L165 90.8 L170 90.9 L175 90.9 L180 90.9 L185 91.0 L190 91.0 L195 91.0 L200 91.0 L205 91.0 L210 91.0 L215 91.0 L220 91.0 L225 91.0 L230 91.0 L235 91.0 L240 91.0 L245 90.9 L250 90.9 L255 90.9 L260 90.8 L265 90.7 L270 90.6 L275 90.4 L280 90.2 L285 89.9 L290 89.6 L295 89.2 L300 88.6 L305 88.0 L310 87.3 L315 86.6 L320 85.7 L325 84.9 L330 84.0 L335 83.2 L340 82.5 L345 81.9 L350 81.4 L355 81.1 L360 81.0 L365 81.1 L370 81.4 L375 81.9 L380 82.5 L385 83.2 L390 84.0 L395 84.9 L400 85.7 L405 86.6 L410 87.3 L415 88.0 L420 88.6 L420 200 L-20 200z\" fill=\"#86BAAF\"/></g><g class=\"st-in\" style=\"animation-delay:.5s\"><path d=\"M-20 108 C50 106 115 89 195 89 C275 89 335 106 420 103 V200 H-20z\" fill=\"#4C8C80\"/></g><g class=\"st-in\" style=\"animation-delay:.6s\"><g transform=\"translate(0 -11.4)\"><circle class=\"st-lamp\" cx=\"203\" cy=\"100\" r=\"14\" fill=\"url(#psglow)\"/><path d=\"M162 102 L178 80 L194 102z\" fill=\"#EE8A5B\"/><path d=\"M178 80 L194 102 H186z\" fill=\"#C96A40\"/><path d=\"M174 102 L178 95 L182 102z\" fill=\"#24433F\"/><path d=\"M212 103 L222 89 L232 103z\" fill=\"#F3B95A\"/><path d=\"M222 89 L232 103 H227z\" fill=\"#D29A40\"/><path d=\"M220 103 L222 99 L224 103z\" fill=\"#24433F\"/><path d=\"M199 103 l8 -2 M199 101 l8 2\" stroke=\"#5A3A2A\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"st-flame\" d=\"M203 94 C206 98 206 101 203 102 C200 101 200 98 203 94z\" fill=\"#F7A54A\" style=\"transform-origin:203px 102px\"/></g></g></svg>";
+var SC_EMPTY = {
+"search": "<svg class=\"es-art\" viewBox=\"0 0 160 72\" width=\"160\" height=\"72\" aria-hidden=\"true\" style=\"display:block;margin:0 auto 14px;border-radius:18px\"><defs><linearGradient id=\"es1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F8FCFB\"/><stop offset=\"1\" stop-color=\"#E2F1EC\"/></linearGradient></defs><rect width=\"160\" height=\"72\" fill=\"url(#es1)\"/><path d=\"M0 40 C40 32 90 34 160 30 V72 H0z\" fill=\"#D6ECE7\"/><path d=\"M0 50 C40 44 100 46 160 42 V72 H0z\" fill=\"#A3CEC5\"/><circle cx=\"134\" cy=\"16\" r=\"5\" fill=\"#F6C561\"/><g transform=\"translate(46 52) scale(0.62)\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#22504A\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#3B7A6F\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#3B7A6F\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#3B7A6F\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#2F5A53\"/></g><g transform=\"translate(56 51) scale(0.5)\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#22504A\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#3B7A6F\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#3B7A6F\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#3B7A6F\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#2F5A53\"/></g><path d=\"M0 60 C50 54 110 54 160 58 V72 H0z\" fill=\"#76AEA2\"/><g transform=\"translate(34 61) scale(0.9)\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#22504A\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#3B7A6F\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#3B7A6F\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#3B7A6F\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#2F5A53\"/></g><g transform=\"rotate(-18 92 38)\"><path d=\"M98 46 L110 62\" stroke=\"#24433F\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"92\" cy=\"36\" r=\"11\" fill=\"#F8FCFB\" fill-opacity=\".55\" stroke=\"#2F5A53\" stroke-width=\"3\"/><path d=\"M86 31 A7 7 0 0 1 92 29\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><ellipse cx=\"104\" cy=\"62.5\" rx=\"10\" ry=\"1.5\" fill=\"#4C8C80\" opacity=\".5\"/></svg>",
+"saved": "<svg class=\"es-art\" viewBox=\"0 0 160 72\" width=\"160\" height=\"72\" aria-hidden=\"true\" style=\"display:block;margin:0 auto 14px;border-radius:18px\"><defs><linearGradient id=\"es2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F8FCFB\"/><stop offset=\"1\" stop-color=\"#E2F1EC\"/></linearGradient></defs><rect width=\"160\" height=\"72\" fill=\"url(#es2)\"/><path d=\"M0 40 C40 32 90 34 160 30 V72 H0z\" fill=\"#D6ECE7\"/><path d=\"M0 50 C40 44 100 46 160 42 V72 H0z\" fill=\"#A3CEC5\"/><circle cx=\"134\" cy=\"16\" r=\"5\" fill=\"#F6C561\"/><path d=\"M0 60 C50 54 110 54 160 58 V72 H0z\" fill=\"#76AEA2\"/><g transform=\"translate(40 59) scale(0.8)\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#22504A\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#3B7A6F\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#3B7A6F\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#3B7A6F\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#2F5A53\"/></g><g transform=\"translate(82 60) scale(1)\"><ellipse cx=\"1\" cy=\".5\" rx=\"14\" ry=\"1.6\" fill=\"#4C8C80\" opacity=\".5\"/><path d=\"M-13 0 L0 -18 L13 0z\" fill=\"#EE8A5B\"/><path d=\"M0 -18 L13 0 H6z\" fill=\"#C96A40\"/><path d=\"M-3.4 0 L0 -7 L3.4 0z\" fill=\"#24433F\"/></g><g class=\"st-jump\"><path d=\"M82 42 C88 36 96 32 104 28\" fill=\"none\" stroke=\"#24433F\" stroke-width=\".7\"/><path d=\"M104 28 C96 22 95 14 100 12 C103 11 104 13 104 14 C104 13 105 11 108 12 C113 14 112 22 104 28z\" fill=\"#EE8A5B\"/><path d=\"M104 28 C110 22 112 16 108 12 C113 14 112 22 104 28z\" fill=\"#C96A40\"/><circle cx=\"99.6\" cy=\"15.4\" r=\"1.1\" fill=\"#fff\" opacity=\".7\"/></g></svg>",
+"calendar": "<svg class=\"es-art\" viewBox=\"0 0 160 72\" width=\"160\" height=\"72\" aria-hidden=\"true\" style=\"display:block;margin:0 auto 14px;border-radius:18px\"><defs><linearGradient id=\"es3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F8FCFB\"/><stop offset=\"1\" stop-color=\"#E2F1EC\"/></linearGradient></defs><rect width=\"160\" height=\"72\" fill=\"url(#es3)\"/><path d=\"M0 40 C40 32 90 34 160 30 V72 H0z\" fill=\"#D6ECE7\"/><circle cx=\"98\" cy=\"46\" r=\"11\" fill=\"#F6C561\"/><circle cx=\"98\" cy=\"46\" r=\"17\" fill=\"#FCE2A0\" opacity=\".45\"/><path d=\"M0 50 C40 44 100 46 160 42 V72 H0z\" fill=\"#A3CEC5\"/><path d=\"M0 60 C50 54 110 54 160 58 V72 H0z\" fill=\"#76AEA2\"/><g transform=\"translate(124 60) scale(0.85)\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#22504A\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#3B7A6F\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#3B7A6F\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#3B7A6F\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#2F5A53\"/></g><g transform=\"translate(136 59) scale(0.66)\"><rect x=\"-.8\" y=\"-3\" width=\"1.6\" height=\"3.2\" fill=\"#22504A\"/><path d=\"M0 -24 L-5 -15 H5z\" fill=\"#3B7A6F\"/><path d=\"M0 -24 L5 -15 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -19 L-6.5 -9 H6.5z\" fill=\"#3B7A6F\"/><path d=\"M0 -19 L6.5 -9 H0z\" fill=\"#2F5A53\"/><path d=\"M0 -13 L-8 -2.6 H8z\" fill=\"#3B7A6F\"/><path d=\"M0 -13 L8 -2.6 H0z\" fill=\"#2F5A53\"/></g><g transform=\"translate(42 61) scale(0.9)\"><ellipse cx=\"1\" cy=\".5\" rx=\"14\" ry=\"1.6\" fill=\"#4C8C80\" opacity=\".5\"/><path d=\"M-13 0 L0 -18 L13 0z\" fill=\"#F3B95A\"/><path d=\"M0 -18 L13 0 H6z\" fill=\"#D29A40\"/><path d=\"M-3.4 0 L0 -7 L3.4 0z\" fill=\"#24433F\"/></g><g stroke=\"#2D5A53\" stroke-width=\"1.1\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M60 20 Q63 17 66 20 Q69 17 72 20\"/><path d=\"M76 14 Q78.4 11.6 80.8 14 Q83.2 11.6 85.6 14\"/></g></svg>"
+};
+var SC_FOOTER = "<svg class=\"ft-trees\" viewBox=\"0 0 400 76\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\">\n<rect width=\"400\" height=\"76\" fill=\"#F2F4F3\"/>\n<path d=\"M0 40 C60 32 130 34 200 38 C270 42 340 32 400 36 V76 H0z\" fill=\"#A3CEC5\" opacity=\".6\"/>\n<path d=\"M18 20 L12.96 27.6 H15.2 L11 34.4 H13.8 L9.32 40 H26.68 L22.2 34.4 H25 L20.8 27.6 H23.04z\" fill=\"#4C8C80\"/><path d=\"M44 16 L38.24 25.88 H40.8 L36 34.72 H39.2 L34.08 42 H53.92 L48.8 34.72 H52 L47.2 25.88 H49.76z\" fill=\"#4C8C80\"/><path d=\"M96 20 L91.68 26.84 H93.6 L90 32.96 H92.4 L88.56 38 H103.44 L99.6 32.96 H102 L98.4 26.84 H100.32z\" fill=\"#4C8C80\"/><path d=\"M150 17 L144.6 26.12 H147 L142.5 34.28 H145.5 L140.7 41 H159.3 L154.5 34.28 H157.5 L153 26.12 H155.4z\" fill=\"#4C8C80\"/><path d=\"M176 23 L171.68 29.46 H173.6 L170 35.24 H172.4 L168.56 40 H183.44 L179.6 35.24 H182 L178.4 29.46 H180.32z\" fill=\"#4C8C80\"/><path d=\"M236 17 L230.96 25.36 H233.2 L229 32.84 H231.8 L227.32 39 H244.68 L240.2 32.84 H243 L238.8 25.36 H241.04z\" fill=\"#4C8C80\"/><path d=\"M292 14 L285.88 24.26 H288.6 L283.5 33.44 H286.9 L281.46 41 H302.54 L297.1 33.44 H300.5 L295.4 24.26 H298.12z\" fill=\"#4C8C80\"/><path d=\"M318 22 L313.68 28.84 H315.6 L312 34.96 H314.4 L310.56 40 H325.44 L321.6 34.96 H324 L320.4 28.84 H322.32z\" fill=\"#4C8C80\"/><path d=\"M372 17 L366.6 25.74 H369 L364.5 33.56 H367.5 L362.7 40 H381.3 L376.5 33.56 H379.5 L375 25.74 H377.4z\" fill=\"#4C8C80\"/>\n<path d=\"M0 50 C70 44 140 46 210 50 C280 54 340 46 400 48 V76 H0z\" fill=\"#3B7A6F\"/>\n<path d=\"M6 28 L-0.48 39.4 H2.4 L-3 49.6 H0.6 L-5.16 58 H17.16 L11.4 49.6 H15 L9.6 39.4 H12.48z\" fill=\"#22504A\"/><path d=\"M30 34 L24.96 42.36 H27.2 L23 49.84 H25.8 L21.32 56 H38.68 L34.2 49.84 H37 L32.8 42.36 H35.04z\" fill=\"#22504A\"/><path d=\"M70 23 L62.8 35.92 H66 L60 47.48 H64 L57.6 57 H82.4 L76 47.48 H80 L74 35.92 H77.2z\" fill=\"#22504A\"/><path d=\"M128 32 L122.24 41.88 H124.8 L120 50.72 H123.2 L118.08 58 H137.92 L132.8 50.72 H136 L131.2 41.88 H133.76z\" fill=\"#22504A\"/><path d=\"M200 25 L193.16 37.16 H196.2 L190.5 48.04 H194.3 L188.22 57 H211.78 L205.7 48.04 H209.5 L203.8 37.16 H206.84z\" fill=\"#22504A\"/><path d=\"M258 34 L252.6 43.12 H255 L250.5 51.28 H253.5 L248.7 58 H267.3 L262.5 51.28 H265.5 L261 43.12 H263.4z\" fill=\"#22504A\"/><path d=\"M340 23 L332.8 35.92 H336 L330 47.48 H334 L327.6 57 H352.4 L346 47.48 H350 L344 35.92 H347.2z\" fill=\"#22504A\"/><path d=\"M388 32 L382.24 41.88 H384.8 L380 50.72 H383.2 L378.08 58 H397.92 L392.8 50.72 H396 L391.2 41.88 H393.76z\" fill=\"#22504A\"/>\n<path d=\"M0 62 C80 56 160 58 230 62 C300 66 350 60 400 60 V76 H0z\" fill=\"#143430\"/>\n</svg>";
+var SC_DONE = {}, _scN = 0;
+// One drawing ready to place: its ids made unique on the page, its test name, settled if this use already rose in this visit
+function scArt(svg, test, id) {
+  var sfx = '-' + (++_scN), key = test + ':' + (id || '');
+  svg = svg.replace(/ id="([^"]+)"/g, ' id="$1' + sfx + '"').replace(/url\(#([^)]+)\)/g, 'url(#$1' + sfx + ')');
+  svg = svg.replace(/^<svg class="([^"]*)"/, '<svg class="$1 sc-art' + (SC_DONE[key] ? ' st-settled' : '') + '" data-test="' + test + '"' + (id ? ' data-test-id="' + id + '"' : '') + ' data-sc="' + key + '" focusable="false"');
+  return svg;
+}
+// The camp type's drawing: the first type, through TYPE_ALIAS, unknown types Variety (the same rule as the card colour)
+function typeKey(camp) { var t = typeList(camp)[0] || ''; t = TYPE_ALIAS[t] || t; return TYPE_LOOK[t] ? t : 'Variety'; }
+function campArt(camp) { var k = typeKey(camp); return scArt(SC_HEADERS[k], 'camp-art', k); }
+function setCampArt(hero, camp) { var old = hero.querySelector('.pc-hills'); if (old) old.remove(); hero.classList.add('with-art'); hero.insertAdjacentHTML('afterbegin', campArt(camp)); }
+// The mini camp scene, at a height; on the sign-in sheets the sun sits at x=300
+function miniScene(use, h) { var svg = SC_MINI.replace('height:150px', 'height:' + h + 'px'); if (use === 'sheet' || use === 'owner') svg = svg.split('cx="322"').join('cx="300"'); /* the sun moved left, never cut by the edge */ return scArt(svg, 'mini-scene', use); }
+function emptyArt(kind) { return scArt(SC_EMPTY[kind], 'empty-art', kind); }
+// Motion: every drawing pauses off screen or in a hidden tab; the layers rise in once per visit for each use
+var _scIO = 'IntersectionObserver' in window ? new IntersectionObserver(function(list){ list.forEach(function(e){ e.target._on = e.isIntersecting; scSync(e.target); }); }) : null;
+function scSync(svg) { if (_scIO) svg.classList.toggle('still', document.hidden || !svg._on); }
+function scWatch() {
+  [].forEach.call(document.querySelectorAll('.sc-art'), function(svg) {
+    if (svg._watched) return; svg._watched = true;
+    var key = svg.dataset.sc;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !svg.querySelector('.st-in')) SC_DONE[key] = true;
+    svg.addEventListener('animationend', function(e) {
+      if (e.animationName !== 'st-in' || [].some.call(svg.querySelectorAll('.st-in'), function(g){ return g.getAnimations().some(function(a){ return a.animationName === 'st-in' && a.playState !== 'finished'; }); })) return; // (only the rise: a layer may also loop)
+      SC_DONE[key] = true; svg.classList.add('st-settled');
+    });
+    if (_scIO) { svg.classList.add('still'); _scIO.observe(svg); }
+  });
+}
+// The footer treeline: an odd number of 400 px tiles (one in the middle, as on a phone), enough to cover the screen
+function ftTiles() {
+  var row = document.querySelector('footer.foot .ft-row'); if (!row) return;
+  var n = 2 * Math.ceil((Math.max(document.documentElement.clientWidth, 400) / 400 - 1) / 2) + 1;
+  if (row.children.length === n) return;
+  var h = ''; for (var i = 0; i < n; i++) h += scArt(SC_FOOTER, 'footer-trees'); row.innerHTML = h;
+}
+function startScenery() {
+  var foot = document.querySelector('footer.foot'); foot.insertAdjacentHTML('afterbegin', '<div class="ft-row" aria-hidden="true"></div>'); ftTiles();
+  window.addEventListener('resize', ftTiles);
+  document.querySelector('.owner-hero').insertAdjacentHTML('beforeend', miniScene('owner', 150));
+  document.querySelector('[data-art="thanks"]').innerHTML = miniScene('thanks', 120);
+  scWatch();
+  var queued = false;
+  new MutationObserver(function(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; scWatch(); }); }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('visibilitychange', function(){ [].forEach.call(document.querySelectorAll('.sc-art'), scSync); });
 }
 
 /* ─── HOME SCENE (Session 15: the approved design, HERO_APPROVED_DESIGN_V2) ───
@@ -2684,6 +2809,8 @@ function pcBuild() {
 // Scroll depth: nearer layers move more (once per frame, never slowing the scroll)
 function pcParallax() {
   var y = Math.min(window.scrollY, 400);
+  if (y === PC_SCENE.lastY && PC_SCENE.layers.length && PC_SCENE.layers[0]._y === y) return; // nothing changed
+  PC_SCENE.lastY = y; if (PC_SCENE.layers[0]) PC_SCENE.layers[0]._y = y;
   PC_SCENE.layers.forEach(function(g){ g.setAttribute('transform', 'translate(0 ' + (-y * parseFloat(g.dataset.r) * 0.5).toFixed(1) + ')'); });
 }
 function startHomeScene() {
@@ -2693,7 +2820,8 @@ function startHomeScene() {
   var queued = false;
   window.addEventListener('scroll', function(){
     if (queued) return; queued = true;
-    requestAnimationFrame(function(){ queued = false; var h = document.querySelector('.home-hero'); if (h && h.getClientRects().length && !h.classList.contains('still')) pcParallax(); });
+    // Session 16: also while the hero is still marked paused (coming back on screen), so the layers never stay shifted
+    requestAnimationFrame(function(){ queued = false; var h = document.querySelector('.home-hero'); if (h && h.getClientRects().length) pcParallax(); });
   }, { passive: true });
   var recheck = function(){ var n = pcThemeNow(); if (n !== PC_SCENE.theme) pcPaint(n, true); };
   setInterval(recheck, 60000);
@@ -2901,7 +3029,14 @@ async function removeFromScheduleById(localId) {
 }
 
 // "Find camps" in open weeks: searches from that Monday to the Friday of the last of them
+// Session 16: from one child's calendar the search uses that child's age (the age the parent entered); from All kids, Any age
+function ageFromCalendar() {
+  var c = activeChild && activeChild !== '__all__' ? childById(activeChild) : null, a = c ? parseInt(c.age, 10) : NaN, sel = document.getElementById('age-filter');
+  sel.value = a >= 1 && a <= 17 ? String(a) : 'Any';
+}
+function findCampsFromCalendar() { ageFromCalendar(); goHome(); }
 function goToSearchFromCalendar(mondayISO, lastMondayISO) {
+  ageFromCalendar();
   setSearchDates(mondayISO, addDaysISO(lastMondayISO || mondayISO, 4));
   showResults({ quiet: true });
 }
@@ -2982,8 +3117,8 @@ function renderSchedule() {
   if (!entries.length) {
     var one = kids.length === 1 ? kids[0] : null;
     planEl.innerHTML = (kids.length ? summaryCard(kids, entries, all) : '') +
-      '<div data-test="calendar-empty" id="sched-empty" class="state" style="margin-top:14px"><h3>' + (one ? 'No camps added for ' + esc(one.name) + ' yet' : children.length ? 'No camps added yet' : 'Your summer calendar is empty') + '</h3>' +
-      '<p>Browse camps and tap <b>Add to My Calendar</b> on any camp to start building your summer plan.</p><button type="button" class="btn" onclick="goHome()">Find camps</button></div>' +
+      '<div data-test="calendar-empty" id="sched-empty" class="state" style="margin-top:14px">' + emptyArt('calendar') + '<h3>' + (one ? 'No camps added for ' + esc(one.name) + ' yet' : children.length ? 'No camps added yet' : 'Your summer calendar is empty') + '</h3>' +
+      '<p>Browse camps and tap <b>Add to My Calendar</b> on any camp to start building your summer plan.</p><button type="button" class="btn" data-test="calendar-find" onclick="findCampsFromCalendar()">Find camps</button></div>' +
       '<p class="fine">Once camps are here, you can note which ones you’ve registered for on the camp’s own website.</p>';
     return;
   }
@@ -3024,7 +3159,9 @@ function renderSchedule() {
       '<span class="block-top" data-test="entry-status">' +
         (all ? '<span class="kids" data-test="entry-kids">' + group.map(function(x){ return kidHtml(x.child); }).join('') + '</span><span class="st">' : '') +
         (all && overlap ? '<span class="overlap" role="img" aria-label="Overlap">' + icon('overlap', 18) + '</span>' : '') +
-        '<span class="pill"' + (all ? ' style="font-size:12px;padding:5px 10px"' : '') + '>' + (e.item.registered ? 'Registered' : 'Not registered yet') + '</span>' +
+        (all ? '' : '<span class="kids"></span><span class="st">') +
+        '<span class="pill' + (e.item.registered ? ' reg-yes' : '') + '" data-test="entry-badge" style="font-size:12px;padding:5px 10px">' + (e.item.registered ? icon('check', 13) + 'Registered' : 'Not registered yet') + '</span>' +
+        (all ? '' : '</span>') +
         (all ? '</span>' : overlap ? '<span class="overlap">' + icon('overlap', 18) + 'Overlap</span>' : '') +
       '</span>' +
       '<span class="block-name" style="display:block" data-test="entry-name">' + esc(c.name) + '</span>' +
@@ -3242,7 +3379,7 @@ function showAddToScheduleModal() {
   s.body.innerHTML = '<div class="form">' +
     '<div data-part="kids"' + (several ? '' : ' hidden') + ' style="display:flex;flex-direction:column;gap:8px"></div>' +
     '<div data-part="dates"><div class="lbl" data-part="datelabel" style="font-size:14px;margin-bottom:8px"></div>' +
-      (season.status === 'dates' && !season.anyWeek ? '<div class="chips" data-part="sessions" role="group" aria-label="' + SEASON_YEAR + ' sessions" style="margin-bottom:12px;max-height:176px;overflow-y:auto"></div>' : '') +
+      (season.status === 'dates' && !season.anyWeek ? '<div class="chips" data-part="sessions" role="group" aria-label="' + SEASON_YEAR + ' sessions" style="margin-bottom:12px"></div>' : '') +
       '<div class="two">' + dateField({ id: 'custom-start-date', label: 'Start date', test: 'add-start', pair: 'custom-end-date' }) + dateField({ id: 'custom-end-date', label: 'End date', test: 'add-end', pair: 'custom-start-date', end: true }) + '</div>' +
       '<button type="button" class="btn" data-test="add-confirm-dates" style="margin-top:14px"></button></div>' +
     '<div data-part="reg" hidden><div class="lbl" id="add-reg-q" style="font-size:14px;margin-bottom:8px">Have you already registered on the camp’s website?</div><div role="group" aria-labelledby="add-reg-q" style="display:flex;flex-direction:column;gap:8px">' +
@@ -3280,15 +3417,20 @@ function showAddToScheduleModal() {
   if (part('sessions')) {
     season.sessions.forEach(function(x) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.test = 'add-session'; b.dataset.testId = x.start;
-      b.setAttribute('aria-pressed', 'false'); b.dataset.dates = x.start + '|' + x.end;
+      b.setAttribute('aria-pressed', 'false'); b.dataset.dates = x.start + '|' + x.end; b.dataset.session = String(x.id);
       b.textContent = tightRange(x.start, x.end) + (x.label ? ' · ' + x.label : '');
-      b.onclick = function(){ t('add-start').value = x.start; t('add-end').value = x.end; syncDateFields(s.body); drawSessions(); };
+      b.onclick = function(){ pickedSession = String(x.id); t('add-start').value = x.start; t('add-end').value = x.end; syncDateFields(s.body); drawSessions(); };
       part('sessions').appendChild(b);
     });
   }
+  // Session 16: sessions are kept apart by their own id (several themes can share one week); dates typed by hand select a
+  // session only when exactly one has those dates
+  var pickedSession = null;
   function drawSessions() {
-    var now = t('add-start').value + '|' + t('add-end').value;
-    s.body.querySelectorAll('[data-dates]').forEach(function(b){ var on = b.dataset.dates === now; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
+    var now = t('add-start').value + '|' + t('add-end').value, all = [].slice.call(s.body.querySelectorAll('[data-session]'));
+    var same = all.filter(function(b){ return b.dataset.dates === now; });
+    if (!same.some(function(b){ return b.dataset.session === pickedSession; })) pickedSession = same.length === 1 ? same[0].dataset.session : null;
+    all.forEach(function(b){ var on = b.dataset.session === pickedSession; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
   }
   syncDateFields(s.body);
   t('add-start').addEventListener('change', function(){ autoEnd('custom-start-date', 'custom-end-date'); drawSessions(); });
@@ -3372,7 +3514,7 @@ function renderFavorites() {
   var el = document.getElementById('sched-favorites'), list = savedCampList();
   if (!el) return;
   el.innerHTML = list.length ? '<div class="camps-grid" style="margin-top:14px">' + list.map(function(c){ return campCard(c, 'saved-card'); }).join('') + '</div>'
-    : '<div class="state" data-test="saved-empty" style="margin-top:14px"><h3>No saved camps yet</h3><p>Tap the heart on any camp to save it here.</p><button type="button" class="btn" onclick="goHome()">Find camps</button></div>';
+    : '<div class="state" data-test="saved-empty" style="margin-top:14px">' + emptyArt('saved') + '<h3>No saved camps yet</h3><p>Tap the heart on any camp to save it here.</p><button type="button" class="btn" onclick="goHome()">Find camps</button></div>';
 }
 
 /* ─── PAGES AND MESSAGES ─── */
@@ -3380,6 +3522,7 @@ function toggleMenu(open) {
   var menu = document.getElementById('mob-menu'), btn = document.querySelector('.hamburger');
   var on = menu.classList.toggle('open', open === undefined ? undefined : open);
   btn.setAttribute('aria-expanded', String(menu.classList.contains('open')));
+  document.getElementById('menu-scrim').hidden = !menu.classList.contains('open');
   return on;
 }
 function showPage(p) {
@@ -3389,8 +3532,11 @@ function showPage(p) {
   document.querySelectorAll('.page').forEach(function(el){ el.classList.remove('active'); });
   document.querySelectorAll('.nav-links button').forEach(function(el){ el.classList.remove('active'); el.removeAttribute('aria-current'); });
   document.getElementById('page-' + p).classList.add('active');
-  var navEl = document.getElementById('nav-' + p);
+  // Session 16: the menu marks the page you're on (camp, results and provider pages belong to "Find camps"; Privacy and Terms to none)
+  var here = { detail: 'search', umbrella: 'search', register: 'search' }[p] || p;
+  var navEl = document.getElementById('nav-' + here);
   if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
+  document.querySelectorAll('.mobile-menu [data-page]').forEach(function(b){ var on = b.dataset.page === here; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (p === 'portal') portalView('home', true); // "For camp owners" always opens on the three choices
   window.scrollTo(0, 0);
 }
@@ -3423,7 +3569,7 @@ function portalView(name, quiet) {
 // "Copy email address", for owners without a mail app
 function copyEmail(btn) {
   var done = btn.parentNode.querySelector('[data-test="copy-done"]');
-  function said(ok) { done.textContent = ok ? 'Copied' : 'Press and hold the address to copy it'; clearTimeout(done._t); done._t = setTimeout(function(){ done.textContent = ''; }, 4000); }
+  function said(ok) { if (ok) { done.textContent = ''; showToast('Email address copied'); return; } done.textContent = 'Press and hold the address to copy it'; clearTimeout(done._t); done._t = setTimeout(function(){ done.textContent = ''; }, 4000); }
   function old() { var t = document.createElement('textarea'), ok = false; t.value = OWNER_EMAIL; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok; }
   try { navigator.clipboard.writeText(OWNER_EMAIL).then(function(){ said(true); }, function(){ said(old()); }); } catch (e) { said(old()); }
 }
@@ -3529,7 +3675,7 @@ function ownerThanks(kind, name, mail, camp) {
   t.textContent = (kind === 'add' ? 'We\'ll review your camp and its website before it appears on PopCamps.' : 'We\'ll check your changes against your camp\'s website before they appear on PopCamps.') + ' If we need anything, we\'ll email you at ';
   var b = document.createElement('b'); b.textContent = mail; t.appendChild(b); t.appendChild(document.createTextNode('.'));
   _sentCamp = camp || null;
-  var back = v.querySelector('[data-test="owner-back-to-camp"]'); back.hidden = !camp; back.textContent = camp ? 'Back to ' + camp.name : '';
+  var back = v.querySelector('[data-test="owner-back-to-camp"]'); back.parentNode.hidden = !camp; back.setAttribute('aria-label', camp ? 'Back to ' + camp.name : 'Back');
   portalView('done');
 }
 function backToSentCamp() { if (_sentCamp) openCampById(_sentCamp.id); }
@@ -3639,6 +3785,26 @@ var CHANGE_FIELDS = [
   { key: 'sessions', label: 'Session dates', kind: 'sessions', perProgram: true }
 ];
 // Each kind: html (pre-filled), start (the value as pre-filled), value (now, in the stored format), problems
+// Session 16: a time is picked in our own pop-up, not the phone's clock. The hidden field keeps the same "HH:MM" as before.
+function timeField(part, label, v) {
+  var id = 'chg-hours-' + part;
+  return '<div class="field"><label for="' + id + '-btn">' + label + '</label><input type="hidden" id="' + id + '" data-test="change-field" data-test-id="hours_' + part + '" value="' + v + '">' +
+    '<button type="button" class="datebtn" id="' + id + '-btn" data-test="change-time" data-test-id="hours_' + part + '" onclick="openTimeSheet(\'' + part + '\')">' + (v ? timeText(v) : 'Choose a time') + '</button></div>';
+}
+function openTimeSheet(part) {
+  var inp = chgEl('hours', part), btn = document.getElementById(inp.id + '-btn'), now = inp.value, times = [], m, two = function(n){ return (n < 10 ? '0' : '') + n; };
+  for (m = 6 * 60; m <= 21 * 60; m += 15) times.push(two(m / 60 | 0) + ':' + two(m % 60));
+  if (now && times.indexOf(now) < 0) { times.push(now); times.sort(); } // a time already on PopCamps off the 15-minute grid stays choosable
+  var s = openSheet({ id: 'time-sheet', test: 'time-sheet', title: part === 'start' ? 'Daily start time' : 'Daily end time', closeTest: 'time-close', z: 700 });
+  s.body.innerHTML = [['Morning', '00:00', '12:00'], ['Afternoon', '12:00', '17:00'], ['Evening', '17:00', '24:00']].map(function(g){
+    return '<span class="lbl">' + g[0] + '</span><div class="time-grid" role="group" aria-label="' + g[0] + '">' + times.filter(function(t){ return t >= g[1] && t < g[2]; }).map(function(t){
+      return '<button type="button" class="chip' + (t === now ? ' selected' : '') + '" data-test="time-option" data-test-id="' + t + '" aria-pressed="' + (t === now) + '">' + timeText(t) + '</button>'; }).join('') + '</div>';
+  }).join('') + (now ? '<button type="button" class="link plain" data-test="time-clear">No time</button>' : '');
+  function set(v) { inp.value = v; btn.textContent = v ? timeText(v) : 'Choose a time'; inp.dispatchEvent(new Event('change', { bubbles: true })); s.close(); btn.focus(); }
+  s.body.querySelectorAll('[data-test="time-option"]').forEach(function(b){ b.onclick = function(){ set(b.dataset.testId); }; });
+  var clear = s.body.querySelector('[data-test="time-clear"]'); if (clear) clear.onclick = function(){ set(''); };
+  var first = s.body.querySelector('[aria-pressed="true"]') || s.body.querySelector('[data-test-id="09:00"]'); if (first) first.focus({ preventScroll: false });
+}
 function chgEl(key, part) { return document.getElementById('chg-' + key + (part ? '-' + part : '')); }
 function chgInput(f, type, value, extra) { return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><input id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '" type="' + type + '" value="' + esc(value) + '"' + (extra || '') + '></div>'; }
 function chgSelect(id, test, label, first, value) {
@@ -3673,8 +3839,7 @@ var CHANGE_KINDS = {
       return f.key === 'age_max' && v !== '' && lo !== '' && !isNaN(lo) && lo > v ? [{ el: el, msg: 'The youngest age can’t be above the oldest age.' }] : [];
     } },
   hours: { html: function(f, o){ var t = hoursTimes(o.hours) || ['', ''];
-      return '<div class="two"><div class="field"><label for="chg-hours-start">Daily start time</label><input id="chg-hours-start" data-test="change-field" data-test-id="hours_start" type="time" value="' + t[0] + '"></div>' +
-        '<div class="field"><label for="chg-hours-end">Daily end time</label><input id="chg-hours-end" data-test="change-field" data-test-id="hours_end" type="time" value="' + t[1] + '"></div></div>' +
+      return '<div class="two">' + timeField('start', 'Daily start time', t[0]) + timeField('end', 'Daily end time', t[1]) + '</div>' +
         (o.hours && !hoursTimes(o.hours) ? '<p class="age-hint" data-test="change-hours-now">Now on PopCamps: ' + esc(o.hours) + '. Fill in both times to replace it.</p>' : ''); },
     start: function(f, o){ var t = hoursTimes(o.hours); return t ? hoursText(t[0], t[1]) : o.hours; },
     value: function(f, o){ var a = chgEl('hours', 'start').value, b = chgEl('hours', 'end').value; return a && b ? hoursText(a, b) : a || b ? null : hoursTimes(o.hours) ? '' : o.hours; },
@@ -4493,9 +4658,18 @@ async function logOut() {
   showPage('search');
 }
 
-async function deleteAccount() {
+// Session 16: a PopCamps question instead of the browser's own
+function deleteAccount() {
   if (!currentUser) return;
-  if (!confirm('This permanently deletes your children\'s profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at hello@popcamps.one.')) return;
+  var s = openSheet({ id: 'clear-data-modal', test: 'clear-data-ask', title: 'Clear my data?', z: 600,
+    sub: 'This permanently deletes your children\'s profiles, your calendar and your saved camps, then signs you out. To also close your login, email us at hello@popcamps.one.' });
+  s.body.innerHTML = '<div class="form"><button type="button" class="btn" style="background:var(--danger)" data-test="clear-data-yes">Clear my data</button>' +
+    '<button type="button" class="btn-white lined" data-test="clear-data-cancel">Cancel</button></div>';
+  s.body.querySelector('[data-test="clear-data-cancel"]').onclick = s.close;
+  s.body.querySelector('[data-test="clear-data-yes"]').onclick = function(){ s.close(); clearMyData(); };
+}
+async function clearMyData() {
+  if (!currentUser) return;
   var uid = currentUser.id;
   if (!(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid); }))) return;
   if (!(await saveToAccount(function(){ return sbClient.from('user_saved_camps').delete().eq('user_id', uid); })) ||
@@ -4525,11 +4699,11 @@ function updateNavForUser() {
   var btn = document.getElementById('nav-signup-btn');
   if (!btn) return;
   if (currentUser) {
-    var displayName = accountName(currentUser);
-    if (displayName !== 'My account' && !displayName.includes('@')) displayName = displayName.split(' ')[0];
-    btn.textContent = displayName;
+    btn.innerHTML = '<span data-test="nav-initial">' + esc(String(currentUser.email || '?').charAt(0).toUpperCase()) + '</span>';
+    btn.classList.add('initial'); btn.setAttribute('aria-label', 'Account');
     btn.onclick = showAccountModal;
   } else {
+    btn.classList.remove('initial'); btn.removeAttribute('aria-label');
     btn.textContent = 'Sign up / Log in';
     btn.onclick = function(){ goToSignUp(); };
   }
@@ -4539,15 +4713,19 @@ function updateNavForUser() {
 }
 
 function memberSince() { return new Date(currentUser.createdAt).toLocaleDateString('en-US',{month:'short',year:'numeric'}); }
+// Session 16 (P, Dec 7): an email breaks only after the "@": each half is kept whole, unless a half alone is wider than the line
+function emailHtml(e) {
+  e = String(e || ''); var at = e.indexOf('@'); if (at < 1) return esc(e);
+  var half = function(x){ return '<span style="display:inline-block;max-width:100%;overflow-wrap:anywhere">' + esc(x) + '</span>'; };
+  return half(e.slice(0, at + 1)) + '<wbr>' + half(e.slice(at + 1));
+}
 function renderProfileAccount() {
   var box = document.getElementById('profile-account-box');
   if (!box) return;
   if (currentUser) {
     box.innerHTML =
       '<div class="facts">' +
-        '<div><div>Name</div><div>' + esc(accountName(currentUser)) + '</div></div>' +
-        '<div><div>Email</div><div>' + esc(currentUser.email) + '</div></div>' +
-        '<div><div>Zip code</div><div>' + esc(currentUser.zip || '—') + '</div></div>' +
+        '<div style="grid-column:1/-1"><div>Email</div><div data-test="account-box-email">' + emailHtml(currentUser.email) + '</div></div>' +
         '<div><div>Member since</div><div>' + memberSince() + '</div></div>' +
       '</div>' +
       '<button type="button" class="btn-white lined" data-test="log-out" onclick="logOut()" style="margin-top:16px">Log out</button>' +
@@ -4566,7 +4744,7 @@ function renderProfileAccount() {
 function goToSignUp(onSuccess, ctx) {
   closeOverlay('signup-modal');
   closeOverlay('login-modal');
-  var s = openSheet({ id: 'signup-modal', test: 'signup-form', closeTest: 'signup-close', z: 600, title: 'Create your PopCamps account',
+  var s = openSheet({ id: 'signup-modal', test: 'signup-form', banner: true, closeTest: 'signup-close', z: 600, title: 'Create your PopCamps account',
     sub: ctx === 'calendar' ? 'Sign up to add this camp to your calendar and plan your whole summer.' : 'One calendar for each child, so you can plan your whole summer in one place. Free.' });
   s.body.innerHTML = '<div class="form">' +
     '<div class="msg-err" role="alert" data-test="signup-error" style="margin:0"></div>' +
@@ -4586,8 +4764,8 @@ function goToSignUp(onSuccess, ctx) {
   submitBtn.onclick = async function() {
     var email=emailInp.value.trim(), pass=passInp.value;
     if (newUser) { await finishSignUp(newUser.email || email); return; }
-    if (!email||!email.includes('@')) { showErr(errEl,'Please enter a valid email address.'); return; }
-    if (pass.length<6) { showErr(errEl,'Password must be at least 6 characters.'); return; }
+    if (!email||!email.includes('@')) { markBad(emailInp); showErr(errEl,'Please enter a valid email address.'); return; }
+    if (pass.length<6) { markBad(passInp); showErr(errEl,'Password must be at least 6 characters.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
     // A new account has nothing stored to load (and a load now would clear the search filters)
     _userDataLoaded = true; _userDataHadCamps = _campsReady;
@@ -4615,7 +4793,7 @@ function goToSignUp(onSuccess, ctx) {
     }
     currentUser = { id: newUser.id, name: email, email: email, zip: '', createdAt: newUser.created_at };
     s.close(); updateNavForUser();
-    showToast('Welcome to PopCamps!');
+    showToast('Welcome to PopCamps');
     // "+ Add child" is itself the child form: don't ask for a child twice
     if (onSuccess === showAddChildModal) { showAddChildModal(); return; }
     showAddFirstChildModal(function() {
@@ -4633,7 +4811,7 @@ function goToSignUp(onSuccess, ctx) {
 function showLoginModal(onSuccess, ctx) {
   closeOverlay('signup-modal');
   closeOverlay('login-modal');
-  var s = openSheet({ id: 'login-modal', test: 'login-form', closeTest: 'login-close', z: 600, title: 'Welcome back', sub: 'Log in to see your calendar and saved camps.' });
+  var s = openSheet({ id: 'login-modal', test: 'login-form', banner: true, closeTest: 'login-close', z: 600, title: 'Welcome back', sub: 'Log in to see your calendar and saved camps.' });
   s.body.innerHTML = '<div class="form">' +
     '<div class="msg-err" role="alert" data-test="login-error" style="margin:0"></div>' +
     '<div class="field"><label for="li-email">Email</label><input data-test="login-email" id="li-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
@@ -4700,7 +4878,7 @@ function signInProblem(err) {
 }
 
 function showForgotPasswordModal() {
-  var s = openSheet({ id: 'forgot-modal', test: 'forgot-form', closeTest: 'forgot-close', z: 700, title: 'Reset your password', sub: 'Enter your email and we’ll send a reset link.' });
+  var s = openSheet({ id: 'forgot-modal', test: 'forgot-form', banner: true, closeTest: 'forgot-close', z: 700, title: 'Reset your password', sub: 'Enter your email and we’ll send a reset link.' });
   s.body.innerHTML = '<div class="form"><div class="msg-err" role="alert" data-test="forgot-error" style="margin:0"></div>' +
     '<div class="field"><label for="forgot-email">Email</label><input id="forgot-email" data-test="forgot-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
     '<button type="button" class="btn" data-test="forgot-submit">Send reset link</button></div>';
@@ -4708,7 +4886,7 @@ function showForgotPasswordModal() {
   var emailInp = t('forgot-email'), errEl = t('forgot-error'), submitBtn = t('forgot-submit');
   submitBtn.onclick = async function() {
     var email = emailInp.value.trim();
-    if (!email || !email.includes('@')) { showErr(errEl, 'Enter a valid email address.'); return; }
+    if (!email || !email.includes('@')) { markBad(emailInp); showErr(errEl, 'Enter a valid email address.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Sending...';
     var resetResp;
     try { resetResp = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('?')[0].split('#')[0] }); } catch(e) { resetResp = { error: e }; }
@@ -4739,7 +4917,7 @@ function showPasswordUpdateModal(onSaved) {
   var passInp = t('new-password'), errEl = t('new-password-error'), submitBtn = t('new-password-submit');
   submitBtn.onclick = async function() {
     var pass = passInp.value;
-    if (pass.length < 6) { showErr(errEl, 'Password must be at least 6 characters.'); return; }
+    if (pass.length < 6) { markBad(passInp); showErr(errEl, 'Password must be at least 6 characters.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Saving...';
     var updateResp;
     try { updateResp = await sbClient.auth.updateUser({ password: pass }); } catch(e) { updateResp = { error: e }; }
@@ -4758,12 +4936,18 @@ function showPasswordUpdateModal(onSaved) {
 
 function showAccountModal() {
   if (!currentUser) return;
-  var s = openSheet({ id: 'account-modal', test: 'account-panel', z: 600, title: accountName(currentUser),
+  var name = accountName(currentUser), at = name.indexOf('@');
+  var s = openSheet({ id: 'account-modal', test: 'account-panel', z: 600, title: name, titleHtml: at > 0 ? '<span style="white-space:nowrap">' + esc(name.slice(0, at + 1)) + '</span><wbr><span style="white-space:nowrap">' + esc(name.slice(at + 1)) + '</span>' : esc(name),
     sub: (accountName(currentUser) !== currentUser.email ? esc(currentUser.email) + '<br>' : '') + (currentUser.zip ? 'Zip code ' + esc(currentUser.zip) + '<br>' : '') + 'Member since ' + memberSince() });
-  s.wrap.querySelector('h2').style.wordBreak = 'break-word';
+  // Session 16: the address may break only after the "@" (the <wbr>); a part still too long makes the title a little smaller
+  var h2 = s.wrap.querySelector('h2'); h2.style.overflowWrap = 'normal'; h2.style.wordBreak = 'normal'; h2.dataset.test = 'account-email';
+  for (var px = 22; px > 13 && h2.scrollWidth > h2.clientWidth + 1; px--) h2.style.fontSize = px + 'px';
+  if (h2.scrollWidth > h2.clientWidth + 1) [].forEach.call(h2.children, function(x){ x.style.whiteSpace = 'normal'; x.style.overflowWrap = 'anywhere'; }); // last resort: never wider than the window
   s.body.innerHTML = '<div class="form"><button type="button" class="btn-white lined" onclick="closeOverlay(\'account-modal\');showPage(\'profile\')">My Family</button><button type="button" class="btn-white lined" data-test="log-out" onclick="logOut()">Log out</button></div>';
 }
 
+// Session 16: the field that needs fixing gets the red outline (it clears as soon as the field changes)
+function markBad(el) { el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); }
 function showErr(el, msg) {
   el.textContent = msg;
   el.style.display = 'block';
@@ -4776,6 +4960,7 @@ window.addEventListener('DOMContentLoaded', function() {
   document.getElementById('hero-dates').innerHTML = dateField({ id: 'date-start', label: 'Start date', test: 'search-start', pair: 'date-end', change: "onSearchDate('')", clear: true }) + dateField({ id: 'date-end', label: 'End date', test: 'search-end', pair: 'date-start', end: true, change: "onSearchDate('')", clear: true });
   document.getElementById('fp-dates').innerHTML = dateField({ id: 'fp-date-start', label: 'Start', test: 'filter-start', pair: 'fp-date-end', change: "onSearchDate('fp-')", clear: true }) + dateField({ id: 'fp-date-end', label: 'End', test: 'filter-end', pair: 'fp-date-start', end: true, change: "onSearchDate('fp-')", clear: true });
   ['results-back-btn', 'detail-back-btn', 'umb-back-btn'].forEach(function(id){ document.getElementById(id).innerHTML = icon('back', 18); });
+  document.querySelectorAll('[data-back]').forEach(function(b){ b.innerHTML = icon('back', 18); }); // Session 16: one back button everywhere
   ['filters-close-btn', 'location-clear-btn'].forEach(function(id){ document.getElementById(id).innerHTML = icon('close', 16); });
   syncDateFields();
   renderFamily();
@@ -4839,7 +5024,13 @@ window.addEventListener('DOMContentLoaded', function() {
   // Load live data from Supabase (then restores the session)
   loadCampsFromSupabase();
   startHomeScene();
+  startScenery();
   watchHeroes();
+  // Session 16: a field marked in red loses its outline as soon as it changes (the words under it stay until the next send)
+  ['input', 'change'].forEach(function(t){ document.addEventListener(t, function(e){
+    var el = e.target, btn = el && el.id ? document.getElementById(el.id + '-btn') : null;
+    [el, btn].forEach(function(x){ if (x && x.classList && x.classList.contains('bad')) { x.classList.remove('bad'); x.removeAttribute('aria-invalid'); } });
+  }, true); });
 
   document.addEventListener('click', function(e) {
     var menu = document.getElementById('mob-menu');

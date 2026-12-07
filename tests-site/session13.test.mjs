@@ -31,8 +31,8 @@ t('the sun\'s glow grows and shrinks around the sun\'s own centre (stopped at fo
 // replaces "the headline and the drawing never touch; the headline still takes N lines" (320, 390, 1280 px)
 for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) {
   t(`at ${w} px: the headline and "Across Washington State" never touch a tree, mountain, cloud or bird; the headline takes 2 lines; nothing wider than the screen`, ON, async (p) => {
-    await p.resize(w, h); await p.motion.openHome(); await p.scene.layoutIs(w >= 900 ? 'computer' : 'phone'); await p.scene.settled();
-    const c = await p.scene.clearSky(); assert.deepEqual(c.hits, []); assert.ok(c.birdsGap > 0, `birds ${c.birdsGap} px away`);
+    await p.resize(w, h); await p.scene.openForced('day'); await p.motion.scrollTop(); await p.scene.layoutIs(w >= 900 ? 'computer' : 'phone'); await p.scene.settled(); // by day, so the birds fly
+    const c = await p.scene.clearSky(); assert.deepEqual(c.hits, [], JSON.stringify(c.why)); assert.ok(c.birdsGap > 0, `birds ${c.birdsGap} px away`);
     assert.equal((await p.scene.words()).lines, 2); assert.equal((await p.screen()).width <= w, true);
   });
 }

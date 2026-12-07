@@ -9,22 +9,26 @@ import { startSite } from './harness.mjs';
 import { newPage, CAMP } from './page.mjs';
 let site; before(async () => { site = await startSite(); }); after(() => site.close());
 const t = (name, cfg, fn) => test(name, async () => { const p = await newPage(site, cfg); await p.open(); await fn(p); await p.finish(); });
+const tLater = (name, cfg, fn) => test(name, async () => { const p = await newPage(site, cfg); await fn(p); await p.finish(); }); // opens the site itself
 const ON = { motion: 'on' }, REDUCE = { motion: 'reduce' };
-const SCENE_PARTS = ['circle', 'pc-birds', 'pc-cloud', 'pc-cloud c2', 'pc-flame', 'pc-halo', 'pc-lamp', 'pc-mist', 'pc-mist m2', 'pc-mist m3', 'pc-sh', 'pc-sh s2', 'pc-tree', 'pc-tree t2', 'pc-wing', 'pc-wing w2'], OWNER_PARTS = ['m-flag', 'm-rays', 'm-sun'];
+const SCENE_PARTS = ['circle', 'pc-birds', 'pc-cloud', 'pc-cloud c2', 'pc-flame', 'pc-halo', 'pc-lamp', 'pc-mist', 'pc-mist m2', 'pc-mist m3', 'pc-sh', 'pc-sh s2', 'pc-tree', 'pc-tree t2', 'pc-wing', 'pc-wing w2'], OWNER_PARTS = ['st-flame', 'st-halo', 'st-lamp', 'st-mist'];
 const parts = (l) => [...new Set(l.map((a) => a.part))].sort();
 
 // ---------------- the hero ----------------
 // Session 15: the home hero is now the camp scene (HERO_APPROVED_DESIGN_V2); this replaces the old drawing's "rays, sun, flag,
 // both water lines and the bird each have their own loop" with the same check for the scene's moving parts.
-t('home hero (the camp scene): sun glow, clouds, mist, lake, fire, trees, birds, sparks and stars each have their own loop', ON, async (p) => {
-  await p.motion.openHome(); await p.scene.settled(); await p.motion.heroState('running');
+tLater('home hero (the camp scene): sun glow, clouds, mist, lake, fire, trees, birds, sparks and stars each have their own loop', ON, async (p) => {
+  await p.scene.openForced('day'); await p.scene.settled(); await p.motion.heroState('running'); // by day: the birds fly (at night they rest)
   const l = await p.motion.hero();
   assert.deepEqual([...new Set(l.map((a) => a.name))].sort(), ['pcBirds', 'pcCloud', 'pcFlame', 'pcFlap', 'pcHalo', 'pcLamp', 'pcMist', 'pcMote', 'pcSh', 'pcTree', 'pcTw']);
   assert.deepEqual(parts(l), SCENE_PARTS);
 });
-t('owner hero (the same drawing, fewer parts): only rays, sun and flag move', ON, async (p) => {
+// Session 16 replaces "owner hero (the same drawing, fewer parts): only rays, sun and flag move": the owner page now has the mini
+// camp scene; its sun glow, mist, fire glow and flame loop (the layers rise in once)
+t('owner page (the mini camp scene): only the sun glow, mist, fire glow and flame loop', ON, async (p) => {
   await p.motion.openOwner();
-  assert.deepEqual(parts(await p.motion.hero('owner')), OWNER_PARTS);
+  const l = (await p.motion.hero('owner')).filter((a) => a.name !== 'st-in');
+  assert.deepEqual(parts(l), OWNER_PARTS); assert.deepEqual([...new Set(l.map((a) => a.name))].sort(), ['st-flame', 'st-halo', 'st-lamp', 'st-mist']);
 });
 t('the hero pauses when scrolled off screen and runs again when back', ON, async (p) => {
   await p.resize(390, 600); await p.motion.openHome(); await p.motion.heroState('running');

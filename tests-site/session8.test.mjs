@@ -31,7 +31,8 @@ t('the menu says "For camp owners" (computer and phone menu); it opens the owner
 });
 t('the owner page: "For camp owners", "What would you like to do?", exactly three choices with their buttons; "Email us" writes to hello@popcamps.one, subject "Something else"', CFG, async (p) => {
   await p.campOwner.openPage(); const h = await p.campOwner.home();
-  assert.deepEqual([h.kicker, h.heading, h.question], ['Washington summer camps', 'For camp owners', 'What would you like to do?']);
+  // Session 16: no small label above the title any more (the heading comes first)
+  assert.deepEqual([h.above, h.heading, h.question], [0, 'For camp owners', 'What would you like to do?']);
   assert.deepEqual(h.choices.map((c) => [c.title, c.line, c.button, c.href]), [
     ['My camp is not on PopCamps', 'Add your camp to the directory.', 'Add my camp', null],
     ['My camp is on PopCamps', "Tell us what should change on your camp's page.", "Change my camp's info", null],
@@ -46,8 +47,9 @@ for (const [w, hgt, big, small] of [[390, 844, 34, 17], [1280, 800, 44, 19]]) {
     const l = await p.campOwner.layout(); assert.equal(l.overlap, false); assert.equal(l.fits, true);
   });
 }
-t('no mail app: the address is shown, and "Copy email address" copies it and says "Copied"', CFG, async (p) => {
-  await p.campOwner.openPage(); assert.deepEqual(await p.campOwner.copyEmail(), { address: 'hello@popcamps.one', said: 'Copied', copied: 'hello@popcamps.one' });
+t('no mail app: the address is shown, and "Copy email address" copies it and says "Email address copied" in the message bubble', CFG, async (p) => {
+  // Session 16: the dark message bubble says "Email address copied" (was the small grey "Copied")
+  await p.campOwner.openPage(); assert.deepEqual(await p.campOwner.copyEmail(), { address: 'hello@popcamps.one', said: 'Email address copied', small: '', copied: 'hello@popcamps.one' });
 });
 t('the private address #admin-login still opens the admin sign-in (and only there: never on the owner page)', CFG, async (p) => {
   await p.campOwner.openPage(); assert.equal(await p.campOwner.adminLoginShown(), false);
