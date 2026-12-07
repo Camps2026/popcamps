@@ -390,34 +390,23 @@ export async function newPage(site, cfg) {
     // The animations in a hero drawing now: [{ name, part, state }]
     hero: (which = 'home') => animsIn(heroSel[which]),
     async openHome() { await goHome(); await p.ev(() => window.scrollTo(0, 0)); },
-    // Session 13: the home drawing in its own units (viewBox): the sun's centre, the rays' lowest end, the tree's top; and the
-    // turning point the page sets for the sun and the rays
-    homeArt: () => p.ev((svg, tree, su, ra) => { var d = document.querySelector(svg), sun = d.querySelector(su), rays = d.querySelector(ra), r = rays.getBBox(), t = d.querySelector(tree).getBBox();
-      return { viewBox: d.getAttribute('viewBox'), sun: [sun.cx.baseVal.value, sun.cy.baseVal.value], raysBottom: r.y + r.height, raysBox: [r.x, r.y, r.x + r.width, r.y + r.height], treeTop: t.y, origins: [getComputedStyle(sun).transformOrigin, getComputedStyle(rays).transformOrigin] }; }, T('home-hero-drawing'), T('home-hero-tree'), T('home-hero-sun'), T('home-hero-rays')),
-    // Stops the rays' turn at the given point (seconds into the 60 s turn) and the sun's glow at its largest; returns, on screen,
-    // the sun's centre, the rays' centre and how far the rays have turned (degrees)
-    stopSunAt: (sec) => p.ev((svg, ms, su, ra) => { var d = document.querySelector(svg), sun = d.querySelector(su), rays = d.querySelector(ra);
-      var turn = rays.getAnimations()[0], glow = sun.getAnimations()[0]; turn.pause(); turn.currentTime = ms; glow.pause(); glow.currentTime = 4000;
-      var c = (e) => { var b = e.getBoundingClientRect(); return [Math.round((b.left + b.width / 2) * 10) / 10, Math.round((b.top + b.height / 2) * 10) / 10]; };
-      var m = new DOMMatrix(getComputedStyle(rays).transform); return { sun: c(sun), rays: c(rays), turned: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI) }; }, T('home-hero-drawing'), sec * 1000, T('home-hero-sun'), T('home-hero-rays')),
-    // Whether the home hero's words and drawing overlap; the gap between them (px); how many lines the headline takes; nothing wider than the screen
-    homeLayout: () => p.ev((words, drawing) => { var h = document.querySelector(words), hr = h.getBoundingClientRect(), d = document.querySelector(drawing).getBoundingClientRect(), h1 = h.lastElementChild;
-      return { overlap: hr.right > d.left && hr.left < d.right && hr.bottom > d.top && hr.top < d.bottom, gap: Math.round(d.left - hr.right), lines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), drawing: [Math.round(d.width), Math.round(d.height)], inside: d.right <= innerWidth, fits: document.documentElement.scrollWidth <= innerWidth }; }, T('home-hero-text'), T('home-hero-drawing')),
     openOwner: () => campOwner.openPage(),
     // Scrolls so the home hero is off screen (true when it is), or back to the top
     scrollPastHero: () => p.ev((x) => { var h = document.querySelector(x).closest('section'); window.scrollTo(0, h.getBoundingClientRect().bottom + window.scrollY + 40); return h.getBoundingClientRect().bottom < 0; }, heroSel.home),
     scrollTop: () => p.ev(() => window.scrollTo(0, 0)),
     // Waits until every animation of the home hero is in this state ('running' or 'paused')
-    heroState: (state) => p.until((x, st) => { var l = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest(x)); return l.length > 0 && l.every((a) => a.playState === st); }, `hero ${state}`, heroSel.home, state),
+    heroState: (state) => p.until((x, st) => { var l = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest(x) && a.animationName !== 'pcRise'); return l.length > 0 && l.every((a) => a.playState === st); }, `hero ${state}`, heroSel.home, state),
     // Every motion rule of the site: the properties each @keyframes changes, and every transition's properties
     rules: () => p.ev(() => {
-      var keyframes = {}, transitions = [];
+      var keyframes = {}, transitions = [], fading = [], fadeRules = [];
       (function walk(list) { [].forEach.call(list, (r) => {
         if (r.cssRules && !(r instanceof CSSKeyframesRule)) walk(r.cssRules);
         if (r instanceof CSSKeyframesRule) { var props = new Set(); [].forEach.call(r.cssRules, (k) => { for (var i = 0; i < k.style.length; i++) props.add(k.style[i]); }); keyframes[r.name] = [...props].sort(); }
-        else if (r.style && r.style.transitionProperty) r.style.transitionProperty.split(',').forEach((t) => transitions.push(t.trim()));
+        else if (r.style && r.style.transitionProperty) r.style.transitionProperty.split(',').forEach((t) => (/pc-fading/.test(r.selectorText) ? fading : transitions).push(t.trim()));
+        if (r.selectorText && /pc-fading/.test(r.selectorText)) fadeRules.push(r.selectorText);
       }); })([].flatMap.call(document.styleSheets, (sh) => { try { return [...sh.cssRules]; } catch (e) { return []; } }));
-      return { keyframes, transitions: [...new Set(transitions)].sort() };
+      // Session 15: the colour fade while the time of day changes is kept apart (fading), with the rules it sits in
+      return { keyframes, transitions: [...new Set(transitions)].sort(), fading: [...new Set(fading)].sort(), fadeRules };
     }),
     // Every address the page has asked for so far (the page itself, scripts, fonts …), without the query part
     requests: () => p.ev(() => [...new Set([location.href.split(/[?#]/)[0]].concat(performance.getEntriesByType('resource').map((e) => e.name.split(/[?#]/)[0])))].sort()),
@@ -486,8 +475,65 @@ export async function newPage(site, cfg) {
     focus: () => p.ev(() => { var e = document.activeElement; return e && e.dataset.test ? e.dataset.test + (e.dataset.i != null ? ' ' + e.dataset.i : '') : null; }),
   };
 
+  // ---- the home scene (Session 15): the camp scene behind the home hero's words ----
+  const scene = {
+    // Opens the site at this time of day on the visitor's clock ('12:00'), or with ?scene=… in the address
+    async openAt(hhmm) { const [h, m] = hhmm.split(':').map(Number);
+      await p.onNewDocument(`(function(){var D=Date,t=new D();t.setHours(${h},${m},0,0);var off=t.getTime()-D.now();function F(){return arguments.length?new (Function.prototype.bind.apply(D,[null].concat([].slice.call(arguments))))():new D(D.now()+off+(window.__clockShift||0));}F.now=function(){return D.now()+off+(window.__clockShift||0);};F.parse=D.parse;F.UTC=D.UTC;F.prototype=D.prototype;window.Date=F;})();`);
+      await page.open(); await goHome(); },
+    // Moves that clock forward (minutes); the page re-checks the time of day when the tab is shown again, as it does each minute
+    async clockForward(min) { await p.ev((m) => { window.__clockShift = (window.__clockShift || 0) + m * 60000; document.dispatchEvent(new Event('visibilitychange')); }, min); },
+    // Whether the colours are fading from one time of day to the next right now (the hero has .pc-fading for 1.3 s)
+    fading: () => p.ev((hero) => document.querySelector(hero).classList.contains('pc-fading'), T('home-hero')),
+    async openForced(name) { await page.open({ hash: `?scene=${name}` }); await goHome(); },
+    // The scene now: which layout, its viewBox, every path's d in order, the theme and what the theme shows
+    now: () => p.ev((hero, svg, birds, h1, sub, stars) => { var h = document.querySelector(hero), s = h.querySelector(svg);
+      return { layout: s.dataset.testId, viewBox: s.getAttribute('viewBox'), d: [].filter.call(s.querySelectorAll('*'), (e) => e.tagName === 'path').map((e) => e.getAttribute('d')), theme: h.dataset.scene,
+        stars: s.querySelector(stars).style.opacity === '1', birds: getComputedStyle(s.querySelector(birds)).display !== 'none',
+        headline: getComputedStyle(h.querySelector(h1)).color, subtitle: getComputedStyle(h.querySelector(sub)).color, hidden: s.getAttribute('aria-hidden') === 'true' }; }, T('home-hero'), T('home-scene'), T('scene-birds'), T('home-headline'), T('home-subtitle'), T('scene-stars')),
+    // Waits until the scene is built for this layout ('phone' or 'computer'): it is rebuilt when the screen crosses 900 px
+    layoutIs: (name) => p.until((svg, n) => { var s = document.querySelector(svg); return s && s.dataset.testId === n; }, `the ${name} scene`, T('home-scene'), name),
+    // The hero's words: the headline's lines, the subtitle, anything else above or around them, digits (a camp count), the old drawing
+    words: () => p.ev((hero, words, h1, sub, old) => { var h = document.querySelector(hero), w = h.querySelector(words), head = h.querySelector(h1), r = document.createRange(); r.selectNodeContents(head);
+      var tops = new Set([].filter.call(r.getClientRects(), (b) => b.width > 1).map((b) => Math.round(b.top)));
+      return { tag: head.tagName, lines: tops.size, headline: head.innerText.split('\n').map((x) => x.trim()), subtitle: h.querySelector(sub).textContent.trim(), others: [].filter.call(w.children, (e) => e !== head && e !== h.querySelector(sub)).length,
+        digits: /\d/.test(h.textContent), oldDrawing: !!document.querySelector(old) }; }, T('home-hero'), T('home-hero-text'), T('home-headline'), T('home-subtitle'), '[data-test="home-hero-drawing"]'),
+    // Whether the scene reaches every edge of the hero (the picture's box and its sky, in px)
+    edges: () => p.ev((hero, svg, skyRect) => { var h = document.querySelector(hero).getBoundingClientRect(), s = document.querySelector(hero).querySelector(svg), b = s.getBoundingClientRect(), sky = s.querySelector(skyRect).getBoundingClientRect();
+      var near = (a, c) => Math.abs(a - c) < 0.6; return { box: near(b.left, h.left) && near(b.right, h.right) && near(b.top, h.top) && near(b.bottom, h.bottom), sky: sky.left <= h.left + 0.5 && sky.right >= h.right - 0.5 && sky.top <= h.top + 0.5 && sky.bottom >= h.bottom - 0.5 }; }, T('home-hero'), T('home-scene'), T('scene-sky')),
+    // Plain sky behind the words: every point of the headline's and subtitle's text (every 2 px) tested against the shapes
+    // themselves (mountain, clouds, trees, birds), over the whole drift of the clouds, sway of the trees and flight of the birds.
+    // Returns what touched which words, and the birds' closest approach to the words (px)
+    clearSky: () => p.ev((hero, words, mtn, cloud, trees, birds, scn) => {
+      var h = document.querySelector(hero), svg = h.querySelector(scn), boxes = [];
+      [].forEach.call(h.querySelector(words).children, (e) => { var r = document.createRange(); r.selectNodeContents(e); [].forEach.call(r.getClientRects(), (b) => { if (b.width > 1) boxes.push({ who: e.dataset.test, b }); }); });
+      var kinds = { mountain: mtn + ' path', cloud: cloud + ' path', trees: trees + ',' + trees + ' path' }, hits = new Set(), gap = 1e9, pt = svg.createSVGPoint();
+      var loops = svg.getAnimations({ subtree: true }).filter((a) => /pcCloud|pcTree|pcBirds|pcFlap/.test(a.animationName)); loops.forEach((a) => a.pause());
+      for (var k = 0; k <= 56; k++) {
+        loops.forEach((a) => { a.currentTime = a.effect.getComputedTiming().duration * (/pcBirds/.test(a.animationName) ? k / 56 : (2 * k / 56)); });
+        Object.keys(kinds).forEach((kind) => [].forEach.call(svg.querySelectorAll(kinds[kind]), (el) => { if (!(el instanceof SVGGeometryElement)) return; var m = el.getScreenCTM().inverse();
+          boxes.forEach(({ who, b }) => { for (var x = b.left; x <= b.right; x += 2) for (var y = b.top; y <= b.bottom; y += 2) { pt.x = x; pt.y = y; if (el.isPointInFill(pt.matrixTransform(m))) { hits.add(kind + ' / ' + who); return; } } }); }));
+        [].forEach.call(svg.querySelectorAll(birds + ' path'), (w) => { var m = w.getScreenCTM(), L = w.getTotalLength(); for (var s = 0; s <= L; s += 0.5) { var q = w.getPointAtLength(s).matrixTransform(m);
+          boxes.forEach(({ who, b }) => { var d = Math.hypot(Math.max(b.left - q.x, 0, q.x - b.right), Math.max(b.top - q.y, 0, q.y - b.bottom)); if (d === 0) hits.add('birds / ' + who); gap = Math.min(gap, d); }); } });
+      }
+      loops.forEach((a) => a.play());
+      return { hits: [...hits].sort(), birdsGap: Math.round(gap * 10) / 10, lines: boxes.length };
+    }, T('home-hero'), T('home-hero-text'), T('scene-mountain'), T('scene-cloud'), T('scene-trees'), T('scene-birds'), T('home-scene')),
+    // The sun's glow at several moments of its 5 s loop: its centre and the sun's centre on screen
+    glowAt: (sec) => p.ev((svg, ms, glow, sun) => { var s = document.querySelector(svg), halo = s.querySelector(glow), disc = s.querySelector(sun), a = halo.getAnimations()[0]; if (a) { a.pause(); a.currentTime = ms; }
+      var c = (e) => { var b = e.getBoundingClientRect(); return [Math.round((b.left + b.width / 2) * 10) / 10, Math.round((b.top + b.height / 2) * 10) / 10, Math.round(b.width * 10) / 10]; }; var out = { halo: c(halo), sun: c(disc) }; if (a) a.play(); return out; }, T('home-scene'), sec * 1000, T('scene-sun-glow'), T('scene-sun')),
+    // How many layers are rising in now (the entrance)
+    rising: () => p.ev((svg) => document.querySelector(svg).getAnimations({ subtree: true }).filter((a) => a.animationName === 'pcRise' && a.playState === 'running').length, T('home-scene')),
+    // Waits until the entrance is over (the scene marks itself settled)
+    settled: () => p.until((svg) => document.querySelector(svg).getAnimations({ subtree: true }).every((a) => a.animationName !== 'pcRise'), 'the scene settled', T('home-scene')),
+    // The buddy elements' classes, and whether any style rule still names the outline buddy class
+    buddyLook: () => p.ev((x) => ({ classes: [...new Set([].map.call(document.querySelectorAll(x), (e) => e.getAttribute('class')))], outlineRule: [].some.call(document.styleSheets, (sh) => { try { return [].some.call(sh.cssRules, (r) => /\.buddy(?![-\w])/.test(r.cssText)); } catch (e) { return false; } }) }), T('buddy')),
+    // The picker's tiles: [{ id, label }] in order, and the selected tile's border
+    pickerTiles: () => p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => ({ id: e.dataset.testId, label: e.textContent.trim(), selected: e.getAttribute('aria-pressed') === 'true', border: parseFloat(getComputedStyle(e).borderTopWidth) })), T('buddy-option')),
+  };
+
   const page = {
-    owner, photos, campOwner, motion,
+    owner, photos, campOwner, motion, scene,
     resize: p.resize, shot: p.shot, ev: p.ev, // ev: only for scripts outside the tests (screenshots); the test files may not use it
     sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies

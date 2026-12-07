@@ -60,8 +60,7 @@ h1,h2,h3,h4{font-weight:700;line-height:1.25;letter-spacing:-.01em;}
 .page.active{display:block;}
 svg{flex:none;}
 .ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;}
-.buddy{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none;}
-.buddy .bf{fill:currentColor;stroke:none;}
+.buddy-icon{display:block;flex:none;}
 .kid{display:inline-flex;align-items:center;gap:6px;min-width:0;}
 
 /* ── Header and menu ── */
@@ -126,6 +125,14 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .hero .t{flex:1;min-width:0;}
 .hero .k{font-size:13px;font-weight:600;color:var(--kicker);}
 .hero h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin-top:8px;}
+/* The home hero (Session 15): a camp scene behind the words, in the visitor's time of day (day, evening, night) */
+.hero.home-hero{position:relative;overflow:hidden;min-height:326px;align-items:flex-start;background:#D6ECE7;padding-top:16px;}
+.home-hero .t{position:relative;z-index:2;max-width:300px;}
+.home-hero h1{color:#143430;margin:0;}
+.home-hero .sub{margin:2px 0 0;font-size:15px;font-weight:500;color:#2F5A53;letter-spacing:.01em;}
+.home-hero.pc-evening{background:#C8C3E4;}.home-hero.pc-evening h1{color:#2A2346;}.home-hero.pc-evening .sub{color:#4E4472;}
+.home-hero.pc-night{background:#0F2A3A;}.home-hero.pc-night h1{color:#F1F5F2;}.home-hero.pc-night .sub{color:#B9D3CF;}
+.pc-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;}
 .search-card{margin:-34px 4px 0;position:relative;background:var(--white);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:13px;box-shadow:0 8px 24px rgba(29,36,34,.08);}
 .city-field{position:relative;}
 .city-in{position:relative;}
@@ -402,7 +409,7 @@ body.viewer-open{overflow:hidden;}
 
 .toast{position:fixed;left:16px;right:16px;bottom:20px;margin:0 auto;width:fit-content;max-width:min(420px,calc(100vw - 32px));background:var(--deep);color:#fff;padding:14px 20px;border-radius:22px;font-weight:600;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(29,36,34,.25);transform:translateY(24px);opacity:0;visibility:hidden;transition:opacity .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1);z-index:900;pointer-events:none;}
 .toast.show{transform:none;opacity:1;visibility:visible;}
-.toast .buddy{display:inline-block;vertical-align:-4px;margin-right:4px;}
+.toast .buddy-icon{display:inline-block;vertical-align:-4px;margin-right:4px;}
 footer.foot{max-width:1120px;margin:0 auto;width:100%;padding:28px 20px 32px;font-size:13px;line-height:1.6;color:var(--soft);}
 footer.foot .fl{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;}
 footer.foot button{color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:44px;}
@@ -427,7 +434,10 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   .hero{padding:44px 64px 84px 48px;}
   .hero h1{font-size:46px;max-width:10em;}
   .hero .k{font-size:15px;}
-  .hero svg{width:250px;height:222px;}
+  .hero.home-hero{min-height:505px;padding-top:16px;}
+  .home-hero .t{max-width:560px;}
+  .home-hero h1{max-width:none;font-size:52px;}
+  .home-hero .sub{margin-top:8px;font-size:19px;}
   .search-card{margin:-52px 40px 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.9fr) auto;align-items:end;padding:20px;gap:12px;}
   .search-card .btn{width:auto;padding-left:26px;padding-right:26px;}
   .home-list{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -481,7 +491,6 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 .hero svg .m-sun,.hero svg .m-rays,.hero svg .m-flag,.hero svg .m-wave1,.hero svg .m-wave2,.hero svg .m-bird{transform-box:view-box;}
 .hero svg .m-rays{transform-origin:100px 22px;animation:m-turn 60s linear infinite;}
 .hero svg .m-sun{transform-origin:100px 22px;animation:m-glow 4s ease-in-out infinite alternate;}
-.hero svg.home-art .m-sun,.hero svg.home-art .m-rays{transform-origin:122px 6px;} /* the home drawing's sun (Session 13); the owner drawing keeps 100px 22px */
 .hero svg .m-flag{transform-origin:54px 23px;animation:m-flutter 3.6s ease-in-out infinite;}
 .hero svg .m-wave1{animation:m-sway 5s ease-in-out infinite alternate;}
 .hero svg .m-wave2{animation:m-sway 5.8s ease-in-out -2.4s infinite alternate-reverse;}
@@ -492,6 +501,49 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 @keyframes m-flutter{0%,76%,100%{transform:none;}81%{transform:skewY(-7deg);}87%{transform:skewY(5deg);}93%{transform:skewY(-2deg);}}
 @keyframes m-sway{from{transform:translateX(-1.5px);}to{transform:translateX(1.5px);}}
 @keyframes m-bob{from{transform:translateY(0);}to{transform:translateY(-3px);}}
+/* The home scene (Session 15, the approved design): the layers rise in once per visit (.pc-settled afterwards), then
+   sun, clouds, mist, lake, fire, trees, birds, sparks and stars each have their own loop. Paused with the other heroes (.still). */
+.pc-art *{transform-box:view-box;}
+.pc-art .pc-in{animation:pcRise 1.8s cubic-bezier(.16,.84,.3,1) both;}
+.pc-art.pc-settled .pc-in{animation:none;}
+@keyframes pcRise{from{transform:translateY(50px);opacity:0;}to{transform:none;opacity:1;}}
+.pc-art .pc-halo{animation:pcHalo 5s ease-in-out infinite alternate;transform-origin:318px 108px;}
+@keyframes pcHalo{from{transform:scale(.85);opacity:.7;}to{transform:scale(1.15);opacity:1;}}
+.pc-art .pc-cloud{animation:pcCloud 26s ease-in-out infinite alternate;}
+.pc-art .pc-cloud.c2{animation-duration:34s;animation-direction:alternate-reverse;}
+@keyframes pcCloud{from{transform:translateX(-30px);}to{transform:translateX(30px);}}
+.pc-art .pc-mist{animation:pcMist 12s ease-in-out infinite alternate;}
+.pc-art .pc-mist.m2{animation-duration:16s;animation-direction:alternate-reverse;}
+.pc-art .pc-mist.m3{animation-duration:10s;animation-delay:-4s;}
+@keyframes pcMist{from{transform:translateX(-24px);opacity:.3;}to{transform:translateX(24px);opacity:1;}}
+.pc-art .pc-sh{animation:pcSh 2.6s ease-in-out infinite alternate;}
+.pc-art .pc-sh.s2{animation-duration:3.4s;animation-delay:-1.5s;}
+@keyframes pcSh{from{opacity:.15;transform:translateX(-3px);}to{opacity:1;transform:translateX(3px);}}
+.pc-art .pc-lamp{animation:pcLamp 2.2s ease-in-out infinite alternate;}
+@keyframes pcLamp{from{opacity:.4;}to{opacity:1;}}
+.pc-art .pc-flame{animation:pcFlame .9s ease-in-out infinite alternate;transform-origin:214px 236px;}
+@keyframes pcFlame{0%{transform:scale(1,.85);}50%{transform:scale(.92,1.08);}100%{transform:scale(1.05,.95);}}
+.pc-art .pc-tree{animation:pcTree 6s ease-in-out infinite alternate;}
+.pc-art .pc-tree.t2{animation-duration:7.5s;animation-delay:-2s;}
+@keyframes pcTree{from{transform:rotate(-1.4deg);}to{transform:rotate(1.4deg);}}
+.pc-art .pc-birds{animation:pcBirds 28s linear infinite;}
+@keyframes pcBirds{0%{transform:translate(170px,10px);opacity:0;}8%{opacity:1;}85%{opacity:1;}100%{transform:translate(440px,-24px);opacity:0;}}
+.pc-art .pc-wing{animation:pcFlap .55s ease-in-out infinite alternate;}
+.pc-art .pc-wing.w2{animation-delay:-.2s;}
+@keyframes pcFlap{from{transform:scaleY(1);}to{transform:scaleY(-.4);}}
+.pc-art .pc-motes circle{animation:pcMote 9s ease-in-out infinite;}
+.pc-art .pc-motes circle:nth-child(2){animation-delay:-2s;}
+.pc-art .pc-motes circle:nth-child(3){animation-delay:-4s;}
+.pc-art .pc-motes circle:nth-child(4){animation-delay:-6s;}
+.pc-art .pc-motes circle:nth-child(5){animation-delay:-7.5s;}
+@keyframes pcMote{0%{transform:translate(0,0);opacity:0;}25%{opacity:1;}100%{transform:translate(8px,-50px);opacity:0;}}
+.pc-art .pc-stars{opacity:0;transition:opacity 1.2s;}
+.pc-art .pc-stars circle{animation:pcTw 3.2s ease-in-out infinite alternate;}
+@keyframes pcTw{from{opacity:.25;}to{opacity:1;}}
+.hero.still .pc-art *{animation-play-state:paused;} /* off screen or a hidden tab: the whole scene waits (stronger than the star and spark rules) */
+/* The one exception to "transform and opacity only": for 1.3 s while the time of day changes (at most three times a day),
+   the colours fade from one theme to the next. .pc-fading is there only during that change. */
+.home-hero.pc-fading,.home-hero.pc-fading h1,.home-hero.pc-fading .sub,.home-hero.pc-fading .pc-art stop,.home-hero.pc-fading .pc-art path,.home-hero.pc-fading .pc-art circle,.home-hero.pc-fading .pc-art g{transition:fill 1.2s,stop-color 1.2s,stroke 1.2s,color 1.2s,background-color 1.2s,opacity 1.2s;}
 /* A soft press on tap */
 .btn,.btn-white,.btn-outline,.filters-btn,.chip,.iconbtn,.pick,.sum-pill{transition:transform .12s ease-out;}
 .btn:active,.btn-white:active,.btn-outline:active,.filters-btn:active,.chip:active,.iconbtn:active,.pick:active,.sum-pill:active{transform:scale(.97);}
@@ -550,20 +602,11 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ SEARCH: home and results ═══════════ -->
 <div data-test="page-search" id="page-search" class="page active">
   <div class="wrap" id="home-view" data-test="home-view">
-    <section class="hero">
+    <section class="hero home-hero" data-test="home-hero">
       <div class="t" data-test="home-hero-text">
-        <div class="k">Washington · Summer 2027</div>
-        <h1>Find your kid's summer camp</h1>
+        <h1 data-test="home-headline">Find your kid's<br>summer camp</h1>
+        <p class="sub" data-test="home-subtitle">Across Washington State</p>
       </div>
-      <svg aria-hidden="true" class="home-art" data-test="home-hero-drawing" width="128" height="114" viewBox="0 -14 142 126" fill="none" stroke="#1D2422" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle class="m-sun" data-test="home-hero-sun" cx="122" cy="6" r="9"/>
-        <path class="m-rays" data-test="home-hero-rays" d="M122 -11v4M122 19v4M105 6h4M135 6h4M110 -6l3 3M131 15l3 3M134 -6l-3 3M113 15l-3 3"/>
-        <path d="M22 90L54 38l32 52z"/><path d="M54 38v-20"/><path class="m-flag" d="M54 18l16 5-16 5" fill="#1D2422"/><path d="M47 90l7-14 7 14z" fill="#1D2422"/>
-        <path d="M10 90h124"/><path data-test="home-hero-tree" d="M114 90V66M114 52l-9 14h18zM114 44l-7 10h14z"/>
-        <path class="m-wave1" d="M14 100c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/><path class="m-wave2" d="M88 102c6 0 6 3 12 3s6-3 12-3" stroke-width="1.6"/>
-        <circle cx="28" cy="58" r="1.6" fill="#1D2422" stroke="none"/><circle cx="88" cy="46" r="1.6" fill="#1D2422" stroke="none"/>
-        <path class="m-bird" d="M18 34l2 4M16 38l4-2" stroke-width="1.6"/>
-      </svg>
     </section>
     <form class="search-card" onsubmit="event.preventDefault();hideCityDropdown();showResults()">
       <div class="field city-field">
@@ -1213,28 +1256,29 @@ var ICONS = {
 function icon(name, size, cls) { return '<svg aria-hidden="true" class="' + (cls || 'ico') + '" width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24">' + ICONS[name] + '</svg>'; }
 
 /* ─── ANIMAL BUDDIES ─── */
-// The 12 animal buddies (line drawings, 24×24). The key is what user_children.emoji stores.
-var BUDDIES = {
-  cat: '<path d="M5.5 10 L5 3.5 L9.5 7 Q12 6.3 14.5 7 L19 3.5 L18.5 10 Q19.5 16 15 18.8 Q12 20.3 9 18.8 Q4.5 16 5.5 10Z"/><circle cx="9.5" cy="12.3" r="1.05" class="bf"/><circle cx="14.5" cy="12.3" r="1.05" class="bf"/><path d="M11 15 Q12 16 13 15"/>',
-  frog: '<path d="M6.07 9.8 A3 3 0 1 1 9.93 9.8"/><path d="M14.07 9.8 A3 3 0 1 1 17.93 9.8"/><path d="M4 13 Q4 9.5 7 9.8 L17 9.8 Q20 9.5 20 13 Q20 19 12 19 Q4 19 4 13Z"/><circle cx="8" cy="7.5" r="1.05" class="bf"/><circle cx="16" cy="7.5" r="1.05" class="bf"/><path d="M8.5 14.5 Q12 17 15.5 14.5"/>',
-  giraffe: '<path d="M8.2 8 Q8.2 4.6 12 4.6 Q15.8 4.6 15.8 8 L16.4 15.2 Q16.4 20.2 12 20.2 Q7.6 20.2 7.6 15.2 Z"/><path d="M10.2 4.8 V2.8 M13.8 4.8 V2.8"/><circle cx="10.2" cy="2.2" r="0.9" class="bf"/><circle cx="13.8" cy="2.2" r="0.9" class="bf"/><path d="M8.3 7.6 L4.6 6.6 Q5.2 9 8.1 9.6 M15.7 7.6 L19.4 6.6 Q18.8 9 15.9 9.6"/><circle cx="10.2" cy="10" r="1.05" class="bf"/><circle cx="13.8" cy="10" r="1.05" class="bf"/><circle cx="10.9" cy="16.6" r="0.6" class="bf"/><circle cx="13.1" cy="16.6" r="0.6" class="bf"/><path d="M12 6.4 Q13 6.9 12.4 7.7 Q11.4 7.5 12 6.4Z"/>',
-  bear: '<path d="M9.07 6.10 A2.6 2.6 0 1 0 5.68 8.97"/><path d="M18.32 8.97 A2.6 2.6 0 1 0 14.93 6.10"/><path d="M12 6.5 Q19.5 6.5 19.5 13 Q19.5 19.5 12 19.5 Q4.5 19.5 4.5 13 Q4.5 6.5 12 6.5Z"/><circle cx="9.5" cy="12" r="1.05" class="bf"/><circle cx="14.5" cy="12" r="1.05" class="bf"/><ellipse cx="12" cy="15.6" rx="2.3" ry="1.7" fill="none"/><circle cx="12" cy="15.1" r="0.7" class="bf"/>',
-  bunny: '<path d="M9 10 Q7 2 9.3 2.2 Q11 2.6 10.8 9.5"/><path d="M15 10 Q17 2 14.7 2.2 Q13 2.6 13.2 9.5"/><path d="M12 9.3 Q18.5 9.3 18.5 14.8 Q18.5 20 12 20 Q5.5 20 5.5 14.8 Q5.5 9.3 12 9.3Z"/><circle cx="9.8" cy="14.2" r="1.05" class="bf"/><circle cx="14.2" cy="14.2" r="1.05" class="bf"/><path d="M11.2 17 Q12 17.7 12.8 17"/>',
-  fish: '<path d="M3 12 Q8 5.5 15 8.5 L20.5 5 L19 12 L20.5 19 L15 15.5 Q8 18.5 3 12Z"/><circle cx="7.8" cy="11" r="1.05" class="bf"/><path d="M11 10 Q12.3 12 11 14"/>',
-  bird: '<path d="M6 13 Q6 7 12 7 Q17 7 17 11.5 L20.5 12.5 L17 14 Q16.5 19 11.5 19 Q6 19 6 13Z"/><path d="M6.2 12 L2.8 10.8 L3.6 14.6 L6.3 14.2"/><circle cx="13.3" cy="10.6" r="1.05" class="bf"/><path d="M8.6 13.2 Q11 12.4 12.6 14.6 Q10.4 16 8.6 13.2Z"/><path d="M10.5 19 V21.2 M13 19 V21.2"/>',
-  owl: '<path d="M5 6 L8 8 Q12 6.5 16 8 L19 6 L18.8 14 Q18.5 20 12 20 Q5.5 20 5.2 14 Z"/><circle cx="9.3" cy="11.5" r="2.3" fill="none"/><circle cx="14.7" cy="11.5" r="2.3" fill="none"/><circle cx="9.3" cy="11.5" r="0.9" class="bf"/><circle cx="14.7" cy="11.5" r="0.9" class="bf"/><path d="M11.2 14.6 L12 15.9 L12.8 14.6"/>',
-  turtle: '<path d="M4 15 Q4 7 11.5 7 Q19 7 19 15 Z"/><path d="M7.5 10 L11.5 12.5 L15.5 10 M11.5 12.5 V15"/><path d="M19 13 Q22.5 12 22 9.5 Q21.3 7.8 19.3 9"/><circle cx="20.6" cy="9.8" r="0.7" class="bf"/><path d="M6 15 V17.5 M10 15 V17.5 M14 15 V17.5 M17.5 15 V17.5"/>',
-  mouse: '<path d="M9.60 7.98 A3.6 3.6 0 1 0 6.10 11.60"/><path d="M17.90 11.60 A3.6 3.6 0 1 0 14.40 7.98"/><path d="M12 7.5 Q18.3 7.5 18.3 13.5 Q18 19.8 12 20.2 Q6 19.8 5.7 13.5 Q5.7 7.5 12 7.5Z"/><circle cx="9.6" cy="13" r="1.05" class="bf"/><circle cx="14.4" cy="13" r="1.05" class="bf"/><circle cx="12" cy="16.3" r="0.7" class="bf"/>',
-  penguin: '<path d="M12 3 Q18.5 3 18.5 12 Q18.5 20.5 12 20.5 Q5.5 20.5 5.5 12 Q5.5 3 12 3Z"/><path d="M5.7 10.5 L3 15.5 L5.8 14.6 M18.3 10.5 L21 15.5 L18.2 14.6"/><path d="M9.5 20.5 L8.4 22 L11 22 M14.5 20.5 L15.6 22 L13 22"/><path d="M12 7.5 Q15.6 7.5 15.6 13.2 Q15.6 18.6 12 18.6 Q8.4 18.6 8.4 13.2 Q8.4 7.5 12 7.5Z" fill="none"/><circle cx="10.6" cy="10.3" r="0.9" class="bf"/><circle cx="13.4" cy="10.3" r="0.9" class="bf"/><path d="M11.3 12 L12 13.2 L12.7 12Z" fill="none"/>',
-  dog: '<path d="M12 5.5 Q18 5.5 18 12.5 Q18 19.5 12 19.5 Q6 19.5 6 12.5 Q6 5.5 12 5.5Z"/><path d="M7.2 6.6 Q3 6 3.6 12.5 Q4.2 14.2 6.4 13"/><path d="M16.8 6.6 Q21 6 20.4 12.5 Q19.8 14.2 17.6 13"/><circle cx="9.6" cy="11.6" r="1.05" class="bf"/><circle cx="14.4" cy="11.6" r="1.05" class="bf"/><ellipse cx="12" cy="14.8" rx="1.4" ry="1" class="bf"/><path d="M12 15.8 V17 M10.6 17.4 Q12 18.4 13.4 17.4"/>',
+// The 12 animal buddies (Session 15, the approved design): a filled animal on its own coloured circle, 32×32.
+// The key is what user_children.emoji stores. "mouse" became "pony": a child stored as mouse shows the pony, and is saved as pony.
+var PC_BUDDIES = {
+  cat: { label: 'Cat', bg: '#F6DCC8', svg: '<path fill="#1F4E47" d="M8.4 15 Q7.6 8.4 9.4 7.4 Q11.4 7 14.4 11.6z M23.6 15 Q24.4 8.4 22.6 7.4 Q20.6 7 17.6 11.6z"/><path fill="#EE8A5B" d="M9.7 12.6 Q9.4 9.6 10.3 9.1 Q11.4 9.2 12.8 11.4z M22.3 12.6 Q22.6 9.6 21.7 9.1 Q20.6 9.2 19.2 11.4z"/><ellipse cx="16" cy="18" rx="8.8" ry="7.4" fill="#1F4E47"/><circle cx="12.5" cy="17.6" r="1.25" fill="#FFF9EC"/><circle cx="19.5" cy="17.6" r="1.25" fill="#FFF9EC"/><ellipse cx="16" cy="20" rx="1.05" ry=".75" fill="#EE8A5B"/><path d="M14.3 21.3 Q15.15 22.2 16 21.3 Q16.85 22.2 17.7 21.3" fill="none" stroke="#FFF9EC" stroke-width=".8" stroke-linecap="round"/>' },
+  frog: { label: 'Frog', bg: '#D7ECCB', svg: '<circle cx="11.3" cy="12.2" r="3.4" fill="#1F4E47"/><circle cx="20.7" cy="12.2" r="3.4" fill="#1F4E47"/><ellipse cx="16" cy="18.4" rx="8.6" ry="6.2" fill="#1F4E47"/><circle cx="11.3" cy="12" r="1.4" fill="#FFF9EC"/><circle cx="20.7" cy="12" r="1.4" fill="#FFF9EC"/><circle cx="10.8" cy="20" r="1.3" fill="#EE8A5B"/><circle cx="21.2" cy="20" r="1.3" fill="#EE8A5B"/><path d="M13 19.4 Q16 21.8 19 19.4" fill="none" stroke="#FFF9EC" stroke-width="1.2" stroke-linecap="round"/>' },
+  giraffe: { label: 'Giraffe', bg: '#F8E6B8', svg: '<path d="M13.2 9.5 L12.6 5.6 M18.8 9.5 L19.4 5.6" stroke="#1F4E47" stroke-width="1.5" stroke-linecap="round"/><circle cx="12.6" cy="5.4" r="1.3" fill="#EE8A5B"/><circle cx="19.4" cy="5.4" r="1.3" fill="#EE8A5B"/><ellipse cx="9.6" cy="11.4" rx="2.2" ry="1.2" fill="#1F4E47" transform="rotate(-20 9.6 11.4)"/><ellipse cx="22.4" cy="11.4" rx="2.2" ry="1.2" fill="#1F4E47" transform="rotate(20 22.4 11.4)"/><path fill="#1F4E47" d="M11 13 Q11 8.4 16 8.4 Q21 8.4 21 13 Q21 16.6 19.2 17.6 L19.6 27 L12.4 27 L12.8 17.6 Q11 16.6 11 13z"/><circle cx="13.8" cy="12.6" r="1.1" fill="#FFF9EC"/><circle cx="18.2" cy="12.6" r="1.1" fill="#FFF9EC"/><circle cx="14.6" cy="21" r="1.2" fill="#EE8A5B"/><circle cx="17.4" cy="24" r="1" fill="#EE8A5B"/>' },
+  bear: { label: 'Bear', bg: '#E9DCCD', svg: '<circle cx="9.6" cy="10.6" r="3.3" fill="#1F4E47"/><circle cx="22.4" cy="10.6" r="3.3" fill="#1F4E47"/><circle cx="9.6" cy="10.6" r="1.4" fill="#EE8A5B"/><circle cx="22.4" cy="10.6" r="1.4" fill="#EE8A5B"/><circle cx="16" cy="17.2" r="8.2" fill="#1F4E47"/><ellipse cx="16" cy="20.2" rx="3.6" ry="2.7" fill="#FFF9EC"/><ellipse cx="16" cy="19.3" rx="1.3" ry="0.95" fill="#1F4E47"/><circle cx="12.7" cy="15.4" r="1.15" fill="#FFF9EC"/><circle cx="19.3" cy="15.4" r="1.15" fill="#FFF9EC"/>' },
+  bunny: { label: 'Bunny', bg: '#F3D9E1', svg: '<ellipse cx="12.6" cy="8.4" rx="2.4" ry="6" fill="#1F4E47" transform="rotate(-12 12.6 8.4)"/><ellipse cx="19.4" cy="8.4" rx="2.4" ry="6" fill="#1F4E47" transform="rotate(12 19.4 8.4)"/><ellipse cx="12.6" cy="8.6" rx="0.9" ry="3.8" fill="#EE8A5B" transform="rotate(-12 12.6 8.6)"/><ellipse cx="19.4" cy="8.6" rx="0.9" ry="3.8" fill="#EE8A5B" transform="rotate(12 19.4 8.6)"/><circle cx="16" cy="19.2" r="6.8" fill="#1F4E47"/><circle cx="13.5" cy="18.4" r="1.15" fill="#FFF9EC"/><circle cx="18.5" cy="18.4" r="1.15" fill="#FFF9EC"/><path d="M15 21 h2 l-1 1.1z" fill="#EE8A5B"/>' },
+  fish: { label: 'Fish', bg: '#CFE6F0', svg: '<path fill="#1F4E47" d="M5.6 16 Q11 8.2 19.6 11.4 L26.2 7.6 L24.4 16 L26.2 24.4 L19.6 20.6 Q11 23.8 5.6 16z"/><path d="M14.6 10.2 Q16.4 6.6 19.4 8.2 L17.6 10.8z" fill="#1F4E47"/><path d="M15.2 12 Q17 16 15.2 20" fill="none" stroke="#EE8A5B" stroke-width="1.6" stroke-linecap="round"/><circle cx="10.6" cy="15" r="1.3" fill="#FFF9EC"/>' },
+  bird: { label: 'Bird', bg: '#F9E7A8', svg: '<path d="M9.4 20.2 L3.8 23 L5.6 19.6 L3.8 16.6 L9.6 17.4z" fill="#2E5A8A"/><path d="M14.2 22.8 L13.8 25.6 M17.2 22.6 L17.2 25.4" stroke="#14262E" stroke-width="1" stroke-linecap="round"/><ellipse cx="15" cy="18.4" rx="7.6" ry="5" fill="#2E5A8A" transform="rotate(-18 15 18.4)"/><circle cx="20.4" cy="13.2" r="4.6" fill="#2E5A8A"/><ellipse cx="13.6" cy="18.6" rx="4.6" ry="2.6" fill="#6E9FD0" transform="rotate(-14 13.6 18.6)"/><path d="M24.6 12.4 L28.4 13.8 L24.6 15.2z" fill="#EE8A5B"/><circle cx="21.6" cy="12.4" r="1.25" fill="#FFF9EC"/><circle cx="21.8" cy="12.4" r="0.6" fill="#14262E"/>' },
+  owl: { label: 'Owl', bg: '#E2DDF0', svg: '<path fill="#1F4E47" d="M8.8 10 Q8.6 6 9.8 5.4 Q11.4 6 13.2 8.1 Q16 7.2 18.8 8.1 Q20.6 6 22.2 5.4 Q23.4 6 23.2 10 Q25.4 13.6 24.6 19.4 Q23.4 25.8 16 26.4 Q8.6 25.8 7.4 19.4 Q6.6 13.6 8.8 10z"/><circle cx="12.7" cy="13.8" r="3.5" fill="#2F6B60"/><circle cx="19.3" cy="13.8" r="3.5" fill="#2F6B60"/><circle cx="12.7" cy="13.8" r="2.3" fill="#FFF9EC"/><circle cx="19.3" cy="13.8" r="2.3" fill="#FFF9EC"/><circle cx="13" cy="14.2" r="1.3" fill="#14262E"/><circle cx="19" cy="14.2" r="1.3" fill="#14262E"/><circle cx="13.4" cy="13.7" r=".4" fill="#FFF9EC"/><circle cx="19.4" cy="13.7" r=".4" fill="#FFF9EC"/><path d="M15 16.4 Q16 15.8 17 16.4 L16 18.4z" fill="#EE8A5B"/><path d="M12.4 20.8 l1.2 1.1 l1.2 -1.1 M17.2 20.8 l1.2 1.1 l1.2 -1.1 M14.8 23.1 l1.2 1.1 l1.2 -1.1" fill="none" stroke="#5C9A8F" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>' },
+  turtle: { label: 'Turtle', bg: '#CFEADF', svg: '<circle cx="24.6" cy="17.2" r="3" fill="#1F4E47"/><rect x="8.4" y="20" width="3" height="4.4" rx="1.4" fill="#1F4E47"/><rect x="17" y="20" width="3" height="4.4" rx="1.4" fill="#1F4E47"/><path fill="#1F4E47" d="M4.8 21.4 Q5.6 10.6 14.2 10.6 Q22.8 10.6 23.6 21.4z"/><path d="M10.2 21.2 Q10.6 15.2 14.2 13.6 Q17.8 15.2 18.2 21.2" fill="none" stroke="#EE8A5B" stroke-width="1.4"/><circle cx="25.4" cy="16.4" r="0.95" fill="#FFF9EC"/>' },
+  pony: { label: 'Pony', bg: '#EFE3D6', svg: '<path fill="#EE8A5B" d="M9 15.2 Q5.2 15.4 4.9 19.6 Q5 22.6 6.4 24.2 Q6.8 20.6 9.2 18z"/><g fill="#1F4E47"><rect x="9.8" y="19.4" width="1.9" height="7" rx=".9"/><rect x="12.6" y="19.4" width="1.9" height="7" rx=".9"/><rect x="17.4" y="19.4" width="1.9" height="7" rx=".9"/><rect x="20.1" y="19.4" width="1.9" height="7" rx=".9"/><path d="M8.4 16.8 Q8.4 14 11 14 L19.2 14 Q20 11 21.6 8.6 L21.8 6.2 L23.2 7.9 Q25.2 8 27.4 11.6 Q28.4 13.4 27 14.2 Q25.8 14.6 24.4 13.4 Q23.6 15 23 17 Q22.6 20.8 20.6 21 L10.6 21 Q8.4 20.6 8.4 16.8z"/></g><path fill="#EE8A5B" d="M21.6 8.6 Q19.2 10.4 18.4 14.2 L20 14.2 Q20.6 11.4 22.6 9.4z"/><circle cx="24.4" cy="10.8" r=".8" fill="#FFF9EC"/>' },
+  penguin: { label: 'Penguin', bg: '#D6E4F5', svg: '<ellipse cx="13.4" cy="26.4" rx="2" ry=".95" fill="#EE8A5B"/><ellipse cx="18.6" cy="26.4" rx="2" ry=".95" fill="#EE8A5B"/><ellipse cx="9.8" cy="18.2" rx="1.6" ry="4.4" fill="#1F4E47" transform="rotate(18 9.8 18.2)"/><ellipse cx="22.2" cy="18.2" rx="1.6" ry="4.4" fill="#1F4E47" transform="rotate(-18 22.2 18.2)"/><path fill="#1F4E47" d="M16 6.4 Q20.8 6.4 21.2 11.8 Q23 17.4 22.2 22.2 Q21.2 26.2 16 26.2 Q10.8 26.2 9.8 22.2 Q9 17.4 10.8 11.8 Q11.2 6.4 16 6.4z"/><path fill="#FFF9EC" d="M16 12.6 Q19.4 13 19.6 18.6 Q19.4 24.6 16 24.8 Q12.6 24.6 12.4 18.6 Q12.6 13 16 12.6z"/><circle cx="14.2" cy="10.4" r=".95" fill="#FFF9EC"/><circle cx="17.8" cy="10.4" r=".95" fill="#FFF9EC"/><path d="M14.9 12.1 h2.2 l-1.1 1.6z" fill="#EE8A5B"/>' },
+  dog: { label: 'Dog', bg: '#F5E0C4', svg: '<circle cx="16" cy="16.8" r="7.4" fill="#1F4E47"/><ellipse cx="8.6" cy="15.4" rx="2.8" ry="5.6" fill="#2F6B60" transform="rotate(18 8.6 15.4)"/><ellipse cx="23.4" cy="15.4" rx="2.8" ry="5.6" fill="#2F6B60" transform="rotate(-18 23.4 15.4)"/><ellipse cx="16" cy="20.4" rx="3.6" ry="2.8" fill="#FFF9EC"/><ellipse cx="16" cy="19.2" rx="1.4" ry="1" fill="#1F4E47"/><path d="M15.2 21.4 h1.6 v1.6 a0.8 0.8 0 0 1 -1.6 0z" fill="#EE8A5B"/><circle cx="13.2" cy="15.4" r="1.15" fill="#FFF9EC"/><circle cx="18.8" cy="15.4" r="1.15" fill="#FFF9EC"/>' }
 };
-var BUDDY_KEYS = Object.keys(BUDDIES);
+var BUDDY_KEYS = ['cat','frog','giraffe','bear','bunny','fish','bird','owl','turtle','pony','penguin','dog']; // the picker's order
 var DEFAULT_BUDDY = 'cat'; // for children stored with an old emoji, or nothing
-function buddyKey(v) { return Object.prototype.hasOwnProperty.call(BUDDIES, v) ? v : DEFAULT_BUDDY; }
-function buddyName(key) { return key.charAt(0).toUpperCase() + key.slice(1); }
-function buddySvg(v, size, stroke) {
-  var key = buddyKey(v);
-  return '<svg data-test="buddy" data-test-id="' + key + '" aria-hidden="true" class="buddy" width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24" stroke-width="' + (stroke || 1.25) + '">' + BUDDIES[key] + '</svg>';
+function buddyKey(v) { if (v === 'mouse') return 'pony'; return Object.prototype.hasOwnProperty.call(PC_BUDDIES, v) ? v : DEFAULT_BUDDY; }
+function buddyName(key) { return PC_BUDDIES[buddyKey(key)].label; }
+function buddySvg(v, size) {
+  var key = buddyKey(v), b = PC_BUDDIES[key], px = size || 18;
+  return '<svg data-test="buddy" data-test-id="' + key + '" aria-hidden="true" class="buddy-icon" width="' + px + '" height="' + px + '" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="' + b.bg + '"/>' + b.svg + '</svg>';
 }
 // The first buddy no other child has
 function freeBuddy() { return BUDDY_KEYS.find(function(k){ return !children.some(function(c){ return buddyKey(c.emoji) === k; }); }) || DEFAULT_BUDDY; }
@@ -2489,6 +2533,173 @@ function fmtDateRange(startStr, endStr) {
   return sm + ' ' + sd + ' \u2013 ' + em + ' ' + ed;
 }
 
+/* ─── HOME SCENE (Session 15: the approved design, HERO_APPROVED_DESIGN_V2) ───
+   One inline SVG behind the home hero's words, built once from the design's own shapes (fixed seeds, so it is the same
+   every time), phone below 900 px and wide on a computer; rebuilt only when the screen crosses 900 px. Day 7:00–16:59,
+   evening 17:00–19:59, night 20:00–6:59 by the visitor's clock, checked once a minute (?scene=day|evening|night forces one,
+   for testing). Hidden from screen readers. */
+var PC_SCENE = { wide: null, theme: null, settled: false, layers: [] };
+function pcRand(seed){var s=seed;return function(){s=(s*9301+49297)%233280;return s/233280;};}
+function pcPine(x,b,hh,w){return 'M'+x.toFixed(1)+' '+(b-hh).toFixed(1)+' Q'+(x+w*.2).toFixed(1)+' '+(b-hh*.45).toFixed(1)+' '+(x+w/2).toFixed(1)+' '+b.toFixed(1)+' L'+(x-w/2).toFixed(1)+' '+b.toFixed(1)+' Q'+(x-w*.2).toFixed(1)+' '+(b-hh*.45).toFixed(1)+' '+x.toFixed(1)+' '+(b-hh).toFixed(1)+'z';}
+function pcForestOn(base,x0,x1,hmin,hmax,wmin,wmax,seed){var r=pcRand(seed),d='',x=x0;while(x<x1){var hh=hmin+r()*(hmax-hmin),w=wmin+r()*(wmax-wmin);d+=pcPine(x,base(x)+2,hh,w);x+=w*(.35+r()*.3);}return d;}
+// a foreground evergreen: stacked drooping tiers, symmetric, with a trunk
+function pcPinePath(x,b,hh,w){var n=6,top=b-hh,d='',i;
+  for(i=0;i<n;i++){var f=(i+1)/n,yb=top+hh*.9*f,ww=(w/2)*(.22+.78*f),yt=top+(i===0?0:hh*.9*(i/n)-hh*.16);
+    d+='M'+x+' '+yt.toFixed(1)+' Q'+(x+ww*.35).toFixed(1)+' '+(yb-(yb-yt)*.35).toFixed(1)+' '+(x+ww).toFixed(1)+' '+yb.toFixed(1)+
+       ' Q'+x+' '+(yb-hh*.035).toFixed(1)+' '+(x-ww).toFixed(1)+' '+yb.toFixed(1)+
+       ' Q'+(x-ww*.35).toFixed(1)+' '+(yb-(yb-yt)*.35).toFixed(1)+' '+x+' '+yt.toFixed(1)+'z';}
+  d+='M'+(x-3)+' '+(top+hh*.85).toFixed(1)+'h6v60h-6z';return d;}
+function pcSceneSvg(WIDE){
+  var X0=WIDE?-240:-60, X1=WIDE?760:460, VB=WIDE?'-35 0 570 300':'0 0 400 300', PX=WIDE?[495,537]:[352,394], GX=WIDE?363:240;
+  var hill=function(x){return 200-26*Math.exp(-Math.pow((x-20)/70,2))-8*Math.sin(x/40);};
+  var hillR=function(x){return 206-14*Math.exp(-Math.pow((x-330)/60,2));};
+  var far=function(x){return 182-5*Math.sin(x/23)-4*Math.sin(x/9);};
+  var cloud=function(x,y,s){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 12 Q4 4 14 6 Q20 -2 32 2 Q42 -4 52 4 Q62 3 66 12 Z"/>';};
+  var x,i,farFill='M'+X0+' '+far(X0).toFixed(1);for(x=X0;x<=X1;x+=4)farFill+=' L'+x+' '+(far(x)+1.5).toFixed(1);farFill+=' L'+X1+' 700 L'+X0+' 700z';
+  var bridge='',hs=[8,11,14,18,22,26];for(i=0;i<6;i++){var xx=226+i*8;bridge+=pcPine(xx,hillR(xx)+4,hs[i],10);}
+  var hillFill='M'+X0+' 230 L'+X0+' '+(hill(X0)+2).toFixed(1);for(x=X0+10;x<=150;x+=10)hillFill+=' L'+x+' '+(hill(x)+2).toFixed(1);
+  hillFill+=' C180 214 205 218 220 214';for(x=230;x<=X1;x+=10)hillFill+=' L'+x+' '+(hillR(x)+3).toFixed(1);hillFill+=' L'+X1+' 700 L'+X0+' 700z';
+  var stars='',sp=[[250,20],[290,40],[340,18],[370,52],[310,70],[260,62],[390,30],[230,40],[355,86],[280,90],[200,78],[330,44],[20,120],[60,132],[120,128]];
+  sp.forEach(function(p,i){stars+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i%3?0.9:1.4)+'" fill="#F4F1DE" style="animation-delay:'+(-i*0.7)+'s"/>';});
+  return '<svg class="pc-art" data-test="home-scene" data-test-id="'+(WIDE?'computer':'phone')+'" viewBox="'+VB+'" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">'+
+  '<defs>'+
+  '<linearGradient id="pcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3EAE5"/><stop offset=".5" stop-color="#E2F1EC"/><stop offset=".72" stop-color="#F6EEDA"/><stop offset="1" stop-color="#F6EEDA"/></linearGradient>'+
+  '<radialGradient id="pcSun"><stop offset="0" stop-color="#FCE2A0" stop-opacity=".95"/><stop offset=".45" stop-color="#FCE2A0" stop-opacity=".35"/><stop offset="1" stop-color="#FCE2A0" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="pcGlow"><stop offset="0" stop-color="#FFC970" stop-opacity=".9"/><stop offset="1" stop-color="#FFC970" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="pcMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9DAD3"/><stop offset="1" stop-color="#CFE6E0"/></linearGradient>'+
+  '<linearGradient id="pcMtnS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FBDB3" stop-opacity=".55"/><stop offset="1" stop-color="#8FBDB3" stop-opacity="0"/></linearGradient>'+
+  '<linearGradient id="pcF1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3CEC5"/><stop offset="1" stop-color="#C4E0D9"/></linearGradient>'+
+  '<linearGradient id="pcF2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76AEA2"/><stop offset="1" stop-color="#9CC8BE"/></linearGradient>'+
+  '<linearGradient id="pcF3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8C80"/><stop offset="1" stop-color="#3B7A6F"/></linearGradient>'+
+  '<linearGradient id="pcLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9EEE9"/><stop offset="1" stop-color="#A9D3CA"/></linearGradient>'+
+  '<linearGradient id="pcMist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'+
+  '<linearGradient id="pcFg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22504A"/><stop offset="1" stop-color="#163A35"/></linearGradient>'+
+  '</defs>'+
+  '<rect data-test="scene-sky" x="'+X0+'" y="-20" width="'+(X1-X0)+'" height="340" fill="url(#pcSky)"/>'+
+  '<g class="pc-stars" data-test="scene-stars">'+stars+'</g>'+
+  /* 1 sun / moon */
+  '<g class="pc-l" data-r=".06"><g class="pc-in" style="animation-delay:.05s"><circle class="pc-halo" data-test="scene-sun-glow" cx="318" cy="108" r="52" fill="url(#pcSun)"/><circle class="pc-disc" data-test="scene-sun" cx="318" cy="108" r="14" fill="#F6C561"/></g></g>'+
+  /* 2 clouds */
+  '<g class="pc-l" data-r=".1"><g class="pc-cloud" data-test="scene-cloud" fill="#FFFFFF" opacity=".85">'+(WIDE?cloud(30,142,.7):cloud(150,106,.9))+cloud(338,128,.6)+(WIDE?cloud(470,98,.7)+cloud(-120,150,.5):'')+'</g><g class="pc-cloud c2" data-test="scene-cloud" fill="#FFFFFF" opacity=".6">'+cloud(250,120,.55)+'</g></g>'+
+  /* 3 mountain (Rainier nod) */
+  '<g class="pc-l" data-r=".12"><g class="pc-in" data-test="scene-mountain" style="animation-delay:.12s">'+
+  '<path class="pc-mtnl" d="M30 186 L92 150 L112 142 L128 152 L170 176 L200 186z" fill="#C6E1DB"/>'+
+  '<path d="M120 186 L180 146 L204 132 L226 112 L240 100 L252 94 L262 98 L280 112 L300 124 L326 142 L372 168 L430 186z" fill="url(#pcMtn)"/>'+
+  '<path d="M252 94 L262 98 L280 112 L300 124 L326 142 L372 168 L430 186 L300 186 L272 140 L262 120z" fill="url(#pcMtnS)"/>'+
+  '<path class="pc-snow" d="M226 112 L240 100 L252 94 L262 98 L278 110 L270 113 L262 106 L254 116 L246 108 L236 118z" fill="#F8FCFB"/>'+
+  '<path class="pc-snows" d="M252 94 L262 98 L278 110 L270 113 L262 106z" fill="#DCECE8"/></g></g>'+
+  '<rect class="pc-mist" x="'+X0+'" y="166" width="'+(X1-X0)+'" height="30" fill="url(#pcMist)"/>'+
+  /* 4 far forest */
+  '<g class="pc-l" data-r=".2"><g class="pc-in" style="animation-delay:.24s"><path data-test="scene-trees" d="'+pcForestOn(far,X0+10,X1-10,14,30,10,16,7)+'" fill="url(#pcF1)"/><path class="pc-farfill" d="'+farFill+'" fill="#C4E0D9"/></g></g>'+
+  '<rect class="pc-mist m2" x="'+X0+'" y="186" width="'+(X1-X0)+'" height="22" fill="url(#pcMist)"/>'+
+  /* 5 lake */
+  '<g class="pc-l" data-r=".28"><g class="pc-in" style="animation-delay:.34s"><rect x="'+X0+'" y="198" width="'+(X1-X0)+'" height="40" fill="url(#pcLake)"/>'+
+  '<g class="pc-sh"><path class="pc-refl" d="M306 202h24M300 208h36M310 214h18M302 220h30" stroke="#F8D88A" stroke-width="1.8" stroke-linecap="round"/></g>'+
+  '<g class="pc-sh s2"><path class="pc-shim" d="M40 206h40M120 214h26M200 208h34M60 220h22" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></g></g></g>'+
+  /* 6 mid forest hills (trees sunk 7 units so no gaps above the curve) */
+  '<g class="pc-l" data-r=".4"><g class="pc-in" style="animation-delay:.46s">'+
+  '<path data-test="scene-trees" d="'+pcForestOn(hill,X0+10,150,26,56,14,22,3)+pcForestOn(hillR,270,X1-10,22,48,14,20,11)+bridge+'" fill="url(#pcF2)" transform="translate(0 7)"/>'+
+  '<path class="pc-hillfill" d="'+hillFill+'" fill="#86BAAF"/></g></g>'+
+  '<rect class="pc-mist m3" x="'+X0+'" y="214" width="'+(X1-X0)+'" height="18" fill="url(#pcMist)"/>'+
+  /* 7 camp meadow: tents + campfire */
+  '<g class="pc-l" data-r=".55"><g class="pc-in" style="animation-delay:.6s">'+
+  '<path d="M'+X0+' 236 L-60 236 C40 226 120 228 200 232 C280 236 340 228 460 232 L'+X1+' 232 V700 H'+X0+'z" fill="url(#pcF3)"/>'+
+  '<circle class="pc-lamp" cx="214" cy="232" r="34" fill="url(#pcGlow)"/>'+
+  '<path d="M150 236 L176 200 L202 236z" fill="#EE8A5B"/><path d="M176 200 L202 236 H189z" fill="#C96A40"/><path d="M170 236 L176 225 L182 236z" fill="#24433F"/>'+
+  '<path d="M236 238 L252 216 L268 238z" fill="#F3B95A"/><path d="M252 216 L268 238 H260z" fill="#D29A40"/><path d="M249 238 L252 231 L255 238z" fill="#24433F"/>'+
+  '<path d="M206 238 l16 -4 M206 234 l16 4" stroke="#5A3A2A" stroke-width="2" stroke-linecap="round"/>'+
+  '<g class="pc-flame"><path d="M214 222 C219 229 219 234 214 236 C209 234 209 229 214 222z" fill="#F7A54A"/><path d="M214 228 C216 231 216 234 214 235 C212 234 212 231 214 228z" fill="#FFE29A"/></g>'+
+  '</g></g>'+
+  /* birds (two) */
+  '<g class="pc-birds" data-test="scene-birds" stroke="#2D5A53" stroke-width="1.3" fill="none" stroke-linecap="round"><g><path class="pc-wing" style="transform-origin:8px 118px" d="M0 118 Q4 114 8 118 Q12 114 16 118"/><path class="pc-wing w2" style="transform-origin:28px 110px" d="M22 110 Q25 107 28 110 Q31 107 34 110"/></g></g>'+
+  /* 8 foreground: low rise left, two evergreens right */
+  '<g class="pc-l" data-r=".85"><g class="pc-in" style="animation-delay:.8s">'+
+  '<path d="M'+X0+' 266 L-60 262 C-10 248 40 246 90 254 C130 260 170 268 212 278 C250 287 282 300 304 316 L304 700 H'+X0+'z" fill="url(#pcFg)"/>'+
+  '<g class="pc-tree" data-test="scene-trees" style="transform-origin:'+PX[0]+'px 300px"><path class="pc-treec" d="'+pcPinePath(PX[0],296,150,58)+'" fill="#1F4A44"/></g>'+
+  '<g class="pc-tree t2" data-test="scene-trees" style="transform-origin:'+PX[1]+'px 300px"><path d="'+pcPinePath(PX[1],300,212,78)+'" fill="url(#pcFg)"/></g>'+
+  '<path d="M'+GX+' 300 C'+(GX+50)+' 270 '+(GX+100)+' 262 '+X1+' 266 V700 H'+GX+'z" fill="url(#pcFg)"/>'+
+  '</g></g>'+
+  /* sparks by day, fireflies at night */
+  '<g class="pc-motes" fill="#FFF3C4"><circle cx="190" cy="240" r="1.3"/><circle cx="240" cy="236" r="1.1"/><circle cx="120" cy="246" r="1.4"/><circle cx="300" cy="244" r="1.2"/><circle cx="80" cy="238" r="1"/></g>'+
+  '</svg>';
+}
+var PC_THEMES = {
+  day:{sky:['#D3EAE5','#E2F1EC','#F6EEDA','#F6EEDA'],sun:['#FCE2A0','#FCE2A0'],glow:['#FFC970','#FFC970'],mtn:['#B9DAD3','#CFE6E0'],mtnS:['#8FBDB3','#8FBDB3'],f1:['#A3CEC5','#C4E0D9'],f2:['#76AEA2','#9CC8BE'],f3:['#4C8C80','#3B7A6F'],lake:['#D9EEE9','#A9D3CA'],mistC:'#FFFFFF',fg:['#22504A','#163A35'],
+    sunDisc:'#F6C561',mtnL:'#C6E1DB',snow:'#F8FCFB',snowS:'#DCECE8',farFill:'#C4E0D9',hillFill:'#86BAAF',tree:'#1F4A44',cloud:'#FFFFFF',refl:'#F8D88A',shim:'#FFFFFF',stars:0,birds:1,mote:'#FFF3C4',lampR:34,mistO:1},
+  evening:{sky:['#C8C3E4','#E9C9CF','#F8D2A6','#F8D2A6'],sun:['#F9B27C','#F9B27C'],glow:['#FFB36A','#FFB36A'],mtn:['#B5AED6','#D6C3D6'],mtnS:['#7F77AE','#7F77AE'],f1:['#9C96C6','#C5B8D6'],f2:['#6E6CA2','#958BBC'],f3:['#4A4E85','#3B3F70'],lake:['#F2CFC2','#B6ACD3'],mistC:'#FFE6E0',fg:['#2E2F5A','#21224A'],
+    sunDisc:'#F2945A',mtnL:'#C9BDDA',snow:'#FDE9DE',snowS:'#E2C8D6',farFill:'#C5B8D6',hillFill:'#8781B3',tree:'#2A2B55',cloud:'#FFD9C6',refl:'#F9B07A',shim:'#FFE6DA',stars:0,birds:1,mote:'#FFD9A0',lampR:40,mistO:1},
+  night:{sky:['#0F2A3A','#1A3F4E','#285462','#285462'],sun:['#DDE8EE','#DDE8EE'],glow:['#FFC266','#FFC266'],mtn:['#2E5865','#3A6671'],mtnS:['#132C36','#132C36'],f1:['#22475A','#2D5563'],f2:['#173946','#1F4450'],f3:['#11303A','#0D2630'],lake:['#2A5563','#183A46'],mistC:'#8FB3BC',fg:['#0A1F25','#06151A'],
+    sunDisc:'#F3EED8',mtnL:'#2F5B67',snow:'#CBDCE1',snowS:'#9AB3BB',farFill:'#2D5563',hillFill:'#1D404C',tree:'#0B2228',cloud:'#4A6E79',refl:'#EDE8D2',shim:'#9CC1C9',stars:1,birds:0,mote:'#E8F59A',lampR:52,mistO:.45}
+};
+// The theme for a time: day 7:00–16:59, evening 17:00–19:59, night 20:00–6:59 (?scene=… in the address wins, for testing)
+function pcThemeNow() {
+  var forced = (location.search.match(/[?&]scene=(day|evening|night)\b/) || [])[1];
+  if (forced) return forced;
+  var h = new Date().getHours();
+  return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'evening' : 'night';
+}
+// Paints the scene in a theme (the design's colour sets); fade: the 1.2 s colour change, only when the time of day turns
+function pcPaint(name, fade) {
+  var hero = document.querySelector('.home-hero'), svg = hero && hero.querySelector('.pc-art'), t = PC_THEMES[name];
+  if (!svg || !t) return;
+  var all = function(sel){ return [].slice.call(svg.querySelectorAll(sel)); }, stops = function(id){ return all('#' + id + ' stop'); };
+  if (fade) { hero.classList.add('pc-fading'); clearTimeout(PC_SCENE.fadeTimer); PC_SCENE.fadeTimer = setTimeout(function(){ hero.classList.remove('pc-fading'); }, 1300); }
+  [['pcSky','sky'],['pcSun','sun'],['pcGlow','glow'],['pcMtn','mtn'],['pcMtnS','mtnS'],['pcF1','f1'],['pcF2','f2'],['pcF3','f3'],['pcLake','lake'],['pcFg','fg']].forEach(function(k){
+    stops(k[0]).slice(0, t[k[1]].length).forEach(function(s, i){ s.setAttribute('stop-color', t[k[1]][i]); });
+  });
+  stops('pcMist').forEach(function(s){ s.setAttribute('stop-color', t.mistC); });
+  [['.pc-disc','sunDisc'],['.pc-mtnl','mtnL'],['.pc-snow','snow'],['.pc-snows','snowS'],['.pc-farfill','farFill'],['.pc-hillfill','hillFill'],['.pc-treec','tree']].forEach(function(k){
+    all(k[0]).forEach(function(e){ e.setAttribute('fill', t[k[1]]); });
+  });
+  all('.pc-cloud').forEach(function(c){ c.setAttribute('fill', t.cloud); });
+  all('.pc-refl').forEach(function(e){ e.setAttribute('stroke', t.refl); });
+  all('.pc-shim').forEach(function(e){ e.setAttribute('stroke', t.shim); });
+  all('.pc-motes circle').forEach(function(c){ c.setAttribute('fill', t.mote); c.setAttribute('r', name === 'night' ? 1.8 : 1.3); });
+  svg.querySelector('.pc-lamp').setAttribute('r', t.lampR);
+  svg.querySelector('.pc-stars').style.opacity = t.stars;
+  svg.querySelector('.pc-birds').style.display = t.birds ? '' : 'none';
+  all('.pc-mist').forEach(function(m){ m.style.opacity = t.mistO < 1 ? t.mistO : ''; });
+  hero.classList.remove('pc-day', 'pc-evening', 'pc-night'); hero.classList.add('pc-' + name);
+  hero.dataset.scene = name; PC_SCENE.theme = name;
+}
+// Builds the scene for this screen (phone or computer). The layers rise in only the first time in a visit.
+function pcBuild() {
+  var hero = document.querySelector('.home-hero'); if (!hero) return;
+  var wide = window.matchMedia('(min-width:900px)').matches, old = hero.querySelector('.pc-art');
+  if (old && PC_SCENE.wide === wide) return;
+  if (old) old.remove();
+  PC_SCENE.wide = wide;
+  hero.insertAdjacentHTML('afterbegin', pcSceneSvg(wide));
+  var svg = hero.querySelector('.pc-art');
+  PC_SCENE.layers = [].slice.call(svg.querySelectorAll('.pc-l'));
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (PC_SCENE.settled || still) { PC_SCENE.settled = true; svg.classList.add('pc-settled'); }
+  else svg.addEventListener('animationend', function(e){
+    if (e.animationName !== 'pcRise' || [].some.call(svg.querySelectorAll('.pc-in'), function(g){ return g.getAnimations().some(function(a){ return a.playState !== 'finished'; }); })) return;
+    PC_SCENE.settled = true; svg.classList.add('pc-settled');
+  });
+  pcPaint(PC_SCENE.theme || pcThemeNow(), false);
+  pcParallax();
+}
+// Scroll depth: nearer layers move more (once per frame, never slowing the scroll)
+function pcParallax() {
+  var y = Math.min(window.scrollY, 400);
+  PC_SCENE.layers.forEach(function(g){ g.setAttribute('transform', 'translate(0 ' + (-y * parseFloat(g.dataset.r) * 0.5).toFixed(1) + ')'); });
+}
+function startHomeScene() {
+  pcBuild();
+  var wide = window.matchMedia('(min-width:900px)');
+  if (wide.addEventListener) wide.addEventListener('change', pcBuild); else if (wide.addListener) wide.addListener(pcBuild);
+  var queued = false;
+  window.addEventListener('scroll', function(){
+    if (queued) return; queued = true;
+    requestAnimationFrame(function(){ queued = false; var h = document.querySelector('.home-hero'); if (h && h.getClientRects().length && !h.classList.contains('still')) pcParallax(); });
+  }, { passive: true });
+  var recheck = function(){ var n = pcThemeNow(); if (n !== PC_SCENE.theme) pcPaint(n, true); };
+  setInterval(recheck, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) recheck(); });
+}
+
 // The hero drawings move only while on screen and the tab is shown: one observer adds .still (paused) otherwise
 function watchHeroes() {
   var heroes = [].slice.call(document.querySelectorAll('.hero')), onScreen = new Map();
@@ -2525,7 +2736,7 @@ function ageOptions(value) {
 function buddyPicker(selected, getName) {
   var el = document.createElement('div'), value = buddyKey(selected);
   el.innerHTML = '<span class="lbl" id="buddy-label" data-test="buddy-label"></span><div class="buddies" role="group" aria-labelledby="buddy-label">' +
-    BUDDY_KEYS.map(function(k){ return '<button type="button" data-test="buddy-option" data-test-id="' + k + '" data-buddy="' + k + '" aria-pressed="' + (k === value) + '">' + buddySvg(k, 36, 1.4) + buddyName(k) + '</button>'; }).join('') + '</div>' +
+    BUDDY_KEYS.map(function(k){ return '<button type="button" data-test="buddy-option" data-test-id="' + k + '" data-buddy="' + k + '" aria-pressed="' + (k === value) + '">' + buddySvg(k, 36) + buddyName(k) + '</button>'; }).join('') + '</div>' +
     '<div class="preview" style="margin-top:14px"><span>On the calendar</span><span data-test="buddy-preview" style="min-width:0"></span></div>';
   function draw() {
     var name = getName().trim();
@@ -2589,7 +2800,7 @@ function renderProfileChildren() {
   if (!list) return;
   list.innerHTML = children.map(function(child, i) {
     var n = scheduleItems.filter(function(x){ return x.child === child.id; }).map(function(x){ return x.campId; }).filter(function(x, k, a){ return a.indexOf(x) === k; }).length;
-    return '<div data-test="profile-child" class="kidrow">' + buddySvg(child.emoji, 34, 1.3) +
+    return '<div data-test="profile-child" class="kidrow">' + buddySvg(child.emoji, 34) +
       '<div class="n"><b data-test="profile-child-name">' + esc(child.name) + '</b><div><span data-test="profile-child-age">Age ' + esc(child.age) + '</span>' + (n ? ' · ' + n + ' camp' + (n === 1 ? '' : 's') + ' planned' : '') + '</div></div>' +
       '<button type="button" class="link" data-test="profile-child-edit" aria-label="Edit ' + esc(child.name) + '" onclick="showEditChildModal(' + i + ')" style="min-width:44px;justify-content:center">Edit</button></div>';
   }).join('') || '<div class="card-box muted" style="font-size:15px;margin-bottom:8px">No children yet. Add a child to plan their summer.</div>';
@@ -2889,7 +3100,7 @@ function chooseEntry(ids) {
   ids.forEach(function(id) {
     var item = scheduleItems.find(function(i){ return i.localId === id; }), child = item && childById(item.child); if (!child) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.dataset.test = 'choose-entry-kid';
-    b.innerHTML = buddySvg(child.emoji, 26, 1.3) + '<span class="n">' + esc(child.name) + '</span>';
+    b.innerHTML = buddySvg(child.emoji, 26) + '<span class="n">' + esc(child.name) + '</span>';
     b.onclick = function(){ s.close(); openEventPopup(id); };
     s.body.firstChild.appendChild(b);
   });
@@ -3055,7 +3266,7 @@ function showAddToScheduleModal() {
     children.forEach(function(child) {
       var already = addedDates(c.id, child.id), b = document.createElement('button');
       b.type = 'button'; b.className = 'pick'; b.dataset.test = 'add-child-option'; b.dataset.kid = child.id;
-      b.innerHTML = buddySvg(child.emoji, 26, 1.3) + '<span class="n">' + esc(child.name) + (already.length ? ' <small>Already added: ' + already.join(', ') + '</small>' : '') + '</span>' + (child.age && child.age !== '?' ? ' <span class="a">Age ' + esc(child.age) + '</span>' : '');
+      b.innerHTML = buddySvg(child.emoji, 26) + '<span class="n">' + esc(child.name) + (already.length ? ' <small>Already added: ' + already.join(', ') + '</small>' : '') + '</span>' + (child.age && child.age !== '?' ? ' <span class="a">Age ' + esc(child.age) + '</span>' : '');
       b.onclick = function(){ pick(child.id); };
       part('kids').appendChild(b);
     });
@@ -4627,6 +4838,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
   // Load live data from Supabase (then restores the session)
   loadCampsFromSupabase();
+  startHomeScene();
   watchHeroes();
 
   document.addEventListener('click', function(e) {

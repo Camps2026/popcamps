@@ -1,6 +1,6 @@
-// Session 13 (Dec 5, 2026): more room in the home hero drawing. The sun sits higher and further right, the tree moves right,
-// the right water line and the roof dot move with them; tent, flag, door, bird, left water line and left dot unchanged.
-// The rays still turn around the sun's own centre. The owner page drawing is left as it was. In plain actions only (page.mjs knows the elements).
+// Session 13 (Dec 5, 2026) gave the old home drawing's sun more room. Session 15 (Dec 6, 2026) replaced that drawing with the
+// camp scene, so these are the same three checks for the new hero: where the sun sits, that its moving part stays centred
+// on it, and that the words never touch the picture. In plain actions only (page.mjs knows the elements).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,28 +10,30 @@ let site; before(async () => { site = await startSite(); }); after(() => site.cl
 const t = (name, cfg, fn) => test(name, async () => { const p = await newPage(site, cfg); await p.open(); await fn(p); await p.finish(); });
 const ON = { motion: 'on' };
 
-t('the sun at (122, 6); its rays end at least 12 units above the tree top (23 vs 44); the picture holds them all', {}, async (p) => {
-  await p.motion.openHome(); const a = await p.motion.homeArt();
-  assert.deepEqual(a.sun, [122, 6]); assert.equal(a.raysBottom, 23); assert.equal(a.treeTop, 44);
-  assert.ok(a.treeTop - a.raysBottom >= 12, `${a.treeTop - a.raysBottom} units`);
-  assert.equal(a.viewBox, '0 -14 142 126');
-  const [x0, y0, w, h] = a.viewBox.split(' ').map(Number), [l, top, r, bottom] = a.raysBox;
-  assert.ok(l >= x0 && top >= y0 && r <= x0 + w && bottom <= y0 + h, `rays ${a.raysBox} inside the picture`);
-});
-t('the rays turn around the sun\'s centre: the turning point is 122px 6px, and a quarter turn later the rays are still centred on the sun', ON, async (p) => {
-  await p.motion.openHome(); await p.motion.heroState('running');
-  assert.deepEqual((await p.motion.homeArt()).origins, ['122px 6px', '122px 6px']);
-  for (const sec of [0, 15, 7.5, 40]) {
-    const s = await p.motion.stopSunAt(sec);
-    assert.ok(Math.abs(s.rays[0] - s.sun[0]) <= 0.6 && Math.abs(s.rays[1] - s.sun[1]) <= 0.6, `at ${sec} s (turned ${s.turned}°): rays ${s.rays}, sun ${s.sun}`);
+// replaces "the sun at (122, 6); its rays end at least 12 units above the tree top"
+t('the sun sits at (318, 108) in the scene, inside the picture, on a phone and on a computer', {}, async (p) => {
+  for (const [w, h, layout] of [[390, 844, 'phone'], [1280, 800, 'computer']]) {
+    await p.resize(w, h); await p.motion.openHome(); await p.scene.layoutIs(layout); const s = await p.scene.now();
+    assert.equal(s.layout, layout);
+    const [x0, y0, vw, vh] = s.viewBox.split(' ').map(Number); assert.ok(318 - 52 >= x0 && 318 + 52 <= x0 + vw && 108 - 52 >= y0 && 108 + 52 <= y0 + vh, `${layout}: the sun and its glow inside ${s.viewBox}`);
+    const g = await p.scene.glowAt(0); assert.ok(Math.abs(g.halo[0] - g.sun[0]) <= 0.6 && Math.abs(g.halo[1] - g.sun[1]) <= 0.6, `${layout}: glow ${g.halo}, sun ${g.sun}`);
   }
-  assert.equal((await p.motion.stopSunAt(15)).turned, 90, 'it really turned');
 });
-for (const [w, h, lines] of [[320, 640, 5], [390, 844, 2], [1280, 800, 2]]) {
-  t(`at ${w} px: the headline and the drawing never touch; the headline still takes ${lines} lines, as before; nothing wider than the screen`, {}, async (p) => {
-    await p.resize(w, h); await p.motion.openHome(); const l = await p.motion.homeLayout();
-    assert.equal(l.overlap, false); assert.ok(l.gap >= 8, `${l.gap} px apart`); assert.equal(l.lines, lines);
-    assert.equal(l.inside, true); assert.equal(l.fits, true);
+// replaces "the rays turn around the sun's centre": the scene's sun has a glow that grows and shrinks instead of turning rays
+t('the sun\'s glow grows and shrinks around the sun\'s own centre (stopped at four moments of its loop)', ON, async (p) => {
+  await p.motion.openHome(); await p.motion.heroState('running'); const sizes = [];
+  for (const sec of [0, 1.25, 2.5, 5]) {
+    const g = await p.scene.glowAt(sec); sizes.push(g.halo[2]);
+    assert.ok(Math.abs(g.halo[0] - g.sun[0]) <= 0.6 && Math.abs(g.halo[1] - g.sun[1]) <= 0.6, `at ${sec} s: glow ${g.halo}, sun ${g.sun}`);
+  }
+  assert.ok(sizes[3] > sizes[0] * 1.2, `it really grows: ${sizes}`);
+});
+// replaces "the headline and the drawing never touch; the headline still takes N lines" (320, 390, 1280 px)
+for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) {
+  t(`at ${w} px: the headline and "Across Washington State" never touch a tree, mountain, cloud or bird; the headline takes 2 lines; nothing wider than the screen`, ON, async (p) => {
+    await p.resize(w, h); await p.motion.openHome(); await p.scene.layoutIs(w >= 900 ? 'computer' : 'phone'); await p.scene.settled();
+    const c = await p.scene.clearSky(); assert.deepEqual(c.hits, []); assert.ok(c.birdsGap > 0, `birds ${c.birdsGap} px away`);
+    assert.equal((await p.scene.words()).lines, 2); assert.equal((await p.screen()).width <= w, true);
   });
 }
 

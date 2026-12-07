@@ -10,15 +10,17 @@ import { newPage, CAMP } from './page.mjs';
 let site; before(async () => { site = await startSite(); }); after(() => site.close());
 const t = (name, cfg, fn) => test(name, async () => { const p = await newPage(site, cfg); await p.open(); await fn(p); await p.finish(); });
 const ON = { motion: 'on' }, REDUCE = { motion: 'reduce' };
-const HOME_PARTS = ['m-bird', 'm-flag', 'm-rays', 'm-sun', 'm-wave1', 'm-wave2'], OWNER_PARTS = ['m-flag', 'm-rays', 'm-sun'];
+const SCENE_PARTS = ['circle', 'pc-birds', 'pc-cloud', 'pc-cloud c2', 'pc-flame', 'pc-halo', 'pc-lamp', 'pc-mist', 'pc-mist m2', 'pc-mist m3', 'pc-sh', 'pc-sh s2', 'pc-tree', 'pc-tree t2', 'pc-wing', 'pc-wing w2'], OWNER_PARTS = ['m-flag', 'm-rays', 'm-sun'];
 const parts = (l) => [...new Set(l.map((a) => a.part))].sort();
 
 // ---------------- the hero ----------------
-t('home hero: rays, sun, flag, both water lines and the bird each have their own loop; the two dots stay still', ON, async (p) => {
-  await p.motion.openHome(); await p.motion.heroState('running');
+// Session 15: the home hero is now the camp scene (HERO_APPROVED_DESIGN_V2); this replaces the old drawing's "rays, sun, flag,
+// both water lines and the bird each have their own loop" with the same check for the scene's moving parts.
+t('home hero (the camp scene): sun glow, clouds, mist, lake, fire, trees, birds, sparks and stars each have their own loop', ON, async (p) => {
+  await p.motion.openHome(); await p.scene.settled(); await p.motion.heroState('running');
   const l = await p.motion.hero();
-  assert.deepEqual(parts(l), HOME_PARTS);
-  assert.deepEqual([...new Set(l.map((a) => a.name))].sort(), ['m-bob', 'm-flutter', 'm-glow', 'm-sway', 'm-turn']);
+  assert.deepEqual([...new Set(l.map((a) => a.name))].sort(), ['pcBirds', 'pcCloud', 'pcFlame', 'pcFlap', 'pcHalo', 'pcLamp', 'pcMist', 'pcMote', 'pcSh', 'pcTree', 'pcTw']);
+  assert.deepEqual(parts(l), SCENE_PARTS);
 });
 t('owner hero (the same drawing, fewer parts): only rays, sun and flag move', ON, async (p) => {
   await p.motion.openOwner();
@@ -40,11 +42,15 @@ t('reduce motion: nothing moves in the hero or in the sheets; sheets open at onc
 });
 
 // ---------------- only transform and opacity; nothing new loaded ----------------
-t('every motion rule of the site changes only transform or opacity', ON, async (p) => {
+t('every motion rule of the site changes only transform or opacity (the home scene\'s colour fade between times of day apart)', ON, async (p) => {
   const r = await p.motion.rules();
   for (const [name, props] of Object.entries(r.keyframes)) assert.ok(props.every((x) => x === 'transform' || x === 'opacity'), `${name}: ${props}`);
-  for (const name of ['m-turn', 'm-glow', 'm-flutter', 'm-sway', 'm-bob', 'm-pop', 'm-fade', 'm-up', 'm-rise16', 'm-rise']) assert.ok(r.keyframes[name], `${name} is there`);
+  for (const name of ['m-turn', 'm-glow', 'm-flutter', 'm-sway', 'm-bob', 'm-pop', 'm-fade', 'm-up', 'm-rise16', 'm-rise',
+    'pcRise', 'pcHalo', 'pcCloud', 'pcMist', 'pcSh', 'pcLamp', 'pcFlame', 'pcTree', 'pcBirds', 'pcFlap', 'pcMote', 'pcTw']) assert.ok(r.keyframes[name], `${name} is there`);
   assert.ok(r.transitions.every((x) => ['transform', 'opacity', 'none'].includes(x)), String(r.transitions));
+  // Session 15, the one exception: the home scene's colours fade for 1.2 s while the time of day changes, only inside .pc-fading
+  assert.deepEqual(r.fading, ['background-color', 'color', 'fill', 'opacity', 'stop-color', 'stroke']);
+  assert.ok(r.fadeRules.length > 0 && r.fadeRules.every((sel) => sel.split(',').every((x) => x.trim().startsWith('.home-hero.pc-fading'))), String(r.fadeRules));
 });
 test('no new requests: with motion on the page asks for exactly the same addresses as with motion off', async () => {
   const seen = [];

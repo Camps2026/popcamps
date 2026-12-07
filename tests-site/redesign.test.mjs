@@ -14,7 +14,7 @@ const summer = (from = '2027-06-14', to = '2027-08-30') => { const out = []; for
 // ---------------- buddies ----------------
 t('buddies: 12 to choose from; the one picked is stored and shown everywhere the child appears, also after a reload', {}, async (p) => {
   await p.signUp(); await p.untilOpen('add child');
-  assert.deepEqual(await p.buddyChoices(), ['cat', 'frog', 'giraffe', 'bear', 'bunny', 'fish', 'bird', 'owl', 'turtle', 'mouse', 'penguin', 'dog']);
+  assert.deepEqual(await p.buddyChoices(), ['cat', 'frog', 'giraffe', 'bear', 'bunny', 'fish', 'bird', 'owl', 'turtle', 'pony', 'penguin', 'dog']);
   await p.addChild('Maya', '8', { buddy: 'owl' }); await p.addChild('Leo', '6', { buddy: 'penguin' });
   assert.deepEqual((await p.stored('user_children')).map((c) => c.emoji), ['owl', 'penguin']);
   await p.openCamp(steve); assert.match(await p.addToCalendar('Maya', J5, J9), /Added/); await p.openCamp(steve); assert.match(await p.addToCalendar('Leo', J5, J9), /Added/);
