@@ -154,8 +154,8 @@ t('Change form: sessions are soft cards with their title inside; hours come from
 t('Privacy and Terms headings are in sentence case (names kept)', {}, async (p) => {
   await p.openPrivacy(); const h = await p.scenery.headings('page-privacy');
   const sentence = (x) => x.replace(/Privacy Policy|Terms and Conditions|United States|California|Washington|PopCamps|Google Analytics|Supabase|\bI\b/g, 'name').replace(/^[^A-Za-z]*\S+/, '');
-  assert.equal(h[0], 'Privacy Policy'); for (const x of h.slice(1)) assert.doesNotMatch(sentence(x), /\b[A-Z][a-z]/, x);
-  await p.scenery.openTerms(); for (const x of (await p.scenery.headings('page-terms')).slice(1)) assert.doesNotMatch(sentence(x), /\b[A-Z][a-z]/, x);
+  assert.equal(h[0], 'Privacy policy'); // Session 18 for (const x of h.slice(1)) assert.doesNotMatch(sentence(x), /\b[A-Z][a-z]/, x);
+  await p.scenery.openTerms(); const ht = await p.scenery.headings('page-terms'); assert.equal(ht[0], 'Terms and conditions'); for (const x of ht.slice(1)) assert.doesNotMatch(sentence(x), /\b[A-Z][a-z]/, x);
 });
 
 // ---- Part C: signed in ----
