@@ -78,6 +78,17 @@ export async function newPage(site, cfg) {
     if (!(await isOpen('add child'))) { await go(from); await p.click(`${T(`page-${from}`)} ${T('add-child')}`); await untilOpen('add child'); }
     await start(); await p.fill(T('child-name'), name); await p.fill(T('child-age'), age); if (buddy) await p.click(T('buddy-option', buddy)); await p.click(T('child-save')); if (!fails) await untilClosed('add child');
   };
+  // Session 18: the add and edit forms field by field, and what they show after a tap on "Add"/"Save"
+  const CHILD_FIELDS = { add: { form: 'add child', name: 'child-name', age: 'child-age', save: 'child-save', error: 'child-error' }, edit: { form: 'edit child', name: 'edit-child-name', age: 'edit-child-age', save: 'edit-child-save', error: 'edit-child-error' } };
+  const childFormNow = (edit) => { const f = CHILD_FIELDS[edit ? 'edit' : 'add']; return p.ev((form, n, a, sv, er) => {
+    var w = document.querySelector(form); if (!w) return { marked: [], focus: null, message: null };
+    var sheet = w.querySelector('[role="dialog"]') || w, e = w.querySelector(er), b = w.querySelector(sv), act = document.activeElement;
+    var marked = [n, a].map((x) => w.querySelector(x)).filter((x) => x.getAttribute('aria-invalid') === 'true' && x.classList.length);
+    var on = e && e.getClientRects().length > 0, er_ = on && e.getBoundingClientRect(), br = b.getBoundingClientRect(), sr = sheet.getBoundingClientRect(), cs = on && getComputedStyle(e);
+    return { marked: marked.map((x) => x.dataset.test), outline: marked.map((x) => { var c = getComputedStyle(x); return c.outlineStyle + ' ' + c.outlineWidth + ' ' + c.outlineColor; }),
+      focus: act && act.dataset.test || null, message: on ? e.textContent : null, saveText: b.textContent.trim(),
+      look: on ? { gapToButton: Math.round(br.top - er_.bottom), sameWidthAsButton: Math.abs(er_.width - br.width) < 1 && Math.abs(er_.left - br.left) < 1, insideSheet: er_.left >= sr.left && er_.right <= sr.right && er_.top >= sr.top, alert: e.getAttribute('role') === 'alert', red: cs.color !== getComputedStyle(b).color } : null };
+  }, T(FORMS[f.form][0]), T(f.name), T(f.age), T(f.save), T(f.error)); };
   const openEditChild = async (name) => {
     await go('profile');
     const i = await p.until((row, nm, n) => { var k = [].findIndex.call(document.querySelectorAll(row), (e) => e.querySelector(nm).textContent.trim() === n); return k < 0 ? false : k + 1; }, `${name} on the family page`, T('profile-child'), T('profile-child-name'), name);
@@ -783,6 +794,18 @@ export async function newPage(site, cfg) {
     addChild, openEditChild, editChild, removeChild, readChildren, childTabs, selectChild,
     async startAddChild(from = 'calendar') { await go(from); await start(); await p.click(`${T(`page-${from}`)} ${T('add-child')}`); },
     cancelChild: async () => { await start(); await p.click(T('child-cancel')); },
+    // Session 18: a child needs a name and an age. Types what is given into the add (or edit) form, taps "Add"/"Save", and reads the form:
+    // still open, the fields with the red outline (and their outline), the field with the focus, the message, and where the message sits
+    async tryChild({ name, age, edit = false } = {}) {
+      const f = CHILD_FIELDS[edit ? 'edit' : 'add'];
+      await p.sleep(80); // a person is never faster than the form putting the focus in its first field
+      await start(); if (name != null) await p.fill(T(f.name), name); if (age != null) await p.fill(T(f.age), age); await p.click(T(f.save)); await p.sleep(150);
+      return { open: await isOpen(f.form), ...(await childFormNow(edit)) };
+    },
+    childFormNow: (edit = false) => childFormNow(edit),
+    ageShown: (edit = false) => value(T(CHILD_FIELDS[edit ? 'edit' : 'add'].age)),
+    async chooseAge(age, edit = false) { await p.fill(T(CHILD_FIELDS[edit ? 'edit' : 'add'].age), age); },
+    async typeChildName(name, edit = false) { await p.fill(T(CHILD_FIELDS[edit ? 'edit' : 'add'].name), name); },
     // camps and adding them
     openCamp, openProgram, heart, tapHeart, addButton: () => text(T('add-to-calendar')), untilAddButton: (re) => p.until((x, src) => new RegExp(src).test(document.querySelector(x).textContent), `button ${re}`, T('add-to-calendar'), re.source),
     tapAddToCalendar, chooseChild, chooseDates, answerRegistered, asksRegistered, addToCalendar, childOptions, addFormText: () => text(T('add-form')),

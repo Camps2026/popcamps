@@ -2869,6 +2869,19 @@ function buddyPicker(selected, getName) {
   draw();
   return { el: el, draw: draw, value: function(){ return value; } };
 }
+// Session 18: a child needs a first name and an age (the age is what makes the camp search useful). Marks what is missing
+// (red outline, aria-invalid, the short message in the form), focuses it (the name first), and returns false; true when both are there.
+function childFieldsOk(nameEl, ageEl, errEl) {
+  var noName = !nameEl.value.trim(), noAge = !ageEl.value.trim() || ageEl.value.trim() === '?';
+  if (!noName && !noAge) return true;
+  if (noName) markBad(nameEl);
+  if (noAge) markBad(ageEl);
+  showErr(errEl, noName && noAge ? 'Please enter a first name and choose an age.' : noName ? 'Please enter a first name.' : 'Please choose an age.');
+  (noName ? nameEl : ageEl).focus();
+  return false;
+}
+// The red outline goes as soon as the field changes
+function childFieldClears(el) { el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function(){ el.classList.remove('bad'); el.removeAttribute('aria-invalid'); }); }
 // The one "Add a child" form: first child (sign-up) and later ones. onDone(child) after it is saved; onCancel when it is closed.
 function childForm(o) {
   var s = openSheet({ id: o.id, test: 'child-form', title: o.title, sub: o.sub, onClose: o.onCancel, z: 600 });
@@ -2876,25 +2889,27 @@ function childForm(o) {
     '<div class="field"><label for="new-child-name">First name</label><input id="new-child-name" data-test="child-name" type="text" autocomplete="off" placeholder="e.g. Sofia" aria-describedby="child-hint"><p class="muted" id="child-hint" style="font-size:13px">A first name or nickname is fine. We don\'t need your child\'s full name.</p></div>' +
     '<div class="field"><label for="new-child-age">Age</label><select id="new-child-age" data-test="child-age">' + ageOptions('') + '</select></div>' +
     '<div id="buddy-slot"></div>' +
+    '<p class="msg-err" role="alert" data-test="child-error" style="margin:0"></p>' +
     '<div><button type="button" class="btn" data-test="child-save">Add child</button><div style="text-align:center"><button type="button" class="link plain" data-test="child-cancel" style="color:var(--soft)">Cancel</button></div></div></div>';
-  var nameEl = s.body.querySelector('#new-child-name'), saveBtn = s.body.querySelector('[data-test="child-save"]');
+  var nameEl = s.body.querySelector('#new-child-name'), ageEl = s.body.querySelector('#new-child-age'), errEl = s.body.querySelector('[data-test="child-error"]'), saveBtn = s.body.querySelector('[data-test="child-save"]');
+  childFieldClears(nameEl); childFieldClears(ageEl);
   var picker = buddyPicker(freeBuddy(), function(){ return nameEl.value; });
   s.body.querySelector('#buddy-slot').appendChild(picker.el);
   nameEl.oninput = function(){ picker.draw(); nameEl.classList.remove('bad'); saveBtn.textContent = nameEl.value.trim() ? 'Add ' + nameEl.value.trim() : 'Add child'; };
   nameEl.onkeydown = function(e){ if (e.key === 'Enter') saveBtn.click(); };
   s.body.querySelector('[data-test="child-cancel"]').onclick = s.dismiss;
   saveBtn.onclick = async function() {
-    var name = nameEl.value.trim(), age = s.body.querySelector('#new-child-age').value.trim(), emoji = picker.value();
-    if (!name) { nameEl.classList.add('bad'); nameEl.focus(); return; }
+    if (!childFieldsOk(nameEl, ageEl, errEl)) return;
+    var name = nameEl.value.trim(), age = ageEl.value.trim(), emoji = buddyKey(picker.value()); // always one of the animals
     var childId = name.toLowerCase().replace(/\s+/g, '-') + '-' + Date.now();
     if (currentUser) {
       saveBtn.disabled = true;
-      var insResp = await saveToAccount(function(){ return sbClient.from('user_children').insert({user_id: currentUser.id, name: name, age: age||'?', emoji: emoji, sort_order: children.length}).select().single(); });
+      var insResp = await saveToAccount(function(){ return sbClient.from('user_children').insert({user_id: currentUser.id, name: name, age: age, emoji: emoji, sort_order: children.length}).select().single(); });
       saveBtn.disabled = false;
       if (!insResp) return;
       childId = insResp.data.id;
     }
-    var child = {id: childId, name: name, age: age || '?', emoji: emoji};
+    var child = {id: childId, name: name, age: age, emoji: emoji};
     children.push(child);
     s.close();
     calendarView = 'plan'; activeChild = childId;
@@ -2935,25 +2950,27 @@ function showEditChildModal(index) {
     '<div class="field"><label for="edit-child-name">First name</label><input id="edit-child-name" data-test="edit-child-name" type="text" autocomplete="off" value="' + esc(child.name) + '"></div>' +
     '<div class="field"><label for="edit-child-age">Age</label><select id="edit-child-age" data-test="edit-child-age">' + ageOptions(child.age) + '</select></div>' +
     '<div id="buddy-slot"></div>' +
+    '<p class="msg-err" role="alert" data-test="edit-child-error" style="margin:0"></p>' +
     '<button type="button" class="btn" data-test="edit-child-save">Save changes</button>' +
     '<div id="remove-slot" style="text-align:center"><button type="button" class="link danger" data-test="edit-child-remove">Remove child</button></div>' +
     '<div style="text-align:center;margin-top:-12px"><button type="button" class="link plain" data-test="edit-child-cancel" style="color:var(--soft)">Cancel</button></div></div>';
-  var nameEl = s.body.querySelector('#edit-child-name'), saveBtn = s.body.querySelector('[data-test="edit-child-save"]'), slot = s.body.querySelector('#remove-slot');
+  var nameEl = s.body.querySelector('#edit-child-name'), ageEl = s.body.querySelector('#edit-child-age'), errEl = s.body.querySelector('[data-test="edit-child-error"]'), saveBtn = s.body.querySelector('[data-test="edit-child-save"]'), slot = s.body.querySelector('#remove-slot');
+  childFieldClears(nameEl); childFieldClears(ageEl);
   var picker = buddyPicker(child.emoji, function(){ return nameEl.value; });
   s.body.querySelector('#buddy-slot').appendChild(picker.el);
   nameEl.oninput = function(){ picker.draw(); nameEl.classList.remove('bad'); };
   s.body.querySelector('[data-test="edit-child-cancel"]').onclick = s.close;
 
   saveBtn.onclick = async function() {
-    var name = nameEl.value.trim(), age = s.body.querySelector('#edit-child-age').value.trim(), emoji = picker.value();
-    if (!name) { nameEl.classList.add('bad'); nameEl.focus(); return; }
+    if (!childFieldsOk(nameEl, ageEl, errEl)) return; // a child saved earlier with age "?" is asked for an age here
+    var name = nameEl.value.trim(), age = ageEl.value.trim(), emoji = buddyKey(picker.value());
     if (currentUser) {
       saveBtn.disabled = true;
-      var updResp = await saveToAccount(function(){ return sbClient.from('user_children').update({name: name, age: age||child.age, emoji: emoji}).eq('id', child.id); });
+      var updResp = await saveToAccount(function(){ return sbClient.from('user_children').update({name: name, age: age, emoji: emoji}).eq('id', child.id); });
       saveBtn.disabled = false;
       if (!updResp) return;
     }
-    child.name = name; child.age = age || child.age; child.emoji = emoji;
+    child.name = name; child.age = age; child.emoji = emoji;
     renderFamily();
     s.close();
     showToast('Updated ' + name, 0, child);
