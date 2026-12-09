@@ -537,6 +537,14 @@ export async function newPage(site, cfg) {
     rising: () => p.ev((svg) => document.querySelector(svg).getAnimations({ subtree: true }).filter((a) => a.animationName === 'pcRise' && a.playState === 'running').length, T('home-scene')),
     // Waits until the entrance is over (the scene marks itself settled)
     settled: () => p.until((svg) => document.querySelector(svg).getAnimations({ subtree: true }).every((a) => a.animationName !== 'pcRise'), 'the scene settled', T('home-scene')),
+    // Session 17: scrolls the page to y, waits two frames, then gives each layer of the scene (far to near): its depth number,
+    // how far it sits above its place at the top (screen px) and its transform; plus the drawing's scale (screen px per unit)
+    depthAt: (y) => p.ev(async (svg, v) => {
+      window.scrollTo(0, v); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      var s = document.querySelector(svg), k = s.getScreenCTM().d;
+      return { scrollY: window.scrollY, scale: k, layers: [].map.call(s.querySelectorAll('[data-r]'), (g) => { var m = g.transform.baseVal.consolidate();
+        return { r: parseFloat(g.dataset.r), px: Math.round(-(m ? m.matrix.f : 0) * k * 10) / 10, tf: g.getAttribute('transform') }; }) };
+    }, T('home-scene'), y),
     // The buddy elements' classes, and whether any style rule still names the outline buddy class
     buddyLook: () => p.ev((x) => ({ classes: [...new Set([].map.call(document.querySelectorAll(x), (e) => e.getAttribute('class')))], outlineRule: [].some.call(document.styleSheets, (sh) => { try { return [].some.call(sh.cssRules, (r) => /\.buddy(?![-\w])/.test(r.cssText)); } catch (e) { return false; } }) }), T('buddy')),
     // The picker's tiles: [{ id, label }] in order, and the selected tile's border

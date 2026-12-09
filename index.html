@@ -2806,17 +2806,22 @@ function pcBuild() {
   pcPaint(PC_SCENE.theme || pcThemeNow(), false);
   pcParallax();
 }
-// Scroll depth: nearer layers move more (once per frame, never slowing the scroll)
+// Scroll depth: nearer layers move more (once per frame, never slowing the scroll).
+// Session 17: calmer, a quarter of the old movement (0.125, was 0.5); at the top of the page every layer is where it always was.
+// With the phone's "reduce motion" setting on, the layers never move with the scroll.
+var PC_SCROLL = 0.125, PC_REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
 function pcParallax() {
-  var y = Math.min(window.scrollY, 400);
+  var y = PC_REDUCE.matches ? 0 : Math.min(window.scrollY, 400);
   if (y === PC_SCENE.lastY && PC_SCENE.layers.length && PC_SCENE.layers[0]._y === y) return; // nothing changed
   PC_SCENE.lastY = y; if (PC_SCENE.layers[0]) PC_SCENE.layers[0]._y = y;
-  PC_SCENE.layers.forEach(function(g){ g.setAttribute('transform', 'translate(0 ' + (-y * parseFloat(g.dataset.r) * 0.5).toFixed(1) + ')'); });
+  PC_SCENE.layers.forEach(function(g){ g.setAttribute('transform', 'translate(0 ' + (-y * parseFloat(g.dataset.r) * PC_SCROLL).toFixed(1) + ')'); });
 }
 function startHomeScene() {
   pcBuild();
   var wide = window.matchMedia('(min-width:900px)');
   if (wide.addEventListener) wide.addEventListener('change', pcBuild); else if (wide.addListener) wide.addListener(pcBuild);
+  // "Reduce motion" switched on (or off) during a visit: the layers go back to their place at once (or follow the scroll again)
+  if (PC_REDUCE.addEventListener) PC_REDUCE.addEventListener('change', pcParallax); else if (PC_REDUCE.addListener) PC_REDUCE.addListener(pcParallax);
   var queued = false;
   window.addEventListener('scroll', function(){
     if (queued) return; queued = true;
