@@ -132,6 +132,7 @@ These go in the batch only as routine updates (`last_checked_at` and `notes`). P
 
 ### 10.4 🟡 Yellow: P decides, case by case
 - No year on the page, but the weekdays only fit 2027.
+- **No year on the page, likely 2027 (please confirm).** The page lists sessions without a year, and the weekdays fit 2027 but not 2026. Start days follow the weekday rule; in addition, an overnight session of 6–7 days must end on a Friday, Saturday or Sunday. The review shows the dates as printed, both years' weekdays side by side, and any other signs on the same page (a "2027", "Summer 2027", a rate change or registration date in 2027, "register now"), plus any "2026" found. These are never stored on their own: P confirms each one. Until P does, the camp stays `not_posted` and the item comes back each week while the page shows the same dates.
 - Sessions outside Jun–Aug (spring, winter or mid-term breaks are fine, but flag them).
 - Sessions longer than 14 days or a single day.
 - Short weeks around Jul 5 (Independence Day observed) and Sep 6 (Labor Day) are normal; note them, don't flag them.
