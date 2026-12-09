@@ -12,7 +12,7 @@ const t = (name, cfg, fn) => test(name, async () => { const p = await newPage(si
 const DESIGN = JSON.parse(fs.readFileSync(new URL('./scenery-design-paths.json', import.meta.url), 'utf8'));
 const ON = { motion: 'on' }, REDUCE = { motion: 'reduce' };
 const { stem, orkila } = SAMPLE, SENDER = { name: 'Dana Director', email: 'dana@arenasports.net' };
-const DEEP = 'rgb(20, 52, 48)', WASH = 'rgba(20, 52, 48, 0.42)';
+const DEEP = 'rgb(20, 52, 48)', PILL = 'rgb(218, 232, 226)', WASH = 'rgba(20, 52, 48, 0.42)';
 const asType = (type, extra = {}) => ({ campPatch: { [orkila.id]: { camp_type: type } }, ...extra });
 // The longest camp name on the site (90 letters, Nov 24 backup) and the place line "Multiple Locations, WA"
 const LONGEST = 'Seattle Parks & Recreation – Specialized Programs Overnight Camp (Youth with Disabilities)';
@@ -66,7 +66,7 @@ for (const w of [390, 1280]) {
   t(`footer at ${w} px: deep green, full width, the treeline above the words; the words still readable`, {}, async (p) => {
     await p.resize(w, 844); const f = await p.scenery.footer();
     assert.deepEqual(f.art.d, DESIGN.footer); assert.equal(f.art.first, true); assert.equal(f.bg, 'rgb(20, 52, 48)'); assert.equal(f.width, w);
-    assert.match(f.text, /Listings updated.*© 20\d\d PopCamps.*Privacy Policy.*Terms and Conditions/); // the words themselves are unchanged
+    assert.match(f.text, /Listings updated.*© 20\d\d PopCamps.*Privacy policy.*Terms and conditions/); // Session 18: sentence case
     assert.deepEqual((await p.access()).faint, []);
   });
 }
@@ -117,9 +117,9 @@ t('one backdrop: pop-ups, the Filters sheet and the menu all darken the page the
   await p.motion.openFiltersSheet(); assert.equal(await p.scenery.wash('filters-scrim'), WASH); await p.scenery.escape();
   await p.scenery.openMenu(); assert.equal(await p.scenery.wash('menu-scrim'), WASH); await p.scenery.closeMenu();
 });
-t('the menu marks the page you are on (bold with a deep-teal dot), and only that one', {}, async (p) => {
+t('the menu marks the page you are on (Session 18: bold deep green on a pale sage pill, no dot), and only that one', {}, async (p) => {
   await p.go('calendar'); await p.scenery.openMenu(); let c = await p.scenery.current();
-  assert.deepEqual(c.map((x) => x.text), ['My Calendar']); assert.equal(c[0].weight, '800'); assert.equal(c[0].marker, DEEP); await p.scenery.closeMenu();
+  assert.deepEqual(c.map((x) => x.text), ['My calendar']); assert.equal(c[0].weight, '800'); assert.equal(c[0].color, DEEP); assert.equal(c[0].bg, PILL); assert.equal(c[0].marker, 'rgba(0, 0, 0, 0)'); await p.scenery.closeMenu();
   await p.openCamp(stem); await p.scenery.openMenu(); c = await p.scenery.current(); assert.deepEqual(c.map((x) => x.text), ['Find camps']);
 });
 t('"Clear My Data": asked in our own pop-up, "Cancel" keeps everything; no browser question', {}, async (p) => {

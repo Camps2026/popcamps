@@ -78,7 +78,7 @@ for (const from of ['calendar', 'profile']) {
 // ---------------- #4 ----------------
 t('#4 sign up, then Cancel on "Add your child first": a clear message, and adding the camp still works', {}, async (p) => {
   await startAdd(p, steve); await p.signUp(); await p.untilOpen('add child'); await p.cancelChild();
-  const msg = await p.message(/isn't on your calendar yet/); assert.match(msg, /account is ready/); assert.match(msg, /Add to My Calendar/);
+  const msg = await p.message(/isn't on your calendar yet/); assert.match(msg, /account is ready/); assert.match(msg, /Add to my calendar/);
   await navOk(p); assert.deepEqual(await rowsOf(p), []);
   await p.tapAddToCalendar(); await p.addChild(); await p.untilOpen('add camp'); assert.match(await p.addToCalendar('Maya', J5, J9), /Added/); await showsFamily(p);
 });
@@ -106,7 +106,7 @@ for (const [what, a, b] of [['the same dates', J5, J9], ['dates sharing one day'
   });
 }
 t('#7 the same dates of another camp, and the same week for another child, are allowed; the label names each child with the dates', {}, async (p) => {
-  await p.newFamily(); await p.openCamp(arena); assert.match(await p.addButton(), /Add to My Calendar/); assert.match(await p.addToCalendar('Maya', J5, J9), /Added/);
+  await p.newFamily(); await p.openCamp(arena); assert.match(await p.addButton(), /Add to my calendar/); assert.match(await p.addToCalendar('Maya', J5, J9), /Added/);
   await p.addChild('Leo', '6');
   for (const tab of ['Leo', 'Maya']) { await p.selectChild(tab); await p.openCamp(steve); assert.match(await p.addButton(), /Added for Maya \(Jul 5–9\)/, `with ${tab}'s tab open`); }
   await p.tapAddToCalendar(); await p.untilOpen('add camp');
@@ -142,10 +142,10 @@ t('#7 two quick taps on "Not yet" add it once', { latency: 120 }, async (p) => {
   await startAdd(p, steve); await p.signUp(); await p.addChild(); await p.chooseDates('Maya', J5, J9); await p.answerRegistered(false, { taps: 2 });
   await p.untilPage('calendar'); await p.sleep(400); assert.ok(!(await p.messages()).some((m) => RETRY.test(m)), 'no false "wasn\'t saved" from the second tap'); await showsFamily(p); assert.deepEqual(await rowsOf(p), [`8 ${W1}`]);
 });
-t('#7 the label follows: after a reload it is there; removing the camp brings "Add to My Calendar" back; so does logging out', {}, async (p) => {
+t('#7 the label follows: after a reload it is there; removing the camp brings "Add to my calendar" back; so does logging out', {}, async (p) => {
   await p.newFamily(); await p.reload(); await showsFamily(p); await p.openCamp(steve); assert.match(await p.addButton(), /Added for Maya/);
-  await p.removeEntry('Maya', steve, J5); await p.openCamp(steve); await p.untilAddButton(/Add to My Calendar/); assert.deepEqual(await rowsOf(p), []);
-  assert.match(await p.addToCalendar('Maya', J5, J9), /Added/); await p.openCamp(steve); await p.logOut(); await p.untilAddButton(/Add to My Calendar/);
+  await p.removeEntry('Maya', steve, J5); await p.openCamp(steve); await p.untilAddButton(/Add to my calendar/); assert.deepEqual(await rowsOf(p), []);
+  assert.match(await p.addToCalendar('Maya', J5, J9), /Added/); await p.openCamp(steve); await p.logOut(); await p.untilAddButton(/Add to my calendar/);
 });
 t('a camp added as already registered is stored and shown as registered', {}, async (p) => {
   await p.newFamily(); await p.openCamp(arena); await p.addToCalendar('Maya', J12, J16, true); await p.calendarIs({ Maya: [S1, `${arena.name} ${W2} registered`] });
@@ -282,9 +282,9 @@ t('#13 the calendar can\'t be read at login: says so, and no "Add your child fir
 
 // ---------------- #15 ----------------
 // The links open in a new tab; the test checks the links and opens their addresses itself (a tab of its own can't be watched).
-t('#15 sign-up names the Terms and Privacy Policy, linked to those pages; the camp is still kept', {}, async (p) => {
-  await startAdd(p, steve); const terms = await p.signUpTerms(); assert.match(terms.text, /By creating an account you agree to the Terms and Privacy Policy/);
-  assert.deepEqual(terms.links, [['Terms', '#terms', '_blank', 'noopener'], ['Privacy Policy', '#privacy', '_blank', 'noopener']]); await p.signUp(); await p.addChild(); await p.untilOpen('add camp');
+t('#15 sign-up names the Terms and Privacy policy, linked to those pages; the camp is still kept', {}, async (p) => {
+  await startAdd(p, steve); const terms = await p.signUpTerms(); assert.match(terms.text, /By creating an account you agree to the Terms and Privacy policy/);
+  assert.deepEqual(terms.links, [['Terms', '#terms', '_blank', 'noopener'], ['Privacy policy', '#privacy', '_blank', 'noopener']]); await p.signUp(); await p.addChild(); await p.untilOpen('add camp');
 });
 t('#15 the addresses #terms and #privacy open those pages; any other address opens the search page as before', {}, async (p) => {
   for (const [hash, name] of [['#terms', 'terms'], ['#privacy', 'privacy'], ['#other', 'search']]) { await p.open({ hash, ready: false }); await p.untilPage(name); }

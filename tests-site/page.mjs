@@ -590,7 +590,7 @@ export async function newPage(site, cfg) {
     async openMenu() { await p.click(T('nav-menu')); await p.until((x) => document.querySelector(x).getClientRects().length, 'menu open', T('menu-scrim')); },
     async closeMenu() { await p.key('Escape'); await gone(T('menu-scrim'), 'menu closed'); },
     // The menu items marked as the page you're on (shown ones), with their look
-    current: () => p.ev(() => [].filter.call(document.querySelectorAll('[aria-current="page"]'), (e) => e.getClientRects().length).map((e) => ({ text: e.textContent.trim(), weight: getComputedStyle(e).fontWeight, marker: getComputedStyle(e, '::before').backgroundColor }))),
+    current: () => p.ev(() => [].filter.call(document.querySelectorAll('[aria-current="page"]'), (e) => e.getClientRects().length).map((e) => ({ text: e.textContent.trim(), weight: getComputedStyle(e).fontWeight, color: getComputedStyle(e).color, bg: getComputedStyle(e).backgroundColor, marker: getComputedStyle(e, '::before').backgroundColor }))),
     // Every field marked "needs fixing" now: its name and its outline
     marked: () => p.ev(() => [].filter.call(document.querySelectorAll('[aria-invalid="true"]'), (e) => e.getClientRects().length).map((e) => { var cs = getComputedStyle(e); return { field: e.dataset.testId || e.dataset.test || e.id, outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor }; })),
     heartFill: () => p.ev((x) => getComputedStyle([].find.call(document.querySelector(x).querySelectorAll('*'), (e) => e.tagName === 'svg')).fill, T('camp-heart')),

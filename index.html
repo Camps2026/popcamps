@@ -83,8 +83,8 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .mobile-menu button{font-size:17px;font-weight:600;padding:12px 16px;min-height:48px;border-radius:16px;}
 .mobile-menu button:hover{background:var(--bg);}
 .mobile-menu button{display:flex;align-items:center;gap:10px;text-align:left;}
-.mobile-menu button[aria-current="page"]{font-weight:800;}
-.mobile-menu button[aria-current="page"]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--deep);flex:none;}
+/* Session 18: the page you are on is a soft pill (pale sage, deep-green bold text), not a dot; it stays the same on hover */
+.mobile-menu button[aria-current="page"]{font-weight:800;background:var(--ok-bg);color:var(--deep);}
 
 /* ── Buttons, pills and links: one look per meaning ── */
 .btn,.btn-primary,.btn-approve{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;font-size:16px;font-weight:700;text-decoration:none;color:#fff;background:var(--deep);border:0;padding:13px 18px;min-height:50px;border-radius:999px;line-height:1.3;}
@@ -302,7 +302,7 @@ body.viewer-open{overflow:hidden;}
 .about{font-size:16px;line-height:1.6;color:#3A4440;margin:0 4px;white-space:pre-line;}
 .disclaimer{margin:24px 4px 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--soft);}
 
-/* ── My Calendar ── */
+/* ── My calendar ── */
 .h1{font-size:28px;letter-spacing:-.02em;}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;margin:0 -16px;scrollbar-width:none;}
 .tabs.children-tabs{flex-wrap:wrap;overflow:visible;} /* Session 16: two or more children wrap onto a second line; "+ Add child" always shows */
@@ -641,8 +641,8 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
     <button type="button" class="logo" onclick="goHome()">PopCamps</button>
     <div class="nav-links">
       <button type="button" data-test="nav-search" onclick="goHome()" id="nav-search" class="active">Find camps</button>
-      <button type="button" data-test="nav-calendar" onclick="showPage('schedule')" id="nav-schedule">My Calendar</button>
-      <button type="button" data-test="nav-profile" onclick="showPage('profile')" id="nav-profile">My Family</button>
+      <button type="button" data-test="nav-calendar" onclick="showPage('schedule')" id="nav-schedule">My calendar</button>
+      <button type="button" data-test="nav-profile" onclick="showPage('profile')" id="nav-profile">My family</button>
       <button type="button" data-test="nav-portal" onclick="showPage('portal')" id="nav-portal">For camp owners</button>
     </div>
     <div class="nav-right">
@@ -654,8 +654,8 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div class="scrim menu-scrim" id="menu-scrim" data-test="menu-scrim" hidden></div>
 <div class="mobile-menu" id="mob-menu">
   <button type="button" data-test="nav-search" data-page="search" onclick="toggleMenu(false);goHome()">Find camps</button>
-  <button type="button" data-test="nav-calendar" data-page="schedule" onclick="toggleMenu(false);showPage('schedule')">My Calendar</button>
-  <button type="button" data-test="nav-profile" data-page="profile" onclick="toggleMenu(false);showPage('profile')">My Family</button>
+  <button type="button" data-test="nav-calendar" data-page="schedule" onclick="toggleMenu(false);showPage('schedule')">My calendar</button>
+  <button type="button" data-test="nav-profile" data-page="profile" onclick="toggleMenu(false);showPage('profile')">My family</button>
   <button type="button" data-test="nav-portal" data-page="portal" onclick="toggleMenu(false);showPage('portal')">For camp owners</button>
 </div>
 <main id="pages">
@@ -828,7 +828,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ MY FAMILY ═══════════ -->
 <div data-test="page-profile" id="page-profile" class="page">
   <div class="narrow">
-    <h1 class="h1" style="margin:4px 4px 0">My Family</h1>
+    <h1 class="h1" style="margin:4px 4px 0">My family</h1>
     <h2 class="sect">Children</h2>
     <div id="profile-children-list" class="kidlist"></div>
     <button type="button" data-test="add-child" class="btn-white" style="margin-top:4px" onclick="requireAccount(showAddChildModal)">+ Add a child</button>
@@ -841,7 +841,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div id="page-admin" data-test="page-admin" class="page">
   <div class="admin-page">
     <div class="owner-header">
-      <div><div class="k">PopCamps Admin</div><div class="t">Review pending edits</div></div>
+      <div><div class="k">PopCamps admin</div><div class="t">Review pending edits</div></div>
       <button type="button" class="btn-white auto" data-test="owner-logout" onclick="ownerLogout()">Log out</button>
     </div>
     <div id="admin-requests-list" data-test="admin-list"><div class="state"><p>Loading…</p></div></div>
@@ -852,7 +852,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div id="page-owner" data-test="page-owner" class="page">
   <div class="owner-page">
     <div class="owner-header">
-      <div><div class="k">Camp owner dashboard</div><div class="t" id="owner-camp-name-title">Your Camp</div></div>
+      <div><div class="k">Camp owner dashboard</div><div class="t" id="owner-camp-name-title">Your camp</div></div>
       <button type="button" class="btn-white auto" data-test="owner-logout" onclick="ownerLogout()">Log out</button>
     </div>
     <div id="owner-edit-area" data-test="owner-form" style="display:none">
@@ -952,7 +952,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
       <div><br></div>
       <div id="pp-inforetain" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>4. How long do we keep your information?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">We keep your personal information for as long as you have an account with us. When you use "Clear My Data" on your profile page, we delete your children's profiles, your calendar and your saved camps from our active databases. When you ask us by email to close your login, we delete it too. We may retain some information in our files to prevent fraud, troubleshoot problems, or comply with legal requirements.</span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">We keep your personal information for as long as you have an account with us. When you use "Clear my data" on your profile page, we delete your children's profiles, your calendar and your saved camps from our active databases. When you ask us by email to close your login, we delete it too. We may retain some information in our files to prevent fraud, troubleshoot problems, or comply with legal requirements.</span></div>
 
       <div><br></div>
       <div id="pp-infosafe" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>5. How do we keep your information safe?</h2></span></strong></div>
@@ -960,7 +960,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
       <div><br></div>
       <div id="pp-infominors" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>6. Do we collect information from minors?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">We do not knowingly collect data from or market to children under 18. Our Services are intended for parents and guardians. When adding a child's profile, parents provide the child's first name (or nickname) and age — we do not require a child's full name. For users who are not logged in, child profile information is stored only in your browser's local storage on your own device and is never transmitted to our servers. For logged-in users, this data is stored securely in our database and is permanently deleted when you use "Clear My Data" on your profile page. If you become aware of any data we may have collected from children under 18, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">We do not knowingly collect data from or market to children under 18. Our Services are intended for parents and guardians. When adding a child's profile, parents provide the child's first name (or nickname) and age — we do not require a child's full name. For users who are not logged in, child profile information is stored only in your browser's local storage on your own device and is never transmitted to our servers. For logged-in users, this data is stored securely in our database and is permanently deleted when you use "Clear my data" on your profile page. If you become aware of any data we may have collected from children under 18, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div>
       <div id="pp-privacyrights" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>7. What are your privacy rights?</h2></span></strong></div>
@@ -1196,7 +1196,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <p class="muted" style="font-size:14px;margin-bottom:14px">Already claimed your camp? Log in to manage your listing.</p>
       <div id="owner-login-form" class="form">
         <div class="field"><label for="owner-email-input">Your email address</label><input id="owner-email-input" data-test="owner-email" type="email" autocomplete="email" placeholder="director@yourcamp.com" onkeydown="if(event.key==='Enter')sendOwnerLoginLink()"></div>
-        <button type="button" onclick="sendOwnerLoginLink()" id="owner-login-btn" data-test="owner-login-send" class="btn">Send Login Link</button>
+        <button type="button" onclick="sendOwnerLoginLink()" id="owner-login-btn" data-test="owner-login-send" class="btn">Send login link</button>
         <div id="owner-login-msg" data-test="owner-login-msg" role="status" style="font-size:14px;font-weight:600;display:none;padding:12px 14px;border-radius:14px"></div>
       </div>
     </div>
@@ -1229,14 +1229,14 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <h3>Your details</h3>
         <div class="form-grid">
           <div class="field"><label for="claim-name">Your name</label><input id="claim-name" data-test="claim-name" type="text" autocomplete="name" placeholder="Jane Smith"></div>
-          <div class="field"><label for="claim-role">Your role</label><select id="claim-role"><option>Camp Director</option><option>Owner</option><option>Marketing / Admin</option><option>Other</option></select></div>
+          <div class="field"><label for="claim-role">Your role</label><select id="claim-role"><option>Camp director</option><option>Owner</option><option>Marketing / Admin</option><option>Other</option></select></div>
           <div class="field"><label for="claim-email">Work email</label><input id="claim-email" data-test="claim-email" type="email" autocomplete="email" placeholder="director@yourcamp.com"></div>
           <div class="field"><label for="claim-phone">Phone</label><input id="claim-phone" type="tel" autocomplete="tel" placeholder="(206) 555-0100"></div>
           <div class="field full"><label for="claim-verify">How can we verify you work at this camp? (optional but speeds things up)</label><input id="claim-verify" type="text" placeholder="e.g. Our website lists me as director, or I can forward a staff email"></div>
         </div>
         <div class="two" style="margin-top:14px">
           <button type="button" class="btn-white lined" onclick="document.getElementById('claim-form-section').style.display='none';document.getElementById('claim-search-section').style.display='block';">Back</button>
-          <button type="button" class="btn" data-test="claim-submit" onclick="submitClaim()">Submit Claim Request</button>
+          <button type="button" class="btn" data-test="claim-submit" onclick="submitClaim()">Submit claim request</button>
         </div>
       </div>
     </div>
@@ -1247,7 +1247,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ MY CALENDAR ═══════════ -->
 <div data-test="page-calendar" id="page-schedule" class="page">
   <div class="wrap" style="padding-bottom:32px;max-width:860px">
-    <h1 class="h1" style="margin:4px 4px 0">My Calendar</h1>
+    <h1 class="h1" style="margin:4px 4px 0">My calendar</h1>
     <div class="tabs children-tabs" id="child-tabs" role="group" aria-label="Children"></div>
     <div class="subtabs" role="group" aria-label="View">
       <button type="button" id="plan-tab" data-test="plan-tab" class="active" aria-pressed="true" onclick="showCalendarView('plan')">Summer plan</button>
@@ -1261,7 +1261,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
 <footer class="foot" data-test="footer">
   Listings updated weekly for summer 2027. Always confirm dates and details on the camp's own website.
-  <span class="fl"><span>© 2027 PopCamps</span><button type="button" data-test="foot-privacy" onclick="showPage('privacy')">Privacy Policy</button><button type="button" data-test="foot-terms" onclick="showPage('terms')">Terms and Conditions</button></span>
+  <span class="fl"><span>© 2027 PopCamps</span><button type="button" data-test="foot-privacy" onclick="showPage('privacy')">Privacy policy</button><button type="button" data-test="foot-terms" onclick="showPage('terms')">Terms and conditions</button></span>
   Camp listing details are for informational purposes only. Verify all information directly with the camp.
 </footer>
 <div data-test="toast" class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2534,7 +2534,7 @@ function buildContactFlow(c) {
   return '<div class="card-box" data-test="contact-flow"><p class="route-type-title" data-test="contact-text">This camp asks families to contact them before registering.</p>' +
       (link ? '<p style="margin-top:10px;font-size:16px"><a data-test="contact-website" href="' + esc(link) + '" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--deep)" onclick="track(\'visit_camp_website\', { camp_id: ' + c.supabaseId + ' })">' + esc(c.website) + '</a></p>'
         : '<p class="muted" style="margin-top:10px;font-size:15px">Website link being updated.</p>') + '</div>' +
-    '<button type="button" class="btn-white" data-test="contact-add-to-calendar" onclick="completeContact()">Add to My Calendar</button>';
+    '<button type="button" class="btn-white" data-test="contact-add-to-calendar" onclick="completeContact()">Add to my calendar</button>';
 }
 
 /* ── PHONE FLOW ── */
@@ -2550,7 +2550,7 @@ function buildPhoneFlow(c) {
     '<div class="card-box"><h3>What to say: your call script</h3>' +
       line('Opening:', '"Hi, I\'m calling to register my child for your summer camp."') + line('Child\'s info:', '"Their name is …, they\'re … years old."') + line('Session:', '"I\'m interested in … if you have availability."') +
       line('Experience level:', '"They\'re a complete beginner / have some experience."') + line('Questions to ask:', '"What should they bring? Is there a payment plan? When\'s the deadline?"') + line('To close:', '"Great. Can you send me a confirmation email?"') + '</div>' +
-    '<button type="button" class="btn-white" onclick="completePhone()">Add to My Calendar</button>';
+    '<button type="button" class="btn-white" onclick="completePhone()">Add to my calendar</button>';
 }
 
 function completeContact() { if (currentCamp) requireAccount(ensureChildThenSchedule, 'calendar'); }
@@ -2925,7 +2925,7 @@ function ensureChildThenSchedule() {
   showAddToScheduleModal();
 }
 
-// Everything that shows the children: tabs, My Family, calendar
+// Everything that shows the children: tabs, My family, calendar
 function renderFamily() { renderChildTabs(); renderProfileChildren(); renderSchedule(); }
 
 function renderProfileChildren() {
@@ -3123,7 +3123,7 @@ function renderSchedule() {
     var one = kids.length === 1 ? kids[0] : null;
     planEl.innerHTML = (kids.length ? summaryCard(kids, entries, all) : '') +
       '<div data-test="calendar-empty" id="sched-empty" class="state" style="margin-top:14px">' + emptyArt('calendar') + '<h3>' + (one ? 'No camps added for ' + esc(one.name) + ' yet' : children.length ? 'No camps added yet' : 'Your summer calendar is empty') + '</h3>' +
-      '<p>Browse camps and tap <b>Add to My Calendar</b> on any camp to start building your summer plan.</p><button type="button" class="btn" data-test="calendar-find" onclick="findCampsFromCalendar()">Find camps</button></div>' +
+      '<p>Browse camps and tap <b>Add to my calendar</b> on any camp to start building your summer plan.</p><button type="button" class="btn" data-test="calendar-find" onclick="findCampsFromCalendar()">Find camps</button></div>' +
       '<p class="fine">Once camps are here, you can note which ones you’ve registered for on the camp’s own website.</p>';
     return;
   }
@@ -3361,10 +3361,10 @@ function addedDates(campId, childId) {
 }
 
 
-// "Add to My Calendar", or "Added for Maya (Jul 5–9)": every child who has the camp, with the dates
+// "Add to my calendar", or "Added for Maya (Jul 5–9)": every child who has the camp, with the dates
 function calendarButtonLabel(campId) {
   var added = children.map(function(ch){ return {name: ch.name, dates: addedDates(campId, ch.id)}; }).filter(function(x){ return x.dates.length; });
-  if (!added.length) return 'Add to My Calendar';
+  if (!added.length) return 'Add to my calendar';
   return '✓ Added for ' + added.map(function(x){ return x.name + ' (' + x.dates.join(', ') + ')'; }).join(', ') + ' · Add more dates';
 }
 
@@ -4167,7 +4167,7 @@ async function sendOwnerLoginLink() {
     msgEl.style.background = 'var(--danger-bg)'; msgEl.style.color = 'var(--danger)';
     msgEl.style.display = 'block';
   }
-  btn.disabled = false; btn.textContent = 'Send Login Link';
+  btn.disabled = false; btn.textContent = 'Send login link';
 }
 
 // After any sign-in: an admin gets the review page; the approved owner of a camp (a camp_owners row) gets the edit form.
@@ -4198,7 +4198,7 @@ function hideOwnerForm() {
 
 async function populateOwnerForm(camp) {
   var $ = function(id){ return document.getElementById(id); };
-  $('owner-camp-name-title').textContent = camp.camp_name || 'Your Camp';
+  $('owner-camp-name-title').textContent = camp.camp_name || 'Your camp';
   $('edit-camp-name').value = camp.camp_name || '';
   var type = $('edit-camp-type');
   if (camp.camp_type && ![].some.call(type.options, function(o){ return o.value === camp.camp_type; })) type.insertAdjacentHTML('afterbegin', '<option>' + esc(camp.camp_type) + '</option>');
@@ -4438,7 +4438,7 @@ async function loadAdminRequests() {
       (plan.ignored.length ? '<p class="ignored" data-test="admin-ignored">Not applied (not allowed): ' + esc(plan.ignored.join(', ')) + '</p>' : '') +
       '<p class="msg-err" role="alert" data-test="admin-error"></p>' +
       '<div class="review-actions">' +
-        '<button type="button" class="btn-approve" data-test="admin-approve" onclick="approveEditRequest(\'' + esc(req.id) + '\',this)">Approve &amp; Publish</button>' +
+        '<button type="button" class="btn-approve" data-test="admin-approve" onclick="approveEditRequest(\'' + esc(req.id) + '\',this)">Approve &amp; publish</button>' +
         '<button type="button" class="btn-reject" data-test="admin-reject" onclick="rejectEditRequest(\'' + esc(req.id) + '\',this)">Reject</button>' +
       '</div></div>';
   }).join('');
@@ -4449,7 +4449,7 @@ async function loadAdminRequests() {
 // Steps that worked stay done; approving again is safe (a week that is already there is not added twice).
 async function approveEditRequest(requestId, btn) {
   var card = btn.closest('.review-card'), errEl = card.querySelector('[data-test="admin-error"]'), info = _adminData[requestId];
-  function fail(msg) { errEl.textContent = msg + ' The request is still pending.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Approve & Publish'; }
+  function fail(msg) { errEl.textContent = msg + ' The request is still pending.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Approve & publish'; }
   function rows(r, n) { return !r.error && Array.isArray(r.data) && r.data.length === n; }
   if (!info) return;
   errEl.style.display = 'none';
@@ -4470,7 +4470,7 @@ async function approveEditRequest(requestId, btn) {
     var problems = [].concat.apply(seasonProblems(plan.season), plan.add.map(weekProblems).concat(plan.update.map(function(u){ return weekProblems(Object.assign({}, mine(u.id), u)); })));
     if (plan.listing.camp_name === null || plan.listing.camp_name === '') problems.push('The camp name can’t be empty.');
     if (problems.length) return fail('Checking the request failed: ' + problems.filter(function(p, i, a){ return a.indexOf(p) === i; }).join(' '));
-    if (plan.remove.length && !confirm('Remove these weeks from ' + name + '?\n' + plan.remove.map(function(id){ return '• ' + weekText(mine(id)); }).join('\n'))) { btn.disabled = false; btn.textContent = 'Approve & Publish'; return; }
+    if (plan.remove.length && !confirm('Remove these weeks from ' + name + '?\n' + plan.remove.map(function(id){ return '• ' + weekText(mine(id)); }).join('\n'))) { btn.disabled = false; btn.textContent = 'Approve & publish'; return; }
     var summer = Object.keys(plan.season).length || plan.add.length || plan.update.length || plan.remove.length, now = new Date().toISOString();
     // 1. The 2027 season, if there is none yet
     if (summer && !season) {
@@ -4736,7 +4736,7 @@ function renderProfileAccount() {
       '<button type="button" class="btn-white lined" data-test="log-out" onclick="logOut()" style="margin-top:16px">Log out</button>' +
       '<div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">' +
         '<p class="muted" style="font-size:14px">Want to remove your children’s profiles, your calendar and your saved camps from PopCamps?</p>' +
-        '<button type="button" class="link danger" data-test="clear-data" onclick="deleteAccount()">Clear My Data</button>' +
+        '<button type="button" class="link danger" data-test="clear-data" onclick="deleteAccount()">Clear my data</button>' +
       '</div>';
   } else {
     box.innerHTML =
@@ -4755,7 +4755,7 @@ function goToSignUp(onSuccess, ctx) {
     '<div class="msg-err" role="alert" data-test="signup-error" style="margin:0"></div>' +
     '<div class="field"><label for="su-email">Email</label><input id="su-email" data-test="signup-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
     '<div class="field"><label for="su-pass">Password</label><input id="su-pass" data-test="signup-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters"></div>' +
-    '<p class="center" data-test="signup-terms" style="font-size:13px">By creating an account you agree to the <a data-test="terms-link" href="#terms" target="_blank" rel="noopener">Terms</a> and <a data-test="privacy-link" href="#privacy" target="_blank" rel="noopener">Privacy Policy</a></p>' +
+    '<p class="center" data-test="signup-terms" style="font-size:13px">By creating an account you agree to the <a data-test="terms-link" href="#terms" target="_blank" rel="noopener">Terms</a> and <a data-test="privacy-link" href="#privacy" target="_blank" rel="noopener">Privacy policy</a></p>' +
     '<button type="button" class="btn" data-test="signup-submit">Create account</button>' +
     '<div class="center">Already have an account? <button type="button" class="link" style="font-size:14px" data-test="signup-login-link">Log in</button></div>' +
     '<div class="center" style="margin-top:-14px"><button type="button" class="link plain" data-test="signup-cancel" style="color:var(--soft);font-size:14px">Maybe later</button></div></div>';
@@ -4805,8 +4805,8 @@ function goToSignUp(onSuccess, ctx) {
       if (onSuccess) onSuccess();
     }, function() {
       showToast(ctx === 'calendar'
-        ? "Your account is ready, but the camp isn't on your calendar yet. Tap “Add to My Calendar” again to add your child and the camp."
-        : 'Your account is ready. Add a child in My Calendar whenever you like.', 8000);
+        ? "Your account is ready, but the camp isn't on your calendar yet. Tap “Add to my calendar” again to add your child and the camp."
+        : 'Your account is ready. Add a child in My calendar whenever you like.', 8000);
     });
   }
   setTimeout(function(){ emailInp.focus({ preventScroll: true }); }, 50);
@@ -4948,7 +4948,7 @@ function showAccountModal() {
   var h2 = s.wrap.querySelector('h2'); h2.style.overflowWrap = 'normal'; h2.style.wordBreak = 'normal'; h2.dataset.test = 'account-email';
   for (var px = 22; px > 13 && h2.scrollWidth > h2.clientWidth + 1; px--) h2.style.fontSize = px + 'px';
   if (h2.scrollWidth > h2.clientWidth + 1) [].forEach.call(h2.children, function(x){ x.style.whiteSpace = 'normal'; x.style.overflowWrap = 'anywhere'; }); // last resort: never wider than the window
-  s.body.innerHTML = '<div class="form"><button type="button" class="btn-white lined" onclick="closeOverlay(\'account-modal\');showPage(\'profile\')">My Family</button><button type="button" class="btn-white lined" data-test="log-out" onclick="logOut()">Log out</button></div>';
+  s.body.innerHTML = '<div class="form"><button type="button" class="btn-white lined" onclick="closeOverlay(\'account-modal\');showPage(\'profile\')">My family</button><button type="button" class="btn-white lined" data-test="log-out" onclick="logOut()">Log out</button></div>';
 }
 
 // Session 16: the field that needs fixing gets the red outline (it clears as soon as the field changes)
