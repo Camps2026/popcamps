@@ -48,19 +48,20 @@ t('owner page: the mini camp scene (150 px) at the foot of a sky header; no smal
   assert.equal((await p.campOwner.layout()).overlap, false);
 });
 for (const [form, open] of [['signup-form', 'openSignUp'], ['login-form', 'openLogIn']]) {
-  t(`${form === 'signup-form' ? 'sign-up' : 'log-in'} sheet: a 104 px banner of the mini scene at the top, the sun moved left, the handle on it`, {}, async (p) => {
-    await p[open](); const b = await p.scenery.banner(form);
-    assert.deepEqual(b.art.d, DESIGN.mini); assert.equal(b.art.height, 104); assert.deepEqual(b.art.sun, [300]); assert.equal(b.handleOn, true); assert.equal(b.sheetTop, 0);
+  // Session 18: the banner is gone (P, Dec 9): no picture; on a phone the handle sits centred just above the title
+  t(`${form === 'signup-form' ? 'sign-up' : 'log-in'} sheet: no picture at the top; the handle sits centred just above the title`, {}, async (p) => {
+    await p[open](); const b = await p.scenery.sheetTop(form);
+    assert.equal(b.art, null); assert.ok(b.handle && b.handle.centred, JSON.stringify(b)); assert.ok(b.handle.gapToTitle >= 4 && b.handle.gapToTitle <= 16, JSON.stringify(b)); assert.ok(b.titleTop < 40, JSON.stringify(b));
   });
 }
-t('owner thank-you: a 120 px banner of the mini scene on the card', { seasons: 'on' }, async (p) => {
+t('owner thank-you: no picture on the card (Session 18)', { seasons: 'on' }, async (p) => {
   await p.campOwner.fromCampPage(stem); await p.campOwner.set({ description: 'New words' }); await p.campOwner.sendChange(SENDER);
-  const a = await p.scenery.thanks(); assert.deepEqual(a.d, DESIGN.mini); assert.equal(a.height, 120); assert.equal(a.hidden, true);
+  assert.equal(await p.scenery.thanks(), null);
 });
-t('empty screens: no results, empty calendar, no saved camps each show their approved picture above the same words', {}, async (p) => {
-  await p.search({ city: 'Nowhere' }); let e = await p.scenery.empty('no-results'); assert.deepEqual(e.art.d, DESIGN.empty.search); assert.equal(e.art.hidden, true);
-  await p.signUp(); await p.cancelChild(); await p.go('calendar'); e = await p.scenery.empty('calendar-empty'); assert.deepEqual(e.art.d, DESIGN.empty.calendar); assert.match(e.text, /Find camps/);
-  await p.savedCamps(); e = await p.scenery.empty('saved-empty'); assert.deepEqual(e.art.d, DESIGN.empty.saved);
+t('empty screens: no results, empty calendar, no saved camps show the same words and button, with no picture (Session 18)', {}, async (p) => {
+  await p.search({ city: 'Nowhere' }); let e = await p.scenery.empty('no-results'); assert.equal(e.art, null); assert.match(e.text, /^No camps match your filters/);
+  await p.signUp(); await p.cancelChild(); await p.go('calendar'); e = await p.scenery.empty('calendar-empty'); assert.equal(e.art, null); assert.match(e.text, /^Your summer calendar is empty.*Find camps$/);
+  await p.savedCamps(); e = await p.scenery.empty('saved-empty'); assert.equal(e.art, null); assert.match(e.text, /^No saved camps yet ?Tap the heart on any camp to save it here\. ?Find camps$/);
 });
 for (const w of [390, 1280]) {
   t(`footer at ${w} px: deep green, full width, the treeline above the words; the words still readable`, {}, async (p) => {

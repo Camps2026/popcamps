@@ -552,7 +552,7 @@ export async function newPage(site, cfg) {
   };
 
   // ---- Session 16: scenery on every page, one way to do each thing, signed-in fixes ----
-  const ART = { camp: T('camp-art'), mini: T('mini-scene'), empty: T('empty-art'), trees: T('footer-trees') };
+  const ART = { camp: T('camp-art'), mini: T('mini-scene'), any: '[data-sc]', trees: T('footer-trees') }; // any: every scenery drawing the site places
   // A drawing inside a part of the page: its kind, every path's d in order, its size, the sun's x, hidden from screen readers,
   // and whether it is the first thing in that part (or inside the first thing)
   const artIn = (root, art) => p.ev((r, a) => { var host = document.querySelector(r), s = host && host.querySelector(a); if (!s) return null; var b = s.getBoundingClientRect(), all = [].slice.call(s.querySelectorAll('*'));
@@ -571,12 +571,12 @@ export async function newPage(site, cfg) {
       return { ...art, touching: touching.map((x) => ({ [name]: 'title', [loc]: 'place', [type]: 'type' })[x]) }; },
     // The owner page header: its mini scene, the old label and outline drawing (gone), its background
     owner: async () => ({ art: await artIn(T('owner-hero'), ART.mini), ...(await p.ev((h) => ({ label: !!document.querySelector('[data-test="owner-kicker"]'), oldDrawing: !!document.querySelector('[data-test="owner-hero-drawing"]'), sky: getComputedStyle(document.querySelector(h)).backgroundImage }), T('owner-hero'))) }),
-    // A sign-in sheet's banner: the mini scene and the grab handle sitting on it (phone)
-    banner: async (form) => ({ art: await artIn(T(form), ART.mini), ...(await p.ev((x, a) => { var s = document.querySelector(x).querySelector(a), band = s.parentNode, h = band.firstElementChild, hb = h.getBoundingClientRect(), bb = band.getBoundingClientRect();
-      return { handleOn: h !== s && h.getClientRects().length > 0 ? hb.top >= bb.top && hb.bottom <= bb.bottom && Number(getComputedStyle(h).zIndex) > 0 : null, bandHeight: Math.round(bb.height), sheetTop: Math.round(bb.top - band.parentNode.getBoundingClientRect().top) }; }, T(form), ART.mini)) }),
+    // Session 18: the top of a sign-in sheet: any mini scene in it (none now), and the grab handle (phone): shown, centred, just above the title
+    sheetTop: async (form) => ({ art: await artIn(T(form), ART.mini), ...(await p.ev((x, t) => { var w = document.querySelector(x), s = w.querySelector('[role="dialog"]'), g = s.firstElementChild, h = w.querySelector(t), sb = s.getBoundingClientRect(), hb = h.getBoundingClientRect(), gb = g.getBoundingClientRect();
+      return { titleTop: Math.round(hb.top - sb.top), handle: g.getClientRects().length && g !== h.closest('div') ? { centred: Math.abs((gb.left + gb.right) / 2 - (sb.left + sb.right) / 2) < 1, gapToTitle: Math.round(hb.top - gb.bottom), fromTop: Math.round(gb.top - sb.top) } : null }; }, T(form), T('sheet-title'))) }),
     thanks: () => artIn(T('owner-done'), ART.mini),
-    // An empty screen: its picture and its words (without the picture)
-    empty: async (which) => ({ art: await artIn(T(which), ART.empty), text: await p.ev((x) => document.querySelector(x).textContent.replace(/\s+/g, ' ').trim(), T(which)) }),
+    // An empty screen: any scenery drawing in it (none since Session 18) and its words
+    empty: async (which) => ({ art: await artIn(T(which), ART.any), text: await p.ev((x) => document.querySelector(x).textContent.replace(/\s+/g, ' ').trim(), T(which)) }),
     footer: async () => ({ art: await artIn(T('footer'), ART.trees), ...(await p.ev((x) => { var f = document.querySelector(x), cs = getComputedStyle(f); return { bg: cs.backgroundColor, color: cs.color, text: f.textContent.replace(/\s+/g, ' ').trim(), width: Math.round(f.getBoundingClientRect().width) }; }, T('footer'))) }),
     // The 2027 sessions box: each row's date column width, where its description starts (x), the date's lines
     sessionRows: () => p.ev((x) => [].filter.call(document.querySelectorAll(x), (r) => r.getClientRects().length).map((r) => { var b = r.firstElementChild, sp = r.lastElementChild, bb = b.getBoundingClientRect();
