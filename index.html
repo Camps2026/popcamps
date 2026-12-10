@@ -125,6 +125,14 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .form{display:flex;flex-direction:column;gap:14px;}
 .check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:500;cursor:pointer;}
 .check input{width:22px;height:22px;accent-color:var(--deep);flex:none;}
+/* Session 19: an on/off switch (a checkbox with role="switch"): grey track when off, deep green when on */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;cursor:pointer;}
+.switch-row .lbl{display:block;margin-bottom:2px;}
+.switch-row small{display:block;font-size:13px;font-weight:400;line-height:1.35;color:var(--soft);}
+.switch{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:999px;background:#7A8580;cursor:pointer;}
+.switch::before{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--white);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s;}
+.switch:checked{background:var(--deep);}
+.switch:checked::before{transform:translateX(18px);}
 .card-box{background:var(--white);border-radius:24px;padding:18px;}
 .card-box h2,.card-box h3{font-size:18px;margin-bottom:12px;}
 .sect{font-size:13px;font-weight:700;color:var(--soft);margin:24px 4px 8px;}
@@ -735,6 +743,10 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
           <div class="filter-group" role="group" aria-labelledby="ft-dates">
             <span class="lbl" id="ft-dates">Dates</span>
             <div class="two" id="fp-dates"></div>
+          </div>
+          <div class="filter-divider"></div>
+          <div class="filter-group">
+            <label class="switch-row" data-test="filter-dates-posted-row"><span><span class="lbl" id="ft-posted" data-test="filter-dates-posted-label">2027 dates posted</span><small id="ft-posted-help" data-test="filter-dates-posted-help">Only show camps that have announced 2027 dates</small></span><input type="checkbox" role="switch" class="switch" data-test="filter-dates-posted" id="filter-dates-posted" aria-labelledby="ft-posted" aria-describedby="ft-posted-help" onchange="applyFilters()"></label>
           </div>
           <div class="filter-divider"></div>
           <div class="filter-group" role="group" aria-labelledby="ft-opt">
@@ -2070,6 +2082,12 @@ function renderCamps(data) {
   more.hidden = true;
   if (loadState === 'error') { grid.innerHTML = loadErrorHtml(); return; }
   if (loadState === 'loading') { grid.innerHTML = '<div class="state" role="status"><p style="margin:0">Loading camps…</p></div>'; return; }
+  var posted = document.getElementById('filter-dates-posted');
+  if (!data.length && posted && posted.checked) {
+    grid.innerHTML = '<div class="state" data-test="no-results"><h3>No camps with ' + SEASON_YEAR + ' dates posted match your search yet.</h3><p></p>' +
+      '<button type="button" class="btn" data-test="dates-posted-off" onclick="document.getElementById(\'filter-dates-posted\').checked=false;applyFilters()">Show all camps</button></div>';
+    return;
+  }
   if (!data.length) {
     var d = searchDates(), is2027 = d.start.indexOf('2027') === 0 || d.end.indexOf('2027') === 0;
     grid.innerHTML = '<div class="state" data-test="no-results"><h3>' + (is2027 ? "Most camps haven't posted 2027 dates yet. We're adding them as they're announced. Search without dates to browse all camps." : 'No camps match your filters') + '</h3><p></p>' +
@@ -2167,6 +2185,12 @@ function campHasSessionInRange(camp, startDate, endDate) {
   });
 }
 
+// Does one of the camp's 2027 sessions (an umbrella: its programs' too) fall in the range?
+function has2027SessionInRange(camp, startDate, endDate) {
+  var s = getCampSeason(camp);
+  return s.status === 'dates' && s.sessions.some(function(x){ return dayOf(x.start) <= endDate && dayOf(x.end) >= startDate; });
+}
+
 function applyFilters() {
   let data = [...camps];
   const locEl = document.getElementById('location-input');
@@ -2211,6 +2235,10 @@ function applyFilters() {
   if (checked('filter-meals')) data = data.filter(c => c.mealsAvailable);
   if (checked('filter-overnight')) data = data.filter(c => c.overnight);
   if (activeFilters.fresh) { var f = freshCamps(); data = data.filter(c => f.indexOf(c) >= 0); }
+  // "2027 dates posted" switch: only camps whose 2027 season has dates (partial or confirmed, with sessions; an umbrella
+  // through its programs), as getCampSeason decides. Age and the other filters keep their usual rules.
+  var postedOnly = checked('filter-dates-posted');
+  if (postedOnly) data = data.filter(function(c){ return getCampSeason(c).status === 'dates'; });
 
   // Dates last, after every other filter: the camps running on those dates first; below them the camps that match
   // everything else but haven't posted 2027 dates (never one "not running", never one whose dates are other days)
@@ -2220,7 +2248,9 @@ function applyFilters() {
     var filterEnd = d.end ? new Date(d.end + 'T23:59:59') : new Date(2099, 11, 31);
     var inRange = [];
     data.forEach(function(c) {
-      if (campHasSessionInRange(c, filterStart, filterEnd)) { inRange.push(c); return; }
+      // With the switch on, only a 2027 session counts (never last summer's listing text), and nobody goes in the undated list
+      if (postedOnly ? has2027SessionInRange(c, filterStart, filterEnd) : campHasSessionInRange(c, filterStart, filterEnd)) { inRange.push(c); return; }
+      if (postedOnly) return;
       var st = getCampSeason(c).status;
       if (st !== 'dates' && st !== 'not_running') undated.push(c);
     });
@@ -2251,6 +2281,7 @@ function applyFilters() {
   if (checked('filter-meals')) addTag('Meals', uncheck('filter-meals'));
   if (checked('filter-overnight')) addTag('Overnight', uncheck('filter-overnight'));
   if (activeFilters.fresh) addTag('New 2027 dates', function(){ activeFilters.fresh = false; });
+  if (postedOnly) addTag(SEASON_YEAR + ' dates posted', uncheck('filter-dates-posted'));
   document.getElementById('filter-tags').innerHTML = tags.join('');
   var fc = document.getElementById('filter-count'); fc.textContent = inSheet; fc.hidden = !inSheet;
 
@@ -2259,7 +2290,7 @@ function applyFilters() {
   document.getElementById('sum-top').textContent = places + (isNearbyOn() && (query || locChipsActive) ? ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age ' + ageVal : 'Any age');
   document.getElementById('sum-dates').textContent = d.start && d.end ? wideRange(d.start, d.end) : d.start ? 'From ' + longDay(d.start) : d.end ? 'Until ' + longDay(d.end) : 'Any dates';
   var n = data.length, word = n + ' camp' + (n === 1 ? '' : 's');
-  document.getElementById('results-count').innerHTML = loadState === 'ready' ? '<b>' + word + '</b>' + (undated.length ? ' · ' + dated + ' with ' + SEASON_YEAR + ' dates on these days' : n && data.some(function(c){ return getCampSeason(c).status === 'dates'; }) ? ' · soonest start first' : '') : 'Loading camps…';
+  document.getElementById('results-count').innerHTML = loadState === 'ready' ? '<b>' + word + '</b>' + (postedOnly ? ' · with ' + SEASON_YEAR + ' dates posted' : undated.length ? ' · ' + dated + ' with ' + SEASON_YEAR + ' dates on these days' : n && data.some(function(c){ return getCampSeason(c).status === 'dates'; }) ? ' · soonest start first' : '') : 'Loading camps…';
   document.getElementById('filters-show').textContent = 'Show ' + word;
 
   currentFilteredData = data;
@@ -2307,7 +2338,7 @@ function clearFilters(keepSearch) {
   var d = searchDates();
   activeFilters = {type:[],regType:[],location:[],fresh: keepSearch ? activeFilters.fresh : false};
   document.querySelectorAll('.chip.selected').forEach(function(c){ c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
-  ['filter-before-after-care','filter-meals','filter-overnight'].forEach(function(id){ var e = document.getElementById(id); if (e) e.checked = false; });
+  ['filter-before-after-care','filter-meals','filter-overnight','filter-dates-posted'].forEach(function(id){ var e = document.getElementById(id); if (e) e.checked = false; });
   if (!keepSearch || !document.getElementById('location-input').value) ['include-nearby','include-nearby-fp'].forEach(function(id){ var e = document.getElementById(id); if (e) e.checked = false; });
   var ns = document.getElementById('filter-name-search'); if (ns) ns.value = '';
   if (keepSearch) setSearchDates(d.start, d.end); else setSearchDates('', '');

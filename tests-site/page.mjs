@@ -700,6 +700,28 @@ export async function newPage(site, cfg) {
         heading: { name: say(h), icons: hid(hi), first: h.firstElementChild === hi[0] }, same: !!(bi[0] && hi[0]) && bi[0].innerHTML === hi[0].innerHTML,
         count: { shown: n.getClientRects().length > 0, text: n.textContent.trim(), height: Math.round(n.getBoundingClientRect().height), width: Math.round(n.getBoundingClientRect().width) }, fits: document.documentElement.scrollWidth <= innerWidth };
     }, T('filters-open'), '#filters-title', T('filter-icon'), T('filter-count')),
+    // Session 19: the "2027 dates posted" switch (in the phone's Filters sheet, or the side panel on a computer).
+    // Sets it on or off; returns the sheet's "Show N camps" button text (null on a computer, where there is none)
+    async datesPosted(on) {
+      const sheet = await visible(T('filters-open')); if (sheet) await openFilters();
+      if ((await p.ev((x) => document.querySelector(x).checked, T('filter-dates-posted'))) !== on) await p.click(T('filter-dates-posted'));
+      const show = sheet ? await text(T('filters-show')) : null; if (sheet) await closeFilters(); return show;
+    },
+    // How the switch looks and what a screen reader hears; leaves the Filters sheet as it found it
+    async datesPostedLook() {
+      const sheet = await visible(T('filters-open')); if (sheet) await openFilters();
+      const out = await p.ev((row, sw, label, help) => {
+        var r = document.querySelector(row), s = document.querySelector(sw), l = document.querySelector(label), h = document.querySelector(help), rb = r.getBoundingClientRect(), sb = s.getBoundingClientRect();
+        var lf = getComputedStyle(l);
+        return { role: s.getAttribute('role'), type: s.type, on: s.checked,
+          name: s.getAttribute('aria-labelledby') === l.id ? l.textContent.trim() : null, help: s.getAttribute('aria-describedby') === h.id ? h.textContent.trim() : null,
+          rowHeight: Math.round(rb.height), inside: rb.left >= 0 && rb.right <= innerWidth && sb.right <= rb.right + 0.5, switchSize: [Math.round(sb.width), Math.round(sb.height)],
+          track: getComputedStyle(s).backgroundColor, labelBold: Number(lf.fontWeight) >= 700, helpLighter: Number(getComputedStyle(h).fontWeight) < Number(lf.fontWeight), pageWidth: document.documentElement.scrollWidth };
+      }, T('filter-dates-posted-row'), T('filter-dates-posted'), T('filter-dates-posted-label'), T('filter-dates-posted-help'));
+      if (sheet) await closeFilters(); return out;
+    },
+    countLine: () => text(T('results-count')),
+    datesPostedOff: () => p.click(T('dates-posted-off')),
     filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelector(x).children, (e) => e.textContent).join('|'), T('search-summary')),
     // calendar
     showAllKids, summary: async () => ({ line: await text(T('summary-line')), on: await idsOf(`${T('summary')} ${T('summer-week-on')}`) }),

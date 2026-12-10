@@ -131,6 +131,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - SEO: meta description, canonical, Open Graph, Twitter Card, Schema.org, sitemap all in place
 - Hero banner: yellow pill "2027 camp dates being added now" (commit a7669d0)
 - 2027 no-results message: an empty search with 2027 dates shows "Most camps haven't posted 2027 dates yet. We're adding them as they're announced. Search without dates to browse all camps." Every other empty search still shows "No camps match your filters" (commit a7669d0)
+- "2027 dates posted" switch (Session 19, Dec 9, 2026): in the Filters panel after Dates, off by default. When on, it shows only camps whose 2027 season has dates (`getCampSeason().status === 'dates'`; with a date range, a 2027 session in it), hides the "haven't posted 2027 dates yet" section, and the count reads "N camps · with 2027 dates posted". Age uses the camp's overall 2027 age range, as search always has (per-session age matching is planned for after launch). Clear all and the chip turn it off
 - Footer: dark green — "Listings updated regularly. 2027 dates added as camps announce them. · © 2026 PopCamps · Privacy policy · Terms and conditions" + disclaimer line (commit a7669d0)
 - My calendar page: full summer toggle, Mon–Sun visible on both mobile and desktop, camp blocks stay within rows, icons removed from blocks, dates show in camp blocks on mobile
 - City search: custom autocomplete dropdown (replaced native datalist — works on mobile)

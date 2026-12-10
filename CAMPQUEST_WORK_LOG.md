@@ -1557,3 +1557,17 @@ All SQL was rehearsed first on a throwaway local copy of the backup (every check
 - The camps fingerprint was identical before and after (00 vs 03), so creating the tables changed no camp data.
 
 **Not done yet:** the site still reads 2026 `session_dates`; the new tables are not used by the site.
+
+---
+
+## Session 19: "2027 dates posted" filter – Dec 9, 2026
+
+Branch `build1-session19-dates-filter` (from `build1-session18-menu-wording`). Committed locally only: not pushed, not merged.
+
+- **The switch:** a new "2027 dates posted" switch in the Filters panel, right after Dates, with the helper line "Only show camps that have announced 2027 dates". It's off by default. It looks the same in the phone sheet and the desktop side panel: grey when off, deep green when on, and at least 44px tall. Screen readers hear it as an on/off switch.
+- **Switch off:** search works exactly as before.
+- **Switch on:** only camps whose 2027 season is partial or confirmed with at least one session (an umbrella counts through its programs). With a date range, only camps with a 2027 session on those days; the old 2026 listing text never counts. The "Camps that haven't posted 2027 dates yet" section is hidden.
+- **Other filters:** city, age, type and options keep their usual rules. Age still uses the camp's overall 2027 age range (per-session age matching is planned for after launch).
+- **Count and chips:** the count line reads "N camps · with 2027 dates posted", and a removable "2027 dates posted" chip appears (counted in the Filters badge). Clear all turns the switch off. If nothing matches, the page says "No camps with 2027 dates posted match your search yet." with a "Show all camps" button that turns the switch off.
+- **Tests:** new `tests-site/session19-dates-filter.test.mjs` (9 tests) plus helpers in `page.mjs`; no existing test changed. Full suite: 375 pass, 0 fail. Checked at 390×844 and 1280 wide.
+- No database change. No new analytics event.
