@@ -1585,3 +1585,13 @@ Branch `build1-session20-calendar-cleanup` (from `build1-session19-dates-filter`
 - **Tests:** new `tests-site/session20-calendar.test.mjs` (9 tests). Changed, because the behaviour changed: `redesign` (13-week summer bar, "1 of 13 weeks planned", every week a row instead of collapsing) and `flow` #11 (full summer 13 weeks, Jun 7 to Aug 30; FLOW_CONTRACT.md line updated). `page.mjs`: `showFullSummer` has nothing left to open; `findCampInGap` now means "Find camps" in the i-th empty week (so `session16` needed no change); new week, sheet and button readers.
 - **Results:** full suite 384 pass, 0 fail. Old database rule (`SCHEDULES_UNIQUE=old`): 380 pass, 0 fail, 4 skipped by design. Checked at 390×844 and 1280 wide.
 - No database change.
+
+---
+
+## Session 21: Overlap label on calendar cards – Dec 9, 2026
+
+Branch `build1-session21-overlap-label` (from `build1-session20-calendar-cleanup`). Committed locally only: not pushed, not merged.
+
+- **The problem:** in one child's view, "Overlap" was added after the badge in the card's top row, so on a phone the badge was pushed into the middle and "Overlap" sat at the far right.
+- **The fix:** "Overlap" (same icon, words and colour) now sits in the empty top-left slot, and the registered badge stays top right. All kids is unchanged. An invisible `data-test="entry-overlap"` was added to both overlap marks for the tests. No CSS change, no database change.
+- **Tests:** new `tests-site/session21-overlap.test.mjs` (5 tests) plus a `cardTops` reader in `page.mjs`. No existing test changed. Full suite: 389 pass, 0 fail. Old database rule: 385 pass, 0 fail, 4 skipped by design. Checked at 390×844 and 1280 wide, in one child's view and All kids, with two overlapping camps. FLOW_CONTRACT.md has a Session 21 section.

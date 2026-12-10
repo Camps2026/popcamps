@@ -205,3 +205,7 @@ Build 1 is done only when every test passes on the redesigned site.
 - My calendar: every summer week is its own row; another week shows only when a camp runs then. An empty week is its own dotted box, "Open week" ("Open for everyone" in All kids), whose "Find camps" searches that week (Monday to Friday). A week where only some children have a camp says "Nothing yet for" the others. Nothing collapses (no "N open weeks" box).
 - Add-camp sheet: "Have you already registered on the camp's website?" reads like a heading (17 px, bold, dark ink) and labels its buttons "Not yet, I'll register later" and "Yes, I'm registered"; both save.
 - Calendar entry sheet: Save first, the only filled button; under it "View camp page" and "Remove from calendar" (red words) as white outlined buttons, then a small quiet "Add to Google / Apple Calendar" button; none underlined, all at least 44 px tall, inside the sheet at 390 and 1280 px.
+
+## Session 21, Dec 9, 2026: the Overlap label on calendar cards [session21-overlap]
+- One child's view: a camp that shares a week with another of that child's camps shows the overlap picture and "Overlap" at the card's top left, in the badge's row and clear of it. The "Registered" / "Not registered yet" badge stays at the top right, exactly where it is on a card without an overlap (390 and 1280 px).
+- All kids: unchanged. The children are at the top left, the badge at the top right, and the small overlap picture (read out "Overlap", no word shown) sits just left of the badge, with the badge where it is in one child's view.

@@ -841,6 +841,14 @@ export async function newPage(site, cfg) {
     // calendar
     readCalendar, calendarIs, editDates, saveNote, markRegistered, removeEntry, openEntry, closeEntry,
     noteField: async () => ({ text: await value(T('popup-note')), canSave: await visible(T('popup-save')) }), saveNoteAgain: async () => { await start(); await p.click(T('popup-save')); return message(); },
+    // Session 21: each calendar card's top row: the overlap mark (words, screen-reader name, picture) and the badge, measured from the card's corners
+    cardTops: () => p.ev((en, nm, ov, bd, kd) => [].filter.call(document.querySelectorAll(en), (x) => x.getClientRects().length).map((x) => {
+      var c = x.getBoundingClientRect(), o = x.querySelector(ov), b = x.querySelector(bd).getBoundingClientRect(), k = x.querySelector(kd), mid = (r) => (r.top + r.bottom) / 2, or = o && o.getBoundingClientRect();
+      return { camp: x.querySelector(nm).textContent.trim(), badgeRight: Math.round(c.right - b.right), badgeTop: Math.round(b.top - c.top),
+        overlap: o ? { text: o.textContent.trim(), label: o.getAttribute('aria-label'), role: o.getAttribute('role'), icon: [].some.call(o.children, (e) => e.tagName.toLowerCase() === 'svg'),
+          left: Math.round(or.left - c.left), sameRow: Math.abs(mid(or) - mid(b)) <= 4, gapToBadge: Math.round(b.left - or.right) } : null,
+        kids: k ? { names: [].map.call(k.children, (e) => e.dataset.testId), left: Math.round(k.getBoundingClientRect().left - c.left) } : null }; }),
+      T('calendar-entry'), T('entry-name'), T('entry-overlap'), T('entry-badge'), T('entry-kids')),
     viewCamp: () => p.click(T('popup-view-camp')), overlapNote: () => visible(T('overlap-note')), calendarText: () => text(T('page-calendar')),
     // The whole summer: since Session 20 every week is always shown (nothing to open); waits for the week list
     async showFullSummer() { await shown(T('calendar-week'), 'the week list'); },

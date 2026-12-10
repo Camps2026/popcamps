@@ -3201,11 +3201,12 @@ function renderSchedule() {
     return '<div class="block" style="' + tintStyle(c) + '"><button type="button" class="block-open" data-test="calendar-entry" data-test-id="' + e.item.localId + '" onclick="' + (group.length > 1 ? 'chooseEntry([' + group.map(function(x){ return '\'' + x.item.localId + '\''; }).join(',') + '])' : 'openEventPopup(\'' + e.item.localId + '\')') + '">' +
       '<span class="block-top" data-test="entry-status">' +
         (all ? '<span class="kids" data-test="entry-kids">' + group.map(function(x){ return kidHtml(x.child); }).join('') + '</span><span class="st">' : '') +
-        (all && overlap ? '<span class="overlap" role="img" aria-label="Overlap">' + icon('overlap', 18) + '</span>' : '') +
-        (all ? '' : '<span class="kids"></span><span class="st">') +
+        (all && overlap ? '<span class="overlap" data-test="entry-overlap" role="img" aria-label="Overlap">' + icon('overlap', 18) + '</span>' : '') +
+        // One child (Session 21): "Overlap" in the empty top-left slot, so the badge keeps the top right
+        (all ? '' : '<span class="kids">' + (overlap ? '<span class="overlap" data-test="entry-overlap">' + icon('overlap', 18) + 'Overlap</span>' : '') + '</span><span class="st">') +
         '<span class="pill' + (e.item.registered ? ' reg-yes' : '') + '" data-test="entry-badge" style="font-size:12px;padding:5px 10px">' + (e.item.registered ? icon('check', 13) + 'Registered' : 'Not registered yet') + '</span>' +
         (all ? '' : '</span>') +
-        (all ? '</span>' : overlap ? '<span class="overlap">' + icon('overlap', 18) + 'Overlap</span>' : '') +
+        (all ? '</span>' : '') +
       '</span>' +
       '<span class="block-name" style="display:block" data-test="entry-name">' + esc(c.name) + '</span>' +
       '<span class="block-when" style="display:block">' + when.join('') + (dates ? (when.length ? ' · ' : '') + '<span data-test="entry-dates">' + dates + '</span>' : (when.length ? ' · ' : '') + 'dates not chosen yet') + tail.map(function(t){ return ' · ' + esc(t); }).join('') + '</span>' +
