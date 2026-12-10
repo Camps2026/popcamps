@@ -1557,3 +1557,71 @@ All SQL was rehearsed first on a throwaway local copy of the backup (every check
 - The camps fingerprint was identical before and after (00 vs 03), so creating the tables changed no camp data.
 
 **Not done yet:** the site still reads 2026 `session_dates`; the new tables are not used by the site.
+
+---
+
+## Session 19: "2027 dates posted" filter – Dec 9, 2026
+
+Branch `build1-session19-dates-filter` (from `build1-session18-menu-wording`). Committed locally only: not pushed, not merged.
+
+- **The switch:** a new "2027 dates posted" switch in the Filters panel, right after Dates, with the helper line "Only show camps that have announced 2027 dates". It's off by default. It looks the same in the phone sheet and the desktop side panel: grey when off, deep green when on, and at least 44px tall. Screen readers hear it as an on/off switch.
+- **Switch off:** search works exactly as before.
+- **Switch on:** only camps whose 2027 season is partial or confirmed with at least one session (an umbrella counts through its programs). With a date range, only camps with a 2027 session on those days; the old 2026 listing text never counts. The "Camps that haven't posted 2027 dates yet" section is hidden.
+- **Other filters:** city, age, type and options keep their usual rules. Age still uses the camp's overall 2027 age range (per-session age matching is planned for after launch).
+- **Count and chips:** the count line reads "N camps · with 2027 dates posted", and a removable "2027 dates posted" chip appears (counted in the Filters badge). Clear all turns the switch off. If nothing matches, the page says "No camps with 2027 dates posted match your search yet." with a "Show all camps" button that turns the switch off.
+- **Tests:** new `tests-site/session19-dates-filter.test.mjs` (9 tests) plus helpers in `page.mjs`; no existing test changed. Full suite: 375 pass, 0 fail. Checked at 390×844 and 1280 wide.
+- No database change. No new analytics event.
+
+---
+
+## Session 20: calendar and "add a camp" clean-up – Dec 9, 2026
+
+Branch `build1-session20-calendar-cleanup` (from `build1-session19-dates-filter`). Committed locally only: not pushed, not merged.
+
+- **Summer = 13 weeks:** `SUMMER_FIRST` moved from Jun 14 to Jun 7, 2027 (`SUMMER_LAST` stays Aug 30). One constant, so the calendar rows, the "x of 13 weeks planned" count, the summary bar and the bars on camp cards and pages all match.
+- **Calendar weeks:** every summer week is its own row, plus any other week with a camp. An empty week gets its own dotted box with "Find camps" for that week ("Open for everyone" in All kids; "Nothing yet for [child]" kept). The collapsed "N open weeks" box, its arrow and the "before/after most camps" notes are removed (`toggleGap`, `openGaps`).
+- **Entry pop-up:** Save moved up as the only filled button. Under it, "View camp page" and "Remove from calendar" (red words) as white outlined buttons, then a small quiet "Add to Google / Apple Calendar" button. No underlined links.
+- **Add-camp sheet:** the "Have you already registered…?" question is now heading-sized (17px, bold, dark ink). The button "Not yet, I'll update it later" is renamed "Not yet, I'll register later". The "Which dates" label is unchanged.
+- **Tests:** new `tests-site/session20-calendar.test.mjs` (9 tests). Changed, because the behaviour changed: `redesign` (13-week summer bar, "1 of 13 weeks planned", every week a row instead of collapsing) and `flow` #11 (full summer 13 weeks, Jun 7 to Aug 30; FLOW_CONTRACT.md line updated). `page.mjs`: `showFullSummer` has nothing left to open; `findCampInGap` now means "Find camps" in the i-th empty week (so `session16` needed no change); new week, sheet and button readers.
+- **Results:** full suite 384 pass, 0 fail. Old database rule (`SCHEDULES_UNIQUE=old`): 380 pass, 0 fail, 4 skipped by design. Checked at 390×844 and 1280 wide.
+- No database change.
+
+---
+
+## Session 21: Overlap label on calendar cards – Dec 9, 2026
+
+Branch `build1-session21-overlap-label` (from `build1-session20-calendar-cleanup`). Committed locally only: not pushed, not merged.
+
+- **The problem:** in one child's view, "Overlap" was added after the badge in the card's top row, so on a phone the badge was pushed into the middle and "Overlap" sat at the far right.
+- **The fix:** "Overlap" (same icon, words and colour) now sits in the empty top-left slot, and the registered badge stays top right. All kids is unchanged. An invisible `data-test="entry-overlap"` was added to both overlap marks for the tests. No CSS change, no database change.
+- **Tests:** new `tests-site/session21-overlap.test.mjs` (5 tests) plus a `cardTops` reader in `page.mjs`. No existing test changed. Full suite: 389 pass, 0 fail. Old database rule: 385 pass, 0 fail, 4 skipped by design. Checked at 390×844 and 1280 wide, in one child's view and All kids, with two overlapping camps. FLOW_CONTRACT.md has a Session 21 section.
+
+---
+
+## Session 22: page addresses (refresh, Back and shared links) – Dec 10, 2026
+
+Branch `build1-session22-page-addresses` (from `build1-session21-overlap-label`). Committed locally only: not pushed, not merged.
+
+- **The problem:** the site is one page and the address stayed `popcamps.one/` on every screen, so refresh went home, the phone's Back left the site and a camp couldn't be shared.
+- **Addresses:**
+  - Home has no "#".
+  - Results: `#search?city=…&age=…&from=…&to=…&type=…&loc=…&near=1&name=…&posted=1&care=1&meals=1&overnight=1&new=1`, with only the filters in use.
+  - `#camp-<id>` (the database id) for a camp, a provider page or a program; `#contact-<id>` for a camp's contact page.
+  - `#calendar`, `#saved`, `#family`; `#owners`, `#owners-add`, `#owners-change`, `#owners-change-<id>`.
+  - `#terms`, `#privacy` and `#admin-login` work as before; `#admin` / `#owner` show only after sign-in, as before.
+  - No child, name or email ever goes in an address.
+- **Refresh** stays on the same screen. Results come back with the same filters, the same number of "Show more" pages loaded and the same scroll.
+- **Back / Forward** step through the screens visited inside PopCamps. A filter change rewrites the address without adding a Back step. The arrows on the camp, provider, results, contact and owner pages act as Back when they lead to the previous step, so they always agree. Privacy/Terms' arrow goes to the previous PopCamps screen, or home when opened from a link.
+- **Pop-ups:** Back closes the top open window first, on phones and computers. That covers sheets and windows, the date sheet before the add sheet, the phone's Filters and menu, and the photo viewer. A window closed with ✕ or a tap outside leaves no extra step. A window that opens by itself at load (e.g. the log-in window from a link) adds a Back step only after the visitor has tapped something, because Chrome skips steps a page adds before that.
+- **First load from a link:** camp and results links wait for the camps, showing "Loading camps…" meanwhile. A removed camp (e.g. 192, 252) shows "This camp isn't listed anymore" with "Search camps".
+- **Sign-in screens:** `#calendar`, `#saved` and `#family` opened signed out from a link, refresh or Back show the usual log-in window, then that screen. A menu tap stays as before, with no window.
+- **Sign-in links:** Supabase addresses (`#access_token=…`, `error=…`) are left alone, and magic-link and password-reset redirects are unchanged. A search opened from its address keeps its filters when the account then loads.
+- **Analytics:** events unchanged. Back, Forward, refresh and links send no "search", and the site sends no page view. **To check in GA4 after going live:** Admin → Data streams → Enhanced measurement → Page views → "Page changes based on browser history events". If it's on, moving between screens (Back too) counts as page views; P can switch it off to keep today's counting.
+- **SEO:** canonical, sitemap and robots unchanged.
+- **Code:** one "PAGE ADDRESSES" block in the script (`currentHash`, `searchQuery` / `setSearchFromQuery`, `routeSoon` / `routeSettle`, `applyRoute`, `signInGate`, popstate). Screen changes call `routeSoon()`. A new hidden page `page-missing`. `history.scrollRestoration = 'manual'`. No database change.
+- **Tests:** new `tests-site/session22-addresses.test.mjs` (17 tests; 16 of them fail on the Session 21 page, as they should).
+  - `page.mjs`: `reload()` now opens the site's own address again (a visitor coming back, as its comment says), because a real refresh now keeps the screen and 28 tests waited for the home page after it. `goHome()` scrolls to the top of home afterwards, because the results arrow is now Back (3 hero-motion tests). New address, refresh, Back/Forward and analytics helpers.
+  - No test file changed.
+  - Full suite: 406 pass, 0 fail. Old database rule: 402 pass, 0 fail, 4 skipped by design.
+  - Checked refresh, Back and a pasted link on each main screen at 390×844 and 1280×800, with screenshots.
+- **Not tested with data:** the contact page address (`#contact-<id>`), because the sample has no contact-registration camp. It uses the same code path as camp links.

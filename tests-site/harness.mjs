@@ -1,7 +1,9 @@
 // Loads index.html in the Chrome installed on this Mac (headless, throwaway profile), from a local web server, with the
 // Supabase library replaced by fake-supabase.js. No test reaches the network: Chrome can resolve no outside name, every
 // outside request is stopped and recorded, and a request to Supabase fails the test.
-// SITE_INDEX=<file> runs the same tests against another copy of index.html (used to show they fail before a fix).
+// Nothing here knows the site's layout: every selector is in page.mjs.
+// SITE_INDEX=<file> runs the same tests against another copy of index.html (files next to it are served too, for a split site).
+// SCHEDULES_UNIQUE=old runs them with the database rule found live on Nov 30, 2026 (one row per child and camp); default: new.
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,7 +15,11 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INDEX = process.env.SITE_INDEX || path.join(HERE, '..', 'index.html');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+const SDK = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js(@[\w.]+)?(\/|$)/;
+// The camp photos' public address (Supabase Storage, bucket camp-photos): answered from tests-site/photos/, every request recorded
+const STORAGE = 'https://ikhvkrbwwnapeofqpxdb.supabase.co/storage/v1/object/public/camp-photos/';
+const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+export const OLD_RULE = process.env.SCHEDULES_UNIQUE === 'old';
 // The only outside addresses the page itself names; stopped like all others.
 const PAGE_TAGS = [/^https:\/\/www\.googletagmanager\.com\//, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -23,6 +29,8 @@ export async function startSite() {
     const p = new URL(req.url, 'http://x').pathname;
     if (p === '/') { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(fs.readFileSync(INDEX)); return; }
     if (p === '/blank') { res.setHeader('content-type', 'text/html'); res.end('<!doctype html><title>blank</title>'); return; }
+    const type = TYPES[path.extname(p)], file = path.join(path.dirname(INDEX), path.normalize(p));   // normalize: never above the site folder
+    if (type && fs.existsSync(file)) { res.setHeader('content-type', type); res.end(fs.readFileSync(file)); return; }
     res.statusCode = 404; res.end();
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -52,47 +60,65 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
-  const errors = [], blocked = [];
+  const errors = [], blocked = [], dialogs = [];
   const fake = fs.readFileSync(path.join(HERE, 'fake-supabase.js'), 'utf8');
   const camps = fs.readFileSync(path.join(HERE, 'camps.sample.json'), 'utf8');
+  const seasons = fs.readFileSync(path.join(HERE, 'seasons.sample.json'), 'utf8');
+  const photos = fs.readFileSync(path.join(HERE, 'photos.sample.json'), 'utf8');
+  const photoRequests = [];
   let onLoad = null;
   const listen = (m) => {
     if (m.sessionId !== sessionId) return;
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+    if (m.method === 'Page.javascriptDialogOpening') { dialogs.push(m.params.message); s('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); }   // "Are you sure?": yes
     if (m.method === 'Page.loadEventFired' && onLoad) onLoad();
     if (m.method === 'Fetch.requestPaused') {
       const { requestId, request: { url } } = m.params;
-      if (url.startsWith(`${origin}/`)) s('Fetch.continueRequest', { requestId }).catch(() => {});
-      else if (url === SDK) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\n${fake}`).toString('base64') }).catch(() => {});
+      // The site with its photo switch on (PHOTOS_ENABLED = true) when the test sets photos ('on', 'denied' or 'missing')
+      if (cfg.photos != null && new URL(url).origin === origin && new URL(url).pathname === '/') {
+        const html = fs.readFileSync(INDEX, 'utf8'), on = html.replace('var PHOTOS_ENABLED = false;', 'var PHOTOS_ENABLED = true;');
+        if (on === html) throw new Error('index.html has no "var PHOTOS_ENABLED = false;" line');
+        s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/html; charset=utf-8' }], body: Buffer.from(on).toString('base64') }).catch(() => {});
+      }
+      else if (url.startsWith(`${origin}/`)) s('Fetch.continueRequest', { requestId }).catch(() => {});
+      else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\nwindow.__FAKE_PHOTOS = ${photos};\n${fake}`).toString('base64') }).catch(() => {});
       else if (/^(data|blob):/.test(url)) s('Fetch.continueRequest', { requestId }).catch(() => {});
+      else if (url.startsWith(STORAGE)) {
+        const rel = decodeURIComponent(url.slice(STORAGE.length).split('?')[0]), file = path.join(HERE, 'photos', path.normalize(rel));
+        photoRequests.push(rel);
+        const ok = file.startsWith(path.join(HERE, 'photos') + path.sep) && fs.existsSync(file);
+        s('Fetch.fulfillRequest', ok ? { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'image/webp' }], body: fs.readFileSync(file).toString('base64') } : { requestId, responseCode: 404, responseHeaders: [], body: '' }).catch(() => {});
+      }
       else { blocked.push(url); s('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {}); }
     }
   };
   listeners.add(listen);
   await s('Page.enable'); await s('Runtime.enable'); await s('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
   await s('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });   // iPhone size
-  // Animations off, so a click lands on what is there.
-  await s('Page.addScriptToEvaluateOnNewDocument', { source: "document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}';document.head.appendChild(st);});" });
+  // Animations off, so a click lands on what is there. Session 11, only for the motion tests: cfg.motion 'on' keeps the
+  // site's own motion; 'reduce' keeps it too, with the phone's "reduce motion" setting on.
+  if (!cfg.motion) await s('Page.addScriptToEvaluateOnNewDocument', { source: "document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}';document.head.appendChild(st);});" });
+  if (cfg.motion === 'reduce') await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   const go = async (url) => { const done = new Promise((r) => { onLoad = r; }); await s('Page.navigate', { url }); await done; onLoad = null; };
   const ev = async (fn, ...args) => {
     const r = await s('Runtime.evaluate', { expression: `(${fn})(${args.map((a) => JSON.stringify(a)).join(',')})`, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
+  const base = { schedulesUnique: cfg.schedulesUnique || (OLD_RULE ? 'old' : 'new') };   // kept when a test changes the other settings
   const page = {
-    ev, errors, blocked, origin,
-    async cfg(c) { await ev((x) => localStorage.setItem('__fake_cfg', JSON.stringify(x)), c); },
-    async open({ ready = true } = {}) { await go(`${origin}/`); if (ready) await page.until(() => document.querySelectorAll('#camps-grid .camp-card').length > 5 && typeof _campsReady !== 'undefined' && _campsReady, 'camps shown'); },
-    async reload(o) { await page.open(o); },
+    ev, errors, blocked, dialogs, origin, sleep, go, photoRequests,
+    onNewDocument: (source) => s('Page.addScriptToEvaluateOnNewDocument', { source }),
+    // Chrome's own counters for this tab (Session 11: to measure what the hero's motion costs); seconds of work so far
+    async metrics() { await s('Performance.enable'); return Object.fromEntries((await s('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); },
+    async cfg(c) { await ev((x) => localStorage.setItem('__fake_cfg', JSON.stringify(x)), { ...base, ...c }); },
     async reloadHere() { const done = new Promise((r) => { onLoad = r; }); await s('Page.reload'); await done; onLoad = null; },
     async until(fn, what, ...args) { const t0 = Date.now(); for (;;) { let v; try { v = await ev(fn, ...args); } catch { v = false; } if (v) return v; if (Date.now() - t0 > 4000) throw new assert.AssertionError({ message: `never happened: ${what || fn}` }); await sleep(25); } },
-    sleep,
-    db: (t) => ev((x) => JSON.parse(localStorage.getItem('__fake_db') || '{"tables":{}}').tables[x] || [], t),
-    count: (sel) => ev((x) => document.querySelectorAll(x).length, sel),
-    text: (sel) => ev((x) => { var e = document.querySelector(x); return e ? e.textContent.trim() : null; }, sel),
-    visible: (sel) => ev((x) => { var e = document.querySelector(x); return !!(e && e.getClientRects().length); }, sel),
-    toast: () => ev(() => { var t = document.getElementById('toast'); return t.classList.contains('show') ? t.textContent : ''; }),
-    untilToast: (re) => page.until((r) => { var t = document.getElementById('toast'); return t.classList.contains('show') && new RegExp(r).test(t.textContent) && t.textContent; }, `toast ${re}`, re.source),
+    // ---- the fake database, as stored ----
+    stored: (t) => ev((x) => JSON.parse(localStorage.getItem('__fake_db') || '{"tables":{}}').tables[x] || [], t),
+    accounts: () => ev(() => JSON.parse(localStorage.getItem('__fake_db') || '{"users":[]}').users.map((u) => u.email)),
+    // Changes every stored row of a table (to set up a starting point the site itself can't make).
+    changeStored: (t, patch) => ev((x, v) => { var d = JSON.parse(localStorage.getItem('__fake_db')); d.tables[x].forEach(function (r) { Object.assign(r, v); }); localStorage.setItem('__fake_db', JSON.stringify(d)); }, t, patch),
     // A real mouse click in the middle of the element; fails if something else covers it.
     async click(sel, label) {
       const pt = await page.until((x, l) => {
@@ -104,23 +130,36 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
       }, `clickable ${sel}${label ? ` "${label}"` : ''}`, sel, label ?? null);
       await page.clickAt(pt.x, pt.y);
     },
+    async resize(width, height) { await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await page.until((w, h) => innerWidth === w && innerHeight === h, 'window resized', width, height); },
+    // Any page: controls without a name, controls under 44 px (text links in a sentence excepted), text under 4.5:1.
+    // Looks at every button, link, field and text there is; knows no element of this site.
+    access: () => ev(() => {
+      var seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', top = [].filter.call(document.querySelectorAll('[role="dialog"]'), seen).pop(), root = top || document.body;
+      var show = (e) => (e.dataset.test || e.id || e.className || e.tagName) + ' "' + (e.textContent || '').trim().slice(0, 30) + '"', unnamed = [], small = [], faint = [];
+      [].filter.call(root.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea'), seen).forEach((e) => {
+        var by = e.getAttribute('aria-labelledby'), name = (e.getAttribute('aria-label') || (by && by.split(' ').map((i) => (document.getElementById(i) || {}).textContent || '').join('')) || (e.labels && e.labels.length && e.labels[0].textContent) || (/BUTTON|A/.test(e.tagName) && e.textContent) || '').trim();
+        if (!name) unnamed.push(show(e));
+        var host = e.labels && /checkbox/.test(e.type) ? e.labels[0] : e, h = host.getBoundingClientRect().height, after = getComputedStyle(e, '::after');
+        var inText = e.tagName === 'A' && getComputedStyle(e).display === 'inline' || /role|legal/.test((e.closest('.legal') || {}).className || ''), stretched = after.position === 'absolute' && after.content !== 'none';
+        if (h < 43.5 && !inText && !stretched) small.push(show(e) + ' ' + Math.round(h));
+      });
+      var rgb = (c) => { var m = c.match(/[\d.]+/g).map(Number); return m.length < 4 ? m.concat(1) : m; };
+      var lum = (c) => { var v = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = walk.nextNode())) {
+        var e = n.parentElement; if (!n.textContent.trim() || !e || !seen(e) || e.disabled || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest('.toast')) continue;
+        var bg = [255, 255, 255, 1]; for (var x = e; x; x = x.parentElement) { var b = rgb(getComputedStyle(x).backgroundColor); if (b[3] === 1) { bg = b; break; } }
+        var a = lum(rgb(getComputedStyle(e).color)), c = lum(bg), ratio = (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+        if (ratio < 4.5) faint.push(show(e) + ' ' + ratio.toFixed(2));
+      }
+      return { unnamed, small: [...new Set(small)], faint: [...new Set(faint)] };
+    }),
+    // A picture of the whole page (for the report's screenshots; no test uses it)
+    async shot(file, { full = true } = {}) { const { contentSize: c } = await s('Page.getLayoutMetrics'); const { data } = await s('Page.captureScreenshot', full ? { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(c.width), height: Math.min(Math.ceil(c.height), 6000), scale: 1 } } : { format: 'png' }); fs.writeFileSync(file, Buffer.from(data, 'base64')); },
+    // Presses one key on the keyboard (Escape, ArrowLeft, ArrowRight, Tab, Enter)
+    async key(k) { const vk = { Escape: 27, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Enter: 13 }[k]; for (const type of ['rawKeyDown', 'keyUp']) await s('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); },
     async clickAt(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); },
-    async fill(sel, v) { await page.until((x) => !!document.querySelector(x), `field ${sel}`, sel); await ev((x, val) => { var e = document.querySelector(x); e.focus(); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, v); },
-    // ---- steps a parent takes ----
-    async signUpForm(email = 'maria@example.test', pass = 'secret1') { await page.fill('#su-email', email); await page.fill('#su-pass', pass); await page.click('#signup-modal button', 'Create Account'); },
-    async firstChild(name = 'Maya', age = '8') { await page.fill('#fc-name', name); await page.fill('#fc-age', age); await page.click('#first-child-modal button', 'Add Child & Continue'); },
-    async logIn(email = 'maria@example.test', pass = 'secret1') { await page.fill('#li-email', email); await page.fill('#li-pass', pass); await page.click('#li-submit'); },
-    async openCamp(sid) { await ev((x) => { openDetail(camps.find(function (c) { return c.supabaseId === x; }).id); }, sid); await page.until(() => document.getElementById('page-detail').classList.contains('active'), 'camp page'); },
-    async pickDates(a = '2027-07-05', b = '2027-07-09') { await page.fill('#custom-start-date', a); await page.fill('#custom-end-date', b); await page.click('#add-sched-modal button', 'Confirm Dates'); },
-    async addChildInCalendar(name) { await ev(() => showPage('schedule')); await page.click('.add-child-tab'); await page.fill('#new-child-name', name); await page.click('#add-child-modal button', 'Add Child'); await page.until((n) => children.some(function (c) { return c.name === n; }), `${name} added`, name); },
-    // Signs up from a camp's "Add to My Calendar", adds Maya, and adds the camp for Jul 5–9, 2027.
-    async newFamily(sid = 8) {
-      await page.openCamp(sid); await page.click('#detail-cta-card button', 'Add to My Calendar');
-      await page.signUpForm(); await page.firstChild(); await page.pickDates(); await page.click('#add-sched-modal button', 'Not yet');
-      await page.until(() => document.getElementById('page-schedule').classList.contains('active') && scheduleItems.length === 1, 'camp in the calendar');
-      await page.until(() => JSON.parse(localStorage.getItem('__fake_db')).tables.user_schedules.length === 1, 'camp saved');
-    },
-    async logOut() { await ev(() => logOut()); await page.until(() => !currentUser && !localStorage.getItem('__fake_session'), 'logged out'); },
+    async fill(sel, v) { await page.until((x, val) => { var e = [].find.call(document.querySelectorAll(x), function (y) { return y.getClientRects().length; }); if (!e) return false; e.focus(); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, `field ${sel}`, sel, v); },
     // End of every test: no script errors, nothing sent to Supabase, nothing outside asked for but the page's own tags (stopped).
     async finish({ allowErrors = false } = {}) {
       if (!allowErrors) assert.deepEqual(errors, [], 'script errors on the page');

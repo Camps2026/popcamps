@@ -28,24 +28,32 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 ## Supabase (publishable — safe for frontend)
 - URL: `https://ikhvkrbwwnapeofqpxdb.supabase.co`
 - Publishable key: `sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw`
-- Service role key (for direct DB writes — never put in frontend code): `YOUR_SERVICE_KEY`
-- `camps`: 1,120 rows as of Nov 24, 2026 (928 standard, 152 sub-programs, 40 umbrellas). The site shows 968 cards (standard + umbrella); sub-programs appear inside their umbrella. 407 exact duplicate rows were removed on Nov 24, 2026.
+- `camps`: 1,119 rows as of Dec 1, 2026 (Nov 24, 2026 breakdown: 928 standard, 152 sub-programs, 40 umbrellas). The site shows standard + umbrella cards; sub-programs appear inside their umbrella. 407 exact duplicate rows were removed on Nov 24, 2026.
+- 2027 data lives in `camp_seasons` (1,083 rows) and `camp_sessions` (449 rows) as of Dec 1, 2026.
 - `camps` keys: the primary key is (camp_name, id), plus a separate rule that `id` is unique on its own (`camps_id_key`, added Nov 24, 2026). Other tables point at `camps.id`.
-- Row-level security (RLS) is ON for all 10 tables (the 8 original tables confirmed Nov 24, 2026; `camp_seasons` and `camp_sessions` created with it on).
-- Optional later tightening: limit edit requests to a camp's owner, and route owner edits through review instead of direct updates.
+- Row-level security (RLS) is ON for every table.
+- The `listing_status` column of `camps` is not used by the site. Don't build on it.
+- Owner edits to hours, ages and dates go to the 2027 tables (`camp_seasons`, `camp_sessions`) through review: the owner sends a request, an admin approves it on the admin page.
+- Rule change, run by P on Dec 1, 2026 (`~/Documents/popcamps-backups/2026-12-01/sql/owner-rules-2026-12-01.sql`, undo: `.UNDO.sql`). Live rules since then:
+  1. Only admins update `camps` (owners no longer can; their edits go through review).
+  2. Edit requests only from the camp's owner (`auth.uid() = user_id` and a `camp_owners` row for that camp).
+  3. Admins can delete `camp_sessions` rows.
+  The rules before the change are saved in `~/Documents/popcamps-backups/2026-12-01/sql/owner-rules-2026-12-01.BEFORE.txt`.
+- The site reads `notes` on camp_seasons ('Full 2027 schedule posted') and camp_sessions ('Drop-in'). Don't stop loading notes without replacing those two uses.
 
 ## Supabase tables
-- `camps` — main camp listings. Policy: anyone can read; only that camp's owner or an admin can update; nobody can add or delete through the website key.
+- `camps` — main camp listings. Policy: anyone can read; only an admin can update (since Dec 1, 2026); nobody can add or delete through the website key.
 - `camp_owners` — links `auth.users.id` to `camps.id` (plain integer, no FK). Policy: each user sees only their own ownership rows; owners are added only by P in the dashboard.
 - `site_admins` — stores admin user_id. Policy: a signed-in user can see only their own admin row; nobody can add admins through the website key.
-- `camp_edit_requests` — staging table for owner edits pending admin review. Policy: signed-in users can submit requests and see their own; admins see all and are the only ones who can update them. Note: any signed-in user can submit a request for any camp (it still needs admin approval).
+- `camp_edit_requests` — staging table for owner edits pending admin review. Policy: a camp's owner can submit requests for that camp and see their own; admins see all and are the only ones who can update them (since Dec 1, 2026). Requests carry the sender's email as `edits.owner_email` (shown on the review page, never applied).
 - `user_profiles` — stores parent user name, email, zip. Policy: each parent can read and change only their own rows.
 - `user_children` — stores children profiles per parent user. Policy: each parent can read and change only their own rows.
 - `user_schedules` — stores camps added to each child's calendar. Policy: each parent can read and change only their own rows.
 - `user_saved_camps` — stores saved/favorited camps per user. Policy: each parent can read and change only their own rows.
 - `camp_seasons` — one row per camp per year (2027 onward): status, schedule note, hours/price if different, registration fields, source_url, check timestamps. 1,084 rows for 2027 as of Nov 24, 2026, all `not_posted` (928 standard + 152 sub-programs + the 4 umbrellas without sub-programs). Unique (camp_id, season_year); deleted automatically if its camp is deleted. Policy: anyone can read; only admins (site_admins) can add or change; nobody can delete through the website key.
-- `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). Empty as of Nov 24, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons.
-- Storage bucket: `camp-photos` (public, unused — photo upload feature removed)
+- `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). 449 rows as of Dec 1, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons, plus admins can delete (since Dec 1, 2026).
+- Storage bucket: `camp-photos` (public, unused — photo upload feature removed). Dec 1, 2026: `~/Documents/popcamps-backups/2026-12-01/sql/storage-lockdown-2026-12-01.sql` was written (removes the two broad camp-photos storage rules, limits the bucket to images ≤ 2 MB; undo: `.UNDO.sql`). Written; check the work log for whether it was run.
+- Camp photos (display only, Dec 1, 2026): `PHOTOS_ENABLED` near the top of the script in `index.html` is `false`, so the site never asks for `camp_photos`. Turn it on only after the `camp_photos` table exists (draft: `camp-photos-table-DRAFT.sql`; plan: `~/Documents/popcamps-sweep/PHOTOS_PLAN.md`, 6 photos per camp).
 
 ## camps table key columns
 | Column | Description |
@@ -65,7 +73,7 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 
 ## How Claude works with Supabase directly
 
-Claude can read and write the database without you touching Supabase at all. Just describe what you want in plain English.
+Claude reads the database with the publishable key (read-only). Claude never writes to it directly.
 
 ### Reading data (uses publishable key — read-only, safe)
 Claude runs `curl` commands against the Supabase REST API to query any table. Examples:
@@ -75,41 +83,8 @@ curl "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps?select=id,camp_name
   -H "Authorization: Bearer sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw"
 ```
 
-### Writing data (uses service role key — required for INSERT/UPDATE/DELETE)
-Claude runs `curl` commands with the service key for any change to the database:
-```bash
-# INSERT a new camp
-curl -X POST "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps" \
-  -H "apikey: YOUR_SERVICE_KEY" \
-  -H "Authorization: Bearer YOUR_SERVICE_KEY" \
-  -H "Content-Type: application/json" \
-  -H "Prefer: return=representation" \
-  -d '{"camp_name":"...", "city_state":"...", ...}'
-
-# UPDATE a camp
-curl -X PATCH "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps?id=eq.123" \
-  -H "apikey: YOUR_SERVICE_KEY" \
-  -H "Authorization: Bearer YOUR_SERVICE_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"website_url":"https://..."}'
-
-# DELETE rows
-curl -X DELETE "https://ikhvkrbwwnapeofqpxdb.supabase.co/rest/v1/camps?id=in.(1,2,3)" \
-  -H "apikey: YOUR_SERVICE_KEY" \
-  -H "Authorization: Bearer YOUR_SERVICE_KEY"
-```
-
-### Supabase admin API (user management — service key required)
-```bash
-# List users
-curl "https://ikhvkrbwwnapeofqpxdb.supabase.co/auth/v1/admin/users" \
-  -H "apikey: sb_secret_..." -H "Authorization: Bearer sb_secret_..."
-
-# Delete a user
-curl -X DELETE "https://ikhvkrbwwnapeofqpxdb.supabase.co/auth/v1/admin/users/{user_id}" \
-  -H "apikey: sb_secret_..." -H "Authorization: Bearer sb_secret_..."
-```
-Note: Admin API calls must come from the terminal (server-side). Supabase blocks service key use from the browser.
+### Changing data
+Database changes are made only through reviewed SQL batch files that the owner approves.
 
 ### What to just say to Claude
 - "Add a new camp called X in Seattle for ages 6–12, runs Jun 9–13, website is..."
@@ -117,7 +92,7 @@ Note: Admin API calls must come from the terminal (server-side). Supabase blocks
 - "Change the session dates for Pedalheads Bothell to..."
 - "Delete camp ID 123"
 - "Find all camps with no session dates"
-Claude will run the curl command, confirm the result, and show you what changed.
+Claude will write a SQL batch file, explain it, and wait for your yes before you run it.
 
 ### For bulk additions or schema changes
 Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com → project → SQL Editor).
@@ -156,8 +131,10 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - SEO: meta description, canonical, Open Graph, Twitter Card, Schema.org, sitemap all in place
 - Hero banner: yellow pill "2027 camp dates being added now" (commit a7669d0)
 - 2027 no-results message: an empty search with 2027 dates shows "Most camps haven't posted 2027 dates yet. We're adding them as they're announced. Search without dates to browse all camps." Every other empty search still shows "No camps match your filters" (commit a7669d0)
-- Footer: dark green — "Listings updated regularly. 2027 dates added as camps announce them. · © 2026 PopCamps · Privacy Policy · Terms and Conditions" + disclaimer line (commit a7669d0)
-- My Calendar page: full summer toggle, Mon–Sun visible on both mobile and desktop, camp blocks stay within rows, icons removed from blocks, dates show in camp blocks on mobile
+- "2027 dates posted" switch (Session 19, Dec 9, 2026): in the Filters panel after Dates, off by default. When on, it shows only camps whose 2027 season has dates (`getCampSeason().status === 'dates'`; with a date range, a 2027 session in it), hides the "haven't posted 2027 dates yet" section, and the count reads "N camps · with 2027 dates posted". Age uses the camp's overall 2027 age range, as search always has (per-session age matching is planned for after launch). Clear all and the chip turn it off
+- Footer: dark green — "Listings updated regularly. 2027 dates added as camps announce them. · © 2026 PopCamps · Privacy policy · Terms and conditions" + disclaimer line (commit a7669d0)
+- My calendar page (Session 20, Dec 9, 2026): every one of the 13 summer weeks (Jun 7 – Sep 3, 2027) is its own row, plus any other week a camp runs; an empty week is its own dotted box with "Find camps" for that week ("Open for everyone" in All kids); nothing collapses any more. Mon–Sun visible on both mobile and desktop, camp blocks stay within rows, icons removed from blocks, dates show in camp blocks on mobile. Entry pop-up: Save first, then "View camp page" and "Remove from calendar" (red) as outlined buttons and a small quiet "Add to Google / Apple Calendar" button. Add-camp sheet: the "registered?" question is heading-sized; buttons "Not yet, I'll register later" / "Yes, I'm registered". Overlap (Session 21): in one child's view, an overlapping camp shows the overlap icon + "Overlap" at the card's top left and the registered badge stays top right; All kids unchanged (children top left, the small overlap icon just left of the badge)
+- Page addresses (Session 22, Dec 10, 2026): every screen has its own address after the "#": home has none; results `#search?city=…&age=…&from=…&to=…&type=…&loc=…&near=1&name=…&posted=1&care=1&meals=1&overnight=1&new=1` (only filters in use); `#camp-<camps.id>` (camp, umbrella or program); `#contact-<id>`; `#calendar`, `#saved`, `#family`; `#owners`, `#owners-add`, `#owners-change`, `#owners-change-<id>`; `#privacy`, `#terms`, `#admin-login` as before; `#admin` / `#owner` only after sign-in. Never a child, name or email. Refresh stays on the screen; Back/Forward step through screens (results come back with the same cards loaded and scroll); a filter change only rewrites the address. Back closes the top open window first (sheets, date sheet, phone Filters, menu, photo viewer); closed with ✕ it leaves no extra step. `#calendar` / `#saved` / `#family` opened signed out from a link, refresh or Back open the log-in window, then that screen (a menu tap: no window). A removed camp's link shows "This camp isn't listed anymore" + "Search camps". Supabase sign-in addresses (`#access_token=…`) are left alone. All in the "PAGE ADDRESSES" block of the script (`routeSoon` / `routeSettle` / `applyRoute`). Analytics unchanged; GA4's "page changes based on browser history events" setting decides whether screen changes count as page views
 - City search: custom autocomplete dropdown (replaced native datalist — works on mobile)
 - Camp owner portal: LIVE — magic link login, edit form, admin review queue (photo upload removed)
 - Admin review page: LIVE — approve/reject edits before they go live
@@ -180,9 +157,9 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - Login timeout: 30 seconds
 - logOut() clears UI instantly, awaits signOut with 5s cap
 
-## Known 2027 issue
-- `session_dates` have no year (e.g. "Jun 22–26"). The date search hardcodes 2026 in `parseSessionDate()` and `campHasSessionInRange()`, so any 2027 date search returns nothing. The My Calendar full-summer view in `renderSchedule()` also hardcodes summer 2026. To be fixed in the 2027 data phase.
-- The new `camp_seasons` / `camp_sessions` tables exist (Nov 24, 2026), but the site doesn't read them yet.
+## 2027 dates (as of Dec 1, 2026)
+- The date search uses the 2027 weeks in `camp_sessions` first (`campHasSessionInRange()` via `getCampSeason()`). Camps without 2027 dates are listed below the matches under "Camps that haven't posted 2027 dates yet". The old `session_dates` text (2026, no year) is only a fallback read as 2026 in `parseSessionDate()`, so it never matches a 2027 search. The summer bar and My Calendar use summer 2027 (`SUMMER_FIRST` = Jun 7 / `SUMMER_LAST` = Aug 30: 13 weeks, since Session 20).
+- The site reads the 2027 tables (`camp_seasons`, `camp_sessions`) for dates, hours, ages and registration.
 
 ## Scheduled work
 - **Supabase keep-alive**: GitHub Actions workflow `.github/workflows/keep-alive.yml`. Reads one camp every 3 days so Supabase doesn't pause. If Supabase doesn't answer, the run fails and GitHub emails P (commit 7effc7d). GitHub turns scheduled workflows off after 60 days with no commits.
@@ -210,7 +187,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 ## 2027 plan
 0. Stabilize — done (Nov 24, 2026)
 1. Measure and decide
-2. Data foundation — `camp_seasons` + `camp_sessions` created and 2027 rows added (Nov 24, 2026); duplicates removed; site not yet reading them
+2. Data foundation — `camp_seasons` + `camp_sessions` created and 2027 rows added (Nov 24, 2026); duplicates removed; the site reads them (Dec 1, 2026)
 3. Quick 2027 fixes — by Jan 4, 2027
 4. Weekly 2027 date checks — from Jan 4, 2027
 5. Mobile-first redesign
