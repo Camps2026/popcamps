@@ -1571,3 +1571,17 @@ Branch `build1-session19-dates-filter` (from `build1-session18-menu-wording`). C
 - **Count and chips:** the count line reads "N camps · with 2027 dates posted", and a removable "2027 dates posted" chip appears (counted in the Filters badge). Clear all turns the switch off. If nothing matches, the page says "No camps with 2027 dates posted match your search yet." with a "Show all camps" button that turns the switch off.
 - **Tests:** new `tests-site/session19-dates-filter.test.mjs` (9 tests) plus helpers in `page.mjs`; no existing test changed. Full suite: 375 pass, 0 fail. Checked at 390×844 and 1280 wide.
 - No database change. No new analytics event.
+
+---
+
+## Session 20: calendar and "add a camp" clean-up – Dec 9, 2026
+
+Branch `build1-session20-calendar-cleanup` (from `build1-session19-dates-filter`). Committed locally only: not pushed, not merged.
+
+- **Summer = 13 weeks:** `SUMMER_FIRST` moved from Jun 14 to Jun 7, 2027 (`SUMMER_LAST` stays Aug 30). One constant, so the calendar rows, the "x of 13 weeks planned" count, the summary bar and the bars on camp cards and pages all match.
+- **Calendar weeks:** every summer week is its own row, plus any other week with a camp. An empty week gets its own dotted box with "Find camps" for that week ("Open for everyone" in All kids; "Nothing yet for [child]" kept). The collapsed "N open weeks" box, its arrow and the "before/after most camps" notes are removed (`toggleGap`, `openGaps`).
+- **Entry pop-up:** Save moved up as the only filled button. Under it, "View camp page" and "Remove from calendar" (red words) as white outlined buttons, then a small quiet "Add to Google / Apple Calendar" button. No underlined links.
+- **Add-camp sheet:** the "Have you already registered…?" question is now heading-sized (17px, bold, dark ink). The button "Not yet, I'll update it later" is renamed "Not yet, I'll register later". The "Which dates" label is unchanged.
+- **Tests:** new `tests-site/session20-calendar.test.mjs` (9 tests). Changed, because the behaviour changed: `redesign` (13-week summer bar, "1 of 13 weeks planned", every week a row instead of collapsing) and `flow` #11 (full summer 13 weeks, Jun 7 to Aug 30; FLOW_CONTRACT.md line updated). `page.mjs`: `showFullSummer` has nothing left to open; `findCampInGap` now means "Find camps" in the i-th empty week (so `session16` needed no change); new week, sheet and button readers.
+- **Results:** full suite 384 pass, 0 fail. Old database rule (`SCHEDULES_UNIQUE=old`): 380 pass, 0 fail, 4 skipped by design. Checked at 390×844 and 1280 wide.
+- No database change.

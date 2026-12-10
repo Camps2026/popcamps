@@ -167,7 +167,7 @@ t('#9 after adding a camp: "Added to Maya\'s calendar"', {}, async (p) => { awai
 // ---------------- #11 / #12 ----------------
 t('#11 the calendar and the full summer are in 2027', {}, async (p) => {
   await p.newFamily(); assert.equal(await p.weekOf(steve), 'Jul 5', 'Jul 5 is a Monday in 2027'); await p.showFullSummer(); const weeks = await p.weeks();
-  assert.deepEqual([weeks[0], weeks[weeks.length - 1], weeks.length], ['Jun 7', 'Sep 6', 14], 'Mondays of 2027, Jun 8 to Sep 7, no others');
+  assert.deepEqual([weeks[0], weeks[weeks.length - 1], weeks.length], ['Jun 7', 'Aug 30', 13], 'Mondays of 2027, the 13 weeks Jun 7 to Aug 30 (Session 20), no others');
   assert.equal(new Set(weeks).size, weeks.length, 'a week twice (another year)'); assert.equal(await p.weekOf(steve), 'Jul 5');
   assert.deepEqual(await p.findCampInFirstOpenWeek(), ['2027-06-07', '2027-06-11']);
 });

@@ -133,7 +133,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - 2027 no-results message: an empty search with 2027 dates shows "Most camps haven't posted 2027 dates yet. We're adding them as they're announced. Search without dates to browse all camps." Every other empty search still shows "No camps match your filters" (commit a7669d0)
 - "2027 dates posted" switch (Session 19, Dec 9, 2026): in the Filters panel after Dates, off by default. When on, it shows only camps whose 2027 season has dates (`getCampSeason().status === 'dates'`; with a date range, a 2027 session in it), hides the "haven't posted 2027 dates yet" section, and the count reads "N camps · with 2027 dates posted". Age uses the camp's overall 2027 age range, as search always has (per-session age matching is planned for after launch). Clear all and the chip turn it off
 - Footer: dark green — "Listings updated regularly. 2027 dates added as camps announce them. · © 2026 PopCamps · Privacy policy · Terms and conditions" + disclaimer line (commit a7669d0)
-- My calendar page: full summer toggle, Mon–Sun visible on both mobile and desktop, camp blocks stay within rows, icons removed from blocks, dates show in camp blocks on mobile
+- My calendar page (Session 20, Dec 9, 2026): every one of the 13 summer weeks (Jun 7 – Sep 3, 2027) is its own row, plus any other week a camp runs; an empty week is its own dotted box with "Find camps" for that week ("Open for everyone" in All kids); nothing collapses any more. Mon–Sun visible on both mobile and desktop, camp blocks stay within rows, icons removed from blocks, dates show in camp blocks on mobile. Entry pop-up: Save first, then "View camp page" and "Remove from calendar" (red) as outlined buttons and a small quiet "Add to Google / Apple Calendar" button. Add-camp sheet: the "registered?" question is heading-sized; buttons "Not yet, I'll register later" / "Yes, I'm registered"
 - City search: custom autocomplete dropdown (replaced native datalist — works on mobile)
 - Camp owner portal: LIVE — magic link login, edit form, admin review queue (photo upload removed)
 - Admin review page: LIVE — approve/reject edits before they go live
@@ -157,7 +157,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - logOut() clears UI instantly, awaits signOut with 5s cap
 
 ## 2027 dates (as of Dec 1, 2026)
-- The date search uses the 2027 weeks in `camp_sessions` first (`campHasSessionInRange()` via `getCampSeason()`). Camps without 2027 dates are listed below the matches under "Camps that haven't posted 2027 dates yet". The old `session_dates` text (2026, no year) is only a fallback read as 2026 in `parseSessionDate()`, so it never matches a 2027 search. The summer bar and My Calendar use summer 2027 (`SUMMER_FIRST` / `SUMMER_LAST`).
+- The date search uses the 2027 weeks in `camp_sessions` first (`campHasSessionInRange()` via `getCampSeason()`). Camps without 2027 dates are listed below the matches under "Camps that haven't posted 2027 dates yet". The old `session_dates` text (2026, no year) is only a fallback read as 2026 in `parseSessionDate()`, so it never matches a 2027 search. The summer bar and My Calendar use summer 2027 (`SUMMER_FIRST` = Jun 7 / `SUMMER_LAST` = Aug 30: 13 weeks, since Session 20).
 - The site reads the 2027 tables (`camp_seasons`, `camp_sessions`) for dates, hours, ages and registration.
 
 ## Scheduled work

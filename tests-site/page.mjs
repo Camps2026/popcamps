@@ -729,7 +729,10 @@ export async function newPage(site, cfg) {
     kidGaps: () => p.ev((c, k) => [].map.call(document.querySelectorAll(c), (e) => [].map.call(e.querySelectorAll(k), (x) => x.dataset.testId)), T('kids-gap'), T('kid')),
     async openSharedEntry(child) { await p.click(T('calendar-entry')); await shown(T('choose-entry')); await clickNamed(T('choose-entry-kid'), child); await untilOpen('entry'); },
     async changeEntry(child, camp, from, { start: a, end: b, note, registered }) { await openEntry(child, camp, from); await pickDate('popup-start', a); await pickDate('popup-end', b); await p.fill(T('popup-note'), note); await p.click(T(registered ? 'popup-registered-yes' : 'popup-registered-no')); await start(); await p.click(T('popup-save')); const m = await message(); await untilClosed('entry'); return m; },
-    openRuns: () => texts(T('full-summer')), async findCampInGap(i) { const l = await texts(T('find-in-gap')); assert.ok(l.length > i); await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('find-in-gap'), i); await shown(T('results-view')); return [await value(T('search-start')), await value(T('search-end'))]; },
+    // Session 20: every empty week is its own dotted box ({ Monday: its words }); "Find camps" in one week returns the searched dates
+    openWeeks: () => p.ev((x) => Object.fromEntries([].map.call(document.querySelectorAll(x), (e) => [e.dataset.testId, [].map.call(e.children, (c) => c.textContent.trim()).join(' | ')])), T('calendar-open-week')),   // 'Open week | Find camps'
+    async findCampInGap(i) { const l = await p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => e.dataset.testId), T('calendar-open-week')); assert.ok(l.length > i); return this.findCampInWeek(l[i]); },   // the i-th empty week
+    async findCampInWeek(monday) { await p.click(T('calendar-open-week', monday)); await shown(T('results-view')); return [await value(T('search-start')), await value(T('search-end'))]; },
     async savedCamps() { await go('calendar'); await p.click(T('saved-tab')); return texts(`${T('saved-list')} ${T('card-name')}`); }, savedTab: () => text(T('saved-tab')),
     async unsave(camp) { await p.click(`${T('saved-card', camp.id)} ${T('card-heart')}`); await gone(T('saved-card', camp.id)); },
     // the whole look: goes to a page or window
@@ -839,8 +842,15 @@ export async function newPage(site, cfg) {
     readCalendar, calendarIs, editDates, saveNote, markRegistered, removeEntry, openEntry, closeEntry,
     noteField: async () => ({ text: await value(T('popup-note')), canSave: await visible(T('popup-save')) }), saveNoteAgain: async () => { await start(); await p.click(T('popup-save')); return message(); },
     viewCamp: () => p.click(T('popup-view-camp')), overlapNote: () => visible(T('overlap-note')), calendarText: () => text(T('page-calendar')),
-    // Open every collapsed run of open weeks
-    async showFullSummer() { while (await p.ev((x) => { var b = [].find.call(document.querySelectorAll(x), (e) => e.getAttribute('aria-expanded') === 'false'); if (b) b.click(); return !!b; }, T('full-summer'))); },
+    // The whole summer: since Session 20 every week is always shown (nothing to open); waits for the week list
+    async showFullSummer() { await shown(T('calendar-week'), 'the week list'); },
+    // Session 20: the "registered?" question of the add-camp sheet (open on that step): its words, look, and the buttons it labels
+    registeredQuestion: () => p.ev((q, no, yes) => { var e = document.querySelector(q), cs = getComputedStyle(e), n = document.querySelector(no);
+      return { text: e.textContent.trim(), size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), color: cs.color, labelsButtons: n.parentElement.getAttribute('aria-labelledby') === e.id, buttons: [n.textContent.trim(), document.querySelector(yes).textContent.trim()] }; }, T('add-registered-q'), T('add-registered-no'), T('add-registered-yes')),
+    // Session 20: the entry sheet's buttons, top to bottom (open sheet): how each looks and where it sits
+    entryButtons: () => p.ev((sheet, list) => { var box = document.querySelector(sheet).getBoundingClientRect(); return list.map(([name, sel]) => { var e = document.querySelector(sel), cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      return { name, tag: e.tagName, text: e.textContent.trim(), bg: cs.backgroundColor, color: cs.color, border: parseFloat(cs.borderTopWidth), underline: cs.textDecorationLine.includes('underline'), size: parseFloat(cs.fontSize), height: Math.round(r.height), top: Math.round(r.top), inside: r.left >= box.left - 0.5 && r.right <= box.right + 0.5 && r.right <= innerWidth }; }); },
+      T('entry-popup'), [['save', T('popup-save')], ['view', T('popup-view-camp')], ['remove', T('popup-remove')], ['ics', T('popup-ics')]]),
     weeks: async () => (await texts(T('week-label'))).filter(Boolean).map(monday),
     weekOf: (camp) => p.ev((wk, en, nm, lb, n) => { var e = [].find.call(document.querySelectorAll(en), (x) => x.querySelector(nm).textContent.trim() === n); return e && e.closest(wk).querySelector(lb).textContent.trim().split('–')[0]; }, T('calendar-week'), T('calendar-entry'), T('entry-name'), T('week-label'), camp.name),
     async findCampInFirstOpenWeek() { await p.click(T('calendar-open-week')); await shown(T('page-search')); return [await value(T('search-start')), await value(T('search-end'))]; },

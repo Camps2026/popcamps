@@ -54,7 +54,7 @@ Build 1 is done only when every test passes on the redesigned site.
 
 ## Calendar [flow, journey]
 - Each child's calendar shows that child's camps with the right dates; there is no second list repeating them (removed Dec 1, 2026).
-- Everything is in summer 2027: full summer = the 14 Mondays Jun 7 to Sep 6; no 2025 or 2026 in the calendar or the add-camp window, also for a camp without dates; a camp without chosen dates is placed in 2027.
+- Everything is in summer 2027: full summer = the 13 Mondays Jun 7 to Aug 30 (Session 20; was 14, Jun 7 to Sep 6); no 2025 or 2026 in the calendar or the add-camp window, also for a camp without dates; a camp without chosen dates is placed in 2027.
 - "Find a camp" in an open week searches that week (Monday to Friday).
 - Overlaps are marked for the same child only, and only on the entries that overlap, not on another week of the same camp.
 - Dates can be changed: really saved; a change that would overlap the same camp is refused; moving to a free week, or keeping part of its own, works.
@@ -193,3 +193,9 @@ Build 1 is done only when every test passes on the redesigned site.
 - Change form: sessions are soft cards with their title inside; hours are picked in our own pop-up (every 15 minutes from 6:00 am to 9:00 pm, Morning / Afternoon / Evening, "No time" to clear; a stored time off that grid is kept). Privacy and Terms headings in sentence case (names kept).
 - Signed in, the header shows a round badge with the email's first letter, named "Account". The account window's email breaks only after the "@" (smaller, down to 13 px, if needed; an address too long even then may break anywhere so it never runs off the window). My Family's Account box: Email (its own full-width line, breaking only after the "@"; a half too long even alone may break so it stays in the box) and Member since (P, Dec 7).
 - Add to calendar: sessions are told apart by their own id (two themes in one week are two choices); long names wrap; the list never scrolls inside. "Find camps" from a child's calendar searches that child's age; from All kids, any age. Child buttons wrap; "+ Add child" always shows. Sign-up: "Welcome to PopCamps".
+
+## Session 20, Dec 9, 2026: calendar and "add a camp" clean-up [session20-calendar] (replaces the older wording above where they differ)
+- The summer is the 13 weeks from Jun 7 to Aug 30 – Sep 3, 2027 everywhere: the calendar's week rows, the summary's "x of 13 weeks planned" and its bar, and the summer bar on camp cards and pages. A bar still grows for a camp that runs earlier (from May 31) or into September.
+- My calendar: every summer week is its own row; another week shows only when a camp runs then. An empty week is its own dotted box, "Open week" ("Open for everyone" in All kids), whose "Find camps" searches that week (Monday to Friday). A week where only some children have a camp says "Nothing yet for" the others. Nothing collapses (no "N open weeks" box).
+- Add-camp sheet: "Have you already registered on the camp's website?" reads like a heading (17 px, bold, dark ink) and labels its buttons "Not yet, I'll register later" and "Yes, I'm registered"; both save.
+- Calendar entry sheet: Save first, the only filled button; under it "View camp page" and "Remove from calendar" (red words) as white outlined buttons, then a small quiet "Add to Google / Apple Calendar" button; none underlined, all at least 44 px tall, inside the sheet at 390 and 1280 px.

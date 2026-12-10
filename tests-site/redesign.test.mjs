@@ -9,7 +9,7 @@ let site; before(async () => { site = await startSite(); }); after(() => site.cl
 const t = (name, cfg, fn) => test(name, async () => { const p = await newPage(site, cfg); await p.open(); await fn(p); await p.finish(); });
 const { steve, arena, noDates, umbrella, program } = CAMP, { stem, orkila, sealth, review, notRunning } = SAMPLE;
 const ON = { seasons: 'on' }, J5 = '2027-07-05', J9 = '2027-07-09';
-const summer = (from = '2027-06-14', to = '2027-08-30') => { const out = []; for (let d = new Date(from + 'T12:00:00Z'); d <= new Date(to + 'T12:00:00Z'); d = new Date(+d + 7 * 864e5)) out.push(d.toISOString().slice(0, 10)); return out; };
+const summer = (from = '2027-06-07', to = '2027-08-30') => { const out = []; for (let d = new Date(from + 'T12:00:00Z'); d <= new Date(to + 'T12:00:00Z'); d = new Date(+d + 7 * 864e5)) out.push(d.toISOString().slice(0, 10)); return out; };
 
 // ---------------- buddies ----------------
 t('buddies: 12 to choose from; the one picked is stored and shown everywhere the child appears, also after a reload', {}, async (p) => {
@@ -76,15 +76,15 @@ for (const width of [320, 390, 768, 1280]) t(`dates: the sheet is never wider th
 });
 
 // ---------------- summer bar and 2027 dates ----------------
-t('summer bar: the weeks of the camp are on, the others off; 12 weeks, under Jun, Jul, Aug', ON, async (p) => {
+t('summer bar: the weeks of the camp are on, the others off; 13 weeks (from Jun 7, Session 20), under Jun, Jul, Aug', ON, async (p) => {
   const c = await p.card(stem); assert.equal(c.dates, 'Jun 21 – Aug 6, 2027'); assert.deepEqual(c.months, ['Jun', 'Jul', 'Aug']); assert.deepEqual(c.weeks, summer());
   assert.deepEqual(c.on, ['2027-06-21', '2027-06-28', '2027-07-05', '2027-07-12', '2027-07-19', '2027-08-02']);
 });
 t('summer bar: a Sunday-to-Friday overnight session is one week; the bar grows for a camp that runs into September', ON, async (p) => {
   assert.deepEqual((await p.card(orkila)).on, ['2027-07-05', '2027-07-12']);
-  const c = await p.card(sealth); assert.deepEqual([c.months, c.on, c.weeks], [['Jun', 'Jul', 'Aug', 'Sep'], ['2027-08-30', '2027-09-06'], summer('2027-06-14', '2027-09-06')]);
+  const c = await p.card(sealth); assert.deepEqual([c.months, c.on, c.weeks], [['Jun', 'Jul', 'Aug', 'Sep'], ['2027-08-30', '2027-09-06'], summer('2027-06-07', '2027-09-06')]);
 });
-t('summer bar: My Calendar shows the planned weeks', {}, async (p) => { await p.newFamily(); await p.go('calendar'); assert.deepEqual(await p.summary(), { line: '1 of 12 weeks planned · 0 of 1 camp registered', on: ['2027-07-05'] }); });
+t('summer bar: My Calendar shows the planned weeks', {}, async (p) => { await p.newFamily(); await p.go('calendar'); assert.deepEqual(await p.summary(), { line: '1 of 13 weeks planned · 0 of 1 camp registered', on: ['2027-07-05'] }); });
 t('"2027 dates not yet posted": no 2027 dates, dates waiting for review, or another year; and no bar; "Not running in 2027"', ON, async (p) => {
   for (const c of [arena, review, noDates]) { const x = await p.card(c); assert.deepEqual([x.dates, x.on, x.weeks], ['2027 dates not yet posted', [], []], c.name); }
   assert.equal((await p.card(notRunning)).dates, 'Not running in 2027'); assert.equal((await p.card(arena)).reg, 'Registration opens Feb 1, 2099');
@@ -151,8 +151,9 @@ t('one Save stores everything that changed in the entry sheet, in one step', {},
   await p.newFamily(); assert.equal(await p.changeEntry('Maya', steve, J5, { start: '2027-07-06', end: J9, note: 'bus', registered: true }), 'Changes saved');
   const [r] = await p.stored('user_schedules'); assert.deepEqual([r.custom_dates, r.notes, r.registered], ['2027-07-06|2027-07-09', 'bus', true]);
 });
-t('the calendar never loses the week list: open weeks collapse, and "Find camps" searches the whole gap', {}, async (p) => {
-  await p.newFamily(); await p.go('calendar'); assert.deepEqual(await p.weeks(), ['Jul 5']); assert.deepEqual(await p.openRuns(), ['3 open weeks', '8 open weeks']); assert.deepEqual(await p.findCampInGap(1), ['2027-07-12', '2027-09-03']);
+t('the calendar never loses the week list: every summer week is its own row (Session 20), and "Find camps" in an empty week searches that week', {}, async (p) => {
+  await p.newFamily(); await p.go('calendar'); const w = await p.weeks(); assert.deepEqual([w[0], w[w.length - 1], w.length], ['Jun 7', 'Aug 30', 13]);
+  assert.equal(Object.keys(await p.openWeeks()).length, 12); assert.deepEqual(await p.findCampInWeek('2027-07-12'), ['2027-07-12', '2027-07-16']);
 });
 t('saved camps: listed in My Calendar with their number; the heart takes them off', {}, async (p) => {
   await p.newFamily(); await p.openCamp(arena); await p.tapHeart(); await p.message(/Saved/); assert.deepEqual(await p.savedCamps(), [arena.name]); assert.equal(await p.savedTab(), 'Saved camps (1)'); await p.unsave(arena); assert.deepEqual(await p.savedCamps(), []);

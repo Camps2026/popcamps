@@ -346,12 +346,15 @@ body.viewer-open{overflow:hidden;}
 .gap .l{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;min-height:44px;padding:4px 0;}
 .gap .l .kid{font-weight:700;color:var(--ink);gap:5px;}
 .gap .find{flex:none;display:inline-flex;align-items:center;font-size:14px;font-weight:700;min-height:44px;white-space:nowrap;}
-.gap .more svg{transition:transform .15s;}
-.gap .more[aria-expanded="true"] svg{transform:rotate(180deg);}
 .fine{font-size:13px;line-height:1.6;color:var(--soft);margin:18px 4px 0;}
 .choice{font-size:15px;font-weight:700;padding:10px;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);text-align:center;}
 .choice[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff;}
-.sheet-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 16px;padding-top:8px;border-top:1px solid var(--line);}
+.sheet-q{font-size:17px;font-weight:700;color:var(--ink);line-height:1.3;margin-bottom:12px;} /* Session 20: a question its buttons answer */
+/* Session 20: the calendar entry sheet's lesser actions, under Save: two outlined buttons and one small quiet one */
+.popup-actions{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:14px;border-top:1px solid var(--line);}
+.popup-actions .btn-white{font-size:15px;min-height:46px;padding:10px 18px;}
+.popup-actions .btn-white.careful{color:var(--danger);}
+.btn-quiet{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--soft);background:var(--fieldbg);border:0;border-radius:999px;padding:0 16px;min-height:44px;}
 
 /* ── Children ── */
 .buddies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;}
@@ -1452,7 +1455,7 @@ function tintStyle(camp) { var l = typeLook(camp); return '--tint:' + l[0] + ';-
 ═══════════════════════════════════════════════ */
 // The summer shown everywhere (the only place the year is set)
 var SEASON_YEAR = 2027;
-var SUMMER_FIRST = '2027-06-14', SUMMER_LAST = '2027-08-30'; // Mondays of the first and last week of the summer bar (12 weeks)
+var SUMMER_FIRST = '2027-06-07', SUMMER_LAST = '2027-08-30'; // Mondays of the first and last week of the summer (13 weeks: Jun 7 – Sep 3)
 var _seasonRows = null; // null: not readable (today's data is used); otherwise Map of camps.id → {season, sessions}
 
 async function readAllRows(table, columns, filter) {
@@ -1638,7 +1641,7 @@ function weeksOfRange(start, end) {
   for (; m <= end && out.length < 60; m = addDaysISO(m, 7)) if (start <= addDaysISO(m, 4) && end >= m) out.push(m);
   return out.length ? out : [mondayOf(start)];
 }
-// Weeks shown: the 12 of the summer, more when this camp runs earlier in June or on into September.
+// Weeks shown: the 13 of the summer, more when this camp runs earlier (from May 31) or on into September.
 function barWeeks(on) {
   var first = SUMMER_FIRST, last = SUMMER_LAST;
   on.forEach(function(m){ if (m < first && m >= SEASON_YEAR + '-05-31') first = m; if (m > last && m <= SEASON_YEAR + '-09-27') last = m; });
@@ -3129,7 +3132,6 @@ function weekdayText(start, end, mon) { // which days of this week: "Mon–Fri",
   if (start < mon && addDaysISO(start, 1) === mon) return 'Sun–' + names[b]; // overnight: arrives on Sunday
   return a === b ? names[a] : names[a] + '–' + names[b];
 }
-var openGaps = {}; // collapsed runs of open weeks the parent has opened
 
 function renderSchedule() {
   updateCalendarButton();
@@ -3212,42 +3214,25 @@ function renderSchedule() {
       (!e.item.registered && link ? '<div class="block-link"><a class="link" href="' + esc(link) + '" target="_blank" rel="noopener" onclick="track(\'visit_camp_website\', { camp_id: ' + c.supabaseId + ' })">Register on the camp’s website ↗</a></div>' : '') + '</div>';
   }
 
-  // Week by week: the 12 weeks of the summer, more when a camp runs outside them
+  // Week by week: every one of the 13 weeks of the summer as its own row, plus any other week a camp runs
   var used = {};
   entries.forEach(function(e){ e.weeks.forEach(function(m){ (used[m] = used[m] || []).push(e); }); });
   var keys = Object.keys(used).sort(), core = [];
   for (var m = SUMMER_FIRST; m <= SUMMER_LAST; m = addDaysISO(m, 7)) core.push(m);
   var weeks = core.concat(keys.filter(function(k){ return core.indexOf(k) < 0; })).sort();
-  // The weeks around the summer (Jun 7, Sep 6) show when the open weeks next to them are opened
-  var before = addDaysISO(SUMMER_FIRST, -7), after = addDaysISO(SUMMER_LAST, 7);
-
+  // An empty week: its own dotted box with "Find camps" for that week
   function openWeek(m) {
-    var note = m === before ? 'Open week, before most camps start' : m === after ? 'Open week, after most camps end' : all ? 'Open for everyone' : 'Open week';
     return '<div data-test="calendar-week"><div class="week-label" data-test="week-label">' + tightRange(m, addDaysISO(m, 4)) + '</div>' +
-      '<button type="button" class="gap" style="width:100%" data-test="calendar-open-week" onclick="goToSearchFromCalendar(\'' + m + '\')"><span class="l">' + note + '</span><span class="find">Find camps</span></button></div>';
+      '<button type="button" class="gap" style="width:100%" data-test="calendar-open-week" data-test-id="' + m + '" onclick="goToSearchFromCalendar(\'' + m + '\')"><span class="l">' + (all ? 'Open for everyone' : 'Open week') + '</span><span class="find">Find camps</span></button></div>';
   }
-  var html = '', i = 0;
-  while (i < weeks.length) {
-    var w = weeks[i];
-    if (used[w]) {
-      var free = all ? kids.filter(function(k){ return !used[w].some(function(e){ return e.child === k; }); }) : [];
-      html += '<div data-test="calendar-week"><div class="week-label" data-test="week-label">' + tightRange(w, addDaysISO(w, 4)) + '</div><div class="week-blocks">' +
-        cardsOf(used[w]).map(function(g){ return block(g, w); }).join('') +
-        (free.length ? '<button type="button" class="gap" style="width:100%" data-test="kids-gap" onclick="goToSearchFromCalendar(\'' + w + '\')"><span class="l">Nothing yet for ' + free.map(function(k){ return kidHtml(k, 17); }).join('') + '</span><span class="find">Find camps</span></button>' : '') +
-        '</div></div>';
-      i++; continue;
-    }
-    var run = [w];
-    while (i + 1 < weeks.length && !used[weeks[i + 1]] && weeks[i + 1] === addDaysISO(weeks[i], 7)) run.push(weeks[++i]);
-    i++;
-    var outer = (run[0] === SUMMER_FIRST && !used[before] ? [before] : []).concat(run, run[run.length - 1] === SUMMER_LAST && !used[after] ? [after] : []);
-    var isOpen = openGaps[run[0]];
-    if (run.length === 1 && outer.length === 1) { html += openWeek(w); continue; }
-    if (!isOpen) html += '<div><div class="week-label">' + (run.length > 1 ? shortDay(run[0]) + ' – ' + shortDay(addDaysISO(run[run.length - 1], 4)) : tightRange(run[0], addDaysISO(run[0], 4))) + '</div>';
-    var gapRow = '<div class="gap" data-test="open-weeks"><button type="button" class="l more" data-test="full-summer" aria-expanded="' + !!isOpen + '" onclick="toggleGap(\'' + run[0] + '\')">' + (all ? 'Open for everyone' + (run.length > 1 ? ' · ' + run.length + ' weeks' : '') : run.length > 1 ? run.length + ' open weeks' : 'Open week') + icon('down', 16) + '</button>' +
-      '<button type="button" class="find" data-test="find-in-gap" onclick="goToSearchFromCalendar(\'' + run[0] + '\',\'' + run[run.length - 1] + '\')">Find camps</button></div>';
-    html += isOpen ? gapRow + outer.map(openWeek).join('') : gapRow + '</div>';
-  }
+  var html = weeks.map(function(w) {
+    if (!used[w]) return openWeek(w);
+    var free = all ? kids.filter(function(k){ return !used[w].some(function(e){ return e.child === k; }); }) : [];
+    return '<div data-test="calendar-week"><div class="week-label" data-test="week-label">' + tightRange(w, addDaysISO(w, 4)) + '</div><div class="week-blocks">' +
+      cardsOf(used[w]).map(function(g){ return block(g, w); }).join('') +
+      (free.length ? '<button type="button" class="gap" style="width:100%" data-test="kids-gap" onclick="goToSearchFromCalendar(\'' + w + '\')"><span class="l">Nothing yet for ' + free.map(function(k){ return kidHtml(k, 17); }).join('') + '</span><span class="find">Find camps</span></button>' : '') +
+      '</div></div>';
+  }).join('');
   var undated = entries.filter(function(e){ return !e.range; });
   if (undated.length) html += '<div><div class="week-label">Dates not chosen yet</div><div class="week-blocks">' + cardsOf(undated).map(function(g){ return block(g, ''); }).join('') + '</div></div>';
 
@@ -3255,9 +3240,8 @@ function renderSchedule() {
     '<div class="weeks">' + html + '</div>' +
     '<p class="fine">“Registered” is your own note that you signed up on the camp’s website. PopCamps doesn’t register you.</p>';
 }
-function toggleGap(first) { openGaps[first] = !openGaps[first]; renderSchedule(); }
 
-// "6 of 12 weeks planned · 2 of 4 camps registered" and the planned weeks, per child
+// "6 of 13 weeks planned · 2 of 4 camps registered" and the planned weeks, per child
 function summaryCard(kids, entries, all) {
   return '<section class="sum-card' + (all ? ' all' : '') + '" data-test="summary">' + kids.map(function(k) {
     var mine = entries.filter(function(e){ return e.child === k; }), on = [];
@@ -3308,9 +3292,10 @@ function openEventPopup(localId) {
       dateField({ id: 'ep-start', label: 'Start', test: 'popup-start', pair: 'ep-end', value: item.customStart || '' }) +
       dateField({ id: 'ep-end', label: 'End', test: 'popup-end', pair: 'ep-start', end: true, value: item.customEnd || '' }) + '</div></div>' +
     '<div class="field"><label for="ep-note">Note</label><textarea id="ep-note" data-test="popup-note" placeholder="e.g. Pack lunch, pickup by Grandma">' + esc(item.notes || '') + '</textarea></div>' +
-    '<div><div class="sheet-row"><button type="button" class="link" data-test="popup-view-camp" style="color:var(--ink)">View camp page</button><button type="button" class="link danger plain" data-test="popup-remove">Remove from calendar</button></div>' +
-    '<button type="button" class="link plain" data-test="popup-ics" style="font-size:14px">Add to Google / Apple Calendar</button></div>' +
-    '<button type="button" class="btn" data-test="popup-save">Save</button></div>';
+    '<button type="button" class="btn" data-test="popup-save">Save</button>' +
+    '<div class="popup-actions"><button type="button" class="btn-white lined" data-test="popup-view-camp">View camp page</button>' +
+      '<button type="button" class="btn-white lined careful" data-test="popup-remove">Remove from calendar</button>' +
+      '<button type="button" class="btn-quiet" data-test="popup-ics">Add to Google / Apple Calendar</button></div></div>';
   var $ = function(t){ return s.body.querySelector('[data-test="' + t + '"]'); };
   syncDateFields(s.body);
   function draw() { $('popup-registered-yes').setAttribute('aria-pressed', String(registered)); $('popup-registered-no').setAttribute('aria-pressed', String(!registered)); }
@@ -3423,8 +3408,8 @@ function showAddToScheduleModal() {
       (season.status === 'dates' && !season.anyWeek ? '<div class="chips" data-part="sessions" role="group" aria-label="' + SEASON_YEAR + ' sessions" style="margin-bottom:12px"></div>' : '') +
       '<div class="two">' + dateField({ id: 'custom-start-date', label: 'Start date', test: 'add-start', pair: 'custom-end-date' }) + dateField({ id: 'custom-end-date', label: 'End date', test: 'add-end', pair: 'custom-start-date', end: true }) + '</div>' +
       '<button type="button" class="btn" data-test="add-confirm-dates" style="margin-top:14px"></button></div>' +
-    '<div data-part="reg" hidden><div class="lbl" id="add-reg-q" style="font-size:14px;margin-bottom:8px">Have you already registered on the camp’s website?</div><div role="group" aria-labelledby="add-reg-q" style="display:flex;flex-direction:column;gap:8px">' +
-      '<button type="button" class="btn" data-test="add-registered-no">Not yet, I’ll update it later</button><button type="button" class="btn-white lined" data-test="add-registered-yes">Yes, I’m registered</button></div></div>' +
+    '<div data-part="reg" hidden><div class="sheet-q" id="add-reg-q" data-test="add-registered-q">Have you already registered on the camp’s website?</div><div role="group" aria-labelledby="add-reg-q" style="display:flex;flex-direction:column;gap:8px">' +
+      '<button type="button" class="btn" data-test="add-registered-no">Not yet, I’ll register later</button><button type="button" class="btn-white lined" data-test="add-registered-yes">Yes, I’m registered</button></div></div>' +
     '<div style="text-align:center;margin-top:-8px"><button type="button" class="link plain" data-test="add-cancel" style="color:var(--soft)">Cancel</button></div></div>';
   var part = function(n){ return s.body.querySelector('[data-part="' + n + '"]'); }, t = function(n){ return s.body.querySelector('[data-test="' + n + '"]'); };
   function childName(id) { var ch = childById(id); return ch ? ch.name : 'your child'; }
@@ -4689,7 +4674,7 @@ async function logOut() {
   children = [];
   activeChild = null;
   savedCamps = new Set();
-  calendarView = 'plan'; openGaps = {};
+  calendarView = 'plan';
   renderFamily();
   camps.concat(window.subPrograms || []).forEach(function(c){ syncHearts(c.id); });
   renderProfileAccount();
@@ -4727,7 +4712,7 @@ async function clearMyData() {
   children = [];
   activeChild = null;
   savedCamps = new Set();
-  calendarView = 'plan'; openGaps = {};
+  calendarView = 'plan';
   renderFamily();
   camps.concat(window.subPrograms || []).forEach(function(c){ syncHearts(c.id); });
   renderProfileAccount();
