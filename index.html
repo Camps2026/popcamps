@@ -698,7 +698,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
   <div class="wrap" id="results-view" data-test="results-view" hidden>
     <div class="sum-row">
-      <button type="button" class="iconbtn" data-back data-test="results-back" aria-label="Back to home" onclick="goHome()" id="results-back-btn"></button>
+      <button type="button" class="iconbtn" data-back data-test="results-back" aria-label="Back to home" onclick="resultsBack()" id="results-back-btn"></button>
       <button type="button" class="sum-pill" data-test="search-summary" onclick="goHome();document.getElementById('location-input').focus()" aria-label="Change search"><b id="sum-top">All of Washington · Any age</b><span id="sum-dates">Any dates</span></button>
     </div>
     <div class="filter-row">
@@ -809,7 +809,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div data-test="page-umbrella" id="page-umbrella" class="page">
   <div class="wrap" style="max-width:860px;padding-bottom:40px">
     <div class="backrow">
-      <button type="button" class="iconbtn" data-back data-test="umbrella-back" aria-label="Back to results" onclick="backToSearch()" id="umb-back-btn"></button>
+      <button type="button" class="iconbtn" data-back data-test="umbrella-back" aria-label="Back to results" onclick="umbrellaBack()" id="umb-back-btn"></button>
       <span id="umb-heart"></span>
     </div>
     <section class="camp-hero" id="umb-hero" data-test="umbrella-hero">
@@ -830,10 +830,15 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ INQUIRY / PHONE REGISTRATION ═══════════ -->
 <div id="page-register" data-test="page-register" class="page">
   <div class="reg-router-page">
-    <div class="backrow"><button type="button" class="iconbtn" data-back aria-label="Back to camp" onclick="showPage('detail')"></button></div>
+    <div class="backrow"><button type="button" class="iconbtn" data-back aria-label="Back to camp" onclick="registerBack()"></button></div>
     <section class="camp-hero" id="router-hero"><h1 id="router-name"></h1><p id="router-meta"></p></section>
     <div id="reg-flow-container"></div>
   </div>
+</div>
+
+<!-- ═══════════ A CAMP ADDRESS THAT ISN'T LISTED (Session 22): also "Loading camps…" while a camp link waits for the camps ═══════════ -->
+<div id="page-missing" data-test="page-missing" class="page">
+  <div class="wrap" style="max-width:640px;padding-top:24px;padding-bottom:40px"><div id="missing-body" data-test="missing-body"></div></div>
 </div>
 
 <!-- ═══════════ MY FAMILY ═══════════ -->
@@ -903,7 +908,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ PRIVACY POLICY ═══════════ -->
 <div data-test="page-privacy" id="page-privacy" class="page">
   <div class="legal">
-    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="history.back()"></button></div>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="legalBack()"></button></div>
     <div data-custom-class="body">
       <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>Privacy policy</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 5, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
@@ -1004,7 +1009,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <!-- ═══════════ TERMS AND CONDITIONS ═══════════ -->
 <div data-test="page-terms" id="page-terms" class="page">
   <div class="legal">
-    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="showPage('search')"></button></div>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="legalBack()"></button></div>
     <h1>Terms and conditions</h1>
     <p style="font-size:.85rem;color:#888;">Last updated March 30, 2026</p>
 
@@ -1156,7 +1161,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   </div>
 
   <div class="narrow owner-view" data-portal-view="add" data-test="owner-add" hidden>
-    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="owner-back" aria-label="Back" onclick="portalView('home')"></button></div>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="owner-back" aria-label="Back" onclick="ownerBack()"></button></div>
     <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Add my camp</h1>
     <div class="card-box">
       <form class="form" id="add-form" data-test="owner-add-form" novalidate onsubmit="event.preventDefault();submitAddCamp()">
@@ -1174,7 +1179,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   </div>
 
   <div class="narrow owner-view" data-portal-view="change-search" data-test="owner-change-search" hidden>
-    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="owner-back" aria-label="Back" onclick="portalView('home')"></button></div>
+    <div class="backrow"><button type="button" class="iconbtn" data-back data-test="owner-back" aria-label="Back" onclick="ownerBack()"></button></div>
     <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Change my camp's info</h1>
     <div class="card-box form">
       <div class="field"><label for="change-search-input">Find your camp</label><input id="change-search-input" data-test="change-search" type="text" autocomplete="off" placeholder="Camp name or city" aria-describedby="change-search-hint" oninput="showChangeResults()"></div>
@@ -1363,6 +1368,7 @@ function openSheet(o) {
     '<button type="button" class="iconbtn gray" aria-label="Close"' + (o.closeTest ? ' data-test="' + o.closeTest + '"' : '') + '>' + icon('close', 16) + '</button></div><div class="sheet-body" data-test="sheet-body"></div></div>';
   function close() { closeOverlay(o.id); }
   function dismiss() { close(); if (o.onClose) o.onClose(); }
+  wrap._dismiss = dismiss; // Session 22: the phone's Back closes the top window as its ✕ does
   wrap._cleanup = function() { document.removeEventListener('keydown', onKey, true); if (before && before.isConnected && before.focus) before.focus({ preventScroll: true }); };
   function onKey(e) {
     if (!wrap.isConnected || [].slice.call(document.querySelectorAll('.sheet-wrap')).pop() !== wrap) return; // only the top one
@@ -1378,6 +1384,7 @@ function openSheet(o) {
   wrap.addEventListener('click', function(e){ if (e.target === wrap) dismiss(); });
   wrap.querySelector('.sheet-head .iconbtn').onclick = dismiss;
   document.body.appendChild(wrap);
+  routeSoon();
   return { wrap: wrap, box: wrap.firstChild, body: wrap.querySelector('.sheet-body'), close: close, dismiss: dismiss };
 }
 
@@ -1542,6 +1549,7 @@ function openViewer(i, from) {
   v.hidden = false; document.body.classList.add('viewer-open');
   showViewerPhoto();
   document.getElementById('viewer-close').focus();
+  routeSoon();
 }
 function showViewerPhoto() {
   var n = _viewer.list.length, p = _viewer.list[_viewer.i], img = document.getElementById('viewer-photo');
@@ -1552,7 +1560,7 @@ function showViewerPhoto() {
 function moveViewer(d) { var n = _viewer.list.length; if (n < 2) return; _viewer.i = (_viewer.i + d + n) % n; showViewerPhoto(); }
 function closeViewer() {
   var v = document.getElementById('photo-viewer'); if (!v || v.hidden) return;
-  v.hidden = true; document.body.classList.remove('viewer-open');
+  v.hidden = true; document.body.classList.remove('viewer-open'); routeSoon();
   document.getElementById('viewer-photo').removeAttribute('src');
   var from = _viewer.from; _viewer.from = null;
   if (from && document.body.contains(from)) from.focus({ preventScroll: true });
@@ -1953,6 +1961,7 @@ async function loadCampsFromSupabase() {
 
     // Re-render with live data
     redrawAll();
+    routeAfterCamps(); // Session 22: a camp or search address opened before the camps were here
 
     // Mark camps as ready — onAuthStateChange checks this flag before calling loadUserData
     _campsReady = true;
@@ -1967,7 +1976,7 @@ async function loadCampsFromSupabase() {
 
   } catch (err) {
     console.warn('Camps could not be loaded:', err.message);
-    if (loadState !== 'ready') { loadState = 'error'; redrawAll(); }
+    if (loadState !== 'ready') { loadState = 'error'; redrawAll(); routeAfterCamps(); }
     await checkExistingSession();
   }
 }
@@ -2028,6 +2037,7 @@ function showSearchView(view) {
   document.getElementById('home-view').hidden = view !== 'home';
   document.getElementById('results-view').hidden = view !== 'results';
   if (view === 'results') applyFilters(); else { toggleMobileFilters(false); renderHome(); }
+  routeSoon();
 }
 function goHome() { showSearchView('home'); showPage('search'); }
 function backToSearch() { showPage('search'); window.scrollTo(0, _searchScrollPos); }
@@ -2298,6 +2308,7 @@ function applyFilters() {
 
   currentFilteredData = data;
   if (searchView === 'results') renderCamps(data);
+  routeSoon(); // the results address carries the search and its filters
 }
 
 function setChip(f, v, on) {
@@ -2332,6 +2343,7 @@ function toggleMobileFilters(open) {
   panel.classList.toggle('mobile-open', open);
   document.getElementById('filters-scrim').hidden = !open;
   document.body.style.overflow = open && window.innerWidth < 900 ? 'hidden' : '';
+  routeSoon();
   if (open) { panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); document.getElementById('filters-close-btn').focus({ preventScroll: true }); }
   else { panel.removeAttribute('role'); panel.removeAttribute('aria-modal'); var b = document.querySelector('.filters-btn'); if (was && b && b.getClientRects().length) b.focus({ preventScroll: true }); }
 }
@@ -2522,10 +2534,14 @@ function renderCampPage(c) {
   showPage('detail');
 }
 
+// Session 22: when the screen this arrow leads to is the previous step, it is the browser's Back (same scroll, same results)
 function detailGoBack() {
-  if (detailSource === 'umbrella' && umbrellaCurrentCamp) { detailSource = 'search'; showPage('umbrella'); }
-  else backToSearch();
+  if (detailSource === 'umbrella' && umbrellaCurrentCamp) backTo('#camp-' + umbrellaCurrentCamp.supabaseId, function(){ detailSource = 'search'; showPage('umbrella'); });
+  else backTo(searchView === 'results' ? '#search' : '', backToSearch);
 }
+function umbrellaBack() { backTo(searchView === 'results' ? '#search' : '', backToSearch); }
+function resultsBack() { backTo('', goHome); }
+function registerBack() { backTo(currentCamp ? '#camp-' + currentCamp.supabaseId : '', function(){ showPage('detail'); }); }
 
 function buildDetailCTA(c, link) {
   var cta = document.getElementById('detail-cta-card'), sub = c.displayType === 'sub-program', type = sub || c.regType === 'native' ? 'external' : c.regType;
@@ -2871,6 +2887,7 @@ function closeOverlay(id) {
   if (!el) return;
   el.remove();
   if (el._cleanup) el._cleanup();
+  routeSoon();
 }
 
 /* ─── CHILDREN ─── */
@@ -3101,10 +3118,10 @@ function renderChildTabs() {
 }
 function switchChild(id) {
   activeChild = id; calendarView = 'plan';
-  renderChildTabs(); renderSchedule();
+  renderChildTabs(); renderSchedule(); routeSoon();
   var t = document.querySelector('#child-tabs .active'); if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
-function showCalendarView(view) { calendarView = view; renderSchedule(); }
+function showCalendarView(view) { calendarView = view; renderSchedule(); routeSoon(); }
 
 // Last summer's listing dates ("Jun 9–13") put in the season year: only for old entries without chosen dates
 function parseListingRange(text) {
@@ -3550,6 +3567,7 @@ function toggleMenu(open) {
   var on = menu.classList.toggle('open', open === undefined ? undefined : open);
   btn.setAttribute('aria-expanded', String(menu.classList.contains('open')));
   document.getElementById('menu-scrim').hidden = !menu.classList.contains('open');
+  routeSoon();
   return on;
 }
 function showPage(p) {
@@ -3560,13 +3578,224 @@ function showPage(p) {
   document.querySelectorAll('.nav-links button').forEach(function(el){ el.classList.remove('active'); el.removeAttribute('aria-current'); });
   document.getElementById('page-' + p).classList.add('active');
   // Session 16: the menu marks the page you're on (camp, results and provider pages belong to "Find camps"; Privacy and Terms to none)
-  var here = { detail: 'search', umbrella: 'search', register: 'search' }[p] || p;
+  var here = { detail: 'search', umbrella: 'search', register: 'search', missing: 'search' }[p] || p;
   var navEl = document.getElementById('nav-' + here);
   if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
   document.querySelectorAll('.mobile-menu [data-page]').forEach(function(b){ var on = b.dataset.page === here; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (p === 'portal') portalView('home', true); // "For camp owners" always opens on the three choices
   window.scrollTo(0, 0);
+  routeSoon();
 }
+/* ═══════════════════════════════════════════════
+   PAGE ADDRESSES (Session 22)
+   Every screen has its own address after the "#", so refresh, Back / Forward and shared links work:
+     home: no "#" · results: #search?city=…&age=…&from=…&to=…&type=…&loc=…&near=1&name=…&posted=1&care=1&meals=1&overnight=1&new=1
+     (only the filters in use) · a camp, a provider page or a program: #camp-<database id> · its contact page: #contact-<id>
+     #calendar, #saved, #family · #owners, #owners-add, #owners-change, #owners-change-<id> · #privacy, #terms, #admin-login
+     #admin, #owner (shown only after sign-in, as before).
+   Never a child, a name or an email. Another screen adds a Back step (pushState); a filter change only rewrites the
+   address (replaceState). Each step remembers where it was scrolled and how many results were shown.
+   An open window (sheet, the phone's menu or Filters, the photo viewer) adds one step: Back closes the top one first.
+   Closed with its ✕, the step goes away again, so the next Back goes to the screen before.
+   Supabase's sign-in addresses (#access_token=…, error=…) are left alone; Supabase reads and clears them.
+═══════════════════════════════════════════════ */
+var _route = { ready: false, soon: false, routing: false, cur: null, liveY: 0, pending: null, missing: '', silent: 0, keepFilters: null };
+function isAuthHash(h) { return /access_token=|refresh_token=|error=|error_description=|type=recovery/.test(h || ''); }
+function routeKey(h) { return String(h || '').split('?')[0]; }
+function hereHash() { return location.hash === '#' ? '' : location.hash; }
+// The address of the screen on show
+function currentHash() {
+  var act = document.querySelector('.page.active'), p = act ? act.id.replace('page-', '') : 'search';
+  if (p === 'search') return searchView === 'results' ? '#search' + searchQuery() : '';
+  if (p === 'detail') return currentCamp ? '#camp-' + currentCamp.supabaseId : '';
+  if (p === 'umbrella') return umbrellaCurrentCamp ? '#camp-' + umbrellaCurrentCamp.supabaseId : '';
+  if (p === 'register') return currentCamp ? '#contact-' + currentCamp.supabaseId : '';
+  if (p === 'missing') return _route.missing;
+  if (p === 'schedule') return calendarView === 'saved' ? '#saved' : '#calendar';
+  if (p === 'profile') return '#family';
+  if (p === 'portal') {
+    var v = document.querySelector('#page-portal [data-portal-view]:not([hidden])'), name = v ? v.dataset.portalView : 'home';
+    return name === 'add' ? '#owners-add' : name === 'change-search' ? '#owners-change' : name === 'change-form' && _change ? '#owners-change-' + _change.camp.supabaseId : name === 'admin-login' ? '#admin-login' : '#owners';
+  }
+  return '#' + p; // privacy, terms, admin, owner
+}
+// The search and its filters, as they are on screen
+function searchQuery() {
+  var q = [], $ = function(id){ return document.getElementById(id); }, d = searchDates();
+  function add(k, v) { if (v) q.push(k + '=' + encodeURIComponent(v)); }
+  function on(id) { var e = $(id); return !!(e && e.checked); }
+  add('city', ($('location-input').value || '').trim());
+  var age = $('age-filter').value; if (age !== 'Any') add('age', age);
+  add('from', d.start); add('to', d.end);
+  activeFilters.type.forEach(function(t){ add('type', t); });
+  (activeFilters.location || []).forEach(function(l){ add('loc', l); });
+  if (isNearbyOn()) add('near', '1');
+  add('name', (($('filter-name-search') || {}).value || '').trim());
+  [['posted', 'filter-dates-posted'], ['care', 'filter-before-after-care'], ['meals', 'filter-meals'], ['overnight', 'filter-overnight']].forEach(function(x){ if (on(x[1])) add(x[0], '1'); });
+  if (activeFilters.fresh) add('new', '1');
+  return q.length ? '?' + q.join('&') : '';
+}
+// …and back: puts the search of an address in the search box and the Filters panel
+function setSearchFromQuery(qs) {
+  var p = new URLSearchParams(qs || ''), $ = function(id){ return document.getElementById(id); };
+  var iso = function(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : ''; };
+  $('location-input').value = p.get('city') || ''; updateLocationClear(); hideCityDropdown(); showNearbyToggleHero(!!p.get('city'));
+  var age = p.get('age'), ageEl = $('age-filter'); ageEl.value = [].some.call(ageEl.options, function(o){ return o.value === age; }) ? age : 'Any';
+  setSearchDates(iso(p.get('from')), iso(p.get('to')));
+  ['type', 'location'].forEach(function(f){ (activeFilters[f] || []).slice().forEach(function(v){ setChip(f, v, false); }); });
+  p.getAll('type').forEach(function(t){ setChip('type', t, true); });
+  p.getAll('loc').forEach(function(l){ setChip('location', l, true); });
+  ['include-nearby', 'include-nearby-fp'].forEach(function(id){ var e = $(id); if (e) e.checked = p.get('near') === '1'; });
+  var ns = $('filter-name-search'); if (ns) ns.value = p.get('name') || '';
+  [['posted', 'filter-dates-posted'], ['care', 'filter-before-after-care'], ['meals', 'filter-meals'], ['overnight', 'filter-overnight']].forEach(function(x){ var e = $(x[1]); if (e) e.checked = p.get(x[0]) === '1'; });
+  activeFilters.fresh = p.get('new') === '1';
+}
+// Where "back" from a camp page or the Change form leads (kept with the step, so refresh and Back keep it)
+function routeSrc() { return document.getElementById('page-portal').classList.contains('active') && _change ? _change.source : detailSource; }
+
+function overlayOpen() {
+  var v = document.getElementById('photo-viewer');
+  return !!(document.querySelector('.sheet-wrap') || (v && !v.hidden) || document.getElementById('mob-menu').classList.contains('open') || document.getElementById('filters-panel-aside').classList.contains('mobile-open'));
+}
+// Back with a window open: the top one closes, as its ✕ would
+function closeTopOverlay() {
+  var v = document.getElementById('photo-viewer');
+  if (v && !v.hidden) { closeViewer(); return; }
+  var top = [].slice.call(document.querySelectorAll('.sheet-wrap')).pop();
+  if (top) { if (top._dismiss) top._dismiss(); else closeOverlay(top.id); return; }
+  if (document.getElementById('mob-menu').classList.contains('open')) { toggleMenu(false); return; }
+  toggleMobileFilters(false);
+}
+
+// Anything that changes the screen or opens/closes a window calls this; the address follows once, after it all
+function routeSoon() { if (_route.soon) return; _route.soon = true; Promise.resolve().then(routeSettle); }
+function routeSettle() {
+  _route.soon = false;
+  var routing = _route.routing; _route.routing = false;
+  if (!_route.ready || isAuthHash(location.hash)) return;
+  var now = currentHash(), was = hereHash(), st = history.state || {}, url = location.pathname + location.search + now;
+  if (routeKey(now) !== routeKey(was) && !routing && !/^#(admin|owner)$/.test(now)) {
+    // another screen: a new step. The one left keeps where it was scrolled and how many results were shown.
+    history.replaceState(Object.assign({}, st, { y: _route.liveY, shown: _resultsShown, sheet: false, dup: !!(st.sheet || st.dup) }), '');
+    _route.pending = null; // a link still waiting for the camps is forgotten: the parent went somewhere else
+    history.pushState({ n: (st.n || 0) + 1, from: was, src: routeSrc() }, '', url);
+  } else if (now !== was || routing) history.replaceState(Object.assign({}, st, { src: routeSrc() }), '', url);
+  if (_route.keepFilters === 'next') _route.keepFilters = hereHash();
+  st = history.state;
+  var open = overlayOpen();
+  // (Chrome's Back skips steps a page adds before the visitor has tapped anything: a window opened by itself at load adds none)
+  var tapped = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  if (open && !st.sheet && tapped) history.pushState(Object.assign({}, st, { n: st.n + 1, sheet: true, dup: false }), '', url);
+  else if (!open && st.sheet) { _route.silent++; history.back(); } // closed with its ✕: its step goes too
+  _route.cur = history.state;
+}
+// An arrow on the page: when the screen it leads to is the previous step, it is Back; otherwise it goes there
+function backTo(hash, otherwise) {
+  var st = history.state || {};
+  if (typeof st.from === 'string' && routeKey(st.from) === routeKey(hash)) history.back(); else otherwise();
+}
+// Privacy and Terms: the screen before, or home when the page was opened straight from a link
+function legalBack() { var st = history.state || {}; if (typeof st.from === 'string') history.back(); else goHome(); }
+
+// "This camp isn't listed anymore" (or, while the camps load, "Loading camps…")
+function showMissing(hash, what) {
+  _route.missing = hash;
+  document.getElementById('missing-body').innerHTML = what === 'loading' ? '<div class="state" role="status"><p style="margin:0">Loading camps…</p></div>' : what === 'error' ? loadErrorHtml() :
+    '<div class="state" data-test="camp-gone"><h1 class="h1" tabindex="-1" style="font-size:24px;margin:0 0 8px">This camp isn’t listed anymore</h1><p>It may have closed or been removed from PopCamps. There are plenty of other camps to find.</p>' +
+    '<button type="button" class="btn" data-test="camp-gone-search" onclick="goHome()">Search camps</button></div>';
+  showPage('missing');
+}
+function openCampRoute(c, st) {
+  if (c.umbrella) { openUmbrellaDetail(c.id); return; }
+  var parent = c.displayType === 'sub-program' ? camps.find(function(p){ return p.name === c.parentId; }) : null;
+  if (parent) umbrellaCurrentCamp = parent;
+  detailSource = parent && st.src === 'umbrella' ? 'umbrella' : 'search';
+  renderCampPage(c);
+}
+// Shows the screen of an address. how: 'load' (a link or refresh), 'pop' (Back / Forward), 'link' (the address typed), 'login'
+function applyRoute(hash, st, how) {
+  st = st || {}; hash = hash || '';
+  var key = routeKey(hash), q = hash.slice(key.length), m = key.match(/^#(camp|contact|owners-change)-(\d+)$/), restore = function(){ window.scrollTo(0, st.y || 0); };
+  _route.routing = true; routeSoon(); // the address is rewritten (never a new step) once the screen is there
+  _route.pending = (key === '#search' || m) && loadState === 'loading' ? { hash: hash, st: st, how: how } : null; // again once the camps are here
+  if (key === '#search') {
+    setSearchFromQuery(q); showSearchView('results'); showPage('search');
+    if (how === 'load') _route.keepFilters = 'next'; // signing in doesn't reset a search opened from its address
+    if (!_route.pending) { if (st.shown > RESULTS_PAGE && currentFilteredData) { _resultsShown = st.shown; renderCamps(currentFilteredData); } restore(); }
+    return;
+  }
+  if (m) {
+    if (_route.pending) { showMissing(hash, 'loading'); return; }
+    var c = getCampBySupabaseId(Number(m[2]));
+    if (!c) { showMissing(hash, loadState === 'error' ? 'error' : 'gone'); return; }
+    var reg = c.displayType === 'sub-program' || c.regType === 'native' ? 'external' : c.regType;
+    if (m[1] === 'owners-change') openChangeForm(c.id, st.src);
+    else if (m[1] === 'contact' && (reg === 'contact' || reg === 'phone')) { currentCamp = c; openRegFlow(reg); }
+    else openCampRoute(c, st);
+    restore(); return;
+  }
+  if (key === '#calendar' || key === '#saved') { calendarView = key === '#saved' ? 'saved' : 'plan'; renderSchedule(); showPage('schedule'); }
+  else if (key === '#family') showPage('profile');
+  else if (key === '#privacy' || key === '#terms') showPage(key.slice(1));
+  else if (key === '#owners') showPage('portal');
+  else if (key === '#owners-add') openAddForm();
+  else if (key === '#owners-change') openChangeSearch();
+  else if (key === '#admin-login') { showPage('portal'); portalView('admin-login', true); }
+  else if (key === '#admin' && isAdminUser) showPage('admin');
+  else if (key === '#owner' && ownerCampId) showPage('owner');
+  else if (!(how === 'load' && searchView === 'home' && document.getElementById('page-search').classList.contains('active'))) goHome();
+  if (/^#(calendar|saved|family)$/.test(key) && how !== 'login') signInGate(hash);
+  restore();
+}
+// #calendar, #saved, #family opened from a link, a refresh or Back while signed out: the usual log-in window, then that screen
+function signInGate(hash) {
+  function ask() {
+    if (currentUser || hereHash() !== hash || document.getElementById('login-modal') || document.getElementById('signup-modal')) return;
+    showLoginModal(function(){ if (routeKey(hereHash()) === routeKey(hash)) { applyRoute(hash, {}, 'login'); } });
+  }
+  if (currentUser) return;
+  sbClient.auth.getSession().then(function(r){ if (!(r && r.data && r.data.session)) ask(); }, ask);
+}
+function routeAfterCamps() { var p = _route.pending; if (!p) return; _route.pending = null; applyRoute(p.hash, p.st, p.how); }
+function routeStart() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // each step's own scroll is put back here
+  var h = hereHash(), st = history.state && typeof history.state.n === 'number' ? history.state : null;
+  _route.ready = true;
+  if (isAuthHash(h)) { _route.cur = st || { n: 0 }; _route.signInLink = true; return; } // a sign-in link: home, while Supabase reads it
+  st = st || { n: 0 };
+  if (st.sheet) st = Object.assign({}, st, { sheet: false, dup: true }); // a window open at the refresh is gone now
+  history.replaceState(st, '');
+  _route.cur = st;
+  applyRoute(h, st, 'load');
+}
+window.addEventListener('popstate', function(e) {
+  var st = e.state, prev = _route.cur || {}, h = hereHash();
+  if (_route.silent) { _route.silent--; _route.cur = st || {}; routeSoon(); return; } // the step of a window closed with its ✕
+  if (isAuthHash(h)) return;
+  if (!st) { // an address typed or a "#" link followed: a new step (Supabase clearing its sign-in address: nothing to show)
+    st = { n: (prev.n || 0) + 1, from: '' }; history.replaceState(st, ''); _route.cur = st;
+    if (_route.signInLink && !h) { _route.signInLink = false; return; }
+    applyRoute(h, st, 'link'); return;
+  }
+  var dir = (st.n || 0) < (prev.n || 0) ? -1 : 1;
+  _route.cur = st;
+  if (overlayOpen()) {
+    closeTopOverlay();
+    if (routeKey(h) === routeKey(currentHash())) { routeSoon(); return; }
+    for (var i = 0; i < 9 && overlayOpen(); i++) closeTopOverlay();
+  } else if (st.sheet || ((st.dup || prev.dup) && routeKey(h) === routeKey(currentHash()))) {
+    // a step left by a window that is already closed: go on to the screen before (or after) it
+    if (st.sheet && dir > 0) { _route.silent++; history.back(); } else history.go(dir);
+    return;
+  }
+  applyRoute(h, st, 'pop');
+});
+// Where the page is scrolled: as of the last scroll, and at each tap (before the tap changes the screen)
+window.addEventListener('scroll', function(){ _route.liveY = window.scrollY; }, { passive: true });
+document.addEventListener('click', function(){ _route.liveY = window.scrollY; }, true);
+// A refresh or leaving: this step keeps where it was scrolled and how many results were shown
+window.addEventListener('pagehide', function(){ if (_route.ready && !isAuthHash(location.hash)) history.replaceState(Object.assign({}, history.state, { y: window.scrollY, shown: _resultsShown }), ''); });
+
 // child: shows that child's buddy at the start of the message
 function showToast(msg, ms, child) {
   var t = document.getElementById('toast');
@@ -3592,7 +3821,9 @@ function portalView(name, quiet) {
   window.scrollTo(0, 0);
   var h = !quiet && shown && shown.querySelector('h1[tabindex],h2[tabindex]');
   if (h) h.focus({ preventScroll: true });
+  routeSoon();
 }
+function ownerBack() { backTo('#owners', function(){ portalView('home'); }); }
 // "Copy email address", for owners without a mail app
 function copyEmail(btn) {
   var done = btn.parentNode.querySelector('[data-test="copy-done"]');
@@ -3924,7 +4155,10 @@ function openChangeForm(id, source) {
   _change = { camp: c, source: source === 'camp_page' ? 'camp_page' : 'owner_page', orig: changeOriginals(c), programs: programs };
   showPage('portal'); renderChangeForm(); portalView('change-form');
 }
-function changeFormBack() { if (_change && _change.source === 'camp_page' && currentCamp) showPage('detail'); else openChangeSearch(); }
+function changeFormBack() {
+  if (_change && _change.source === 'camp_page' && currentCamp) backTo('#camp-' + currentCamp.supabaseId, function(){ showPage('detail'); });
+  else backTo('#owners-change', openChangeSearch);
+}
 function changeFields() { return CHANGE_FIELDS.filter(function(f){ return !(f.perProgram && _change.programs.length); }); }
 function campWebsite(c) { var p = c.displayType === 'sub-program' ? camps.find(function(x){ return x.name === c.parentId; }) : null; return c.websiteUrl || (p && p.websiteUrl) || ''; }
 function renderChangeForm() {
@@ -4628,7 +4862,8 @@ async function fetchUserData(load) {
   }
   renderFamily();
   camps.concat(window.subPrograms || []).forEach(function(c){ syncHearts(c.id); });
-  clearFilters(true); // reset all sidebar filter state so nothing is pre-selected
+  // reset all sidebar filter state so nothing is pre-selected; Session 22: except a search just opened from its address
+  if (!_route.keepFilters || _route.keepFilters !== location.hash) { _route.keepFilters = null; clearFilters(true); }
   return true;
 }
 
@@ -4992,11 +5227,9 @@ window.addEventListener('DOMContentLoaded', function() {
   syncDateFields();
   renderFamily();
   updateNavForUser();
-  // popcamps.one/#terms and #privacy open those pages (the sign-up form links to them)
-  if (location.hash === '#terms') showPage('terms');
-  if (location.hash === '#privacy') showPage('privacy');
-  // popcamps.one/#admin-login: P's private sign-in for the review page (the old owner login box; not linked anywhere)
-  if (location.hash === '#admin-login') { showPage('portal'); portalView('admin-login', true); }
+  // Session 22: the address opens its screen (#terms and #privacy as before: the sign-up form links to them; #admin-login is
+  // P's private sign-in for the review page, linked nowhere). See PAGE ADDRESSES.
+  routeStart();
   // "Loading" until the real data arrives from Supabase
   redrawAll();
 

@@ -1595,3 +1595,33 @@ Branch `build1-session21-overlap-label` (from `build1-session20-calendar-cleanup
 - **The problem:** in one child's view, "Overlap" was added after the badge in the card's top row, so on a phone the badge was pushed into the middle and "Overlap" sat at the far right.
 - **The fix:** "Overlap" (same icon, words and colour) now sits in the empty top-left slot, and the registered badge stays top right. All kids is unchanged. An invisible `data-test="entry-overlap"` was added to both overlap marks for the tests. No CSS change, no database change.
 - **Tests:** new `tests-site/session21-overlap.test.mjs` (5 tests) plus a `cardTops` reader in `page.mjs`. No existing test changed. Full suite: 389 pass, 0 fail. Old database rule: 385 pass, 0 fail, 4 skipped by design. Checked at 390×844 and 1280 wide, in one child's view and All kids, with two overlapping camps. FLOW_CONTRACT.md has a Session 21 section.
+
+---
+
+## Session 22: page addresses (refresh, Back and shared links) – Dec 10, 2026
+
+Branch `build1-session22-page-addresses` (from `build1-session21-overlap-label`). Committed locally only: not pushed, not merged.
+
+- **The problem:** the site is one page and the address stayed `popcamps.one/` on every screen, so refresh went home, the phone's Back left the site and a camp couldn't be shared.
+- **Addresses:**
+  - Home has no "#".
+  - Results: `#search?city=…&age=…&from=…&to=…&type=…&loc=…&near=1&name=…&posted=1&care=1&meals=1&overnight=1&new=1`, with only the filters in use.
+  - `#camp-<id>` (the database id) for a camp, a provider page or a program; `#contact-<id>` for a camp's contact page.
+  - `#calendar`, `#saved`, `#family`; `#owners`, `#owners-add`, `#owners-change`, `#owners-change-<id>`.
+  - `#terms`, `#privacy` and `#admin-login` work as before; `#admin` / `#owner` show only after sign-in, as before.
+  - No child, name or email ever goes in an address.
+- **Refresh** stays on the same screen. Results come back with the same filters, the same number of "Show more" pages loaded and the same scroll.
+- **Back / Forward** step through the screens visited inside PopCamps. A filter change rewrites the address without adding a Back step. The arrows on the camp, provider, results, contact and owner pages act as Back when they lead to the previous step, so they always agree. Privacy/Terms' arrow goes to the previous PopCamps screen, or home when opened from a link.
+- **Pop-ups:** Back closes the top open window first, on phones and computers. That covers sheets and windows, the date sheet before the add sheet, the phone's Filters and menu, and the photo viewer. A window closed with ✕ or a tap outside leaves no extra step. A window that opens by itself at load (e.g. the log-in window from a link) adds a Back step only after the visitor has tapped something, because Chrome skips steps a page adds before that.
+- **First load from a link:** camp and results links wait for the camps, showing "Loading camps…" meanwhile. A removed camp (e.g. 192, 252) shows "This camp isn't listed anymore" with "Search camps".
+- **Sign-in screens:** `#calendar`, `#saved` and `#family` opened signed out from a link, refresh or Back show the usual log-in window, then that screen. A menu tap stays as before, with no window.
+- **Sign-in links:** Supabase addresses (`#access_token=…`, `error=…`) are left alone, and magic-link and password-reset redirects are unchanged. A search opened from its address keeps its filters when the account then loads.
+- **Analytics:** events unchanged. Back, Forward, refresh and links send no "search", and the site sends no page view. **To check in GA4 after going live:** Admin → Data streams → Enhanced measurement → Page views → "Page changes based on browser history events". If it's on, moving between screens (Back too) counts as page views; P can switch it off to keep today's counting.
+- **SEO:** canonical, sitemap and robots unchanged.
+- **Code:** one "PAGE ADDRESSES" block in the script (`currentHash`, `searchQuery` / `setSearchFromQuery`, `routeSoon` / `routeSettle`, `applyRoute`, `signInGate`, popstate). Screen changes call `routeSoon()`. A new hidden page `page-missing`. `history.scrollRestoration = 'manual'`. No database change.
+- **Tests:** new `tests-site/session22-addresses.test.mjs` (17 tests; 16 of them fail on the Session 21 page, as they should).
+  - `page.mjs`: `reload()` now opens the site's own address again (a visitor coming back, as its comment says), because a real refresh now keeps the screen and 28 tests waited for the home page after it. `goHome()` scrolls to the top of home afterwards, because the results arrow is now Back (3 hero-motion tests). New address, refresh, Back/Forward and analytics helpers.
+  - No test file changed.
+  - Full suite: 406 pass, 0 fail. Old database rule: 402 pass, 0 fail, 4 skipped by design.
+  - Checked refresh, Back and a pasted link on each main screen at 390×844 and 1280×800, with screenshots.
+- **Not tested with data:** the contact page address (`#contact-<id>`), because the sample has no contact-registration camp. It uses the same code path as camp links.

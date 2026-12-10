@@ -22,6 +22,8 @@ export async function newPage(site, cfg) {
   const p = await site.newPage(cfg);
   // Every message the parent can see (toast), in order
   await p.onNewDocument(`window.__messages = []; document.addEventListener('DOMContentLoaded', function () { var t = document.querySelector('${T('toast')}'); if (t) new MutationObserver(function () { if (getComputedStyle(t).opacity > 0 && t.textContent) window.__messages.push(t.textContent); }).observe(t, { childList: true, characterData: true, subtree: true }); });`);
+  // Session 22: every address the page wrote into the history (pushState / replaceState), in order
+  await p.onNewDocument("window.__addresses = []; ['pushState', 'replaceState'].forEach(function (k) { var f = history[k]; history[k] = function (st, t, u) { if (u != null) window.__addresses.push(String(u)); return f.apply(this, arguments); }; });");
   let mark = 0;
   const texts = (sel) => p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
   const text = async (sel) => (await p.ev((x) => { var e = document.querySelector(x); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel));
@@ -191,7 +193,15 @@ export async function newPage(site, cfg) {
   const oneText = async (sel) => ((await visible(sel)) ? text(sel) : null);
   const BUDDY_PLACES = { tabs: ['calendar', 'child-tab'], family: ['profile', 'profile-child'], summary: ['calendar', 'summary'], cards: ['calendar', 'calendar-entry'], entry: [null, 'popup-child'], 'which child': [null, 'add-child-option'] };
   const showAllKids = async () => { await go('calendar'); await p.click(T('all-kids-tab')); };
-  const goHome = async () => { await go('search'); if (!(await visible(T('home-view')))) await p.click(T('results-back')); await shown(T('home-view'), 'home'); };
+  // (Session 22: the arrow is the browser's Back, which puts home back where it was scrolled; "home" here is its top, as before)
+  // Session 22: the page is still (camps loaded, the address and the screen unchanged for a moment)
+  const still = async () => {
+    await p.until(() => !/Loading camps/.test(document.body.innerText), 'nothing loading');
+    let last = null;
+    for (let i = 0; i < 40; i++) { const now = await p.ev(() => location.href + '|' + history.length + '|' + document.body.innerText.length); if (now === last) return; last = now; await p.sleep(120); }
+  };
+  const historyStep = async (d) => { await p.ev((x) => history.go(x), d); await p.sleep(60); await still(); };
+  const goHome = async () => { await go('search'); if (!(await visible(T('home-view')))) await p.click(T('results-back')); await shown(T('home-view'), 'home'); await p.ev(() => window.scrollTo(0, 0)); };
   const openFilters = async () => { if (!(await visible(T('filters-show')))) await p.click(T('filters-open')); await shown(T('filters-show'), 'filters'); };
   const closeFilters = async () => { await p.click(T('filters-show')); await gone(T('filters-show'), 'filters closed'); };
   const leaveDateSheet = async (how) => { if (how === 'outside') await p.clickAt(5, 5); else await p.click(T('date-close')); await gone(T('date-sheet'), 'date sheet closed'); };
@@ -752,8 +762,8 @@ export async function newPage(site, cfg) {
       if (await visible(T('home-view'))) await p.click(T('browse-all'));
       await p.until((x, id) => document.querySelectorAll(x).length > 5 && !!document.querySelector(id), 'camps shown', T('camp-card'), T('camp-card', CAMP.steve.id));
     },
-    // (after the private #admin-login address, a reload opens the site's own address again, as a visitor coming back would)
-    async reload(o) { mark = 0; if (await p.ev(() => location.hash === '#admin-login')) await p.go(`${p.origin}/`); else await p.reloadHere(); if (o?.ready !== false) await page.campsReady(); },
+    // A visitor coming back: the site's own address opens again (Session 22: a real refresh keeps the screen it is on; that is refresh() below)
+    async reload(o) { mark = 0; await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/`); if (o?.ready !== false) await page.campsReady(); },
     finish: p.finish,
     // Stores an entry as another tab of the same parent would (this page is not told)
     storeEntryElsewhere: (camp, dates) => p.ev(async (c, d) => { var u = JSON.parse(localStorage.getItem('__fake_session')).user.id, k = JSON.parse(localStorage.getItem('__fake_db')).tables.user_children[0].id, r = await window.supabase.createClient().from('user_schedules').insert({ user_id: u, child_id: k, camp_supabase_id: c, custom_dates: d }); if (r.error) throw new Error(r.error.message); }, camp.id, dates),
@@ -862,6 +872,28 @@ export async function newPage(site, cfg) {
     weeks: async () => (await texts(T('week-label'))).filter(Boolean).map(monday),
     weekOf: (camp) => p.ev((wk, en, nm, lb, n) => { var e = [].find.call(document.querySelectorAll(en), (x) => x.querySelector(nm).textContent.trim() === n); return e && e.closest(wk).querySelector(lb).textContent.trim().split('–')[0]; }, T('calendar-week'), T('calendar-entry'), T('entry-name'), T('week-label'), camp.name),
     async findCampInFirstOpenWeek() { await p.click(T('calendar-open-week')); await shown(T('page-search')); return [await value(T('search-start')), await value(T('search-end'))]; },
+    // ---- Session 22: page addresses ----
+    // The address after the "#" ('' on the home page); every address written so far (and the one now)
+    address: () => p.ev(() => location.hash), addressesSeen: () => p.ev(() => window.__addresses.concat(location.href)),
+    // The screen on show: home, results, camp, umbrella, register, missing, calendar, profile, portal, privacy, terms, admin, owner
+    async onScreen() {
+      const n = await p.ev((x) => { var e = [].find.call(document.querySelectorAll(x), (el) => el.getClientRects().length); return e ? e.dataset.test.replace('page-', '') : null; }, '[data-test^="page-"]');
+      return n !== 'search' ? n : (await visible(T('results-view'))) ? 'results' : 'home';
+    },
+    // A pasted link: the address opened in a fresh page; a refresh of this page; the browser's Back and Forward. Each waits until the page is still.
+    async openAddress(hash) { mark = 0; await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/${hash}`); await still(); },
+    async refresh() { mark = 0; await p.reloadHere(); await still(); },
+    back: () => historyStep(-1), forward: () => historyStep(1),
+    scrollY: () => p.ev(() => Math.round(window.scrollY)),
+    campGone: () => oneText(T('camp-gone')), async campGoneSearch() { await p.click(T('camp-gone-search')); await shown(T('home-view'), 'home'); },
+    // What the site sent to Google Analytics this page load: the event names (and "config" / "js" for the tag's own set-up)
+    analytics: () => p.ev(() => (window.dataLayer || []).map((a) => (a[0] === 'event' ? a[1] : a[0]))),
+    isOpen, openFilters, filtersOpen: () => visible(T('filters-show')), menuOpen: () => visible(T('menu-scrim')),
+    legalBack: async () => { await p.click(T('legal-back')); await still(); }, resultsBackArrow: async () => { await p.click(T('results-back')); await still(); },
+    umbrellaBackArrow: async () => { await p.click(T('umbrella-back')); await still(); }, campBackArrow: async () => { await p.click(T('camp-back')); await still(); },
+    pageText: (name) => text(T(`page-${name}`)), savedListText: () => text(T('saved-list')),
+    // The add-camp sheet's start date: its one-month sheet opened over it
+    openAddStartDate: () => openDate('add-start'), dateSheetOpen: () => visible(T('date-sheet')),
     // Signs up from a camp's "Add to calendar", adds Maya (8), and adds that camp for July 5–9, 2027.
     async newFamily(camp = CAMP.steve) {
       await openCamp(camp); await tapAddToCalendar(); await signUp(); await addChild('Maya', '8');
