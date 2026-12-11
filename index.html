@@ -408,6 +408,8 @@ body.viewer-open{overflow:hidden;}
 .btn-approve{flex:1;min-width:180px;width:auto;}
 .btn-reject{padding:13px 22px;min-height:50px;background:var(--white);color:var(--danger);border:1.5px solid var(--line);border-radius:999px;font-weight:700;}
 .pending-notice{background:var(--warn-bg);border-radius:18px;padding:13px 16px;margin-bottom:12px;font-size:14px;display:none;align-items:center;gap:10px;line-height:1.5;}
+.pending-notice.rejected{background:var(--danger-bg);}
+.age-warn{background:var(--warn-bg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px;line-height:1.5;}
 .claim-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;min-height:56px;border:1px solid var(--line);border-radius:18px;background:var(--white);}
 .claim-row .n{flex:1;min-width:0;font-weight:700;}
 .claim-row small{display:block;font-size:13px;font-weight:500;color:var(--soft);}
@@ -651,6 +653,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <button type="button" data-test="nav-calendar" onclick="showPage('schedule')" id="nav-schedule">My calendar</button>
       <button type="button" data-test="nav-profile" onclick="showPage('profile')" id="nav-profile">My family</button>
       <button type="button" data-test="nav-portal" onclick="showPage('portal')" id="nav-portal">For camp owners</button>
+      <button type="button" data-test="nav-dashboard" onclick="openDashboard()" id="nav-owner" hidden>Camp dashboard</button>
     </div>
     <div class="nav-right">
       <button type="button" data-test="nav-account" class="nav-account" id="nav-signup-btn" onclick="goToSignUp()">Sign up / Log in</button>
@@ -664,6 +667,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   <button type="button" data-test="nav-calendar" data-page="schedule" onclick="toggleMenu(false);showPage('schedule')">My calendar</button>
   <button type="button" data-test="nav-profile" data-page="profile" onclick="toggleMenu(false);showPage('profile')">My family</button>
   <button type="button" data-test="nav-portal" data-page="portal" onclick="toggleMenu(false);showPage('portal')">For camp owners</button>
+  <button type="button" data-test="nav-dashboard" data-page="owner" onclick="toggleMenu(false);openDashboard()" hidden>Camp dashboard</button>
 </div>
 <main id="pages">
 
@@ -872,6 +876,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <button type="button" class="btn-white auto" data-test="owner-logout" onclick="ownerLogout()">Log out</button>
     </div>
     <div id="owner-edit-area" data-test="owner-form" style="display:none">
+      <div id="owner-rejected-notice" class="pending-notice rejected" data-test="owner-rejected" role="status"><span>Your last changes were not published. Your live listing is unchanged. Email <a href="mailto:hello@popcamps.one">hello@popcamps.one</a> if you have questions.</span></div>
       <div id="owner-pending-notice" class="pending-notice" data-test="owner-pending"><span>You have changes under review (sent <span class="pending-notice-date"></span>). You can update and send again anytime.</span></div>
       <section class="owner-section" aria-labelledby="owner-listing-h">
         <h3 id="owner-listing-h">Listing details</h3>
@@ -1288,6 +1293,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 ═══════════════════════════════════════════════ */
 var SUPABASE_URL = 'https://ikhvkrbwwnapeofqpxdb.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw';
+// Session 23: did this page open from a sign-in link (a magic link or an invite)? Read once, here, before Supabase starts:
+// Supabase clears the address when it reads the link. Such a sign-in opens the owner dashboard (or P's review page).
+var ARRIVED_BY_SIGNIN_LINK = /access_token=|type=magiclink|type=invite/.test(location.hash + location.search);
 var sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // Camp photos: set to true ONLY after the camp_photos table exists in Supabase (see popcamps-sweep/PHOTOS_PLAN.md).
 // While false the site never asks for camp_photos (no failed request) and shows no photos.
@@ -3425,6 +3433,7 @@ function showAddToScheduleModal() {
     '<div data-part="dates"><div class="lbl" data-part="datelabel" style="font-size:14px;margin-bottom:8px"></div>' +
       (season.status === 'dates' && !season.anyWeek ? '<div class="chips" data-part="sessions" role="group" aria-label="' + SEASON_YEAR + ' sessions" style="margin-bottom:12px"></div>' : '') +
       '<div class="two">' + dateField({ id: 'custom-start-date', label: 'Start date', test: 'add-start', pair: 'custom-end-date' }) + dateField({ id: 'custom-end-date', label: 'End date', test: 'add-end', pair: 'custom-start-date', end: true }) + '</div>' +
+      '<p class="age-warn" data-test="add-age-warning" role="status" hidden></p>' +
       '<button type="button" class="btn" data-test="add-confirm-dates" style="margin-top:14px"></button></div>' +
     '<div data-part="reg" hidden><div class="sheet-q" id="add-reg-q" data-test="add-registered-q">Have you already registered on the camp’s website?</div><div role="group" aria-labelledby="add-reg-q" style="display:flex;flex-direction:column;gap:8px">' +
       '<button type="button" class="btn" data-test="add-registered-no">Not yet, I’ll register later</button><button type="button" class="btn-white lined" data-test="add-registered-yes">Yes, I’m registered</button></div></div>' +
@@ -3437,6 +3446,17 @@ function showAddToScheduleModal() {
     var already = addedDates(c.id, selectedChild);
     part('datelabel').textContent = 'Which dates will ' + childName(selectedChild) + ' attend?' + (already.length && !several ? ' Already added: ' + already.join(', ') + '.' : '');
     t('add-confirm-dates').textContent = 'Add to ' + childName(selectedChild) + '’s calendar';
+    drawAgeWarning();
+  }
+  // Session 23: a child outside the camp's ages (or the chosen session's own ages) gets a short warning; adding still works.
+  // The search's own age rule. No ages listed, or no age set for the child: no warning.
+  function drawAgeWarning() {
+    var ch = childById(selectedChild), age = ch ? parseFloat(ch.age) : NaN, el = t('add-age-warning');
+    var x = pickedSession && season.sessions.find(function(y){ return String(y.id) === pickedSession && (y.ageMin != null || y.ageMax != null); });
+    var lo = x ? (x.ageMin == null ? 0 : x.ageMin) : season.ageMin, hi = x ? (x.ageMax == null ? 99 : x.ageMax) : season.ageMax, ages = agesText(lo, hi);
+    var fits = isNaN(age) || !ages || (Math.floor(lo || 0) <= age && Math.floor(hi == null ? 99 : hi) >= age);
+    el.hidden = fits;
+    el.textContent = fits ? '' : ch.name + ' is ' + ch.age + '; this ' + (x ? 'session' : 'camp') + ' is for ages ' + ages + '. Add anyway?';
   }
   function pick(id) {
     selectedChild = id;
@@ -3475,6 +3495,7 @@ function showAddToScheduleModal() {
     var same = all.filter(function(b){ return b.dataset.dates === now; });
     if (!same.some(function(b){ return b.dataset.session === pickedSession; })) pickedSession = same.length === 1 ? same[0].dataset.session : null;
     all.forEach(function(b){ var on = b.dataset.session === pickedSession; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
+    drawAgeWarning();
   }
   syncDateFields(s.body);
   t('add-start').addEventListener('change', function(){ autoEnd('custom-start-date', 'custom-end-date'); drawSessions(); });
@@ -3578,7 +3599,7 @@ function showPage(p) {
   document.querySelectorAll('.nav-links button').forEach(function(el){ el.classList.remove('active'); el.removeAttribute('aria-current'); });
   document.getElementById('page-' + p).classList.add('active');
   // Session 16: the menu marks the page you're on (camp, results and provider pages belong to "Find camps"; Privacy and Terms to none)
-  var here = { detail: 'search', umbrella: 'search', register: 'search', missing: 'search' }[p] || p;
+  var here = { detail: 'search', umbrella: 'search', register: 'search', missing: 'search', admin: 'owner' }[p] || p; // Session 23: admin's "Review edits" is the same menu entry
   var navEl = document.getElementById('nav-' + here);
   if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
   document.querySelectorAll('.mobile-menu [data-page]').forEach(function(b){ var on = b.dataset.page === here; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -3599,7 +3620,7 @@ function showPage(p) {
    Closed with its ✕, the step goes away again, so the next Back goes to the screen before.
    Supabase's sign-in addresses (#access_token=…, error=…) are left alone; Supabase reads and clears them.
 ═══════════════════════════════════════════════ */
-var _route = { ready: false, soon: false, routing: false, cur: null, liveY: 0, pending: null, missing: '', silent: 0, keepFilters: null };
+var _route = { ready: false, soon: false, routing: false, cur: null, liveY: 0, pending: null, missing: '', silent: 0, keepFilters: null, dashWanted: false };
 function isAuthHash(h) { return /access_token=|refresh_token=|error=|error_description=|type=recovery/.test(h || ''); }
 function routeKey(h) { return String(h || '').split('?')[0]; }
 function hereHash() { return location.hash === '#' ? '' : location.hash; }
@@ -3741,8 +3762,10 @@ function applyRoute(hash, st, how) {
   else if (key === '#owners-add') openAddForm();
   else if (key === '#owners-change') openChangeSearch();
   else if (key === '#admin-login') { showPage('portal'); portalView('admin-login', true); }
-  else if (key === '#admin' && isAdminUser) showPage('admin');
-  else if (key === '#owner' && ownerCampId) showPage('owner');
+  else if (key === '#admin' && isAdminUser) { showPage('admin'); loadAdminRequests(); }
+  else if (key === '#owner' && ownerCampId && ownerCampData) showPage('owner');
+  // Session 23: #owner / #admin before the sign-in is read (a refresh there): home for now, the dashboard once it is ready
+  else if ((key === '#owner' || key === '#admin') && how === 'load') { _route.dashWanted = true; if (!document.getElementById('page-search').classList.contains('active') || searchView !== 'home') goHome(); }
   else if (!(how === 'load' && searchView === 'home' && document.getElementById('page-search').classList.contains('active'))) goHome();
   if (/^#(calendar|saved|family)$/.test(key) && how !== 'login') signInGate(hash);
   restore();
@@ -4428,25 +4451,46 @@ async function sendOwnerLoginLink() {
 
 // After any sign-in: an admin gets the review page; the approved owner of a camp (a camp_owners row) gets the edit form.
 // Everyone else gets neither. With several camps, the first one (lowest id) is shown.
-async function openOwnerTools(userId) {
+// Session 23: the page moves to the dashboard only right after signing in (justSignedIn: a sign-in on a page that was signed
+// out; or the page opened from a sign-in link) or when the address asked for it (#owner / #admin, e.g. a refresh there).
+// Otherwise the owner stays where they are (a camp page, a link, a refresh) and the menu's "Camp dashboard" leads back.
+async function openOwnerTools(userId, justSignedIn) {
   var results = await Promise.all([
     sbClient.from('site_admins').select('user_id').eq('user_id', userId).maybeSingle(),
     sbClient.from('camp_owners').select('camp_id').eq('user_id', userId).order('camp_id').limit(1)
   ]);
   if (!currentUser || currentUser.id !== userId) return;
   var adminResp = results[0], ownerResp = results[1];
-  if (!adminResp.error && adminResp.data) { isAdminUser = true; showPage('admin'); loadAdminRequests(); return; }
-  if (ownerResp.error || !ownerResp.data || !ownerResp.data.length) return;
+  var go = function() {
+    var asked = _route.dashWanted && !hereHash(); // #owner / #admin at load, and still on the home page it showed meanwhile
+    var arrived = ARRIVED_BY_SIGNIN_LINK; ARRIVED_BY_SIGNIN_LINK = false; // the link opens the dashboard once
+    _route.dashWanted = false;
+    return justSignedIn || arrived || asked;
+  };
+  if (!adminResp.error && adminResp.data) { isAdminUser = true; syncDashboardNav(); if (go()) openDashboard(); return; }
+  if (ownerResp.error || !ownerResp.data || !ownerResp.data.length) { _route.dashWanted = false; return; }
   ownerCampId = ownerResp.data[0].camp_id;
   var campResp = await sbClient.from('camps').select('*').eq('id', ownerCampId).single();
   if (campResp.error || !campResp.data || !currentUser || currentUser.id !== userId) return;
   ownerCampData = campResp.data;
   await populateOwnerForm(campResp.data);
-  showPage('owner');
+  syncDashboardNav();
+  if (go()) openDashboard();
+}
+// Session 23: the dashboard (owner) or the review page (admin), from the menu or after signing in
+function openDashboard() {
+  if (isAdminUser) { showPage('admin'); loadAdminRequests(); }
+  else if (ownerCampId && ownerCampData) showPage('owner');
+}
+// The menu's "Camp dashboard" (owner) / "Review edits" (admin): shown only to them
+function syncDashboardNav() {
+  var on = isAdminUser || !!(ownerCampId && ownerCampData), label = isAdminUser ? 'Review edits' : 'Camp dashboard';
+  document.querySelectorAll('[data-test="nav-dashboard"]').forEach(function(b){ b.hidden = !on; b.textContent = label; });
 }
 
 function hideOwnerForm() {
   ownerCampId = null; ownerCampData = null; ownerSeason = null; ownerSessions = [];
+  syncDashboardNav();
   var area = document.getElementById('owner-edit-area'); if (area) area.style.display = 'none';
   document.querySelectorAll('#owner-edit-area input, #owner-edit-area textarea').forEach(function(i){ i.value = ''; });
   var weeks = document.getElementById('owner-weeks'); if (weeks) weeks.innerHTML = '';
@@ -4488,9 +4532,14 @@ async function populateOwnerForm(camp) {
   ownerSessions.forEach(function(x){ ownerWeekRow(x); });
   clearOwnerErrors();
   $('owner-edit-area').style.display = 'block';
-  // An earlier request still waiting
-  var pr = await sbClient.from('camp_edit_requests').select('id,created_at').eq('camp_id', ownerCampId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1);
+  // An earlier request still waiting; Session 23: and whether the latest one was rejected (the owner is told)
+  var rr = await Promise.all([
+    sbClient.from('camp_edit_requests').select('id,created_at').eq('camp_id', ownerCampId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1),
+    sbClient.from('camp_edit_requests').select('id,status').eq('camp_id', ownerCampId).order('created_at', { ascending: false }).limit(1)
+  ]);
+  var pr = rr[0], lr = rr[1];
   var pending = !pr.error && pr.data && pr.data[0];
+  $('owner-rejected-notice').style.display = !lr.error && lr.data && lr.data[0] && lr.data[0].status === 'rejected' ? 'flex' : 'none';
   var noticeEl = $('owner-pending-notice');
   noticeEl.style.display = pending ? 'flex' : 'none';
   if (pending) noticeEl.querySelector('.pending-notice-date').textContent = new Date(pending.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -4608,6 +4657,7 @@ async function submitOwnerEdits() {
   btn.disabled = false; btn.textContent = 'Send for review';
   if (resp.error) { top.textContent = 'Your changes weren’t sent. Please check your connection and try again.'; top.style.display = 'block'; return; }
   showToast('Changes sent for review!');
+  document.getElementById('owner-rejected-notice').style.display = 'none'; // Session 23: a new request replaces the rejected one
   var noticeEl = document.getElementById('owner-pending-notice');
   noticeEl.style.display = 'flex';
   noticeEl.querySelector('.pending-notice-date').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -4695,7 +4745,7 @@ async function loadAdminRequests() {
       '<p class="msg-err" role="alert" data-test="admin-error"></p>' +
       '<div class="review-actions">' +
         '<button type="button" class="btn-approve" data-test="admin-approve" onclick="approveEditRequest(\'' + esc(req.id) + '\',this)">Approve &amp; publish</button>' +
-        '<button type="button" class="btn-reject" data-test="admin-reject" onclick="rejectEditRequest(\'' + esc(req.id) + '\',this)">Reject</button>' +
+        '<button type="button" class="btn-reject" data-test="admin-reject" onclick="askRejectEditRequest(\'' + esc(req.id) + '\',this)">Reject</button>' +
       '</div></div>';
   }).join('');
 }
@@ -4772,6 +4822,14 @@ async function approveEditRequest(requestId, btn) {
   loadAdminRequests();
 }
 
+// Session 23: Reject asks first (Approve & publish does not)
+function askRejectEditRequest(requestId, btn) {
+  var s = openSheet({ id: 'reject-ask-modal', test: 'admin-reject-ask', title: 'Reject these changes?', z: 600, sub: 'The owner will see that they were not published.' });
+  s.body.innerHTML = '<div class="form"><button type="button" class="btn" style="background:var(--danger)" data-test="admin-reject-yes">Reject changes</button>' +
+    '<button type="button" class="btn-white lined" data-test="admin-reject-cancel">Cancel</button></div>';
+  s.body.querySelector('[data-test="admin-reject-cancel"]').onclick = s.close;
+  s.body.querySelector('[data-test="admin-reject-yes"]').onclick = function(){ s.close(); rejectEditRequest(requestId, btn); };
+}
 async function rejectEditRequest(requestId, btn) {
   var card = btn.closest('.review-card'), errEl = card.querySelector('[data-test="admin-error"]');
   errEl.style.display = 'none';
@@ -5240,9 +5298,15 @@ window.addEventListener('DOMContentLoaded', function() {
   sbClient.auth.onAuthStateChange(function(event, session) {
     // The reset link has signed the parent in: once the new password is saved, log them in on the site with that session
     if (event === 'PASSWORD_RECOVERY') { showPasswordUpdateModal(function(){ if (session) _useSession(session); }); return; }
-    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session) _useSession(session);
+    // Session 23: a sign-in on a page that was signed out (the owner's link in the same tab, the log-in window) opens the
+    // dashboard; the saved sign-in of a page load (INITIAL_SESSION), or SIGNED_IN repeated when the tab comes back, does not
+    if ((event === 'INITIAL_SESSION' && !session) || event === 'SIGNED_OUT') _wasSignedOut = true;
+    var fresh = event === 'SIGNED_IN' && _wasSignedOut;
+    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) _wasSignedOut = false;
+    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session) _useSession(session, fresh);
   });
-  function _useSession(session) {
+  var _wasSignedOut = false;
+  function _useSession(session, fresh) {
     var userId = session.user.id;
     // Set currentUser immediately from session token — no network call needed.
     // This makes the nav update instantly and releases the auth lock right away.
@@ -5251,13 +5315,13 @@ window.addEventListener('DOMContentLoaded', function() {
       updateNavForUser();
     }
     // Do all DB queries in the background — never await in this callback
-    _handleAuthSession(userId);
+    _handleAuthSession(userId, fresh);
   }
 
   // Runs async auth setup outside the Supabase auth lock so login is never blocked
-  async function _handleAuthSession(userId) {
+  async function _handleAuthSession(userId, fresh) {
     try {
-      if (!isAdminUser && !ownerCampId) await openOwnerTools(userId);
+      if (!isAdminUser && !ownerCampId) await openOwnerTools(userId, fresh);
       var profileResp = await sbClient.from('user_profiles').select('*').eq('id', userId).single();
       if (!currentUser || currentUser.id !== userId) return; // logged out meanwhile
       if (profileResp.data) {
