@@ -3456,7 +3456,7 @@ function showAddToScheduleModal() {
     var lo = x ? (x.ageMin == null ? 0 : x.ageMin) : season.ageMin, hi = x ? (x.ageMax == null ? 99 : x.ageMax) : season.ageMax, ages = agesText(lo, hi);
     var fits = isNaN(age) || !ages || (Math.floor(lo || 0) <= age && Math.floor(hi == null ? 99 : hi) >= age);
     el.hidden = fits;
-    el.textContent = fits ? '' : ch.name + ' is ' + ch.age + '; this ' + (x ? 'session' : 'camp') + ' is for ages ' + ages + '. Add anyway?';
+    el.textContent = fits ? '' : ch.name + ' is ' + ch.age + '; this ' + (x ? 'session' : 'camp') + ' is for ages ' + ages + '. You can still add them.';
   }
   function pick(id) {
     selectedChild = id;

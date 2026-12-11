@@ -65,9 +65,9 @@ t('3 two children, the camp is for ages 4–12: the usual child (the active one)
   await p.signUp(); await p.addChild('Maya', '8'); await p.addChild('Sam', '15', { from: 'profile' });
   await p.openCamp(steve); await p.tapAddToCalendar(); await p.untilOpen('add camp');
   assert.equal((await p.chosenChild())[0], 'Sam', 'the active child (the one added last), as before');
-  assert.equal(await p.ageWarning(), 'Sam is 15; this camp is for ages 4–12. Add anyway?');
+  assert.equal(await p.ageWarning(), 'Sam is 15; this camp is for ages 4–12. You can still add them.');
   await p.chooseChild('Maya'); assert.equal(await p.ageWarning(), null, 'Maya (8) fits: no warning');
-  await p.chooseChild('Sam'); assert.equal(await p.ageWarning(), 'Sam is 15; this camp is for ages 4–12. Add anyway?', 'picked again: back');
+  await p.chooseChild('Sam'); assert.equal(await p.ageWarning(), 'Sam is 15; this camp is for ages 4–12. You can still add them.', 'picked again: back');
   assert.equal(await p.addToCalendar('Sam', J5, J9), 'Added to Sam\'s calendar');
 });
 
@@ -75,14 +75,14 @@ t('3 no child fits: the usual child is still preselected and the warning shows a
   await p.signUp(); await p.addChild('Sam', '15'); await p.addChild('Ava', '16', { from: 'profile' });
   await p.openCamp(steve); await p.tapAddToCalendar(); await p.untilOpen('add camp');
   assert.equal((await p.chosenChild())[0], 'Ava', 'the active child, as before (not nobody)');
-  assert.equal(await p.ageWarning(), 'Ava is 16; this camp is for ages 4–12. Add anyway?');
+  assert.equal(await p.ageWarning(), 'Ava is 16; this camp is for ages 4–12. You can still add them.');
   assert.equal(await p.addToCalendar('Ava', J5, J9), 'Added to Ava\'s calendar');
 });
 
 t('3 one child: no picker, the warning shows at once', {}, async (p) => {
   await p.signUp(); await p.addChild('Sam', '15');
   await p.openCamp(steve); await p.tapAddToCalendar(); await p.untilOpen('add camp');
-  assert.equal(await p.ageWarning(), 'Sam is 15; this camp is for ages 4–12. Add anyway?');
+  assert.equal(await p.ageWarning(), 'Sam is 15; this camp is for ages 4–12. You can still add them.');
 });
 
 t('3 a session with its own ages: a 4-year-old fits the camp (3½–11) but not a 5–11 session; the 3½–11 session is fine', { seasons: 'on' }, async (p) => {
@@ -90,7 +90,7 @@ t('3 a session with its own ages: a 4-year-old fits the camp (3½–11) but not 
   await p.openCamp(stem); await p.tapAddToCalendar(); await p.untilOpen('add camp');
   assert.equal(await p.ageWarning(), null, 'the camp as a whole: fits');
   await p.scenery.tapSession(0);
-  assert.equal(await p.ageWarning(), 'Leo is 4; this session is for ages 5–11. Add anyway?');
+  assert.equal(await p.ageWarning(), 'Leo is 4; this session is for ages 5–11. You can still add them.');
   await p.scenery.tapSession(5);
   assert.equal(await p.ageWarning(), null, 'the 3½–11 session: fits');
 });
