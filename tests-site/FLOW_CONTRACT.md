@@ -221,3 +221,10 @@ Build 1 is done only when every test passes on the redesigned site.
 - A sign-in address (`#access_token=…`) is left untouched; Privacy's arrow opened straight from a link goes home.
 - Analytics: the search tapped sends one "search"; Back, Forward, a refresh and a pasted link send none, and the site sends no page view of its own.
 - `page.mjs` (Session 22): `reload()` opens the site's own address again (a visitor coming back), as its comment always said; `refresh()` is the real refresh that keeps the screen. `goHome()` ends at the top of the home page, as before (the results arrow is now Back, which puts home back where it was scrolled).
+
+## Session 23, Dec 11, 2026: usability-test fixes [session23-usability]
+- An owner whose latest edit request was rejected sees "Your last changes were not published. Your live listing is unchanged. Email hello@popcamps.one if you have questions." on the dashboard, also after a refresh; after sending a new edit it is gone and "under review" shows.
+- P's Reject asks "Reject these changes?" first; Cancel leaves the request pending and on the page; "Reject changes" rejects it. Approve & publish does not ask.
+- "Add to my calendar": the active child is preselected as before, also when no child fits. A child outside the camp's ages (or the chosen session's own ages) gets "[Name] is [age]; this camp (session) is for ages …. You can still add them.", and adding still works. No ages listed: no warning.
+- A signed-in owner or P opening a camp link, a contact link or home stays there; "Camp dashboard" / "Review edits" in the menu opens the dashboard; a refresh on #owner / #admin stays there. Parents see no such entry; logged out, it is gone.
+- A fresh magic link and a fresh invite link (the address cleared as soon as Supabase starts, only INITIAL_SESSION) open the owner dashboard; P's magic link opens the review page.

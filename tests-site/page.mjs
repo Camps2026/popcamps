@@ -275,6 +275,7 @@ export async function newPage(site, cfg) {
     async review(campName, how = 'approve') {
       const id = await p.until((card, camp, n) => { var c = [].find.call(document.querySelectorAll(card), (x) => x.querySelector(camp).textContent === n); return c ? c.dataset.testId : false; }, `request of ${campName}`, T('admin-request'), T('admin-camp'), campName);
       const card = T('admin-request', id); await start(); await p.click(`${card} ${T(how === 'approve' ? 'admin-approve' : 'admin-reject')}`);
+      if (how !== 'approve') { await shown(T('admin-reject-yes'), 'the "Reject these changes?" window'); await p.click(T('admin-reject-yes')); } // Session 23: Reject asks first
       await p.until((m, c, e) => window.__messages.length > m || (document.querySelector(c) && getComputedStyle(document.querySelector(c + ' ' + e)).display !== 'none') || (document.querySelector(c) && !document.querySelector(c + ' button').disabled && false), 'reviewed', mark, card, T('admin-error'));
       return { message: (await messages()).pop() || null, error: await oneText(`${card} ${T('admin-error')}`) };
     },
@@ -872,6 +873,45 @@ export async function newPage(site, cfg) {
     weeks: async () => (await texts(T('week-label'))).filter(Boolean).map(monday),
     weekOf: (camp) => p.ev((wk, en, nm, lb, n) => { var e = [].find.call(document.querySelectorAll(en), (x) => x.querySelector(nm).textContent.trim() === n); return e && e.closest(wk).querySelector(lb).textContent.trim().split('–')[0]; }, T('calendar-week'), T('calendar-entry'), T('entry-name'), T('week-label'), camp.name),
     async findCampInFirstOpenWeek() { await p.click(T('calendar-open-week')); await shown(T('page-search')); return [await value(T('search-start')), await value(T('search-end'))]; },
+    // ---- Session 23: usability fixes ----
+    // The age warning in the "add to calendar" window (null when there is none)
+    ageWarning: async () => ((await visible(T('add-age-warning'))) ? text(T('add-age-warning')) : null),
+    // The owner dashboard's banners
+    ownerBanners: async () => ({ rejected: await visible(T('owner-rejected')), pending: await visible(T('owner-pending')), rejectedText: await text(T('owner-rejected')) }),
+    // The menu's "Camp dashboard" / "Review edits" (null when not there); looked at in the phone menu when the top bar has no room
+    async dashboardEntry() {
+      const inBar = (await visible(T('nav-dashboard'))) || !(await visible(T('nav-menu')));
+      if (!inBar) await p.click(T('nav-menu'));
+      const out = await p.ev((x) => { var e = [].find.call(document.querySelectorAll(x), (b) => b.getClientRects().length); return e ? e.textContent.trim() : null; }, T('nav-dashboard'));
+      if (!inBar) await p.click(T('nav-menu'));
+      return out;
+    },
+    async openDashboard() {
+      if (!(await visible(T('nav-dashboard')))) await p.click(T('nav-menu'));
+      await p.click(T('nav-dashboard'));
+      await p.until((a, b) => [a, b].some((x) => document.querySelector(x).getClientRects().length), 'the dashboard', T('page-owner'), T('page-admin'));
+    },
+    // Waits for this screen (the sign-in may move the page a moment after it is still)
+    untilScreen: (name) => shown(T(`page-${name}`), `${name} page`),
+    // Signed in and the owner tools read: the menu entry is there (then the page has decided where it stays)
+    untilOwnerToolsRead: () => p.until((x) => !!document.querySelector(x + ':not([hidden])'), 'owner tools read', T('nav-dashboard')),
+    // The page opened from this person's magic or invite link (#access_token=…&type=magiclink|invite); the fake signs them in
+    async openSignInLink(email, type, cfg = {}) {
+      await p.cfg({ ...cfg, signInLink: email }); mark = 0;
+      await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/#access_token=fake-token&expires_in=3600&refresh_token=fake-refresh&token_type=bearer&type=${type}`);
+      await still();
+    },
+    // Reject on P's review page: the question it asks first, then "cancel" or "yes"
+    async rejectAsk(campName) {
+      const id = await p.until((card, camp, n) => { var c = [].find.call(document.querySelectorAll(card), (x) => x.querySelector(camp).textContent === n); return c ? c.dataset.testId : false; }, `request of ${campName}`, T('admin-request'), T('admin-camp'), campName);
+      await start(); await p.click(`${T('admin-request', id)} ${T('admin-reject')}`); await shown(T('admin-reject-ask'), 'the "Reject these changes?" window');
+      return { title: await text(`${T('admin-reject-ask')} ${T('sheet-title')}`), text: await text(T('admin-reject-ask')), buttons: await texts(`${T('admin-reject-ask')} ${T('sheet-body')} button`), messages: await messages() };
+    },
+    async rejectAnswer(yes) {
+      await p.click(T(yes ? 'admin-reject-yes' : 'admin-reject-cancel')); await gone(T('admin-reject-ask'), 'the window closed');
+      if (yes) await message(/rejected|failed/);
+    },
+
     // ---- Session 22: page addresses ----
     // The address after the "#" ('' on the home page); every address written so far (and the one now)
     address: () => p.ev(() => location.hash), addressesSeen: () => p.ev(() => window.__addresses.concat(location.href)),

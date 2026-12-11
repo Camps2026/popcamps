@@ -350,5 +350,14 @@
     addOwner: function (email, campId) { var d = db(); (d.tables.camp_owners = d.tables.camp_owners || []).push({ user_id: userId(d, email), camp_id: campId }); saveDb(d); },
     makeAdmin: function (email) { var d = db(); (d.tables.site_admins = d.tables.site_admins || []).push({ user_id: userId(d, email) }); saveDb(d); }
   };
-  window.supabase = { createClient: function () { return { auth: auth, from: function (t) { return new Query(t); } }; } };
+  // Session 23: signInLink: 'email' = the page was opened from that person's magic or invite link (#access_token=…&type=…).
+  // Like the real library, the client reads the link and clears the address as soon as it starts; the page then hears only
+  // INITIAL_SESSION (signed in), never SIGNED_IN: the hardest case for the site.
+  var readSignInLink = function () {
+    var c = cfg(), u = c.signInLink && /access_token=/.test(location.hash) && db().users.find(function (x) { return x.email === c.signInLink; });
+    if (!u) return;
+    delete c.signInLink; write('__fake_cfg', c); write('__fake_session', { user: publicUser(u) });
+    history.replaceState(history.state, '', location.pathname + location.search);
+  };
+  window.supabase = { createClient: function () { readSignInLink(); return { auth: auth, from: function (t) { return new Query(t); } }; } };
 })();
