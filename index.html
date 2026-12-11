@@ -893,7 +893,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <p class="muted" id="owner-summer-note" data-test="owner-summer-note" style="font-size:14px;margin:-6px 0 14px" hidden></p>
         <div class="form-grid">
           <div class="field"><label for="edit-hours">Daily hours</label><input id="edit-hours" data-test="owner-hours" type="text" placeholder="e.g. 9am–3pm"></div>
-          <div class="field"><label for="edit-price">Price</label><input id="edit-price" data-test="owner-price" type="text" placeholder="e.g. $350 a week"></div>
+          <div class="field" id="owner-price-field" hidden><label for="edit-price">Price</label><input id="edit-price" data-test="owner-price" type="text" placeholder="e.g. $350 a week"></div>
           <div class="field"><label for="edit-reg-date">Registration opens (date)</label><input id="edit-reg-date" data-test="owner-reg-date" type="date" min="2026-01-01" max="2027-12-31"></div>
           <div class="field"><label for="edit-reg-text">Registration opens (in words)</label><input id="edit-reg-text" data-test="owner-reg-text" type="text" placeholder="e.g. Early February"></div>
           <div class="field full"><label for="edit-reg-url">Registration link</label><input id="edit-reg-url" data-test="owner-reg-url" type="url" placeholder="https://"><p class="field-err" data-test="owner-error" id="edit-reg-url-err" hidden></p></div>
@@ -1300,6 +1300,10 @@ var sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // Camp photos: set to true ONLY after the camp_photos table exists in Supabase (see popcamps-sweep/PHOTOS_PLAN.md).
 // While false the site never asks for camp_photos (no failed request) and shows no photos.
 var PHOTOS_ENABLED = false;
+// Session 24 (Dec 11, 2026): PopCamps shows no price yet, so owners are not asked for one. While false the dashboard's Price
+// field stays hidden and empty, and "Send for review" never sends price_text (a stored price can't be blanked or changed).
+// The review page still lists a price if a request ever carries one, and approving still applies it (code kept for later).
+var OWNER_ASKS_PRICE = false;
 
 
 /* ─── SMALL HELPERS ─── */
@@ -4521,7 +4525,8 @@ async function populateOwnerForm(camp) {
   } catch (e) { ok = false; console.warn('2027 season not readable:', e.message); }
   var s = ownerSeason || {};
   $('edit-hours').value = s.hours || '';
-  $('edit-price').value = s.price_text || '';
+  $('edit-price').value = OWNER_ASKS_PRICE ? s.price_text || '' : '';
+  $('owner-price-field').hidden = !OWNER_ASKS_PRICE;
   $('edit-reg-date').value = s.registration_opens ? String(s.registration_opens).slice(0, 10) : '';
   $('edit-reg-text').value = s.registration_opens_text || '';
   $('edit-reg-url').value = s.registration_url || '';
@@ -4599,7 +4604,8 @@ function readOwnerForm() {
   var now = { camp_name: $('edit-camp-name').value, camp_type: $('edit-camp-type').value, website_url: $('edit-website').value, city_state: $('edit-city').value, description: $('edit-description').value };
   OWNER_FIELDS.listing.forEach(function(k){ if (!sameValue(ownerCampData[k], now[k])) listing[k] = blankToNull(now[k]); });
   if ('camp_name' in listing && !listing.camp_name) problems.push({ el: $('edit-camp-name'), msg: 'Please keep a camp name.' });
-  var cur = ownerSeason || {}, nowS = { hours: $('edit-hours').value, price_text: $('edit-price').value, registration_opens: $('edit-reg-date').value, registration_opens_text: $('edit-reg-text').value, registration_url: $('edit-reg-url').value };
+  var cur = ownerSeason || {}, nowS = { hours: $('edit-hours').value, registration_opens: $('edit-reg-date').value, registration_opens_text: $('edit-reg-text').value, registration_url: $('edit-reg-url').value };
+  if (OWNER_ASKS_PRICE) nowS.price_text = $('edit-price').value; // Session 24: off: the price is never read, never sent
   Object.keys(nowS).forEach(function(k){ if (!sameValue(cur[k] == null ? '' : String(cur[k]).slice(0, k === 'registration_opens' ? 10 : undefined), nowS[k])) season[k] = blankToNull(nowS[k]); });
   seasonProblems({ registration_url: blankToNull(nowS.registration_url) }).forEach(function(m){ problems.push({ el: $('edit-reg-url'), msg: m }); });
   document.querySelectorAll('#owner-weeks .week-row').forEach(function(row) {

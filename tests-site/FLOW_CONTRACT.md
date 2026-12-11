@@ -228,3 +228,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - "Add to my calendar": the active child is preselected as before, also when no child fits. A child outside the camp's ages (or the chosen session's own ages) gets "[Name] is [age]; this camp (session) is for ages …. You can still add them.", and adding still works. No ages listed: no warning.
 - A signed-in owner or P opening a camp link, a contact link or home stays there; "Camp dashboard" / "Review edits" in the menu opens the dashboard; a refresh on #owner / #admin stays there. Parents see no such entry; logged out, it is gone.
 - A fresh magic link and a fresh invite link (the address cleared as soon as Supabase starts, only INITIAL_SESSION) open the owner dashboard; P's magic link opens the review page.
+
+## Session 24, Dec 11, 2026: owners are not asked for a price [session24-hide-price]
+- The owner dashboard's Summer 2027 section shows no Price field, and a stored price is not loaded into the page.
+- "Send for review" never sends price_text, also when a script fills in or clears the hidden field; a stored price and nothing else changed gives "Nothing has changed yet." and sends nothing.
+- Approving an owner's request leaves the stored price unchanged; the review page lists no price for such a request.
