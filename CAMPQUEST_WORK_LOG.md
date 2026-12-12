@@ -1663,7 +1663,7 @@ Branch `build1-session25-should-fix` (from `main`). Merged into main in 61fd5c6 
 - **To try after going live:** one real used reset link (the tests use a stand-in for Supabase).
 
 ## Session 26: new logo – Dec 11, 2026
-Branch `build1-session26-logo` (from `main`). Not merged or pushed yet. No database change.
+Branch `build1-session26-logo` (from `main`). Merged into main in adb6097 and pushed. No database change.
 
 - **Color:** "Pop" in the top bar is teal #0F9A85 (P's choice: 3.18:1 on #F2F4F3; #12A48E was 2.83:1). "Camps", size, weight and letter level unchanged. The top bar is the only place the site shows the logo, and it is pale at every time of day, so the lighter teal #3FD1B8 is used only in the tab icon.
 - **Letters:** each letter of "Pop" is its own box. The button is named "PopCamps" (`aria-label`) and the letters are hidden from screen readers. A tiny margin after the "P" puts back the font's own spacing: 111.83px wide, was 111.81px.
