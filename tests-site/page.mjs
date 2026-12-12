@@ -233,7 +233,7 @@ export async function newPage(site, cfg) {
       if (await visible(T('page-admin'))) await p.until((r, e) => !!document.querySelector(r) || !!document.querySelector(e), 'the requests', T('admin-request'), T('admin-empty'));
       return { owner: await visible(T('page-owner')), admin: await visible(T('page-admin')), form: await visible(T('owner-form')) };
     },
-    async logOut() { await start(); await p.click(T('owner-logout')); await message(/Logged out/); },
+    async logOut() { await start(); await p.click(T('owner-logout')); await message(/Logged out/); await p.until(() => !localStorage.getItem('__fake_session'), 'the sign-in forgotten'); },
     // "Is this your camp? Claim listing" on a camp page: the camp the claim form then names
     async claimFromCampPage(camp) { await openCamp(camp); await p.click(T('claim-listing')); await shown(T('claim-selected')); return text(T('claim-selected')); },
     // The listing row as the database has it now (sample row + changes)
@@ -800,7 +800,7 @@ export async function newPage(site, cfg) {
       },
       // field: the email box is there
       resetWindow: () => p.ev((f, e, d, title, body, inp) => { var w = document.querySelector(f); if (!w) return null; var err = w.querySelector(e);
-        return { title: w.querySelector(title).textContent.trim(), text: w.querySelector(body).innerText.replace(/\s+/g, ' ').trim(), buttons: [].map.call(w.querySelectorAll('[type="button"]'), (b) => b.getAttribute('aria-label') || b.textContent.trim()),
+        return { title: w.querySelector(title).textContent.trim(), sub: (w.querySelector(title).nextElementSibling || { textContent: '' }).textContent.trim(), text: w.querySelector(body).innerText.replace(/\s+/g, ' ').trim(), buttons: [].map.call(w.querySelectorAll('[type="button"]'), (b) => b.getAttribute('aria-label') || b.textContent.trim()),
           field: !!w.querySelector(inp), error: err && err.getClientRects().length ? err.textContent : null, focus: document.activeElement === w.querySelector(d), sentTo: window.__fakeResets || [] }; }, T('forgot-form'), T('forgot-error'), T('forgot-done'), T('sheet-title'), T('sheet-body'), T('forgot-email')),
       async done() { await p.click(T('forgot-done')); await gone(T('forgot-form')); },
       async closeReset() { await p.click(T('forgot-close')); await gone(T('forgot-form')); },
@@ -808,8 +808,8 @@ export async function newPage(site, cfg) {
       // (cfg: the test's own settings, kept: p.cfg replaces them)
       async openResetLink(email, cfg = {}) { await p.cfg({ ...cfg, recovery: email }); await page.reload({ ready: false }); await shown(T('new-password-form'), 'new password window'); },
       newPasswordWindow: () => p.ev((f, e, title) => { var w = document.querySelector(f); if (!w) return null; var err = w.querySelector(e); return { title: w.querySelector(title).textContent.trim(), buttons: [].map.call(w.querySelectorAll('[type="button"]'), (b) => b.getAttribute('aria-label') || b.textContent.trim()), error: err && err.getClientRects().length ? err.textContent : null }; }, T('new-password-form'), T('new-password-error'), T('sheet-title')),
-      async saveNewPassword(pass, { fails = false } = {}) {
-        await start(); await p.fill(T('new-password'), pass); await p.click(T('new-password-submit'));
+      async saveNewPassword(pass, { fails = false, confirm = pass } = {}) { // confirm: what is typed in "Confirm new password"
+        await start(); await p.fill(T('new-password'), pass); await p.fill(T('new-password-confirm'), confirm); await p.click(T('new-password-submit'));
         if (fails) { await p.until((b, e) => !document.querySelector(b).disabled && document.querySelector(e).getClientRects().length > 0, 'new password message', T('new-password-submit'), T('new-password-error')); return page.signin.newPasswordWindow(); }
         await gone(T('new-password-form')); return message();
       },
@@ -878,7 +878,31 @@ export async function newPage(site, cfg) {
     async findCampInFirstOpenWeek() { await p.click(T('calendar-open-week')); await shown(T('page-search')); return [await value(T('search-start')), await value(T('search-end'))]; },
     // ---- Session 23: usability fixes ----
     // The age warning in the "add to calendar" window (null when there is none)
-    ageWarning: async () => ((await visible(T('add-age-warning'))) ? text(T('add-age-warning')) : null),
+    ageWarning: async () => (await shownTexts(`${T('add-age-warning')}, ${T('add-session-age-warning')}`)).join(' / ') || null,
+    // ---- Session 25 ----
+    // Where the warning sits (top to bottom): the parts of the window on show, in order
+    ageWarningOrder: () => p.ev((list) => list.map(([n, x]) => [n, document.querySelector(x)]).filter(([, e]) => e && e.getClientRects().length).sort((a, b) => a[1].getBoundingClientRect().top - b[1].getBoundingClientRect().top).map(([n]) => n),
+      [['children', T('add-child-option')], ['warning', `${T('add-age-warning')}:not([hidden])`], ['warning', `${T('add-session-age-warning')}:not([hidden])`], ['sessions', T('add-session')], ['dates', T(`${'add-start'}-open`)], ['button', T('add-confirm-dates')]]),
+    footerCopyright: () => text(T('foot-copyright')),
+    // The "Last updated" line of Privacy or Terms: its words and look (the page must be open)
+    updatedLine: (name) => p.ev((pg) => { var e = [].filter.call(document.querySelectorAll(pg + ' *'), (x) => !x.children.length && /^Last updated/.test(x.textContent))[0], cs = getComputedStyle(e); return { text: e.textContent, look: [cs.fontSize, cs.fontWeight, cs.color, cs.fontFamily] }; }, T(`page-${name}`)),
+    privacyLinks: () => p.ev((x) => [].map.call(document.querySelectorAll(x + ' a'), (a) => [a.getAttribute('href'), a.textContent]).filter((a) => /popcamps\.one\/#/.test(a.join())), T('page-privacy')),
+    async linkWindowOwner() { await p.click(T('forgot-owner-link')); await gone(T('forgot-form')); await shown(T('owner-email'), 'the owner login'); },
+    async closeNewPassword(how = 'x') { await start(); if (how === 'outside') await p.clickAt(5, 5); else await p.click(T('new-password-close')); await gone(T('new-password-form')); await p.until(() => !localStorage.getItem('__fake_session'), 'the sign-in forgotten'); },
+    newPasswordError: () => oneText(T('new-password-error')), async typeNewPassword(v) { await p.fill(T('new-password'), v); },
+    async typeLogInPassword(v) { await p.fill(T('login-password'), v); }, logInErrorShown: () => visible(T('login-error')), resetErrorShown: () => visible(T('forgot-error')), async typeResetEmail(v) { await p.fill(T('forgot-email'), v); },
+    hasStoredSignIn: () => p.ev(() => !!localStorage.getItem('__fake_session')),
+    // Taps "Log out" (the dashboard's, or the account window's) and says what is on screen right after the tap
+    async logOutTap(where = 'account') {
+      await start(); if (where === 'account') await p.click(T('nav-account'));
+      const sel = where === 'account' ? `${T('account-panel')} ${T('log-out')}` : T('owner-logout');
+      return p.ev((x, home, nav) => { [].find.call(document.querySelectorAll(x), (e) => e.getClientRects().length).click(); return { home: document.querySelector(home).getClientRects().length > 0, account: document.querySelector(nav).textContent.trim(), signOuts: window.__fakeSignOuts }; }, sel, T('home-view'), T('nav-account'));
+    },
+    signOuts: () => p.ev(() => window.__fakeSignOuts || []), logInCalls: () => p.ev(() => window.__fakeLogIns || []),
+    reviewCamps: () => p.ev((card, h, a, id) => [].map.call(document.querySelectorAll(card), (c) => { var l = c.querySelector(a), i = c.querySelector(id); return { name: c.querySelector(h).textContent, link: l && l.getAttribute('href'), target: l && l.target, id: i && i.textContent }; }), T('admin-request'), T('admin-camp'), T('admin-camp-link'), T('admin-camp-id')),
+    ownerTypes: () => p.ev((x) => { var e = document.querySelector(x); return { value: e.value, options: [].map.call(e.options, (o) => o.value) }; }, T('owner-type')),
+    changeTypes: () => p.ev((a, b) => [a, b].map((x) => [].map.call(document.querySelector(x).options, (o) => o.value)), T('change-field', 'camp_type'), T('change-field', 'camp_type_2')),
+    oldListTypes: () => p.ev((x) => [].map.call(document.querySelector(x).options, (o) => o.value), T('list-type')),
     // The owner dashboard's banners
     ownerBanners: async () => ({ rejected: await visible(T('owner-rejected')), pending: await visible(T('owner-pending')), rejectedText: await text(T('owner-rejected')) }),
     // The menu's "Camp dashboard" / "Review edits" (null when not there); looked at in the phone menu when the top bar has no room

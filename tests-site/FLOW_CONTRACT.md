@@ -78,7 +78,7 @@ Build 1 is done only when every test passes on the redesigned site.
 - Results: 30 at a time, "Show more camps" adds 30 without moving the page; the count is the total; any filter change starts at 30 again.
 - Date search: the camps on those dates first; below "Camps that haven't posted 2027 dates yet (N)" the camps that match every other filter without 2027 dates; never "not running in 2027", never camps whose 2027 dates are other days; paging counts both; the 2027 message only when both are empty.
 - A camp that asks families to contact it: "This camp asks families to contact them before registering.", its website (bold, underlined, new tab) and "Add to My Calendar"; no message form, no promise that PopCamps sends anything or that the camp replies.
-- No emoji in the site; "Registration opens Feb 1, 2099" only in test fixtures; the footer says 2027.
+- No emoji in the site; "Registration opens Feb 1, 2099" only in test fixtures; the footer says 2027 (its © year is today's, Session 25).
 
 ## Camp owners and the review [owner]
 - Only the camp's approved owner sees the edit form; a signed-in user without a camp_owners row, or a parent, never does.
@@ -152,7 +152,7 @@ Build 1 is done only when every test passes on the redesigned site.
 - The test harness keeps all motion off except where a test sets `motion: 'on'` or `'reduce'` (Session 11 tests only).
 
 ## Session 12, Dec 5, 2026: sign-in windows, the session count, the Privacy Policy [session12]
-- Reset your password: the button says "Send reset link". Sent: the form makes way for "Check your email" and "We sent a reset link to <address>. It can take a few minutes; check your junk folder too." with one "Done" that closes the window. A refusal: "That didn't work. Check the address and try again." (the form stays). A wrong address: "Enter a valid email address."
+- Reset your password: the button says "Send reset link". Sent: the form makes way for "Check your email" and "We sent a reset link to <address>. It can take a few minutes; check your junk folder too." with one "Close" (Session 25) that closes the window. A refusal: "That didn't work. Check the address and try again." (the form stays). A wrong address: "Enter a valid email address."
 - Set a new password (opened from the reset link): "Save new password". Saved: the window closes, "Password changed. You're logged in." and the parent is logged in on the site with the link's own session (name in the menu, family, calendar and saved camps), with no second sign-in. A refusal: "That didn't work. Try again."
 - Plain messages only: the sign-in service's own words never reach the page (only the console). Log in: wrong email or password → "That email and password don't match. Try again or reset your password."; anything else → "That didn't work. Try again." Sign up: an address that already has an account → "That email already has an account. Log in instead."; anything else → "That didn't work. Try again."
 - Every sign-in window (sign up, log in, reset, new password) closes with its ✕. Log in has no "Cancel"; only sign up keeps "Maybe later".
@@ -233,3 +233,14 @@ Build 1 is done only when every test passes on the redesigned site.
 - The owner dashboard's Summer 2027 section shows no Price field, and a stored price is not loaded into the page.
 - "Send for review" never sends price_text, also when a script fills in or clears the hidden field; a stored price and nothing else changed gives "Nothing has changed yet." and sends nothing.
 - Approving an owner's request leaves the stored price unchanged; the review page lists no price for such a request.
+
+## Session 25, Dec 11, 2026: should-fix round [session25-should-fix] (replaces the older wording above where they differ)
+- The footer shows this year; Terms' date line looks like Privacy's; Privacy's four links go to #family.
+- A used or expired emailed link opens "This link doesn't work anymore" with a new reset link right there, and the owner login for camp owners; the error leaves the address, a refresh doesn't repeat it, the service's own words never show, and a signed-in parent stays signed in.
+- Set a new password: typed twice; a mismatch saves nothing. Closed without saving: signed out, also after coming back; the old password still works.
+- Log-in and password messages stay until something is typed; a window opened again starts clean.
+- The age warning sits between the child picker and the dates; a session's own right under the sessions; never both.
+- The review page links each camp (new tab) and shows its ID and city; a camp no longer there says so.
+- An age search never returns a camp with no ages; "Any age" does; one-sided ages and 2027 session ages count.
+- Log out shows the home page at the tap, also when the service is slow or doesn't answer; only this device; a log-in right after waits for it and stays.
+- One list of 9 camp types in the dashboard, the Change form and the old hidden form; a camp's own other value stays chosen and isn't sent as a change.

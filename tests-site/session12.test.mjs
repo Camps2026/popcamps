@@ -1,5 +1,5 @@
 // Session 12 (Dec 5, 2026): clearer sign-in windows, the camp page's session count, the Privacy Policy update.
-// Reset window: "Send reset link"; once sent, the form makes way for "Check your email", the address and one "Done".
+// Reset window: "Send reset link"; once sent, the form makes way for "Check your email", the address and one "Close" (Session 25; before: "Done").
 // Set a new password: "Save new password"; saved, the parent is logged in with the reset link's own session.
 // Plain messages only (the service's own words go to the console). Every sign-in window has its ✕; only sign-up keeps
 // "Maybe later"; log-in has no "Cancel". The camp page counts date ranges, not rows. In plain actions only (page.mjs knows the elements).
@@ -15,14 +15,14 @@ const MAYA = 'maya.parent@example.test';
 const newAccount = async (p, email) => { await p.signUp(email); await p.closeForm('add child'); await p.logOut(); };
 
 // ---------------- 1. "Reset your password" ----------------
-t('reset: "Send reset link"; once sent the form is gone, "Check your email" and the address show, one "Done" closes it; no "Cancel" anywhere', {}, async (p) => {
+t('reset: "Send reset link"; once sent the form is gone, "Check your email" and the address show, one "Close" closes it; no "Cancel" anywhere', {}, async (p) => {
   await p.signin.openReset();
   let w = await p.signin.resetWindow();
   assert.equal(w.title, 'Reset your password'); assert.deepEqual(w.buttons, ['Close', 'Send reset link']); assert.equal(w.field, true);
   w = await p.signin.sendReset(MAYA);
   assert.equal(w.title, 'Check your email'); assert.equal(w.field, false, 'the form is gone');
-  assert.equal(w.text, `We sent a reset link to ${MAYA}. It can take a few minutes; check your junk folder too. Done`);
-  assert.deepEqual(w.buttons, ['Close', 'Done'], 'one Done, and the ✕'); assert.equal(w.focus, true, 'Done has the focus');
+  assert.equal(w.text, `We sent a reset link to ${MAYA}. It can take a few minutes; check your junk folder too. Close`);
+  assert.deepEqual(w.buttons, ['Close', 'Close'], 'one Close, and the ✕'); assert.equal(w.focus, true, 'Close has the focus');
   assert.deepEqual(w.sentTo, [MAYA]);
   assert.doesNotMatch(w.text, /cancel/i);
   await p.signin.done(); assert.equal(await p.signin.resetWindow(), null);

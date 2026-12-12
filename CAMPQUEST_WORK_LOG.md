@@ -1627,7 +1627,7 @@ Branch `build1-session22-page-addresses` (from `build1-session21-overlap-label`)
 - **Not tested with data:** the contact page address (`#contact-<id>`), because the sample has no contact-registration camp. It uses the same code path as camp links.
 
 ## Session 23: usability-test fixes (Dec 11, 2026 test) – Dec 11, 2026
-Branch `build1-session23-usability-fixes` (from `main`). Local only: not pushed, not merged. No database change.
+Branch `build1-session23-usability-fixes` (from `main`). Merged into main in cb9ecc3 and pushed. No database change.
 
 - **1. Rejected edits:** the owner dashboard now shows a red-tinted banner when the owner's latest `camp_edit_requests` row for the camp is `rejected`: "Your last changes were not published. Your live listing is unchanged. Email hello@popcamps.one if you have questions." It goes away as soon as they send a new edit ("under review" shows instead). No email is sent. Code: `populateOwnerForm` (one extra read of the latest request), `submitOwnerEdits`, `#owner-rejected-notice`.
 - **2. Reject asks first:** P's "Reject" opens "Reject these changes? The owner will see that they were not published." with "Reject changes" (red) and "Cancel". Approve & publish unchanged. Code: `askRejectEditRequest`.
@@ -1637,10 +1637,27 @@ Branch `build1-session23-usability-fixes` (from `main`). Local only: not pushed,
 - **Tests:** new `tests-site/session23-usability.test.mjs` (13 tests; 10 fail on the old page, and all 3 sign-in-link tests fail when the link is read after `createClient`, as they should). `fake-supabase.js`: new `signInLink` setting (a page opened from that person's link; the address is cleared when the client starts, and only INITIAL_SESSION is sent). `page.mjs`: `review(…, 'reject')` answers the new question; new Session 23 helpers. No other test file changed. Full suite: 419 pass, 0 fail. Screenshots checked at 390×844 and 1280×800.
 
 ## Session 24: owners are not asked for a price – Dec 11, 2026
-Branch `build1-session24-hide-price` (from `main`). Local only: not pushed, not merged. No database change.
+Branch `build1-session24-hide-price` (from `main`). Merged into main in ad14609 and pushed. No database change.
 
 - **Decision (P, Dec 11):** PopCamps shows no price on any listing yet, so camp owners are not asked for one.
 - **Change:** new switch `OWNER_ASKS_PRICE = false` next to `PHOTOS_ENABLED`. While it is off, the owner dashboard's Price field (Summer 2027) is hidden and left empty. `readOwnerForm` never reads it, so "Send for review" never sends `price_text`, and a stored price can't be blanked or changed. The `price_text` column, the approve step (`OWNER_FIELDS.season`) and the review page's "Price" row are kept for later.
 - **Checked:** "Add my camp" and "Change my camp's info" have no price field. Camp pages and cards never show `price_text`, and last summer's dates already drop "$" amounts (`stripPrice`). Live data, read-only: no "$" in camp names, descriptions, hours, schedule notes or session labels. One stored price: `camp_seasons` 1089 (camp 1921), "$100 a week", shown nowhere and left as is. The "prices can change" disclaimer is kept (P).
 - **Risk:** a request sent before this change that already carries a price would still apply it on approval; it would show as a "Price" row on the review page.
 - **Tests:** new `tests-site/session24-hide-price.test.mjs` (3 tests; the 2 main ones fail on the Session 23 page and with the switch on). `fake-supabase.js`: new `seasonPatch` setting (a camp's 2027 season row changed as it starts). `page.mjs`: `owner.priceShown()`, `owner.setHiddenPrice()`. No other test file changed. Full suite: 422 pass, 0 fail. Screenshot of Summer 2027 at 390×844.
+
+## Session 25: pre-launch "should fix" round – Dec 11, 2026
+Branch `build1-session25-should-fix` (from `main`). Local only: not pushed, not merged. No database change.
+
+- **1. Dates:** the footer's "©" year is today's year (`#foot-year`). Terms' "Last updated March 30, 2026" has the Privacy line's look; date and legal text unchanged.
+- **2. Used or expired emailed links:** `LINK_PROBLEM` reads the error once, before `createClient`, and takes it out of the address. The reset window then opens as "This link doesn't work anymore", with "This link has expired or was already used." (other errors: "This link didn't work."), "Send reset link", and "Camp owner? Get a new login link" (opens `#admin-login`). A signed-in person stays signed in.
+- **3. Password windows:** "Confirm new password" ("The passwords don't match. Try again."); "Done" is now "Close", white and outlined. "Set a new password" closed without saving signs the person out on this device ("Logged out. See you soon!"). Closed while it is being saved: a saved password keeps them logged in, a refused one signs them out.
+- **4. Age warning:** under the child picker (the camp's ages) or right under the sessions (a session's own ages); one at a time, same words.
+- **5. Review page:** the camp's name links to `#camp-<id>` in a new tab, with "Camp ID 36 · Issaquah" under it; a camp no longer there: "Camp ID 99999 (no longer listed)".
+- **6. Age filter:** a camp with no ages (listing or 2027 sessions) is left out when an age is chosen. Live data: 4 camps (1724, 1725, 1919, 1920). Their real ages are still to be found.
+- **7. Log out:** home at once for everyone (owners no longer land on "For camp owners"); `signOut({ scope: 'local' })` finishes in the background, so other devices stay signed in. A log-in or sign-up right after waits for it. A saved sign-in being read at that moment no longer signs the person back in (`_logOuts`).
+- **8. Camp types:** `TYPE_CHOICES` (9) fills the owner dashboard, the Change form and the old hidden form (`typeOptions`). A camp's own value not on the list stays choosable on the dashboard. "Arts & Crafts", "Outdoor" and "Chess" are no longer offered. "Add my camp" still asks no type (P).
+- **Also:** Privacy's four `#profile` links are `#family` (address and visible text only). Sign-up, log-in and password messages stay until something is typed (the child form's still go after 4 seconds).
+- **Notes fixed:** Sessions 23 and 24 marked merged; CLAUDE.md camp counts (Dec 11) and type list.
+- **P's decisions:** "Listings updated weekly" stays (the weekly link checks already run). Not this round: Terms and Privacy wording, "Clear my data" waiting for Supabase.
+- **Tests:** new `tests-site/session25-should-fix.test.mjs` (21 tests; 20 fail on the old page, the other guards 2027 session ages in the age filter). `fake-supabase.js`: `signOut` knows scope 'local', new `signOutDelay`. `session12.test.mjs`: "Done" is "Close". `page.mjs`: new Session 25 helpers. Full suite: 443 pass, 0 fail. Screenshots checked at 390×844 and 1280×800.
+- **To try after going live:** one real used reset link (the tests use a stand-in for Supabase).

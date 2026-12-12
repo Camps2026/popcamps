@@ -386,6 +386,7 @@ body.viewer-open{overflow:hidden;}
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
 .review-card{background:var(--white);border-radius:24px;padding:18px;margin-bottom:12px;}
 .review-card h4{font-size:18px;margin-bottom:4px;}
+.review-card h4 a{display:inline-flex;align-items:center;min-height:44px;color:var(--deep);text-underline-offset:3px;overflow-wrap:anywhere;}
 .diff-wrap{overflow-x:auto;}
 .diff-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;}
 .diff-table th{text-align:left;font-size:13px;font-weight:600;color:var(--soft);padding:8px 10px;background:var(--bg);}
@@ -409,7 +410,7 @@ body.viewer-open{overflow:hidden;}
 .btn-reject{padding:13px 22px;min-height:50px;background:var(--white);color:var(--danger);border:1.5px solid var(--line);border-radius:999px;font-weight:700;}
 .pending-notice{background:var(--warn-bg);border-radius:18px;padding:13px 16px;margin-bottom:12px;font-size:14px;display:none;align-items:center;gap:10px;line-height:1.5;}
 .pending-notice.rejected{background:var(--danger-bg);}
-.age-warn{background:var(--warn-bg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px;line-height:1.5;}
+.age-warn{background:var(--warn-bg);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.5;}
 .claim-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;min-height:56px;border:1px solid var(--line);border-radius:18px;background:var(--white);}
 .claim-row .n{flex:1;min-width:0;font-weight:700;}
 .claim-row small{display:block;font-size:13px;font-weight:500;color:var(--soft);}
@@ -882,7 +883,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <h3 id="owner-listing-h">Listing details</h3>
         <div class="form-grid">
           <div class="field"><label for="edit-camp-name">Camp name</label><input id="edit-camp-name" data-test="owner-name" type="text"></div>
-          <div class="field"><label for="edit-camp-type">Camp type</label><select id="edit-camp-type" data-test="owner-type"><option>Sports</option><option>Arts &amp; Crafts</option><option>STEM</option><option>Outdoor</option><option>Academic</option><option>Music</option><option>Dance</option><option>Cooking</option><option>Chess</option><option>Variety</option></select></div>
+          <div class="field"><label for="edit-camp-type">Camp type</label><select id="edit-camp-type" data-test="owner-type"></select></div>
           <div class="field"><label for="edit-website">Website</label><input id="edit-website" data-test="owner-website" type="url" placeholder="https://yourcamp.com"></div>
           <div class="field"><label for="edit-city">City, State</label><input id="edit-city" data-test="owner-city" type="text" placeholder="Seattle, WA"></div>
           <div class="field full"><label for="edit-description">Description</label><textarea id="edit-description" data-test="owner-description" placeholder="Describe your camp's philosophy and activities..."></textarea></div>
@@ -922,7 +923,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we process any sensitive personal information?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we collect information from third parties?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we sell your data?</strong> No. We do not sell or share your personal information for advertising purposes.</span></div><div><br></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>How do you exercise your rights?</strong> Visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> to clear your data (your children's profiles, your calendar and your saved camps). To also close your login, email us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>How do you exercise your rights?</strong> Visit <a href="https://popcamps.one/#family" data-custom-class="link">https://popcamps.one/#family</a> to clear your data (your children's profiles, your calendar and your saved camps). To also close your login, email us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>Table of contents</h2></span></strong></div>
       <div style="line-height:1.5;"><a href="#pp-infocollect" data-custom-class="link">1. What information do we collect?</a></div>
@@ -985,12 +986,12 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
       <div><br></div>
       <div id="pp-privacyrights" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>7. What are your privacy rights?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">You may review, change, or terminate your account at any time. To clear your data, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a>. To close your login, contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div><div><br></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">You may review, change, or terminate your account at any time. To clear your data, visit <a href="https://popcamps.one/#family" data-custom-class="link">https://popcamps.one/#family</a>. To close your login, contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">You may withdraw consent at any time by contacting us. This will not affect the lawfulness of processing before withdrawal.</span></div>
 
       <div><br></div>
       <div id="pp-uslaws" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>8. Do United States residents have specific privacy rights?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">Depending on your state of residence, you may have the right to: know what personal data we process; access your personal data; correct inaccuracies; request deletion; obtain a copy of your data; and opt out of the sale or sharing of personal data (we do not sell or share data). To exercise these rights, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> or email <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div><div><br></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">Depending on your state of residence, you may have the right to: know what personal data we process; access your personal data; correct inaccuracies; request deletion; obtain a copy of your data; and opt out of the sale or sharing of personal data (we do not sell or share data). To exercise these rights, visit <a href="https://popcamps.one/#family" data-custom-class="link">https://popcamps.one/#family</a> or email <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>California "Shine The Light" Law:</strong> California residents may request information about personal data shared with third parties for direct marketing. We do not share data for direct marketing purposes.</span></div>
 
       <div><br></div>
@@ -1003,7 +1004,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
       <div><br></div>
       <div id="pp-request" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>11. How can you review, update, or delete the data we collect from you?</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text">You have the right to request access to the personal information we collect from you, correct inaccuracies, or delete your personal information. To do so, visit <a href="https://popcamps.one/#profile" data-custom-class="link">https://popcamps.one/#profile</a> or email us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text">You have the right to request access to the personal information we collect from you, correct inaccuracies, or delete your personal information. To do so, visit <a href="https://popcamps.one/#family" data-custom-class="link">https://popcamps.one/#family</a> or email us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div>
       <div style="line-height:1.5;font-size:12px;color:#aaa;">This Privacy Policy was created using <a href="https://termly.io/products/privacy-policy-generator/" target="_blank" style="color:#aaa;">Termly's Privacy Policy Generator</a> and customized for PopCamps.</div>
@@ -1016,7 +1017,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   <div class="legal">
     <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="legalBack()"></button></div>
     <h1>Terms and conditions</h1>
-    <p style="font-size:.85rem;color:#888;">Last updated March 30, 2026</p>
+    <div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated March 30, 2026</span></span></strong></span></div>
 
     <h2>Agreement to our legal terms</h2>
     <p>We are doing business as PopCamps ("Company," "we," "us," "our"). We operate the website <a href="https://popcamps.one">https://popcamps.one</a> (the "Site"). PopCamps is a summer camp directory that helps parents in Washington state discover and explore local summer camp programs for children. Parents can search camps by location, age range, and date. Camp operators can submit or claim their listing to keep it up to date. We do not sell products or process payments.</p>
@@ -1227,7 +1228,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <h2>Basic information</h2>
       <div class="form-grid">
         <div class="field"><label for="list-name">Camp name</label><input id="list-name" type="text" placeholder="Wildwood Sports Camp"></div>
-        <div class="field"><label for="list-type">Camp type</label><select id="list-type"><option>Sports</option><option>Arts &amp; Crafts</option><option>STEM</option><option>Outdoor</option><option>Music</option><option>Academic</option></select></div>
+        <div class="field"><label for="list-type">Camp type</label><select id="list-type" data-test="list-type"></select></div>
         <div class="field"><label for="list-email">Contact email</label><input id="list-email" type="email" autocomplete="email" placeholder="director@yourcamp.com"></div>
         <div class="field"><label for="list-location">Location</label><input id="list-location" type="text" placeholder="Seattle, WA"></div>
         <div class="field full"><label for="list-description">Description</label><textarea id="list-description" placeholder="Describe your camp's philosophy and activities..."></textarea></div>
@@ -1281,7 +1282,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
 <footer class="foot" data-test="footer">
   Listings updated weekly for summer 2027. Always confirm dates and details on the camp's own website.
-  <span class="fl"><span>© 2027 PopCamps</span><button type="button" data-test="foot-privacy" onclick="showPage('privacy')">Privacy policy</button><button type="button" data-test="foot-terms" onclick="showPage('terms')">Terms and conditions</button></span>
+  <span class="fl"><span data-test="foot-copyright">© <span id="foot-year"></span> PopCamps</span><button type="button" data-test="foot-privacy" onclick="showPage('privacy')">Privacy policy</button><button type="button" data-test="foot-terms" onclick="showPage('terms')">Terms and conditions</button></span>
   Camp listing details are for informational purposes only. Verify all information directly with the camp.
 </footer>
 <div data-test="toast" class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1296,6 +1297,18 @@ var SUPABASE_KEY = 'sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw';
 // Session 23: did this page open from a sign-in link (a magic link or an invite)? Read once, here, before Supabase starts:
 // Supabase clears the address when it reads the link. Such a sign-in opens the owner dashboard (or P's review page).
 var ARRIVED_BY_SIGNIN_LINK = /access_token=|type=magiclink|type=invite/.test(location.hash + location.search);
+// Session 25: a used or expired emailed link (password reset, owner login, invite) comes back with an error in the address.
+// Read it once and take it out of the address, so the page addresses work; the page then says so (showForgotPasswordModal).
+// '' (no such error), 'expired', or 'other'.
+var LINK_PROBLEM = (function() {
+  var inHash = /^#([^?]*&)?error(_code|_description)?=/.test(location.hash), q = new URLSearchParams(location.search), keys = ['error', 'error_code', 'error_description'];
+  var inQuery = keys.some(function(k){ return q.has(k); });
+  if (!inHash && !inQuery) return '';
+  var words = (inHash ? location.hash : '') + ' ' + keys.map(function(k){ return q.get(k) || ''; }).join(' ');
+  keys.forEach(function(k){ q.delete(k); });
+  history.replaceState(history.state, '', location.pathname + (inQuery ? (String(q) ? '?' + q : '') : location.search) + (inHash ? '' : location.hash));
+  return /expired/i.test(words) ? 'expired' : 'other';
+})();
 var sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // Camp photos: set to true ONLY after the camp_photos table exists in Supabase (see popcamps-sweep/PHOTOS_PLAN.md).
 // While false the site never asks for camp_photos (no failed request) and shows no photos.
@@ -2244,7 +2257,8 @@ function applyFilters() {
   const ageVal = ageEl ? ageEl.value : '';
   if (ageVal && ageVal !== 'Any') {
     var age = parseInt(ageVal);
-    data = data.filter(function(c){ var s = getCampSeason(c); return Math.floor(s.ageMin) <= age && Math.floor(s.ageMax) >= age; });
+    // Session 25: a camp with no ages listed (agesText is empty) is left out; before, it matched every age
+    data = data.filter(function(c){ var s = getCampSeason(c); return s.agesText && Math.floor(s.ageMin) <= age && Math.floor(s.ageMax) >= age; });
   }
 
   var d = searchDates();
@@ -2939,7 +2953,7 @@ function childFieldsOk(nameEl, ageEl, errEl) {
   if (!noName && !noAge) return true;
   if (noName) markBad(nameEl);
   if (noAge) markBad(ageEl);
-  showErr(errEl, noName && noAge ? 'Please enter a first name and choose an age.' : noName ? 'Please enter a first name.' : 'Please choose an age.');
+  showErr(errEl, noName && noAge ? 'Please enter a first name and choose an age.' : noName ? 'Please enter a first name.' : 'Please choose an age.', true);
   (noName ? nameEl : ageEl).focus();
   return false;
 }
@@ -3434,17 +3448,17 @@ function showAddToScheduleModal() {
   var s = openSheet({ id: 'add-sched-modal', test: 'add-form', title: several ? 'Which child is this camp for?' : 'Add to ' + (children[0] ? children[0].name + '’s' : 'my') + ' calendar', sub: about });
   s.body.innerHTML = '<div class="form">' +
     '<div data-part="kids"' + (several ? '' : ' hidden') + ' style="display:flex;flex-direction:column;gap:8px"></div>' +
+    '<p class="age-warn" data-part="campages" data-test="add-age-warning" role="status" hidden></p>' +
     '<div data-part="dates"><div class="lbl" data-part="datelabel" style="font-size:14px;margin-bottom:8px"></div>' +
-      (season.status === 'dates' && !season.anyWeek ? '<div class="chips" data-part="sessions" role="group" aria-label="' + SEASON_YEAR + ' sessions" style="margin-bottom:12px"></div>' : '') +
+      (season.status === 'dates' && !season.anyWeek ? '<div class="chips" data-part="sessions" role="group" aria-label="' + SEASON_YEAR + ' sessions" style="margin-bottom:12px"></div><p class="age-warn" data-part="sessionages" data-test="add-session-age-warning" role="status" style="margin-bottom:12px" hidden></p>' : '') +
       '<div class="two">' + dateField({ id: 'custom-start-date', label: 'Start date', test: 'add-start', pair: 'custom-end-date' }) + dateField({ id: 'custom-end-date', label: 'End date', test: 'add-end', pair: 'custom-start-date', end: true }) + '</div>' +
-      '<p class="age-warn" data-test="add-age-warning" role="status" hidden></p>' +
       '<button type="button" class="btn" data-test="add-confirm-dates" style="margin-top:14px"></button></div>' +
     '<div data-part="reg" hidden><div class="sheet-q" id="add-reg-q" data-test="add-registered-q">Have you already registered on the camp’s website?</div><div role="group" aria-labelledby="add-reg-q" style="display:flex;flex-direction:column;gap:8px">' +
       '<button type="button" class="btn" data-test="add-registered-no">Not yet, I’ll register later</button><button type="button" class="btn-white lined" data-test="add-registered-yes">Yes, I’m registered</button></div></div>' +
     '<div style="text-align:center;margin-top:-8px"><button type="button" class="link plain" data-test="add-cancel" style="color:var(--soft)">Cancel</button></div></div>';
   var part = function(n){ return s.body.querySelector('[data-part="' + n + '"]'); }, t = function(n){ return s.body.querySelector('[data-test="' + n + '"]'); };
   function childName(id) { var ch = childById(id); return ch ? ch.name : 'your child'; }
-  function showStep(reg) { part('reg').hidden = !reg; part('dates').hidden = reg; }
+  function showStep(reg) { part('reg').hidden = !reg; part('dates').hidden = reg; if (reg) part('campages').hidden = true; else drawAgeWarning(); }
   function drawKids() {
     part('kids').querySelectorAll('[data-kid]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.kid === selectedChild)); });
     var already = addedDates(c.id, selectedChild);
@@ -3454,13 +3468,17 @@ function showAddToScheduleModal() {
   }
   // Session 23: a child outside the camp's ages (or the chosen session's own ages) gets a short warning; adding still works.
   // The search's own age rule. No ages listed, or no age set for the child: no warning.
+  // Session 25: shown where the choice is made: the camp's ages under the child picker, a session's own under the sessions.
   function drawAgeWarning() {
-    var ch = childById(selectedChild), age = ch ? parseFloat(ch.age) : NaN, el = t('add-age-warning');
+    var ch = childById(selectedChild), age = ch ? parseFloat(ch.age) : NaN;
     var x = pickedSession && season.sessions.find(function(y){ return String(y.id) === pickedSession && (y.ageMin != null || y.ageMax != null); });
     var lo = x ? (x.ageMin == null ? 0 : x.ageMin) : season.ageMin, hi = x ? (x.ageMax == null ? 99 : x.ageMax) : season.ageMax, ages = agesText(lo, hi);
     var fits = isNaN(age) || !ages || (Math.floor(lo || 0) <= age && Math.floor(hi == null ? 99 : hi) >= age);
-    el.hidden = fits;
-    el.textContent = fits ? '' : ch.name + ' is ' + ch.age + '; this ' + (x ? 'session' : 'camp') + ' is for ages ' + ages + '. You can still add them.';
+    var el = part(x ? 'sessionages' : 'campages');
+    [part('campages'), part('sessionages')].forEach(function(e){ if (e && (fits || e !== el)) { e.hidden = true; e.textContent = ''; } });
+    if (fits) return;
+    el.hidden = false;
+    el.textContent = ch.name + ' is ' + ch.age + '; this ' + (x ? 'session' : 'camp') + ' is for ages ' + ages + '. You can still add them.';
   }
   function pick(id) {
     selectedChild = id;
@@ -4013,7 +4031,9 @@ function showChangeResults() {
 function openChangeFromCamp() { if (currentCamp) openChangeForm(currentCamp.id, 'camp_page'); }
 
 // Camp types: the 9 allowed values (DATA_STANDARDS §4), and how the old values read (its mapping table)
+// Session 25: the one list for the Change form, the owner dashboard and the old hidden "List your camp" form
 var TYPE_CHOICES = ['Sports', 'Arts', 'STEM', 'Outdoor / Nature', 'Music', 'Dance', 'Cooking', 'Academic', 'Variety'];
+function typeOptions(value) { return TYPE_CHOICES.map(function(t){ return '<option' + (t === value ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join(''); }
 var TYPE_OLD = { Outdoor: 'Outdoor / Nature', 'Arts & Crafts': 'Arts', Chess: 'Academic', Language: 'Academic', Leadership: 'Academic' };
 function formTypes(stored) {
   var out = [];
@@ -4094,7 +4114,7 @@ function chgEl(key, part) { return document.getElementById('chg-' + key + (part 
 function chgInput(f, type, value, extra) { return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><input id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '" type="' + type + '" value="' + esc(value) + '"' + (extra || '') + '></div>'; }
 function chgSelect(id, test, label, first, value) {
   return '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '" data-test="change-field" data-test-id="' + test + '"><option value="">' + first + '</option>' +
-    TYPE_CHOICES.map(function(t){ return '<option' + (t === value ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>';
+    typeOptions(value) + '</select></div>';
 }
 var CHANGE_KINDS = {
   text: { html: function(f, o){ return chgInput(f, 'text', o[f.key]); }, start: function(f, o){ return cleanText(o[f.key]); }, value: function(f){ return cleanText(chgEl(f.key).value); },
@@ -4505,7 +4525,8 @@ async function populateOwnerForm(camp) {
   $('owner-camp-name-title').textContent = camp.camp_name || 'Your camp';
   $('edit-camp-name').value = camp.camp_name || '';
   var type = $('edit-camp-type');
-  if (camp.camp_type && ![].some.call(type.options, function(o){ return o.value === camp.camp_type; })) type.insertAdjacentHTML('afterbegin', '<option>' + esc(camp.camp_type) + '</option>');
+  // the camp's own value stays choosable when it isn't on the list (two types together, or an old name)
+  type.innerHTML = (camp.camp_type && TYPE_CHOICES.indexOf(camp.camp_type) < 0 ? '<option>' + esc(camp.camp_type) + '</option>' : '') + typeOptions();
   type.value = camp.camp_type || 'Sports';
   $('edit-website').value = camp.website_url || '';
   $('edit-city').value = camp.city_state || '';
@@ -4669,12 +4690,7 @@ async function submitOwnerEdits() {
   noticeEl.querySelector('.pending-notice-date').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-async function ownerLogout() {
-  hideOwnerForm();
-  document.getElementById('admin-requests-list').innerHTML = '';
-  await logOut();
-  showPage('portal');
-}
+function ownerLogout() { logOut(); }
 
 /* ─── ADMIN REVIEW ─── */
 // A request as it will be applied: only the allowed fields. Requests sent before Dec 1, 2026 (one flat object) give their
@@ -4744,7 +4760,10 @@ async function loadAdminRequests() {
       .concat(plan.remove.map(function(id){ var old = sessions.find(function(x){ return x.id === id; }); return row('Week removed', old ? weekText(old) : 'week #' + id + ' (not this camp’s)', '—'); }));
     var when = new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     return '<div class="review-card" data-test="admin-request" data-test-id="' + esc(req.id) + '">' +
-      '<h4 data-test="admin-camp">' + esc(camp.camp_name || 'Camp #' + req.camp_id) + '</h4>' +
+      // Session 25: the name opens the camp's public page in a new tab; its ID and city tell apart camps with similar names
+      (camp.id ? '<h4 data-test="admin-camp"><a href="#camp-' + camp.id + '" target="_blank" rel="noopener" data-test="admin-camp-link">' + esc(camp.camp_name) + '</a></h4>' +
+        '<div class="muted" style="font-size:14px" data-test="admin-camp-id">Camp ID ' + camp.id + (camp.city_state ? ' · ' + esc(cityText(camp.city_state)) : '') + '</div>' :
+        '<h4 data-test="admin-camp">Camp ID ' + esc(req.camp_id) + ' (no longer listed)</h4>') +
       '<div class="muted" style="font-size:14px">Sent ' + esc(when) + ' · <span data-test="admin-by">' + (plan.ownerEmail ? 'by ' + esc(plan.ownerEmail) : 'by owner account ' + esc(String(req.user_id || '').slice(0, 8)) + ' (email not stored with the request)') + '</span></div>' +
       '<h5>Listing</h5>' + table(listingRows) + '<h5>Summer ' + SEASON_YEAR + '</h5>' + table(seasonRows) + '<h5>Weeks</h5>' + table(weekRows) +
       (plan.ignored.length ? '<p class="ignored" data-test="admin-ignored">Not applied (not allowed): ' + esc(plan.ignored.join(', ')) + '</p>' : '') +
@@ -4933,10 +4952,10 @@ async function fetchUserData(load) {
 
 // Check if a Supabase session already exists (e.g. returning user)
 async function checkExistingSession() {
-  if (currentUser || isAdminUser || ownerCampId) return;
-  var resp = await sbClient.auth.getSession();
+  if (currentUser || isAdminUser || ownerCampId || _signingOut) return;
+  var outs = _logOuts, resp = await sbClient.auth.getSession();
   var session = resp.data && resp.data.session;
-  if (!session) return;
+  if (!session || outs !== _logOuts) return; // logged out meanwhile: that session is over
   var userId = session.user.id;
 
   // Immediately show logged-in state before DB queries complete
@@ -4961,15 +4980,22 @@ async function checkExistingSession() {
   }
 }
 
-async function logOut() {
-  // Clear state and update UI immediately — don't wait for signOut network call
+// Session 25: the home page shows at once and the sign-out finishes in the background, on this device only (scope 'local':
+// the saved sign-in is removed first, also without a connection). A new log-in or sign-up waits for it (_signingOut).
+var _signingOut = null, _logOuts = 0;
+function logOut() {
+  _logOuts++;
   currentUser = null;
   isAdminUser = false;
   hideOwnerForm();
+  document.getElementById('admin-requests-list').innerHTML = '';
+  _adminData = {};
   _userDataLoaded = false; // allow loadUserData to run again after next login
   _userDataLoad = null;    // a load still running must not fill the screen after logout
-  // Wait for signOut but cap at 5s — ensures auth lock is released before any new login attempt
-  try { await Promise.race([sbClient.auth.signOut(), new Promise(function(r){ setTimeout(r, 5000); })]); } catch(e) {}
+  _route.dashWanted = false;
+  var out = new Promise(function(done){ setTimeout(done, 5000); sbClient.auth.signOut({ scope: 'local' }).then(done, done); })
+    .then(function(){ if (_signingOut === out) _signingOut = null; });
+  _signingOut = out;
   scheduleItems = [];
   children = [];
   activeChild = null;
@@ -4980,8 +5006,8 @@ async function logOut() {
   renderProfileAccount();
   updateNavForUser();
   closeOverlay('account-modal');
+  goHome();
   showToast('Logged out. See you soon!');
-  showPage('search');
 }
 
 // Session 16: a PopCamps question instead of the browser's own
@@ -5093,6 +5119,7 @@ function goToSignUp(onSuccess, ctx) {
     if (!email||!email.includes('@')) { markBad(emailInp); showErr(errEl,'Please enter a valid email address.'); return; }
     if (pass.length<6) { markBad(passInp); showErr(errEl,'Password must be at least 6 characters.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
+    if (_signingOut) await _signingOut;
     // A new account has nothing stored to load (and a load now would clear the search filters)
     _userDataLoaded = true; _userDataHadCamps = _campsReady;
     var signUpResp = await sbClient.auth.signUp({ email: email, password: pass });
@@ -5153,6 +5180,7 @@ function showLoginModal(onSuccess, ctx) {
     var email = t('login-email').value.trim(), pass = t('login-password').value;
     submitBtn.disabled = true; submitBtn.textContent = 'Logging in...';
     try {
+      if (_signingOut) await _signingOut; // Session 25: a log-out still finishing can't undo this log-in
       var loginTimeout = new Promise(function(_, reject){
         setTimeout(function(){ reject(new Error('timeout')); }, 30000);
       });
@@ -5203,13 +5231,21 @@ function signInProblem(err) {
   return 'other';
 }
 
-function showForgotPasswordModal() {
-  var s = openSheet({ id: 'forgot-modal', test: 'forgot-form', closeTest: 'forgot-close', z: 700, title: 'Reset your password', sub: 'Enter your email and we’ll send a reset link.' });
+// linkProblem (Session 25): opened by itself because an emailed link didn't work: 'expired' or 'other' (LINK_PROBLEM).
+// The address doesn't say which kind of link it was, so camp owners get their own way to a new one.
+function showForgotPasswordModal(linkProblem) {
+  var s = openSheet({ id: 'forgot-modal', test: 'forgot-form', closeTest: 'forgot-close', z: 700, title: linkProblem ? 'This link doesn’t work anymore' : 'Reset your password',
+    sub: linkProblem ? (linkProblem === 'expired' ? 'This link has expired or was already used.' : 'This link didn’t work.') + ' Enter your email and we’ll send a new link to reset your password.' : 'Enter your email and we’ll send a reset link.' });
   s.body.innerHTML = '<div class="form"><div class="msg-err" role="alert" data-test="forgot-error" style="margin:0"></div>' +
     '<div class="field"><label for="forgot-email">Email</label><input id="forgot-email" data-test="forgot-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
-    '<button type="button" class="btn" data-test="forgot-submit">Send reset link</button></div>';
+    '<button type="button" class="btn" data-test="forgot-submit">Send reset link</button>' +
+    (linkProblem ? '<div class="center">Camp owner? <button type="button" class="link" style="font-size:14px" data-test="forgot-owner-link">Get a new login link</button></div>' : '') + '</div>';
   var t = function(n){ return s.body.querySelector('[data-test="' + n + '"]'); };
   var emailInp = t('forgot-email'), errEl = t('forgot-error'), submitBtn = t('forgot-submit');
+  if (linkProblem) {
+    var why = s.wrap.querySelector('.sheet-head .sub'); why.id = 'forgot-why'; emailInp.setAttribute('aria-describedby', 'forgot-why'); // read out with the focused field
+    t('forgot-owner-link').onclick = function() { s.close(); showPage('portal'); portalView('admin-login', true); document.getElementById('owner-email-input').focus({ preventScroll: true }); };
+  }
   submitBtn.onclick = async function() {
     var email = emailInp.value.trim();
     if (!email || !email.includes('@')) { markBad(emailInp); showErr(errEl, 'Enter a valid email address.'); return; }
@@ -5225,7 +5261,7 @@ function showForgotPasswordModal() {
     s.wrap.querySelector('#forgot-modal-title').textContent = 'Check your email';
     var sub = s.wrap.querySelector('.sheet-head .sub'); if (sub) sub.remove();
     s.body.innerHTML = '<div class="form"><p role="status" data-test="forgot-sent" style="font-size:16px;line-height:1.5;margin:0">We sent a reset link to <b data-test="forgot-address" style="word-break:break-word">' + esc(email) + '</b>. It can take a few minutes; check your junk folder too.</p>' +
-      '<button type="button" class="btn" data-test="forgot-done">Done</button></div>';
+      '<button type="button" class="btn-white lined" data-test="forgot-done">Close</button></div>';
     t('forgot-done').onclick = s.close;
     t('forgot-done').focus({ preventScroll: true });
   };
@@ -5234,20 +5270,28 @@ function showForgotPasswordModal() {
 }
 
 // Opened from the reset link (which has already signed the parent in). onSaved: log them in on the site with that session.
+// Closed without saving (Session 25): signed out on this device again, so nobody stays signed in without knowing it.
 function showPasswordUpdateModal(onSaved) {
-  var s = openSheet({ id: 'pw-update-modal', test: 'new-password-form', closeTest: 'new-password-close', z: 700, title: 'Set a new password' });
+  var saving = false, closed = false;
+  var s = openSheet({ id: 'pw-update-modal', test: 'new-password-form', closeTest: 'new-password-close', z: 700, title: 'Set a new password',
+    onClose: function(){ closed = true; if (!saving) logOut(); } }); // closed while saving: the answer decides (below)
   s.body.innerHTML = '<div class="form"><div class="msg-err" role="alert" data-test="new-password-error" style="margin:0"></div>' +
     '<div class="field"><label for="pwu-pass">New password</label><input id="pwu-pass" data-test="new-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters"></div>' +
+    '<div class="field"><label for="pwu-pass2">Confirm new password</label><input id="pwu-pass2" data-test="new-password-confirm" type="password" autocomplete="new-password"></div>' +
     '<button type="button" class="btn" data-test="new-password-submit">Save new password</button></div>';
   var t = function(n){ return s.body.querySelector('[data-test="' + n + '"]'); };
-  var passInp = t('new-password'), errEl = t('new-password-error'), submitBtn = t('new-password-submit');
+  var passInp = t('new-password'), againInp = t('new-password-confirm'), errEl = t('new-password-error'), submitBtn = t('new-password-submit');
   submitBtn.onclick = async function() {
     var pass = passInp.value;
     if (pass.length < 6) { markBad(passInp); showErr(errEl, 'Password must be at least 6 characters.'); return; }
+    if (againInp.value !== pass) { markBad(againInp); showErr(errEl, 'The passwords don’t match. Try again.'); return; }
+    saving = true;
     submitBtn.disabled = true; submitBtn.textContent = 'Saving...';
     var updateResp;
     try { updateResp = await sbClient.auth.updateUser({ password: pass }); } catch(e) { updateResp = { error: e }; }
+    saving = false;
     if (updateResp.error) {
+      if (closed) { logOut(); return; }
       console.warn('New password:', updateResp.error.message || updateResp.error);
       showErr(errEl, "That didn't work. Try again.");
       submitBtn.disabled = false; submitBtn.textContent = 'Save new password'; return;
@@ -5256,7 +5300,7 @@ function showPasswordUpdateModal(onSaved) {
     if (onSaved) onSaved();
     showToast("Password changed. You're logged in.");
   };
-  passInp.onkeydown = function(e){ if (e.key === 'Enter') submitBtn.click(); };
+  [passInp, againInp].forEach(function(i){ i.onkeydown = function(e){ if (e.key === 'Enter') submitBtn.click(); }; });
   setTimeout(function(){ passInp.focus({ preventScroll: true }); }, 50);
 }
 
@@ -5274,17 +5318,22 @@ function showAccountModal() {
 
 // Session 16: the field that needs fixing gets the red outline (it clears as soon as the field changes)
 function markBad(el) { el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); }
-function showErr(el, msg) {
+// Session 25: the message stays until something is typed in that form (or its window closes). brief: gone after 4 seconds
+// (the child form, as before).
+function showErr(el, msg, brief) {
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(el._t);
-  el._t = setTimeout(function(){ el.style.display = 'none'; }, 4000);
+  if (brief) { el._t = setTimeout(function(){ el.style.display = 'none'; }, 4000); return; }
+  el.parentNode.addEventListener('input', function(){ el.style.display = 'none'; }, { once: true });
 }
 
 // Auto-render camps on page load so Search page shows results immediately
 window.addEventListener('DOMContentLoaded', function() {
   document.getElementById('hero-dates').innerHTML = dateField({ id: 'date-start', label: 'Start date', test: 'search-start', pair: 'date-end', change: "onSearchDate('')", clear: true }) + dateField({ id: 'date-end', label: 'End date', test: 'search-end', pair: 'date-start', end: true, change: "onSearchDate('')", clear: true });
   document.getElementById('fp-dates').innerHTML = dateField({ id: 'fp-date-start', label: 'Start', test: 'filter-start', pair: 'fp-date-end', change: "onSearchDate('fp-')", clear: true }) + dateField({ id: 'fp-date-end', label: 'End', test: 'filter-end', pair: 'fp-date-start', end: true, change: "onSearchDate('fp-')", clear: true });
+  document.getElementById('foot-year').textContent = new Date().getFullYear(); // Session 25: never goes stale
+  document.getElementById('list-type').innerHTML = typeOptions();
   ['results-back-btn', 'detail-back-btn', 'umb-back-btn'].forEach(function(id){ document.getElementById(id).innerHTML = icon('back', 18); });
   document.querySelectorAll('[data-back]').forEach(function(b){ b.innerHTML = icon('back', 18); }); // Session 16: one back button everywhere
   ['filters-close-btn', 'location-clear-btn'].forEach(function(id){ document.getElementById(id).innerHTML = icon('close', 16); });
@@ -5294,6 +5343,7 @@ window.addEventListener('DOMContentLoaded', function() {
   // Session 22: the address opens its screen (#terms and #privacy as before: the sign-up form links to them; #admin-login is
   // P's private sign-in for the review page, linked nowhere). See PAGE ADDRESSES.
   routeStart();
+  if (LINK_PROBLEM) showForgotPasswordModal(LINK_PROBLEM); // Session 25
   // "Loading" until the real data arrives from Supabase
   redrawAll();
 
@@ -5306,6 +5356,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if (event === 'PASSWORD_RECOVERY') { showPasswordUpdateModal(function(){ if (session) _useSession(session); }); return; }
     // Session 23: a sign-in on a page that was signed out (the owner's link in the same tab, the log-in window) opens the
     // dashboard; the saved sign-in of a page load (INITIAL_SESSION), or SIGNED_IN repeated when the tab comes back, does not
+    if (_signingOut && event !== 'SIGNED_OUT') return; // Session 25: logging out: the old sign-in, repeated meanwhile, is not a new one
     if ((event === 'INITIAL_SESSION' && !session) || event === 'SIGNED_OUT') _wasSignedOut = true;
     var fresh = event === 'SIGNED_IN' && _wasSignedOut;
     if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) _wasSignedOut = false;
