@@ -1646,7 +1646,7 @@ Branch `build1-session24-hide-price` (from `main`). Merged into main in ad14609 
 - **Tests:** new `tests-site/session24-hide-price.test.mjs` (3 tests; the 2 main ones fail on the Session 23 page and with the switch on). `fake-supabase.js`: new `seasonPatch` setting (a camp's 2027 season row changed as it starts). `page.mjs`: `owner.priceShown()`, `owner.setHiddenPrice()`. No other test file changed. Full suite: 422 pass, 0 fail. Screenshot of Summer 2027 at 390×844.
 
 ## Session 25: pre-launch "should fix" round – Dec 11, 2026
-Branch `build1-session25-should-fix` (from `main`). Local only: not pushed, not merged. No database change.
+Branch `build1-session25-should-fix` (from `main`). Merged into main in 61fd5c6 and pushed. No database change.
 
 - **1. Dates:** the footer's "©" year is today's year (`#foot-year`). Terms' "Last updated March 30, 2026" has the Privacy line's look; date and legal text unchanged.
 - **2. Used or expired emailed links:** `LINK_PROBLEM` reads the error once, before `createClient`, and takes it out of the address. The reset window then opens as "This link doesn't work anymore", with "This link has expired or was already used." (other errors: "This link didn't work."), "Send reset link", and "Camp owner? Get a new login link" (opens `#admin-login`). A signed-in person stays signed in.
