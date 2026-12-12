@@ -1661,3 +1661,14 @@ Branch `build1-session25-should-fix` (from `main`). Merged into main in 61fd5c6 
 - **P's decisions:** "Listings updated weekly" stays (the weekly link checks already run). Not this round: Terms and Privacy wording, "Clear my data" waiting for Supabase.
 - **Tests:** new `tests-site/session25-should-fix.test.mjs` (21 tests; 20 fail on the old page, the other guards 2027 session ages in the age filter). `fake-supabase.js`: `signOut` knows scope 'local', new `signOutDelay`. `session12.test.mjs`: "Done" is "Close". `page.mjs`: new Session 25 helpers. Full suite: 443 pass, 0 fail. Screenshots checked at 390×844 and 1280×800.
 - **To try after going live:** one real used reset link (the tests use a stand-in for Supabase).
+
+## Session 26: new logo – Dec 11, 2026
+Branch `build1-session26-logo` (from `main`). Not merged or pushed yet. No database change.
+
+- **Color:** "Pop" in the top bar is teal #0F9A85 (P's choice: 3.18:1 on #F2F4F3; #12A48E was 2.83:1). "Camps", size, weight and letter level unchanged. The top bar is the only place the site shows the logo, and it is pale at every time of day, so the lighter teal #3FD1B8 is used only in the tab icon.
+- **Letters:** each letter of "Pop" is its own box. The button is named "PopCamps" (`aria-label`) and the letters are hidden from screen readers. A tiny margin after the "P" puts back the font's own spacing: 111.83px wide, was 111.81px.
+- **Motion:** P, o, p rise 0.16em one after another, 0.08s apart, 0.6s in all: once when the page loads (when the font is there, 1 second at most), on mouse hover and on keyboard focus. Not on a finger's tap, not when changing screens, never with "reduce motion". Code: `startLogoHop`, `m-hop`.
+- **Tab icon:** `favicon.svg` is a drawn "P" (#3FD1B8) on #143430, lined up with the pixels at 16px.
+- **Notes fixed:** CLAUDE.md's H1, sharing image size and footer text.
+- **Tests:** new `tests-site/session26-logo.test.mjs` (11 tests; all fail on the old page). `harness.mjs`: the text-contrast check asks 3:1 of the logo (large, bold letters) instead of 4.5:1; `key('Enter')` now presses the focused button like a real one; new `moveTo`, `touchAt`. `page.mjs`: new logo helpers. Full suite: 454 pass, 0 fail. Screenshots checked at 390×844 and 1280×800.
+- **Later (P):** new `og-image.png` (old logo), an iPhone home-screen icon, `PopCamps.mp4` (not used by the site).

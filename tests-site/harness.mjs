@@ -131,7 +131,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
       await page.clickAt(pt.x, pt.y);
     },
     async resize(width, height) { await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await page.until((w, h) => innerWidth === w && innerHeight === h, 'window resized', width, height); },
-    // Any page: controls without a name, controls under 44 px (text links in a sentence excepted), text under 4.5:1.
+    // Any page: controls without a name, controls under 44 px (text links in a sentence excepted), text under 4.5:1 (the logo, large and bold: under 3:1, Session 26).
     // Looks at every button, link, field and text there is; knows no element of this site.
     access: () => ev(() => {
       var seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', top = [].filter.call(document.querySelectorAll('[role="dialog"]'), seen).pop(), root = top || document.body;
@@ -150,14 +150,17 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
         var e = n.parentElement; if (!n.textContent.trim() || !e || !seen(e) || e.disabled || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest('.toast')) continue;
         var bg = [255, 255, 255, 1]; for (var x = e; x; x = x.parentElement) { var b = rgb(getComputedStyle(x).backgroundColor); if (b[3] === 1) { bg = b; break; } }
         var a = lum(rgb(getComputedStyle(e).color)), c = lum(bg), ratio = (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
-        if (ratio < 4.5) faint.push(show(e) + ' ' + ratio.toFixed(2));
+        if (ratio < (e.closest('[data-test="logo"]') ? 3 : 4.5)) faint.push(show(e) + ' ' + ratio.toFixed(2));
       }
       return { unnamed, small: [...new Set(small)], faint: [...new Set(faint)] };
     }),
     // A picture of the whole page (for the report's screenshots; no test uses it)
     async shot(file, { full = true } = {}) { const { contentSize: c } = await s('Page.getLayoutMetrics'); const { data } = await s('Page.captureScreenshot', full ? { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(c.width), height: Math.min(Math.ceil(c.height), 6000), scale: 1 } } : { format: 'png' }); fs.writeFileSync(file, Buffer.from(data, 'base64')); },
     // Presses one key on the keyboard (Escape, ArrowLeft, ArrowRight, Tab, Enter)
-    async key(k) { const vk = { Escape: 27, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Enter: 13 }[k]; for (const type of ['rawKeyDown', 'keyUp']) await s('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); },
+    async key(k) { const vk = { Escape: 27, ArrowLeft: 37, ArrowRight: 39, Tab: 9, Enter: 13 }[k]; const enter = k === 'Enter' ? { text: '\r' } : {}; /* a real Enter presses the button it is on */ for (const type of [k === 'Enter' ? 'keyDown' : 'rawKeyDown', 'keyUp']) await s('Input.dispatchKeyEvent', { type, ...(type === 'keyDown' ? enter : {}), key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); },
+    // Moves the mouse there without pressing (Session 26), or touches there with a finger
+    moveTo: (x, y) => s('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }),
+    async touchAt(x, y) { await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); },
     async clickAt(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); },
     async fill(sel, v) { await page.until((x, val) => { var e = [].find.call(document.querySelectorAll(x), function (y) { return y.getClientRects().length; }); if (!e) return false; e.focus(); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, `field ${sel}`, sel, v); },
     // End of every test: no script errors, nothing sent to Supabase, nothing outside asked for but the page's own tags (stopped).

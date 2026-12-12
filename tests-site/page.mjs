@@ -24,6 +24,12 @@ export async function newPage(site, cfg) {
   await p.onNewDocument(`window.__messages = []; document.addEventListener('DOMContentLoaded', function () { var t = document.querySelector('${T('toast')}'); if (t) new MutationObserver(function () { if (getComputedStyle(t).opacity > 0 && t.textContent) window.__messages.push(t.textContent); }).observe(t, { childList: true, characterData: true, subtree: true }); });`);
   // Session 22: every address the page wrote into the history (pushState / replaceState), in order
   await p.onNewDocument("window.__addresses = []; ['pushState', 'replaceState'].forEach(function (k) { var f = history[k]; history[k] = function (st, t, u) { if (u != null) window.__addresses.push(String(u)); return f.apply(this, arguments); }; });");
+  // Session 26: every hop of a logo letter since the page opened, with its timing and how far it rises (in em)
+  await p.onNewDocument(`window.__hops = []; window.__hopEnds = 0; document.addEventListener('animationstart', function (e) { var l = e.target.closest('${T('logo')}'); if (!l) return;
+    var a = e.target.getAnimations()[0], t = a.effect.getTiming(), size = parseFloat(getComputedStyle(e.target).fontSize), was = a.currentTime, ys = []; a.pause();
+    for (var ms = 0; ms <= t.delay + t.duration; ms += 4) { a.currentTime = ms; ys.push(new DOMMatrix(getComputedStyle(e.target).transform).m42 / size); } a.currentTime = was; a.play();
+    window.__hops.push({ letter: e.target.textContent, delay: t.delay, ms: t.duration, times: t.iterations, rise: Math.round(-Math.min.apply(null, ys) * 1000) / 1000, sinks: Math.max.apply(null, ys) > 0.001 }); });
+    document.addEventListener('animationend', function (e) { if (e.target.closest('${T('logo')}')) window.__hopEnds++; });`);
   let mark = 0;
   const texts = (sel) => p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => e.textContent.replace(/\s+/g, ' ').trim()), sel);
   const text = async (sel) => (await p.ev((x) => { var e = document.querySelector(x); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel));
@@ -939,6 +945,29 @@ export async function newPage(site, cfg) {
       if (yes) await message(/rejected|failed/);
     },
 
+    // ---- Session 26: the logo ----
+    logo: {
+      // Its name, words, letters (colour, box) and look; "plain" is the same word written without splitting it, in the same place
+      look: () => p.ev((x) => {
+        var b = document.querySelector(x), box = (e) => { var r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, width: r.width }; }, cs = getComputedStyle(b), leaves = [].filter.call(b.querySelectorAll('*'), (e) => !e.children.length);
+        var bg = null; for (var e = b; e && !bg; e = e.parentElement) { var c = getComputedStyle(e).backgroundColor; if (!/, 0\)$/.test(c)) bg = c; }
+        var out = { tag: b.tagName, name: b.getAttribute('aria-label'), text: b.textContent, hidden: leaves.every((l) => l.closest('[aria-hidden="true"]')), size: cs.fontSize, weight: [...new Set(leaves.map((l) => getComputedStyle(l).fontWeight))], family: cs.fontFamily, bg, tap: b.getBoundingClientRect().height, parts: leaves.map((l) => ({ text: l.textContent, color: getComputedStyle(l).color, ...box(l) })), width: b.getBoundingClientRect().width };
+        var twin = b.cloneNode(false); twin.textContent = 'PopCamps'; twin.style.position = 'absolute'; b.parentElement.appendChild(twin); out.plain = twin.getBoundingClientRect().width; twin.remove(); return out;
+      }, T('logo')),
+      click: () => p.click(T('logo')),
+      // Reaches it with the Tab key, from the top of the page
+      async tabTo() { await p.ev(() => { document.activeElement.blur(); window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); }); await p.key('Tab'); await p.until((x) => document.activeElement === document.querySelector(x), 'the keyboard on the logo', T('logo')); },
+      enter: () => p.key('Enter'),
+      async mouseOver() { const [x, y] = await p.ev((s) => { var r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, T('logo')); await p.moveTo(x, y); },
+      mouseAway: () => p.moveTo(200, 500),
+      async touch() { const [x, y] = await p.ev((s) => { var r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, T('logo')); await p.touchAt(x, y); },
+      hops: () => p.ev(() => window.__hops),
+      // Waits until this many letters have finished hopping and nothing in the logo moves any more
+      settled: (n) => p.until((x, k) => window.__hopEnds === k && !document.querySelector(x).getAnimations({ subtree: true }).length, `${n} letters hopped and settled`, T('logo'), n),
+      moving: () => p.ev((x) => document.querySelector(x).getAnimations({ subtree: true }).length, T('logo')),
+    },
+    // The tab icon's file, as the page names it
+    tabIcon: () => p.ev(async () => { var l = document.querySelector('[rel="icon"]'); return { type: l.type, svg: await (await fetch(l.href)).text() }; }),
     // ---- Session 22: page addresses ----
     // The address after the "#" ('' on the home page); every address written so far (and the one now)
     address: () => p.ev(() => location.hash), addressesSeen: () => p.ev(() => window.__addresses.concat(location.href)),
