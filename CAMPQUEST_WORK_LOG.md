@@ -1562,7 +1562,7 @@ All SQL was rehearsed first on a throwaway local copy of the backup (every check
 
 ## Session 19: "2027 dates posted" filter – Dec 9, 2026
 
-Branch `build1-session19-dates-filter` (from `build1-session18-menu-wording`). Committed locally only: not pushed, not merged.
+Branch `build1-session19-dates-filter` (from `build1-session18-menu-wording`). Merged into main in 78ac2ee and pushed.
 
 - **The switch:** a new "2027 dates posted" switch in the Filters panel, right after Dates, with the helper line "Only show camps that have announced 2027 dates". It's off by default. It looks the same in the phone sheet and the desktop side panel: grey when off, deep green when on, and at least 44px tall. Screen readers hear it as an on/off switch.
 - **Switch off:** search works exactly as before.
@@ -1576,7 +1576,7 @@ Branch `build1-session19-dates-filter` (from `build1-session18-menu-wording`). C
 
 ## Session 20: calendar and "add a camp" clean-up – Dec 9, 2026
 
-Branch `build1-session20-calendar-cleanup` (from `build1-session19-dates-filter`). Committed locally only: not pushed, not merged.
+Branch `build1-session20-calendar-cleanup` (from `build1-session19-dates-filter`). Merged into main in 78ac2ee and pushed.
 
 - **Summer = 13 weeks:** `SUMMER_FIRST` moved from Jun 14 to Jun 7, 2027 (`SUMMER_LAST` stays Aug 30). One constant, so the calendar rows, the "x of 13 weeks planned" count, the summary bar and the bars on camp cards and pages all match.
 - **Calendar weeks:** every summer week is its own row, plus any other week with a camp. An empty week gets its own dotted box with "Find camps" for that week ("Open for everyone" in All kids; "Nothing yet for [child]" kept). The collapsed "N open weeks" box, its arrow and the "before/after most camps" notes are removed (`toggleGap`, `openGaps`).
@@ -1590,7 +1590,7 @@ Branch `build1-session20-calendar-cleanup` (from `build1-session19-dates-filter`
 
 ## Session 21: Overlap label on calendar cards – Dec 9, 2026
 
-Branch `build1-session21-overlap-label` (from `build1-session20-calendar-cleanup`). Committed locally only: not pushed, not merged.
+Branch `build1-session21-overlap-label` (from `build1-session20-calendar-cleanup`). Merged into main in 78ac2ee and pushed.
 
 - **The problem:** in one child's view, "Overlap" was added after the badge in the card's top row, so on a phone the badge was pushed into the middle and "Overlap" sat at the far right.
 - **The fix:** "Overlap" (same icon, words and colour) now sits in the empty top-left slot, and the registered badge stays top right. All kids is unchanged. An invisible `data-test="entry-overlap"` was added to both overlap marks for the tests. No CSS change, no database change.
@@ -1600,7 +1600,7 @@ Branch `build1-session21-overlap-label` (from `build1-session20-calendar-cleanup
 
 ## Session 22: page addresses (refresh, Back and shared links) – Dec 10, 2026
 
-Branch `build1-session22-page-addresses` (from `build1-session21-overlap-label`). Committed locally only: not pushed, not merged.
+Branch `build1-session22-page-addresses` (from `build1-session21-overlap-label`). Merged into main in 78ac2ee and pushed.
 
 - **The problem:** the site is one page and the address stayed `popcamps.one/` on every screen, so refresh went home, the phone's Back left the site and a camp couldn't be shared.
 - **Addresses:**
