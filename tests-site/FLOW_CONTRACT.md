@@ -244,3 +244,9 @@ Build 1 is done only when every test passes on the redesigned site.
 - An age search never returns a camp with no ages; "Any age" does; one-sided ages and 2027 session ages count.
 - Log out shows the home page at the tap, also when the service is slow or doesn't answer; only this device; a log-in right after waits for it and stays.
 - One list of 9 camp types in the dashboard, the Change form and the old hidden form; a camp's own other value stays chosen and isn't sent as a change.
+
+## Session 26, Dec 11, 2026: the new logo [session26-logo]
+- The logo is one button named "PopCamps" that goes home, by click and by keyboard; its separate letters are hidden from screen readers.
+- "Pop" is teal (3:1 or better on the top bar, day, evening and night), "Camps" the ink color; size, weight, width and level as before.
+- The letters of "Pop" hop once when the page opens, on mouse hover and on keyboard focus; never on a tap, on a change of screen, or with "reduce motion".
+- The tab icon is a drawn teal P on deep green.

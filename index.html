@@ -38,6 +38,7 @@
 :root {
   --bg:#F2F4F3; --ink:#1D2422; --soft:#56605C; --line:#E1E6E3; --white:#fff; --fieldbg:#F7F9F8;
   --aqua:#9FD0CB; --kicker:#24433F; --deep:#143430; --off:#E6EBE8; --dash:#B9C2BE;
+  --teal:#0F9A85; /* Session 26: only the "Pop" of the logo (3.18:1 on --bg: for large bold letters, not for text) */
   --danger:#9A2D20; --danger-bg:#FBEDEA; --warn:#8A4B00; --warn-line:#9A4F00; --warn-bg:#FFF4E5; --ok-bg:#DAE8E2; --wash:rgba(20,52,48,.42); /* Session 16: one soft deep-teal wash behind every pop-up and the menu */
   --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -67,6 +68,9 @@ svg{flex:none;}
 nav.top{position:sticky;top:0;z-index:200;background:var(--bg);}
 nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px 9px 20px;min-height:62px;}
 .logo{font-size:21px;font-weight:700;letter-spacing:-.01em;min-height:44px;display:flex;align-items:center;}
+/* Session 26: "Pop" is teal, one box per letter so each can hop; the first letter's margin puts back the font's own P–o spacing */
+.logo .pop{display:flex;color:var(--teal);}
+.logo .pop span:first-child{margin-right:-.0205em;}
 .nav-links{display:none;gap:4px;align-items:center;}
 .nav-links button{font-size:15px;font-weight:600;color:var(--soft);padding:10px 14px;border-radius:999px;min-height:44px;}
 .nav-links button:hover{color:var(--ink);}
@@ -617,6 +621,11 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 /* A soft press on tap */
 .btn,.btn-white,.btn-outline,.filters-btn,.chip,.iconbtn,.pick,.sum-pill{transition:transform .12s ease-out;}
 .btn:active,.btn-white:active,.btn-outline:active,.filters-btn:active,.chip:active,.iconbtn:active,.pick:active,.sum-pill:active{transform:scale(.97);}
+/* Session 26: the letters of "Pop" hop one after another, 0.6 s in all (startLogoHop says when) */
+.logo .pop.hop span{animation:m-hop .44s ease-in-out both;}
+.logo .pop.hop span:nth-child(2){animation-delay:.08s;}
+.logo .pop.hop span:nth-child(3){animation-delay:.16s;}
+@keyframes m-hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-.16em);}}
 /* The heart pops when a camp is saved (not when un-saved) */
 .heart.pop i{animation:m-pop .28s ease-out;}
 @keyframes m-pop{0%{transform:scale(1);}45%{transform:scale(1.2);}100%{transform:scale(1);}}
@@ -648,7 +657,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 
 <nav class="top" data-test="nav" aria-label="Main">
   <div class="bar">
-    <button type="button" class="logo" onclick="goHome()">PopCamps</button>
+    <button type="button" class="logo" data-test="logo" aria-label="PopCamps" onclick="goHome()"><span class="pop" aria-hidden="true"><span>P</span><span>o</span><span>p</span></span><span aria-hidden="true">Camps</span></button>
     <div class="nav-links">
       <button type="button" data-test="nav-search" onclick="goHome()" id="nav-search" class="active">Find camps</button>
       <button type="button" data-test="nav-calendar" onclick="showPage('schedule')" id="nav-schedule">My calendar</button>
@@ -2879,6 +2888,18 @@ function pcParallax() {
   if (y === PC_SCENE.lastY && PC_SCENE.layers.length && PC_SCENE.layers[0]._y === y) return; // nothing changed
   PC_SCENE.lastY = y; if (PC_SCENE.layers[0]) PC_SCENE.layers[0]._y = y;
   PC_SCENE.layers.forEach(function(g){ g.setAttribute('transform', 'translate(0 ' + (-y * parseFloat(g.dataset.r) * PC_SCROLL).toFixed(1) + ')'); });
+}
+// Session 26: "Pop" in the logo hops once when the page loads (as soon as its font is there, 1 second at most), and again when
+// the mouse comes over the logo or the keyboard reaches it. Never with the phone's "reduce motion" setting on, never on a tap.
+function startLogoHop() {
+  var logo = document.querySelector('.logo'), pop = logo.querySelector('.pop');
+  function hop() { if (!PC_REDUCE.matches) pop.classList.add('hop'); } // while it hops this changes nothing
+  function done(e) { if (e.target === pop.lastElementChild) pop.classList.remove('hop'); }
+  pop.addEventListener('animationend', done); pop.addEventListener('animationcancel', done);
+  logo.addEventListener('pointerenter', function(e){ if (e.pointerType !== 'touch') hop(); });
+  logo.addEventListener('focus', function(){ if (logo.matches(':focus-visible')) hop(); });
+  var font = document.fonts ? document.fonts.load('700 21px "Plus Jakarta Sans"').catch(function(){}) : Promise.resolve();
+  Promise.race([font, new Promise(function(r){ setTimeout(r, 1000); })]).then(hop);
 }
 function startHomeScene() {
   pcBuild();
@@ -5332,6 +5353,7 @@ function showErr(el, msg, brief) {
 window.addEventListener('DOMContentLoaded', function() {
   document.getElementById('hero-dates').innerHTML = dateField({ id: 'date-start', label: 'Start date', test: 'search-start', pair: 'date-end', change: "onSearchDate('')", clear: true }) + dateField({ id: 'date-end', label: 'End date', test: 'search-end', pair: 'date-start', end: true, change: "onSearchDate('')", clear: true });
   document.getElementById('fp-dates').innerHTML = dateField({ id: 'fp-date-start', label: 'Start', test: 'filter-start', pair: 'fp-date-end', change: "onSearchDate('fp-')", clear: true }) + dateField({ id: 'fp-date-end', label: 'End', test: 'filter-end', pair: 'fp-date-start', end: true, change: "onSearchDate('fp-')", clear: true });
+  startLogoHop();
   document.getElementById('foot-year').textContent = new Date().getFullYear(); // Session 25: never goes stale
   document.getElementById('list-type').innerHTML = typeOptions();
   ['results-back-btn', 'detail-back-btn', 'umb-back-btn'].forEach(function(id){ document.getElementById(id).innerHTML = icon('back', 18); });
