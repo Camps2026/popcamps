@@ -4,7 +4,7 @@
 //   - errors come back as { data: null, error }, they are not thrown;
 //   - "own rows" security: a signed-in user sees and changes only their own rows; signed out, none.
 //   - the parent tables' rules are the real ones (see SCHEMA).
-// Settings (localStorage "__fake_cfg"): { latency, authDelay, campsDelay, schedulesUnique: 'old'|'new', notesColumn: false, campPatch, fail: { "user_schedules.insert": true | n },
+// Settings (localStorage "__fake_cfg"): { latency, authDelay, campsDelay, schedulesUnique: 'old'|'new', notesColumn: false, campPatch, seasonPatch, fail: { "user_schedules.insert": true | n },
 //   seasons, copies, rules, magicLink, photos } (see the camp-owner tables and the photos below)
 //   fail: true = always, a number = that many times, "network" = the request itself throws.
 (function () {
@@ -215,7 +215,11 @@
     }
     if (t === 'camp_seasons' || t === 'camp_sessions') {
       if (c.seasons === 'denied') return null;
-      if (!d.tables[t]) d.tables[t] = c.seasons === 'on' ? JSON.parse(JSON.stringify((window.__FAKE_SEASONS || {})[t] || [])).concat((c.moreSeasons || {})[t] || []) : [];
+      if (!d.tables[t]) {
+        d.tables[t] = c.seasons === 'on' ? JSON.parse(JSON.stringify((window.__FAKE_SEASONS || {})[t] || [])).concat((c.moreSeasons || {})[t] || []) : [];
+        // Session 24: seasonPatch: { <camp id>: { price_text: … } } changes that camp's camp_seasons row as it starts
+        if (t === 'camp_seasons') d.tables[t].forEach(function (r) { Object.assign(r, (c.seasonPatch || {})[r.camp_id] || {}); });
+      }
     }
     return d.tables[t] || (d.tables[t] = []);
   }

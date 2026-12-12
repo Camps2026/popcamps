@@ -246,6 +246,9 @@ export async function newPage(site, cfg) {
     ageHints: () => texts(T('owner-age-hint')),
     storedCamp: (id) => p.ev(async (c) => (await window.supabase.createClient().from('camps').select('*').eq('id', c).single()).data, id),
     formShown: () => visible(T('owner-form')),
+    // Session 24: the Price field (hidden while PopCamps shows no price); a script typing into it anyway, as a crafted edit would
+    priceShown: () => visible(T('owner-price')),
+    setHiddenPrice: (v) => p.ev((x, val) => { var e = document.querySelector(x); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); }, T('owner-price'), v),
     title: () => text(T('page-owner')),
     read: () => p.ev((fields, wk, wf) => {
       var v = (x, root) => { var e = (root || document).querySelector(x); return e ? e.value : null; }, out = { weeks: [] };
