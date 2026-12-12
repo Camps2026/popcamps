@@ -28,8 +28,8 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 ## Supabase (publishable — safe for frontend)
 - URL: `https://ikhvkrbwwnapeofqpxdb.supabase.co`
 - Publishable key: `sb_publishable_YPY0o2fRbGoDP1CBFoZb-A_11ucDenw`
-- `camps`: 1,119 rows as of Dec 1, 2026 (Nov 24, 2026 breakdown: 928 standard, 152 sub-programs, 40 umbrellas). The site shows standard + umbrella cards; sub-programs appear inside their umbrella. 407 exact duplicate rows were removed on Nov 24, 2026.
-- 2027 data lives in `camp_seasons` (1,083 rows) and `camp_sessions` (449 rows) as of Dec 1, 2026.
+- `camps`: 1,111 rows as of Dec 11, 2026 (921 standard, 153 sub-programs, 37 umbrellas). The site shows standard + umbrella cards; sub-programs appear inside their umbrella. 407 exact duplicate rows were removed on Nov 24, 2026.
+- 2027 data lives in `camp_seasons` (1,075 rows) and `camp_sessions` (549 rows) as of Dec 11, 2026.
 - `camps` keys: the primary key is (camp_name, id), plus a separate rule that `id` is unique on its own (`camps_id_key`, added Nov 24, 2026). Other tables point at `camps.id`.
 - Row-level security (RLS) is ON for every table.
 - The `listing_status` column of `camps` is not used by the site. Don't build on it.
@@ -50,8 +50,8 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 - `user_children` — stores children profiles per parent user. Policy: each parent can read and change only their own rows.
 - `user_schedules` — stores camps added to each child's calendar. Policy: each parent can read and change only their own rows.
 - `user_saved_camps` — stores saved/favorited camps per user. Policy: each parent can read and change only their own rows.
-- `camp_seasons` — one row per camp per year (2027 onward): status, schedule note, hours/price if different, registration fields, source_url, check timestamps. 1,084 rows for 2027 as of Nov 24, 2026, all `not_posted` (928 standard + 152 sub-programs + the 4 umbrellas without sub-programs). Unique (camp_id, season_year); deleted automatically if its camp is deleted. Policy: anyone can read; only admins (site_admins) can add or change; nobody can delete through the website key.
-- `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). 449 rows as of Dec 1, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons, plus admins can delete (since Dec 1, 2026).
+- `camp_seasons` — one row per camp per year (2027 onward): status, schedule note, hours/price if different, registration fields, source_url, check timestamps. 1,075 rows for 2027 as of Dec 11, 2026: 994 `not_posted`, 79 `partial`, 2 `confirmed`. Unique (camp_id, season_year); deleted automatically if its camp is deleted. Policy: anyone can read; only admins (site_admins) can add or change; nobody can delete through the website key.
+- `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). 549 rows as of Dec 11, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons, plus admins can delete (since Dec 1, 2026).
 - Storage bucket: `camp-photos` (public, unused — photo upload feature removed). Dec 1, 2026: `~/Documents/popcamps-backups/2026-12-01/sql/storage-lockdown-2026-12-01.sql` was written (removes the two broad camp-photos storage rules, limits the bucket to images ≤ 2 MB; undo: `.UNDO.sql`). Written; check the work log for whether it was run.
 - Camp photos (display only, Dec 1, 2026): `PHOTOS_ENABLED` near the top of the script in `index.html` is `false`, so the site never asks for `camp_photos`. Turn it on only after the `camp_photos` table exists (draft: `camp-photos-table-DRAFT.sql`; plan: `~/Documents/popcamps-sweep/PHOTOS_PLAN.md`, 6 photos per camp).
 
@@ -60,7 +60,7 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 |---|---|
 | `id` | bigint; part of the primary key (camp_name, id) and unique on its own (`camps_id_key`) |
 | `camp_name` | Name of the camp |
-| `camp_type` | Type: Sports, Arts, STEM, Outdoor, Academic, Music, Dance, Cooking, Chess, Variety |
+| `camp_type` | One of 9 types (`TYPE_CHOICES` in `index.html`, used by every form): Sports, Arts, STEM, Outdoor / Nature, Music, Dance, Cooking, Academic, Variety; or two joined, e.g. "STEM, Arts" (21 rows) |
 | `city_state` | e.g. "Seattle, WA" |
 | `display_type` | `standard`, `umbrella`, or `sub-program` |
 | `parent_camp_id` | For sub-programs: stores the `camp_name` of the parent umbrella |
@@ -137,6 +137,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - Page addresses (Session 22, Dec 10, 2026): every screen has its own address after the "#": home has none; results `#search?city=…&age=…&from=…&to=…&type=…&loc=…&near=1&name=…&posted=1&care=1&meals=1&overnight=1&new=1` (only filters in use); `#camp-<camps.id>` (camp, umbrella or program); `#contact-<id>`; `#calendar`, `#saved`, `#family`; `#owners`, `#owners-add`, `#owners-change`, `#owners-change-<id>`; `#privacy`, `#terms`, `#admin-login` as before; `#admin` / `#owner` only after sign-in. Never a child, name or email. Refresh stays on the screen; Back/Forward step through screens (results come back with the same cards loaded and scroll); a filter change only rewrites the address. Back closes the top open window first (sheets, date sheet, phone Filters, menu, photo viewer); closed with ✕ it leaves no extra step. `#calendar` / `#saved` / `#family` opened signed out from a link, refresh or Back open the log-in window, then that screen (a menu tap: no window). A removed camp's link shows "This camp isn't listed anymore" + "Search camps". Supabase sign-in addresses (`#access_token=…`) are left alone. All in the "PAGE ADDRESSES" block of the script (`routeSoon` / `routeSettle` / `applyRoute`). Analytics unchanged; GA4's "page changes based on browser history events" setting decides whether screen changes count as page views
 - Usability fixes (Session 23, Dec 11, 2026; branch `build1-session23-usability-fixes`, merged into main in cb9ecc3 and pushed): owner dashboard shows "Your last changes were not published…" when the latest edit request was rejected (gone after a new send); P's Reject asks "Reject these changes?" first; the add-to-calendar window warns when a child is outside the camp's (or session's) ages, still preselecting the usual child; owners and P are sent to the dashboard only right after signing in (`ARRIVED_BY_SIGNIN_LINK`, read before `createClient`, or a sign-in on a signed-out page) or at `#owner` / `#admin`, and reach it from the menu ("Camp dashboard" / "Review edits")
 - No price asked of owners (Session 24, Dec 11, 2026; branch `build1-session24-hide-price`, merged into main in ad14609 and pushed): `OWNER_ASKS_PRICE = false` near `PHOTOS_ENABLED` hides the dashboard's Price field and keeps `price_text` out of every owner request. The column, the approve step and the review page's "Price" row are kept for later
+- Should-fix round (Session 25, Dec 11, 2026; branch `build1-session25-should-fix`, not merged yet): the footer's year is computed; a used or expired emailed link opens "This link doesn't work anymore" with a new reset link and, for camp owners, the `#admin-login` form (`LINK_PROBLEM`, read before `createClient`); "Confirm new password"; closing "Set a new password" signs out; login and password messages stay until something is typed; the age warning sits under the child picker (a session's own under the sessions); the review page links each camp and shows its ID; an age search leaves out camps with no ages (4 as of Dec 11: 1724, 1725, 1919, 1920); Log out shows home at once and signs out this device only; one camp-type list (`TYPE_CHOICES` / `typeOptions`)
 - City search: custom autocomplete dropdown (replaced native datalist — works on mobile)
 - Camp owner portal: LIVE — magic link login, edit form, admin review queue (photo upload removed)
 - Admin review page: LIVE — approve/reject edits before they go live
@@ -157,7 +158,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - `loadUserData` only runs after BOTH auth session AND real Supabase camps are ready
 - `logOut()` resets `_userDataLoaded = false` so next login works correctly
 - Login timeout: 30 seconds
-- logOut() clears UI instantly, awaits signOut with 5s cap
+- logOut() clears the UI and shows home at once; signOut (`scope: 'local'`, this device only) finishes in the background. `_signingOut` is set meanwhile (5s cap): a new login or sign-up waits for it, and repeated sign-in events are ignored
 
 ## 2027 dates (as of Dec 1, 2026)
 - The date search uses the 2027 weeks in `camp_sessions` first (`campHasSessionInRange()` via `getCampSeason()`). Camps without 2027 dates are listed below the matches under "Camps that haven't posted 2027 dates yet". The old `session_dates` text (2026, no year) is only a fallback read as 2026 in `parseSessionDate()`, so it never matches a 2027 search. The summer bar and My Calendar use summer 2027 (`SUMMER_FIRST` = Jun 7 / `SUMMER_LAST` = Aug 30: 13 weeks, since Session 20).
@@ -183,7 +184,6 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 | Music | img-music | Pink |
 | Dance | img-dance | Coral |
 | Cooking | img-cooking | Orange |
-| Chess | img-chess | Dark gray |
 | Variety | img-variety | Teal |
 
 ## 2027 plan

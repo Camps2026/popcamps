@@ -311,6 +311,7 @@
       return { data: { user: s.user, session: s }, error: null };
     },
     signInWithPassword: async function (o) {
+      (window.__fakeLogIns = window.__fakeLogIns || []).push({ duringSignOut: (window.__fakeSignOuts || []).some(function (x) { return !x.done; }) });
       await wait(cfg().latency == null ? 5 : cfg().latency);
       if (shouldFail('auth.signInWithPassword')) return { data: { user: null }, error: { message: 'simulated failure: Email not confirmed' } };
       var u = db().users.find(function (x) { return x.email === o.email && x.password === o.password; });
@@ -318,7 +319,18 @@
       var s = { user: publicUser(u) }; write('__fake_session', s); emit('SIGNED_IN', s);
       return { data: { user: s.user, session: s }, error: null };
     },
-    signOut: async function () { await wait(1); localStorage.removeItem('__fake_session'); emit('SIGNED_OUT', null); return { error: null }; },
+    // Session 25: like the real library (2.120): scope 'local' forgets the sign-in first, then tells the service (signOutDelay: ms);
+    // without it, the service is told first. fail: "auth.signOut" = no answer from the service. Each call: window.__fakeSignOuts.
+    signOut: async function (o) {
+      var local = !!(o && o.scope === 'local'), call = { scope: local ? 'local' : 'global', done: false };
+      (window.__fakeSignOuts = window.__fakeSignOuts || []).push(call);
+      var forget = function () { localStorage.removeItem('__fake_session'); emit('SIGNED_OUT', null); };
+      await wait(1); if (local) forget();
+      await wait(cfg().signOutDelay || 0); call.done = true;
+      if (shouldFail('auth.signOut')) return { error: { message: 'simulated failure' } };
+      if (!local) forget();
+      return { error: null };
+    },
     // The reset email (never really sent): each address asked for is in window.__fakeResets. fail: "auth.resetPasswordForEmail" / "auth.updateUser".
     resetPasswordForEmail: async function (email) {
       await wait(cfg().latency == null ? 5 : cfg().latency);
