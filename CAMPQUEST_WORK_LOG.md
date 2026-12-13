@@ -1672,3 +1672,14 @@ Branch `build1-session26-logo` (from `main`). Merged into main in adb6097 and pu
 - **Notes fixed:** CLAUDE.md's H1, sharing image size and footer text.
 - **Tests:** new `tests-site/session26-logo.test.mjs` (11 tests; all fail on the old page). `harness.mjs`: the text-contrast check asks 3:1 of the logo (large, bold letters) instead of 4.5:1; `key('Enter')` now presses the focused button like a real one; new `moveTo`, `touchAt`. `page.mjs`: new logo helpers. Full suite: 454 pass, 0 fail. Screenshots checked at 390×844 and 1280×800.
 - **Later (P):** new `og-image.png` (old logo), an iPhone home-screen icon, `PopCamps.mp4` (not used by the site).
+
+## Session 27: a camp's sessions by week – Dec 12, 2026
+Branch `build1-session27-sessions-by-week` (from `main`). Local only, not merged or pushed; waiting for P's review. No database change.
+
+- **Header count:** it counted date ranges (Orkila "18 sessions" over 73 rows; Lutherwood "9 weeks" for 6). Now it counts what the list shows: "N sessions", or "8 weeks, 73 programs" when grouped. P approved replacing the Session 12 rule ("3 age groups in one week are one week"). 57 of the 81 camps with 2027 dates change.
+- **By week:** from 20 sessions on (5 camps today: Orkila, Galileo Burien and Bellevue, Wolf Camp Lake Sammamish, Lutherwood). One closed row per week; a tap opens its programs. Under 20: the plain list, unchanged.
+- **Week rule:** the week a session starts in; a Saturday or Sunday start goes to the next Monday's week (`weeksOfRange`, as the summer bar). Longer programs keep their full dates and say "2 weeks".
+- **Look:** the site had no expand/collapse element, so the rows reuse the session rows, the `down` arrow, the menu's hover, the focus ring and the pop-ups' fade (P approved).
+- **Tests:** new `tests-site/session27-weeks.test.mjs` (13 tests; all fail on the old page) with Orkila's real 73 sessions (`orkila-sessions.sample.json`). Changed, because the wording changed: `session12` (3) and `redesign` (1). `fake-supabase.js`: `dropSessions`. `page.mjs`: `campWeeks`, `forgetDatabase`. Full suite: 467 pass, 0 fail (454 before).
+- **Screenshots:** `~/Documents/popcamps-backups/2026-12-12/session27-screens/` (Orkila, Jul 10–16 open, 320 and 1280 wide).
+- **Later:** the add-to-calendar window still lists all 73 Orkila sessions in one long set.

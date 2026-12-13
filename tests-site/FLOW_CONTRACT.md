@@ -156,7 +156,7 @@ Build 1 is done only when every test passes on the redesigned site.
 - Set a new password (opened from the reset link): "Save new password". Saved: the window closes, "Password changed. You're logged in." and the parent is logged in on the site with the link's own session (name in the menu, family, calendar and saved camps), with no second sign-in. A refusal: "That didn't work. Try again."
 - Plain messages only: the sign-in service's own words never reach the page (only the console). Log in: wrong email or password → "That email and password don't match. Try again or reset your password."; anything else → "That didn't work. Try again." Sign up: an address that already has an account → "That email already has an account. Log in instead."; anything else → "That didn't work. Try again."
 - Every sign-in window (sign up, log in, reset, new password) closes with its ✕. Log in has no "Cancel"; only sign up keeps "Maybe later".
-- The camp page counts date ranges, not rows: several groups on the same dates are one week ("Jun 21 – Aug 6 · 7 weeks"); ranges longer than a week: "N sessions"; one range: just the dates. Cards and the umbrella page show no count.
+- The camp page's count is the number of sessions its list shows (changed in Session 27, before: date ranges): "N sessions"; by week from 20 sessions on; a single session: just the dates. Cards and the umbrella page show no count.
 - Privacy Policy (last updated December 5, 2026): Formspree delivers the camp owners' forms; Resend sends account emails such as password reset links; camp owners don't have accounts and send changes through a form, reviewed before they appear; "Camp owners who contact us: their name, work email, an optional phone number, and the camp details they send". "Send administrative information — such as password reset emails" (no email login links). No "one-time link" for camp owners.
 
 ## Session 13, Dec 5, 2026: more room in the home hero drawing [session13]
@@ -250,3 +250,11 @@ Build 1 is done only when every test passes on the redesigned site.
 - "Pop" is teal (3:1 or better on the top bar, day, evening and night), "Camps" the ink color; size, weight, width and level as before.
 - The letters of "Pop" hop once when the page opens, on mouse hover and on keyboard focus; never on a tap, on a change of screen, or with "reduce motion".
 - The tab icon is a drawn teal P on deep green.
+
+## Session 27, Dec 12, 2026: many sessions, shown by week [session27-weeks]
+- From 20 sessions on, the camp page lists its weeks ("Jul 10–16", "13 programs"), all closed at first; a tap, or Enter, opens or closes one. The header says "8 weeks, 73 programs". Under 20: the plain list and "N sessions".
+- A session belongs to the week it starts in; a Saturday or Sunday start to the Monday after it. A longer one keeps its full dates and says "2 weeks". Every session is listed exactly once.
+- A week without camp is a plain row: no button, no arrow.
+- Each week is a real button that says whether it is open; the site's focus ring shows; no motion with "reduce motion"; fits at 320 px.
+- Open weeks stay open when the page is drawn again; another camp and back: closed.
+- "Add to my calendar" still offers every session.

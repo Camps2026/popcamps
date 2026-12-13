@@ -765,6 +765,7 @@ export async function newPage(site, cfg) {
     screen: () => p.ev(() => ({ width: document.documentElement.scrollWidth, text: document.body.innerText.replace(/\s+/g, ' ') })),
     access: p.access,
     // set-up and database
+    forgetDatabase: () => p.ev(() => localStorage.removeItem('__fake_db')), // the next page load starts the fake database again (Session 27)
     cfg: p.cfg, stored: p.stored, accounts: p.accounts, changeStored: p.changeStored, sleep: p.sleep,
     async open({ ready = true, hash = '' } = {}) { mark = 0; if (hash) await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/${hash}`); if (ready) await page.campsReady(); },
     async campsReady() {   // the home page shows camps, and "Browse all" leads to all of them
@@ -945,6 +946,29 @@ export async function newPage(site, cfg) {
       if (yes) await message(/rejected|failed/);
     },
 
+    // ---- Session 27: a camp's sessions by week ----
+    campWeeks: {
+      // The box from top to bottom: each week (its words, open or closed, the programs on show) and each plain row
+      read: () => p.ev((row, list, plain) => { var first = document.querySelector(row), box = first && first.parentElement; if (!box) return null; var svgs = (e) => [].filter.call(e.querySelectorAll('*'), (y) => y.tagName === 'svg'), words = (e) => e.textContent.replace(/\s+/g, ' ').trim();
+        return [].filter.call(box.children, (e) => !e.matches(list)).map((e) => { if (!e.matches(row)) return { plain: words(e), tag: e.tagName, icons: svgs(e).length };
+          var l = e.nextElementSibling; if (l.id !== e.getAttribute('aria-controls')) return null;
+          return { text: words(e), tag: e.tagName, icons: svgs(e).length, expanded: e.getAttribute('aria-expanded'), shown: l.getClientRects().length > 0, named: l.getAttribute('aria-labelledby') === e.id, programs: [].map.call(l.querySelectorAll(plain), (r) => words(r.firstElementChild) + ' | ' + words(r.lastElementChild)) }; }); }, T('wk-btn'), T('wk-list'), T('session-row')),
+      tap: (monday) => p.click(T('wk-btn', monday)),
+      // Presses Tab, as a person would, until that week has the focus; then what has the focus and how its ring looks
+      async tabTo(monday) { for (let i = 0; i < 40; i++) { await p.key('Tab'); const f = await page.campWeeks.focus(); if (f.week === monday) return f; } throw new Error(`Tab never reached ${monday}`); },
+      focus: () => p.ev(() => { var e = document.activeElement, cs = getComputedStyle(e); return { week: e.dataset.testId || null, ring: cs.outlineStyle + ' ' + cs.outlineWidth, offset: cs.outlineOffset }; }),
+      key: (k) => p.key(k),
+      hint: () => oneText(T('week-hint')),
+      // Fresh dates arriving: the site draws the camp page again
+      drawAgain: () => p.ev(() => redrawAll()),
+      // The arrow's turning and the programs' fade: how long each takes
+      motion: (monday) => p.ev((row, list) => ({ arrow: getComputedStyle(document.querySelector(row).lastElementChild).transitionDuration, fade: getComputedStyle(document.querySelector(list)).animationName }), T('wk-btn', monday), T('wk-list', monday)),
+      // Nothing cut off or on top of something else: every text of the box inside it, one line for each week's dates
+      fits: () => p.ev((row) => { var box = document.querySelector(row).parentElement, b = box.getBoundingClientRect(); return { inside: [].every.call(box.querySelectorAll('*'), (e) => { var r = e.getBoundingClientRect(); return !r.width || (r.left >= b.left && r.right <= b.right && e.scrollWidth <= e.clientWidth + 1 || !!e.closest('svg')); }),
+        rows: [].map.call(document.querySelectorAll(row), (e) => Math.round(e.getBoundingClientRect().height)), page: document.documentElement.scrollWidth <= innerWidth,
+        oneBox: [].every.call(document.querySelectorAll(row), (e) => { var r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.left === b.left && r.right === b.right && cs.borderLeftWidth === '0px' && cs.marginTop === '0px'; }) }; }, T('wk-btn')),
+      shot: (file, o) => p.shot(file, o),
+    },
     // ---- Session 26: the logo ----
     logo: {
       // Its name, words, letters (colour, box) and look; "plain" is the same word written without splitting it, in the same place
