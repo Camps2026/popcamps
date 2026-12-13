@@ -1674,7 +1674,7 @@ Branch `build1-session26-logo` (from `main`). Merged into main in adb6097 and pu
 - **Later (P):** new `og-image.png` (old logo), an iPhone home-screen icon, `PopCamps.mp4` (not used by the site).
 
 ## Session 27: a camp's sessions by week – Dec 12, 2026
-Branch `build1-session27-sessions-by-week` (from `main`). Local only, not merged or pushed; waiting for P's review. No database change.
+Branch `build1-session27-sessions-by-week` (from `main`). Merged into main in 65cdb08 and pushed. No database change.
 
 - **Header count:** it counted date ranges (Orkila "18 sessions" over 73 rows; Lutherwood "9 weeks" for 6). Now it counts what the list shows: "N sessions", or "8 weeks, 73 programs" when grouped. P approved replacing the Session 12 rule ("3 age groups in one week are one week"). 57 of the 81 camps with 2027 dates change.
 - **By week:** from 20 sessions on (5 camps today: Orkila, Galileo Burien and Bellevue, Wolf Camp Lake Sammamish, Lutherwood). One closed row per week; a tap opens its programs. Under 20: the plain list, unchanged.
