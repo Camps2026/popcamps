@@ -253,7 +253,7 @@ Build 1 is done only when every test passes on the redesigned site.
 
 ## Session 27, Dec 12, 2026: many sessions, shown by week [session27-weeks]
 - From 20 sessions on, the camp page lists its weeks ("Jul 10–16", "13 programs"), all closed at first; a tap, or Enter, opens or closes one. The header says "8 weeks, 73 programs". Under 20: the plain list and "N sessions".
-- A session belongs to the week it starts in; a Saturday or Sunday start to the Monday after it. A longer one keeps its full dates and says "2 weeks". Every session is listed exactly once.
+- A session belongs to the week it starts in; a Saturday or Sunday start to the Monday after it. Inside a week the name has the whole row; dates show, after the ages, only when they aren't the week row's ("… · Ages 14–17 · Jul 10–23 · 2 weeks"). An age, grade or date range is never split across lines, here and in the plain list. Every session is listed exactly once.
 - A week without camp is a plain row: no button, no arrow.
 - Each week is a real button that says whether it is open; the site's focus ring shows; no motion with "reduce motion"; fits at 320 px.
 - Open weeks stay open when the page is drawn again; another camp and back: closed.

@@ -289,7 +289,7 @@ body.viewer-open{overflow:hidden;}
 .camp-hero.with-art>:not(svg){position:relative;}
 /* The 2027 sessions box: dates in a 110 px column, descriptions lined up in their own column (SESSION_ROWS_APPROVED.css) */
 .rows .r[data-test="session-row"]{justify-content:flex-start;align-items:baseline;gap:20px}
-.rows .r[data-test="session-row"] b{flex:0 0 110px;max-width:none}
+.rows .r[data-test="session-row"] b{flex:0 0 110px;max-width:none;white-space:nowrap}
 .rows .r[data-test="session-row"] span{flex:1;text-align:left}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;}
 .tile{background:var(--white);border-radius:20px;padding:14px 16px;min-width:0;}
@@ -311,7 +311,7 @@ body.viewer-open{overflow:hidden;}
 /* Session 27: a camp with many sessions: one row per week (a button), its programs in .wk-list right after it. Made from the
    rows above, the site's down arrow, the menu's hover, the pop-ups' fade (closing is instant). The ring is inside: the box clips. */
 .rows .wk-btn{width:100%;min-height:50px;justify-content:flex-start;gap:20px;line-height:inherit;}
-.rows .wk-btn b{flex:0 0 110px;max-width:none;}
+.rows .wk-btn b{flex:0 0 110px;max-width:none;white-space:nowrap;}
 .rows .wk-btn span{flex:1;min-width:0;text-align:left;}
 .rows .wk-btn:focus-visible{outline-offset:-3px;}
 .rows .wk-btn:first-child{border-radius:22px 22px 0 0;}
@@ -420,7 +420,7 @@ body.viewer-open{overflow:hidden;}
   .diff-table td[data-label]::before{content:attr(data-label) " ";color:var(--soft);font-weight:600;}
 }
 .age-hint{margin:4px 0 0;font-size:13px;color:var(--soft);}
-.diff-table .nw{white-space:nowrap;}
+.diff-table .nw,.rows .nw{white-space:nowrap;}
 .diff-old{color:var(--danger);}
 .diff-new{color:var(--deep);font-weight:600;}
 .review-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
@@ -2553,20 +2553,24 @@ function sessionWeeks(s) {
   });
 }
 function breakRows(s) { return breakWeeks(s).slice(0, 12).map(function(m){ return { at: m, dates: tightRange(m, addDaysISO(m, 4)), label: 'No camp this week', off: true }; }); }
-// A function that draws one row of the list: a session, or a week without camp
+// An age, grade or date range never splits across two lines ("Ages 14–17", "Jul 31–Aug 6"); takes text already escaped
+function keepRanges(html) { var m = MONTHS.join('|'); return html.replace(new RegExp('(?:(?:[Aa]ges|[Gg]rades?|' + m + ') )?[\\d½]+–(?:(?:' + m + ') )?[\\d½]+', 'g'), '<span class="nw">$&</span>'); }
+// A function that draws one row of the list: a session, or a week without camp. Inside an open week (week given) the words
+// have the whole row, and the session's dates show only when they aren't the week row's.
 function sessionRowHtml(s) {
-  var sameAges = s.sessions.every(function(x){ return x.ageMin === s.sessions[0].ageMin && x.ageMax === s.sessions[0].ageMax; }), grouped = groupedByWeek(s);
-  return function(r) {
+  var sameAges = s.sessions.every(function(x){ return x.ageMin === s.sessions[0].ageMin && x.ageMax === s.sessions[0].ageMax; });
+  return function(r, week) {
     var bits = [r.label];
     if (r.x && !sameAges) { var a = agesText(r.x.ageMin, r.x.ageMax == null ? 99 : r.x.ageMax); if (a) bits.push('Ages ' + a); }
+    if (week && (r.x.start !== week.start || r.x.end !== week.end)) bits.push(r.dates);
+    if (week && weekCount(r.x) > 1) bits.push(weekCount(r.x) + '\u00a0weeks');
     if (r.x && s.hoursVary && r.x.hours) bits.push(r.x.hours);
-    if (r.x && grouped && weekCount(r.x) > 1) bits.push(weekCount(r.x) + '\u00a0weeks');
-    return '<div class="r' + (r.off ? ' off' : '') + '" data-test="session-row"><b>' + r.dates + '</b><span>' + esc(bits.filter(Boolean).join(' · ')) + '</span></div>';
+    return '<div class="r' + (r.off ? ' off' : '') + '" data-test="session-row">' + (week ? '' : '<b>' + r.dates + '</b>') + '<span>' + keepRanges(esc(bits.filter(Boolean).join(' · '))) + '</span></div>';
   };
 }
 function byDate(a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; }
 function sessionItem(x) { return { at: x.start, dates: tightRange(x.start, x.end), label: x.label, x: x }; }
-function sessionRows(s) { return s.sessions.map(sessionItem).concat(breakRows(s)).sort(byDate).map(sessionRowHtml(s)).join(''); }
+function sessionRows(s) { var row = sessionRowHtml(s); return s.sessions.map(sessionItem).concat(breakRows(s)).sort(byDate).map(function(r){ return row(r); }).join(''); }
 // The weeks a parent opened stay open when the page is drawn again; another camp starts with every week closed
 var _openWeeks = { camp: null, on: {} };
 function weekRows(s) {
@@ -2575,7 +2579,7 @@ function weekRows(s) {
     if (w.off) return row(w);
     var open = !!_openWeeks.on[w.at], id = 'wk-' + w.at;
     return '<button type="button" class="r wk-btn" data-test="wk-btn" data-test-id="' + w.at + '" id="' + id + '-btn" aria-expanded="' + open + '" aria-controls="' + id + '" onclick="toggleWeek(this)"><b>' + tightRange(w.start, w.end) + '</b> <span>' + plural(w.list.length, 'program') + '</span>' + icon('down', 16) + '</button>' +
-      '<div class="wk-list" data-test="wk-list" data-test-id="' + w.at + '" id="' + id + '" role="group" aria-labelledby="' + id + '-btn"' + (open ? '' : ' hidden') + '>' + w.list.map(sessionItem).map(row).join('') + '</div>';
+      '<div class="wk-list" data-test="wk-list" data-test-id="' + w.at + '" id="' + id + '" role="group" aria-labelledby="' + id + '-btn"' + (open ? '' : ' hidden') + '>' + w.list.map(function(x){ return row(sessionItem(x), w); }).join('') + '</div>';
   }).join('');
 }
 function toggleWeek(btn) {

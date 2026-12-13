@@ -952,7 +952,7 @@ export async function newPage(site, cfg) {
       read: () => p.ev((row, list, plain) => { var first = document.querySelector(row), box = first && first.parentElement; if (!box) return null; var svgs = (e) => [].filter.call(e.querySelectorAll('*'), (y) => y.tagName === 'svg'), words = (e) => e.textContent.replace(/\s+/g, ' ').trim();
         return [].filter.call(box.children, (e) => !e.matches(list)).map((e) => { if (!e.matches(row)) return { plain: words(e), tag: e.tagName, icons: svgs(e).length };
           var l = e.nextElementSibling; if (l.id !== e.getAttribute('aria-controls')) return null;
-          return { text: words(e), tag: e.tagName, icons: svgs(e).length, expanded: e.getAttribute('aria-expanded'), shown: l.getClientRects().length > 0, named: l.getAttribute('aria-labelledby') === e.id, programs: [].map.call(l.querySelectorAll(plain), (r) => words(r.firstElementChild) + ' | ' + words(r.lastElementChild)) }; }); }, T('wk-btn'), T('wk-list'), T('session-row')),
+          return { text: words(e), tag: e.tagName, icons: svgs(e).length, expanded: e.getAttribute('aria-expanded'), shown: l.getClientRects().length > 0, named: l.getAttribute('aria-labelledby') === e.id, programs: [].map.call(l.querySelectorAll(plain), words) }; }); }, T('wk-btn'), T('wk-list'), T('session-row')),
       tap: (monday) => p.click(T('wk-btn', monday)),
       // Presses Tab, as a person would, until that week has the focus; then what has the focus and how its ring looks
       async tabTo(monday) { for (let i = 0; i < 40; i++) { await p.key('Tab'); const f = await page.campWeeks.focus(); if (f.week === monday) return f; } throw new Error(`Tab never reached ${monday}`); },
@@ -967,6 +967,14 @@ export async function newPage(site, cfg) {
       fits: () => p.ev((row) => { var box = document.querySelector(row).parentElement, b = box.getBoundingClientRect(); return { inside: [].every.call(box.querySelectorAll('*'), (e) => { var r = e.getBoundingClientRect(); return !r.width || (r.left >= b.left && r.right <= b.right && e.scrollWidth <= e.clientWidth + 1 || !!e.closest('svg')); }),
         rows: [].map.call(document.querySelectorAll(row), (e) => Math.round(e.getBoundingClientRect().height)), page: document.documentElement.scrollWidth <= innerWidth,
         oneBox: [].every.call(document.querySelectorAll(row), (e) => { var r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.left === b.left && r.right === b.right && cs.borderLeftWidth === '0px' && cs.marginTop === '0px'; }) }; }, T('wk-btn')),
+      // The open programs: the part of the row's width the words have, the words' look; and every range of the box that is on two lines (none should be)
+      look: () => p.ev((list, plain) => { var rows = [].filter.call(document.querySelectorAll(list + ' ' + plain), (e) => e.getClientRects().length);
+        return rows.map((r) => { var w = r.lastElementChild, cs = getComputedStyle(w), rs = getComputedStyle(r); return { parts: r.children.length, full: Math.round(w.getBoundingClientRect().width) === Math.round(r.clientWidth - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight)), font: cs.fontSize + ' ' + cs.color + ' ' + cs.textAlign }; }); }, T('wk-list'), T('session-row')),
+      splitRanges: () => p.ev((plain) => { var out = [], n = 0; [].filter.call(document.querySelectorAll(plain), (e) => e.getClientRects().length).forEach((row) => {
+        var w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT), nodes = [], text = ''; while (w.nextNode()) { nodes.push([w.currentNode, text.length]); text += w.currentNode.data; }
+        var at = (i) => { var k = nodes.filter((x) => x[1] <= i).pop(); return [k[0], i - k[1]]; };
+        [...text.matchAll(/(?:(?:[Aa]ges|[Gg]rades?|[A-Z][a-z]{2}) )?[\d½]+–(?:[A-Z][a-z]{2} )?[\d½]+/g)].forEach((m) => { n++; var r = document.createRange(), a = at(m.index), b = at(m.index + m[0].length - 1); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1);
+          if (new Set([].map.call(r.getClientRects(), (x) => Math.round(x.bottom))).size > 1) out.push(m[0]); }); }); return { ranges: n, split: out }; }, T('session-row')),
       shot: (file, o) => p.shot(file, o),
     },
     // ---- Session 26: the logo ----
