@@ -217,6 +217,8 @@
       if (c.seasons === 'denied') return null;
       if (!d.tables[t]) {
         d.tables[t] = c.seasons === 'on' ? JSON.parse(JSON.stringify((window.__FAKE_SEASONS || {})[t] || [])).concat((c.moreSeasons || {})[t] || []) : [];
+        // Session 27: dropSessions: <camp_season_id> leaves out the sample's own sessions of that season (moreSeasons stay)
+        if (t === 'camp_sessions' && c.dropSessions) d.tables[t] = d.tables[t].filter(function (r) { return r.camp_season_id !== c.dropSessions || ((c.moreSeasons || {})[t] || []).some(function (m) { return m.id === r.id && m.label === r.label; }); });
         // Session 24: seasonPatch: { <camp id>: { price_text: … } } changes that camp's camp_seasons row as it starts
         if (t === 'camp_seasons') d.tables[t].forEach(function (r) { Object.assign(r, (c.seasonPatch || {})[r.camp_id] || {}); });
       }

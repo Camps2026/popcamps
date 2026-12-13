@@ -2,7 +2,7 @@
 // Reset window: "Send reset link"; once sent, the form makes way for "Check your email", the address and one "Close" (Session 25; before: "Done").
 // Set a new password: "Save new password"; saved, the parent is logged in with the reset link's own session.
 // Plain messages only (the service's own words go to the console). Every sign-in window has its ✕; only sign-up keeps
-// "Maybe later"; log-in has no "Cancel". The camp page counts date ranges, not rows. In plain actions only (page.mjs knows the elements).
+// "Maybe later"; log-in has no "Cancel". The camp page's count follows its list (Session 27). In plain actions only (page.mjs knows the elements).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -88,21 +88,22 @@ t('sign up: an address that already has an account says "That email already has 
   assert.equal(await p.signUpError(), PLAIN);
 });
 
-// ---------------- 4. The camp page counts date ranges, not rows ----------------
+// ---------------- 4. The camp page's count (Session 27: what the list shows, no longer date ranges) ----------------
 const CAMP33 = { id: 33, name: 'Skills Institute Soccer Camp – Magnuson (Seattle)' };
 const season = (sessions) => ({ seasons: 'on', moreSeasons: { camp_seasons: [{ id: 201, camp_id: 33, season_year: 2027, status: 'confirmed', last_checked_at: '2026-12-01T03:00:00Z', notes: 'Full 2027 schedule posted' }],
   camp_sessions: sessions.map(([a, b, min, max], i) => ({ id: 2001 + i, camp_season_id: 201, start_date: a, end_date: b, age_min: min, age_max: max })) } });
 const groups = (a, b) => [[a, b, 5, 7], [a, b, 8, 10], [a, b, 11, 13]];
-t('3 age groups on each of 2 weeks: "2 weeks", not 6', season([...groups('2027-07-05', '2027-07-09'), ...groups('2027-07-12', '2027-07-16')]), async (p) => {
+t('3 age groups on each of 2 weeks: "6 sessions", as listed below (Session 27; before: "2 weeks")', season([...groups('2027-07-05', '2027-07-09'), ...groups('2027-07-12', '2027-07-16')]), async (p) => {
   await p.openCamp(CAMP33); const c = await p.campPage();
-  assert.match(c.season, /· 2 weeks$/); assert.doesNotMatch(c.season, /\b6\b|sessions|one-week/);
+  assert.match(c.season, /· 6 sessions$/);
   assert.equal(c.sessions.length, 6, 'every age group is still listed');
 });
-t('longer sessions: counted by date range as "sessions"; one date range for every group: no count', season([['2027-07-05', '2027-07-16', 5, 9], ['2027-07-05', '2027-07-16', 10, 13], ['2027-07-19', '2027-07-30', 5, 9]]), async (p) => {
-  await p.openCamp(CAMP33); assert.match((await p.campPage()).season, /· 2 sessions$/);
+t('longer sessions: every row counts (Session 27; before: date ranges)', season([['2027-07-05', '2027-07-16', 5, 9], ['2027-07-05', '2027-07-16', 10, 13], ['2027-07-19', '2027-07-30', 5, 9]]), async (p) => {
+  await p.openCamp(CAMP33); assert.match((await p.campPage()).season, /· 3 sessions$/);
 });
-t('one date range for every group: just the dates', season(groups('2027-07-05', '2027-07-09')), async (p) => {
-  await p.openCamp(CAMP33); assert.doesNotMatch((await p.campPage()).season, /·/);
+t('one date range for every group: the groups are counted; a single session: just the dates (Session 27)', season(groups('2027-07-05', '2027-07-09')), async (p) => {
+  await p.openCamp(CAMP33); assert.match((await p.campPage()).season, /· 3 sessions$/);
+  await p.cfg(season(groups('2027-07-05', '2027-07-09').slice(0, 1))); await p.forgetDatabase(); await p.reload(); await p.openCamp(CAMP33); assert.doesNotMatch((await p.campPage()).season, /·/);
 });
 
 // ---------------- 6. Privacy Policy ----------------

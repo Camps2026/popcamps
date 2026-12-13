@@ -108,7 +108,7 @@ t('hours: shown only when known; never "not posted" or "See website" on a card; 
 });
 t('camp page: sessions, the week without camp, and the day the dates were checked (Pacific time)', ON, async (p) => {
   await p.openCamp(stem); const c = await p.campPage();
-  assert.equal(c.season, 'Jun 21 – Aug 6 · 6 weeks'); assert.equal(c.gaps, 'No camp the week of Jul 26'); assert.match(c.checked, /^Dates checked Nov 30, 2026 on the camp's website\./); assert.equal(c.sessions.length, 7); assert.match(c.sessions[5], /Jul 26–30.*No camp this week/); assert.equal(c.more, null);
+  assert.equal(c.season, 'Jun 21 – Aug 6 · 6 sessions'); assert.equal(c.gaps, 'No camp the week of Jul 26'); assert.match(c.checked, /^Dates checked Nov 30, 2026 on the camp's website\./); assert.equal(c.sessions.length, 7); assert.match(c.sessions[5], /Jul 26–30.*No camp this week/); assert.equal(c.more, null);
   await p.openCamp(orkila); assert.equal((await p.campPage()).more, 'More 2027 dates not yet posted'); await p.openCamp(steve); const s = await p.campPage(); assert.equal(s.season, 'Jun 28 – Aug 27 · join any week'); assert.equal(s.more, null);
 });
 t('providers: "See all 3 programs →", never the word "Umbrella"; a program found by city opens, with the way to all programs', ON, async (p) => {
