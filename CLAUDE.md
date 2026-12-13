@@ -147,7 +147,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - "Updated" badge: appears on camp cards within 30 days of owner-approved edit
 - Privacy Policy page: LIVE (`page-privacy`)
 - Terms and Conditions page: LIVE (`page-terms`)
-- Legal text corrected (Session 29, Dec 12, 2026; branch `build1-session29-legal-text`, local only, not merged): both pages say only what PopCamps does. When sign-in, storage, providers, backups or camp photos change, update both pages, their "Last updated" date and `session29-legal`
+- Legal text corrected (Session 29, Dec 12, 2026; branch `build1-session29-legal-text`, merged into main in cd34ed5 and pushed): both pages say only what PopCamps does. When sign-in, storage, providers, backups or camp photos change, update both pages, their "Last updated" date and `session29-legal`
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs

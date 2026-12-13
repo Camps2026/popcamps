@@ -1694,7 +1694,7 @@ Branch `build1-session28-family-empty` (from `main`). Merged into main in 710520
 - **Screenshots:** `~/Documents/popcamps-backups/2026-12-12/session28-screens/`.
 
 ## Session 29: Privacy policy and Terms corrected – Dec 12, 2026
-Branch `build1-session29-legal-text` (from `main`). Local only, not merged or pushed; waiting for P's review. No database change.
+Branch `build1-session29-legal-text` (from `main`). Merged into main in cd34ed5 and pushed. No database change.
 
 - **Words only, approved by P:** both pages now describe only what PopCamps does. Structure, headings, links and styles unchanged; compared with the page before, only the listed sentences differ.
 - **Privacy:** "Usernames" and "file storage" removed; approved camp owners' login added (sections 1 and 5); a child's profile needs an account (the old text said browser storage, which the site no longer uses); "Clear my data" deletes from the active database, copies may remain in private backups; GitHub Pages, Google Fonts and jsDelivr, Microsoft Outlook, Porkbun and Anthropic (Claude) added as providers; "Analytics and cookies" now says the city and age of a search are measured (the old text said nothing about children was sent).
