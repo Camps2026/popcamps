@@ -1686,7 +1686,7 @@ Branch `build1-session27-sessions-by-week` (from `main`). Merged into main in 65
 - **Later:** the add-to-calendar window still lists all 73 Orkila sessions in one long set.
 
 ## Session 28: My family's empty box – Dec 12, 2026
-Branch `build1-session28-family-empty` (from `main`). Local only, not merged or pushed; waiting for P's review. No database change.
+Branch `build1-session28-family-empty` (from `main`). Merged into main in 710520e and pushed. No database change.
 
 - **No children:** "No children yet" / "Add a child to plan their summer." / "+ Add a child" in the site's own empty box (`.state` and `.btn`), full width. Before: a half-width white box on a computer, with the button below it.
 - **One button:** My family's one add-child button stays in place in a wrapper (`#profile-add`); `renderProfileChildren` sets the wrapper's and the button's look. With children the wrapper has no class or style. No shared style changed.
