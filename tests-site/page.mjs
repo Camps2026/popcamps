@@ -946,6 +946,13 @@ export async function newPage(site, cfg) {
       if (yes) await message(/rejected|failed/);
     },
 
+    // ---- Session 29: the Privacy policy and the Terms, as read on the page ----
+    async legal(name) {
+      await p.click(T(`foot-${name}`)); await shown(T(`page-${name}`), `${name} page`);
+      return p.ev((x) => { var r = document.querySelector(x), clean = (e) => e.textContent.replace(/\s+/g, ' ').trim(), all = (tag) => [].filter.call(r.querySelectorAll('*'), (e) => e.tagName === tag);
+        return { text: clean(r), headings: all('H1').concat(all('H2')).map(clean), contents: all('OL').length ? [].map.call(all('OL')[0].children, clean) : all('A').filter((a) => /^#/.test(a.getAttribute('href'))).map(clean),
+          links: all('A').map((a) => a.getAttribute('href')), badLinks: all('A').map((a) => a.getAttribute('href')).filter((h) => /^#/.test(h) && ![].some.call(r.querySelectorAll('*'), (e) => e.id === h.slice(1))), lists: all('UL').map((u) => [].map.call(u.children, (li) => clean(li))), looks: all('UL').map((u) => new Set([].map.call(u.children, (li) => { var c = getComputedStyle(li); return [c.fontSize, c.color, c.lineHeight, c.margin].join(); })).size) }; }, T(`page-${name}`));
+    },
     // ---- Session 28: My family with and without children ----
     family: {
       // The add-child buttons of a page one can see and really hit (nothing on top), and how many there are at all

@@ -14,10 +14,10 @@ const OWNER = 'owner@camp.test', ADMIN = 'p@popcamps.test';
 const approved = async (p) => { await p.owner.asP.invite(OWNER); await p.owner.asP.addOwner(OWNER, stem); await p.owner.asP.invite(ADMIN); await p.owner.asP.makeAdmin(ADMIN); };
 
 // ---------------- A3 ----------------
-test('A3 the Privacy Policy: parents sign in with email and password; camp owners have no accounts (Session 12); nothing "passwordless"', () => {
+test('A3 the Privacy Policy: parents sign in with email and password; camp owners use a form or a one-time link (Session 29); nothing "passwordless"', () => {
   const site = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), policy = site.slice(site.indexOf('PRIVACY POLICY'), site.indexOf('page-terms'));
   assert.doesNotMatch(policy, /passwordless|no passwords to steal|magic link/i);
-  assert.match(policy, /parents sign in with email and password/); assert.match(policy, /camp owners don't have accounts; they send changes through a form, and we review every change before it appears on the site\./);
+  assert.match(policy, /parents sign in with email and password/); assert.match(policy, /camp owners send changes through a form, or, once we've approved them, by logging in with a one-time link we email them \(no password\)\. We review every change before it appears on the site\./);
 });
 
 // ---------------- A5 ----------------

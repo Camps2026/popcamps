@@ -107,14 +107,14 @@ t('one date range for every group: the groups are counted; a single session: jus
 });
 
 // ---------------- 6. Privacy Policy ----------------
-t('Privacy Policy: the new Formspree and Resend lines, camp owners who contact us, no one-time or email login links, updated December 5, 2026', {}, async (p) => {
+t('Privacy Policy: the new Formspree and Resend lines, camp owners who contact us, one-time links only for approved owners (Session 29)', {}, async (p) => {
   await p.openPrivacy(); const text = (await p.screen()).text;
   assert.match(text, /Formspree — delivers the forms camp owners send us to add a camp or change a camp's details/);
   assert.match(text, /Resend — sends account emails, such as password reset links/);
-  assert.match(text, /camp owners don't have accounts; they send changes through a form, and we review every change before it appears on the site\./);
+  assert.match(text, /camp owners send changes through a form, or, once we've approved them, by logging in with a one-time link we email them \(no password\)\. We review every change before it appears on the site\./);
   assert.match(text, /by our sign-in provider\) Camp owners who contact us: their name, work email, an optional phone number, and the camp details they send/);
   assert.match(text, /Send administrative information — such as password reset emails\s/); assert.doesNotMatch(text, /email login links/i);
-  assert.doesNotMatch(text, /one-time/i); assert.match(text, /Last updated December 5, 2026/);
+  assert.match(text, /Last updated December 12, 2026/);
 });
 
 // ---------------- sizes, contrast and widths ----------------
