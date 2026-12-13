@@ -946,6 +946,29 @@ export async function newPage(site, cfg) {
       if (yes) await message(/rejected|failed/);
     },
 
+    // ---- Session 28: My family with and without children ----
+    family: {
+      // The add-child buttons of a page one can see and really hit (nothing on top), and how many there are at all
+      addButtons: (pg = 'profile') => p.ev((x) => { var all = [].slice.call(document.querySelectorAll(x)), hit = all.filter((e) => { if (!e.getClientRects().length || e.disabled) return false; e.scrollIntoView({ block: 'center' }); var r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t === e || e.contains(t); }); return { all: all.length, usable: hit.length, texts: hit.map((e) => e.textContent.trim()) }; }, `${T(`page-${pg}`)} ${T('add-child')}`),
+      words: () => p.ev((x) => document.querySelector(x).innerText.replace(/\s+/g, ' ').trim(), T('profile-add')),
+      // How a box, its heading, line and button look (which: 'profile-add', 'saved-empty', 'calendar-empty')
+      look: (which) => p.ev((x) => { var b = document.querySelector(x), by = (tag) => [].find.call(b.children, (e) => e.tagName === tag), pick = (e, ks) => ks.map((k) => k + ' ' + getComputedStyle(e)[k]).join('; ');
+        var text = ['fontSize', 'fontWeight', 'color', 'textAlign', 'lineHeight', 'marginTop', 'marginBottom'], box = ['backgroundColor', 'borderRadius', 'paddingTop', 'paddingLeft', 'paddingBottom', 'borderTopWidth', 'boxShadow'], r = by('BUTTON').getBoundingClientRect();
+        return { box: pick(b, box.concat('textAlign')), heading: pick(by('H3'), text), line: pick(by('P'), text), button: pick(by('BUTTON'), text.concat(box, 'display', 'minHeight')), height: Math.round(r.height), below: Math.round(b.getBoundingClientRect().bottom - r.bottom) }; }, T(which)),
+      // Where the box and the button are, next to the Account box and its heading
+      place: () => p.ev((w, a, acc) => { var b = document.querySelector(w).getBoundingClientRect(), btn = document.querySelector(a).getBoundingClientRect(), box = document.querySelector(acc), c = box.getBoundingClientRect(), h = box.previousElementSibling.getBoundingClientRect();
+        return { sameWidth: b.left === c.left && b.width === c.width, centred: Math.abs(btn.left + btn.width / 2 - b.left - b.width / 2) < 1, gap: Math.round((h.top - b.bottom) * 10) / 10, fits: document.documentElement.scrollWidth <= innerWidth }; }, T('profile-add'), `${T('page-profile')} ${T('add-child')}`, T('profile-account')),
+      // With children: what the wrapper still adds (nothing), and whether anything on the page moves when it is taken away, leaving the page as it was before Session 28
+      wrapper: () => p.ev((w, pg) => { var b = document.querySelector(w), cs = getComputedStyle(b), root = document.querySelector(pg), shown = (e) => e.getClientRects().length;
+        var out = { cls: b.className, style: b.getAttribute('style') || '', css: [cs.padding, cs.margin, cs.backgroundColor, cs.borderRadius, cs.borderWidth, cs.textAlign], shown: [].filter.call(b.children, shown).length };
+        var els = [].filter.call(document.body.querySelectorAll('*'), (e) => e !== b && shown(e)), at = () => els.map((e) => { var r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join(); }), before = at(), mark = document.createComment('');
+        b.replaceWith(mark, ...b.childNodes); var after = at(); out.moved = els.filter((e, i) => before[i] !== after[i]).length; out.checked = els.length;
+        var n = mark.nextSibling; mark.replaceWith(b); while (n && n.tagName !== 'H2') { var next = n.nextSibling; b.appendChild(n); n = next; } return out; }, T('profile-add'), T('page-profile')),
+      async tabToAdd() { for (let i = 0; i < 30; i++) { await p.key('Tab'); if (await page.family.onAdd()) return; } throw new Error('Tab never reached the add-child button'); },
+      onAdd: () => p.ev((x) => document.activeElement === document.querySelector(x), `${T('page-profile')} ${T('add-child')}`),
+      press: () => p.key('Enter'), escape: () => p.key('Escape'),
+      formsOpen: () => p.ev((x) => document.querySelectorAll(x).length, T('child-form')),
+    },
     // ---- Session 27: a camp's sessions by week ----
     campWeeks: {
       // The box from top to bottom: each week (its words, open or closed, the programs on show) and each plain row
