@@ -157,7 +157,7 @@ Build 1 is done only when every test passes on the redesigned site.
 - Plain messages only: the sign-in service's own words never reach the page (only the console). Log in: wrong email or password → "That email and password don't match. Try again or reset your password."; anything else → "That didn't work. Try again." Sign up: an address that already has an account → "That email already has an account. Log in instead."; anything else → "That didn't work. Try again."
 - Every sign-in window (sign up, log in, reset, new password) closes with its ✕. Log in has no "Cancel"; only sign up keeps "Maybe later".
 - The camp page's count is the number of sessions its list shows (changed in Session 27, before: date ranges): "N sessions"; by week from 20 sessions on; a single session: just the dates. Cards and the umbrella page show no count.
-- Privacy Policy (last updated December 5, 2026): Formspree delivers the camp owners' forms; Resend sends account emails such as password reset links; camp owners don't have accounts and send changes through a form, reviewed before they appear; "Camp owners who contact us: their name, work email, an optional phone number, and the camp details they send". "Send administrative information — such as password reset emails" (no email login links). No "one-time link" for camp owners.
+- Privacy Policy (words changed again in Session 29, see there): Formspree delivers the camp owners' forms; Resend sends account emails such as password reset links; "Camp owners who contact us: their name, work email, an optional phone number, and the camp details they send". "Send administrative information — such as password reset emails" (no email login links).
 
 ## Session 13, Dec 5, 2026: more room in the home hero drawing [session13]
 - Home drawing (viewBox 0 -14 142 126): the sun at (122, 6), radius 9, its rays end at y 23, 21 units above the tree top (y 44); the tree at x 114; the ground line to x 134; the right water line from x 88; the roof dot at (88, 46). Tent, flag, door, bird, left water line and left dot unchanged.
@@ -263,3 +263,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - No children (signed out or in): one full-width box, the same look as "No saved camps yet": "No children yet", "Add a child to plan their summer.", and the green "+ Add a child", 24 px above "Account".
 - One or more children: the list and the plain white "+ Add a child"; the box leaves nothing behind and moves nothing.
 - It is always the same one button: never two, and the keyboard stays on it after adding a child or cancelling. The first child and the removal of the last one change the page without a reload. My calendar keeps its own button.
+
+## Session 29, Dec 12, 2026: the Privacy policy and the Terms say what PopCamps does [session29-legal]
+- Both pages say "Last updated December 12, 2026", in the same look. Headings, numbering, contents and links are as before.
+- Privacy: no usernames, file storage, browser storage or "permanently deleted"; camp owners send changes through a form or, once approved, log in with a one-time link; a child's profile needs an account; "Clear my data" deletes from the active database and copies may remain in private backups; GitHub Pages, Google Fonts and jsDelivr, Microsoft Outlook, Porkbun and Anthropic (Claude) are listed. Google gets no names or email address; the city and age of a search are measured.
+- Terms: camp owners send camp information, reviewed before it appears; no "Contributions", usernames, photos or comments; no promise of backups.

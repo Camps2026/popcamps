@@ -18,11 +18,11 @@ const EXPIRED = '#error=access_denied&error_code=otp_expired&error_description=E
 const NINE = ['Sports', 'Arts', 'STEM', 'Outdoor / Nature', 'Music', 'Dance', 'Cooking', 'Academic', 'Variety'];
 
 // ---------------- 1 ----------------
-t('1 the footer shows this year; Terms keeps its date, in the look of the Privacy one', {}, async (p) => {
+t('1 the footer shows this year; the Terms date line has the look of the Privacy one', {}, async (p) => {
   assert.equal(await p.footerCopyright(), `© ${new Date().getFullYear()} PopCamps`);
   await p.openPrivacy(); const privacy = await p.updatedLine('privacy');
   await p.scenery.openTerms(); const terms = await p.updatedLine('terms');
-  assert.equal(privacy.text, 'Last updated December 5, 2026'); assert.equal(terms.text, 'Last updated March 30, 2026');
+  assert.equal(privacy.text, 'Last updated December 12, 2026'); assert.equal(terms.text, 'Last updated December 12, 2026');
   assert.deepEqual(terms.look, privacy.look);
 });
 t('N1 Privacy\'s four links name and open #family', {}, async (p) => {

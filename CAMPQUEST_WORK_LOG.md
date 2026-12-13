@@ -1692,3 +1692,13 @@ Branch `build1-session28-family-empty` (from `main`). Merged into main in 710520
 - **One button:** My family's one add-child button stays in place in a wrapper (`#profile-add`); `renderProfileChildren` sets the wrapper's and the button's look. With children the wrapper has no class or style. No shared style changed.
 - **Tests:** new `tests-site/session28-family-empty.test.mjs` (9 tests); `page.mjs`: `family`. No existing test changed. Full suite: 480 pass, 0 fail. Pictures of the old and new page with 1, 2 and 3 children at 320, 390 and 1280 px are identical, pixel for pixel.
 - **Screenshots:** `~/Documents/popcamps-backups/2026-12-12/session28-screens/`.
+
+## Session 29: Privacy policy and Terms corrected – Dec 12, 2026
+Branch `build1-session29-legal-text` (from `main`). Local only, not merged or pushed; waiting for P's review. No database change.
+
+- **Words only, approved by P:** both pages now describe only what PopCamps does. Structure, headings, links and styles unchanged; compared with the page before, only the listed sentences differ.
+- **Privacy:** "Usernames" and "file storage" removed; approved camp owners' login added (sections 1 and 5); a child's profile needs an account (the old text said browser storage, which the site no longer uses); "Clear my data" deletes from the active database, copies may remain in private backups; GitHub Pages, Google Fonts and jsDelivr, Microsoft Outlook, Porkbun and Anthropic (Claude) added as providers; "Analytics and cookies" now says the city and age of a search are measured (the old text said nothing about children was sent).
+- **Terms:** introduction and sections 2, 4, 5, 6, 7, 9, 19 and 20: camp information instead of "Contributions", no usernames, photos or comments, a simpler license, no promise of backups.
+- **Dates:** December 12, 2026 on both. If merged on another day, change both dates and their tests (`session12`, `session25`, `session29-legal`) first.
+- **Tests:** new `tests-site/session29-legal.test.mjs` (5 tests). Changed, because the words changed: `session2`, `session12`, `session25`. `page.mjs`: `legal`. Full suite: 485 pass, 0 fail (480 before).
+- **Later:** camp photos, if turned on, would be stored with Supabase: update both pages then.
