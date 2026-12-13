@@ -268,3 +268,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - Both pages say "Last updated December 12, 2026", in the same look. Headings, numbering, contents and links are as before.
 - Privacy: no usernames, file storage, browser storage or "permanently deleted"; camp owners send changes through a form or, once approved, log in with a one-time link; a child's profile needs an account; "Clear my data" deletes from the active database and copies may remain in private backups; GitHub Pages, Google Fonts and jsDelivr, Microsoft Outlook, Porkbun and Anthropic (Claude) are listed. Google gets no names or email address; the city and age of a search are measured.
 - Terms: camp owners send camp information, reviewed before it appears; no "Contributions", usernames, photos or comments; no promise of backups.
+
+## Session 31a, Dec 12, 2026: a new password needs 8 characters [session31a-password]
+- Sign-up and "Set a new password" say "Min. 8 characters". A shorter one says "Password must be at least 8 characters.", the field gets its red outline and nothing is saved or sent. Same rule as Supabase's own setting.
+- Logging in never checks the length: an account with an older, shorter password still works.
+- At 320 px both forms fit, with the hint and the message whole.

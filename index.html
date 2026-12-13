@@ -5195,7 +5195,7 @@ function goToSignUp(onSuccess, ctx) {
   s.body.innerHTML = '<div class="form">' +
     '<div class="msg-err" role="alert" data-test="signup-error" style="margin:0"></div>' +
     '<div class="field"><label for="su-email">Email</label><input id="su-email" data-test="signup-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
-    '<div class="field"><label for="su-pass">Password</label><input id="su-pass" data-test="signup-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters"></div>' +
+    '<div class="field"><label for="su-pass">Password</label><input id="su-pass" data-test="signup-password" type="password" autocomplete="new-password" placeholder="Min. 8 characters"></div>' +
     '<p class="center" data-test="signup-terms" style="font-size:13px">By creating an account you agree to the <a data-test="terms-link" href="#terms" target="_blank" rel="noopener">Terms</a> and <a data-test="privacy-link" href="#privacy" target="_blank" rel="noopener">Privacy policy</a></p>' +
     '<button type="button" class="btn" data-test="signup-submit">Create account</button>' +
     '<div class="center">Already have an account? <button type="button" class="link" style="font-size:14px" data-test="signup-login-link">Log in</button></div>' +
@@ -5211,7 +5211,7 @@ function goToSignUp(onSuccess, ctx) {
     var email=emailInp.value.trim(), pass=passInp.value;
     if (newUser) { await finishSignUp(newUser.email || email); return; }
     if (!email||!email.includes('@')) { markBad(emailInp); showErr(errEl,'Please enter a valid email address.'); return; }
-    if (pass.length<6) { markBad(passInp); showErr(errEl,'Password must be at least 6 characters.'); return; }
+    if (pass.length<8) { markBad(passInp); showErr(errEl,'Password must be at least 8 characters.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
     if (_signingOut) await _signingOut;
     // A new account has nothing stored to load (and a load now would clear the search filters)
@@ -5370,14 +5370,14 @@ function showPasswordUpdateModal(onSaved) {
   var s = openSheet({ id: 'pw-update-modal', test: 'new-password-form', closeTest: 'new-password-close', z: 700, title: 'Set a new password',
     onClose: function(){ closed = true; if (!saving) logOut(); } }); // closed while saving: the answer decides (below)
   s.body.innerHTML = '<div class="form"><div class="msg-err" role="alert" data-test="new-password-error" style="margin:0"></div>' +
-    '<div class="field"><label for="pwu-pass">New password</label><input id="pwu-pass" data-test="new-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters"></div>' +
+    '<div class="field"><label for="pwu-pass">New password</label><input id="pwu-pass" data-test="new-password" type="password" autocomplete="new-password" placeholder="Min. 8 characters"></div>' +
     '<div class="field"><label for="pwu-pass2">Confirm new password</label><input id="pwu-pass2" data-test="new-password-confirm" type="password" autocomplete="new-password"></div>' +
     '<button type="button" class="btn" data-test="new-password-submit">Save new password</button></div>';
   var t = function(n){ return s.body.querySelector('[data-test="' + n + '"]'); };
   var passInp = t('new-password'), againInp = t('new-password-confirm'), errEl = t('new-password-error'), submitBtn = t('new-password-submit');
   submitBtn.onclick = async function() {
     var pass = passInp.value;
-    if (pass.length < 6) { markBad(passInp); showErr(errEl, 'Password must be at least 6 characters.'); return; }
+    if (pass.length < 8) { markBad(passInp); showErr(errEl, 'Password must be at least 8 characters.'); return; }
     if (againInp.value !== pass) { markBad(againInp); showErr(errEl, 'The passwords don’t match. Try again.'); return; }
     saving = true;
     submitBtn.disabled = true; submitBtn.textContent = 'Saving...';

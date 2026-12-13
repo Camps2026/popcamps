@@ -20,16 +20,16 @@ test('the fake: own rows only, insert refused when signed out, queries run only 
   const r = await fake({}, async () => {
     var out = {}, A = 'a@x.test', B = 'b@x.test', nobody = crypto.randomUUID();
     out.signedOut = await code(db.from('user_children').insert({ user_id: nobody, name: 'n' }));
-    var a = (await db.auth.signUp({ email: A, password: 'secret1' })).data.user;
+    var a = (await db.auth.signUp({ email: A, password: 'secret12' })).data.user;
     await db.from('user_children').insert({ user_id: a.id, name: 'Maya' });
     db.from('user_children').insert({ user_id: a.id, name: 'never sent' });
-    await db.auth.signOut(); var b = (await db.auth.signUp({ email: B, password: 'secret1' })).data.user;
+    await db.auth.signOut(); var b = (await db.auth.signUp({ email: B, password: 'secret12' })).data.user;
     out.bSees = (await db.from('user_children').select('*')).data.length;
     out.bForA = await code(db.from('user_children').insert({ user_id: a.id, name: 'x' }));
     await db.from('user_children').delete().eq('user_id', a.id); await db.from('user_children').update({ name: 'changed' }).eq('user_id', a.id);
     await db.from('user_children').insert({ user_id: b.id, name: 'Leo' });
     out.giveAway = await code(db.from('user_children').update({ user_id: a.id }).eq('name', 'Leo'));
-    await db.auth.signOut(); await db.auth.signInWithPassword({ email: A, password: 'secret1' });
+    await db.auth.signOut(); await db.auth.signInWithPassword({ email: A, password: 'secret12' });
     out.aSees = (await db.from('user_children').select('*')).data.map(function (x) { return x.name; });
     set({ fail: { 'user_children.insert': 1 } });
     out.fail = (await db.from('user_children').insert({ user_id: a.id, name: 'y' })).error.message;
@@ -42,7 +42,7 @@ test('the fake: own rows only, insert refused when signed out, queries run only 
 });
 test('the fake: primary keys, NOT NULL, types, foreign keys and defaults, as in the schema snapshot', async () => {
   const r = await fake({}, async () => {
-    var out = {}, u = (await db.auth.signUp({ email: 'a@x.test', password: 'secret1' })).data.user, nobody = crypto.randomUUID();
+    var out = {}, u = (await db.auth.signUp({ email: 'a@x.test', password: 'secret12' })).data.user, nobody = crypto.randomUUID();
     var kid = (await db.from('user_children').insert({ user_id: u.id, name: 'Maya' }).select().single()).data;
     out.kid = [kid.age, kid.emoji, kid.sort_order, !!kid.created_at, /^[0-9a-f-]{36}$/.test(kid.id)];
     out.kidCols = Object.keys(kid).sort();
@@ -66,7 +66,7 @@ test('the fake: primary keys, NOT NULL, types, foreign keys and defaults, as in 
 });
 test('the fake: the unique rule of user_schedules, old and new', async () => {
   const run = (rule) => fake({ schedulesUnique: rule }, async () => {
-    var u = (await db.auth.signUp({ email: 'a@x.test', password: 'secret1' })).data.user, kid = [];
+    var u = (await db.auth.signUp({ email: 'a@x.test', password: 'secret12' })).data.user, kid = [];
     for (var n of ['Maya', 'Leo']) kid.push((await db.from('user_children').insert({ user_id: u.id, name: n }).select().single()).data.id);
     var add = (k, camp, d) => code(db.from('user_schedules').insert({ user_id: u.id, child_id: kid[k], camp_supabase_id: camp, custom_dates: d })), out = {};
     out.first = await add(0, 8, 'A'); out.sameAgain = await add(0, 8, 'A'); out.otherWeek = await add(0, 8, 'B'); out.otherChild = await add(1, 8, 'A'); out.otherCamp = await add(0, 9, 'A');
@@ -79,7 +79,7 @@ test('the fake: the unique rule of user_schedules, old and new', async () => {
 });
 test('the fake: deleting a child deletes its calendar rows; deleting a login deletes everything of that person, and nothing of others', async () => {
   const r = await fake({}, async () => {
-    var family = async (email) => { var u = (await db.auth.signUp({ email: email, password: 'secret1' })).data.user; await db.from('user_profiles').insert({ id: u.id }); await db.from('user_saved_camps').insert({ user_id: u.id, camp_supabase_id: 8 });
+    var family = async (email) => { var u = (await db.auth.signUp({ email: email, password: 'secret12' })).data.user; await db.from('user_profiles').insert({ id: u.id }); await db.from('user_saved_camps').insert({ user_id: u.id, camp_supabase_id: 8 });
       for (var n of ['Maya', 'Leo']) { var k = (await db.from('user_children').insert({ user_id: u.id, name: n }).select().single()).data; await db.from('user_schedules').insert({ user_id: u.id, child_id: k.id, camp_supabase_id: 8 }); } };
     var counts = () => { var d = JSON.parse(localStorage.getItem('__fake_db')); return [d.users.length].concat(['user_profiles', 'user_saved_camps', 'user_children', 'user_schedules'].map((x) => d.tables[x].length)); }, out = [];
     await family('a@x.test'); await db.auth.signOut(); await family('b@x.test'); out.push(counts());
@@ -93,7 +93,7 @@ test('the fake: the listing, the 2027 tables and the camp-owner tables follow th
     var out = {}, n = (q) => q.then((x) => (x.error ? x.error.code : x.data.length));
     out.visitorReads = [await n(db.from('camps').select('id')), await n(db.from('camp_seasons').select('id')), await n(db.from('camp_sessions').select('id'))];
     out.visitorWrites = [await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')), await n(db.from('camp_seasons').insert({ camp_id: 2, season_year: 2027, status: 'not_posted' }).select('id')), await n(db.from('camp_sessions').delete().eq('id', 1).select('id'))];
-    var a = (await db.auth.signUp({ email: 'a@x.test', password: 'secret1' })).data.user;
+    var a = (await db.auth.signUp({ email: 'a@x.test', password: 'secret12' })).data.user;
     out.ownRequest = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: a.id, status: 'pending', edits: {} }).select('id'));
     out.forSomeoneElse = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: crypto.randomUUID(), status: 'pending', edits: {} }));
     out.userWrites = [await n(db.from('camp_edit_requests').update({ status: 'approved' }).eq('camp_id', 8).select('id')), await n(db.from('camp_sessions').update({ label: 'x' }).eq('id', 1).select('id')), await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id'))];
@@ -101,7 +101,7 @@ test('the fake: the listing, the 2027 tables and the camp-owner tables follow th
     window.__fakeAdmin.addOwner('a@x.test', 8); out.ownerAfterRule = await n(db.from('camp_edit_requests').insert({ camp_id: 8, user_id: a.id, status: 'pending', edits: {} }).select('id'));
     out.ownersRows = await n(db.from('camp_owners').select('camp_id'));
     out.ownerUpdatesListing = [await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')), (set({ seasons: 'on', rules: 'before' }), await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')))]; set({ seasons: 'on' });
-    await db.auth.signOut(); var b = (await db.auth.signUp({ email: 'p@x.test', password: 'secret1' })).data.user; window.__fakeAdmin.makeAdmin('p@x.test');
+    await db.auth.signOut(); var b = (await db.auth.signUp({ email: 'p@x.test', password: 'secret12' })).data.user; window.__fakeAdmin.makeAdmin('p@x.test');
     out.adminSees = [await n(db.from('camp_edit_requests').select('id')), await n(db.from('camp_owners').select('camp_id')), await n(db.from('site_admins').select('user_id'))];
     out.adminWrites = [await n(db.from('camps').update({ hours: 'x' }).eq('id', 8).select('id')), await n(db.from('camp_seasons').insert({ camp_id: 2, season_year: 2027, status: 'not_posted' }).select('id')), await n(db.from('camp_sessions').update({ label: 'x' }).eq('id', 1).select('id')), await n(db.from('camp_edit_requests').update({ status: 'approved' }).eq('camp_id', 8).select('id'))];
     set({ seasons: 'on', rules: 'before' }); out.adminDelete = await n(db.from('camp_sessions').delete().eq('id', 1).select('id'));

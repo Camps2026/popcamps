@@ -291,6 +291,7 @@
   var listeners = [];
   var emit = function (ev, s) { listeners.forEach(function (f) { f(ev, s); }); };
   var publicUser = function (u) { return { id: u.id, email: u.email, created_at: u.created_at }; };
+  var tooShort = function (pw) { return String(pw == null ? '' : pw).length < 8; }, WEAK = { code: 'weak_password', message: 'simulated failure: Password should be at least 8 characters.' };
   var auth = {
     // recovery: 'email' = the page was opened from the reset link sent to that address: like the real library, the link
     // signs the person in and the page hears PASSWORD_RECOVERY (and, here, nothing else: the site must not need SIGNED_IN).
@@ -304,9 +305,11 @@
       return { data: { subscription: { unsubscribe: function () {} } } };
     },
     getSession: async function () { await wait(1); return { data: { session: session() }, error: null }; },
+    // Session 31a: like the live setting, a new password needs 8 characters (sign-up and updateUser). Logging in never checks the length.
     signUp: async function (o) {
       await wait(cfg().latency == null ? 5 : cfg().latency);
       if (shouldFail('auth.signUp')) return { data: { user: null }, error: { message: 'simulated failure' } };
+      if (tooShort(o.password)) return { data: { user: null }, error: WEAK };
       var d = db(); if (d.users.some(function (u) { return u.email === o.email; })) return { data: { user: null }, error: { message: 'User already registered' } };
       var u = { id: uuid(), email: o.email, password: o.password, created_at: new Date().toISOString() }; d.users.push(u); saveDb(d);
       var s = { user: publicUser(u) }; write('__fake_session', s); emit('SIGNED_IN', s);   // Confirm email is OFF: signed in at once
@@ -344,6 +347,7 @@
       if (shouldFail('auth.updateUser')) return { data: { user: null }, error: { message: 'simulated failure: New password should be different from the old password.' } };
       var s = session(), d = db(), u = s && d.users.find(function (x) { return x.id === s.user.id; });
       if (!u) return { data: { user: null }, error: { message: 'Auth session missing!' } };
+      if (o && o.password && tooShort(o.password)) return { data: { user: null }, error: WEAK };
       if (o && o.password) u.password = o.password; saveDb(d); emit('USER_UPDATED', s);
       return { data: { user: publicUser(u) }, error: null };
     },

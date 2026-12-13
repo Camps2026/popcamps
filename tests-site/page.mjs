@@ -15,7 +15,7 @@ export const CAMP = { steve: { id: 8, name: "Steve & Kate's Camp" }, arena: { id
 // Camps of the sample with 2027 rows (seasons.sample.json)
 export const SAMPLE = { stem: { id: 36, name: 'Arena Sports + STEM Camp – Issaquah' }, orkila: { id: 1, name: 'YMCA Camp Orkila' }, sealth: { id: 3, name: 'Camp Sealth' }, review: { id: 19, name: 'MoPOP Camps' }, notRunning: { id: 20, name: 'Pacific Northwest Ballet Summer Programs' } };
 const ROWS = JSON.parse(fs.readFileSync(new URL('./camps.sample.json', import.meta.url), 'utf8'));
-export const EMAIL = 'maria@example.test', PASSWORD = 'secret1';
+export const EMAIL = 'maria@example.test', PASSWORD = 'secret12';
 const ANY = /./, monday = (label) => label.split('–')[0].trim();   // "Jul 5–9" → "Jul 5"
 
 export async function newPage(site, cfg) {
@@ -219,7 +219,7 @@ export async function newPage(site, cfg) {
   const fillWeek = async (week, set) => { for (const [k, v] of Object.entries(set)) await p.fill(`${week} ${T(WEEK_FIELDS[k])}`, v == null ? '' : String(v)); };
   const owner = {
     // What P does in the Supabase dashboard (the fake's stand-in): invite a login, add a camp_owners row, add a site_admins row
-    asP: { invite: (email) => p.ev((e) => window.__fakeAdmin.inviteUser(e), email), addOwner: (email, camp) => p.ev((e, c) => window.__fakeAdmin.addOwner(e, c), email, camp.id), makeAdmin: (email) => p.ev((e) => window.__fakeAdmin.makeAdmin(e), email) },
+    asP: { invite: (email, password) => p.ev((e, pw) => window.__fakeAdmin.inviteUser(e, pw), email, password), addOwner: (email, camp) => p.ev((e, c) => window.__fakeAdmin.addOwner(e, c), email, camp.id), makeAdmin: (email) => p.ev((e) => window.__fakeAdmin.makeAdmin(e), email) },
     // "Already listed? Claim your camp": search, pick, fill in, send (the form service is answered here; nothing leaves the test)
     async claimCamp(search, camp, { name = 'Dana Director', email = 'dana@camp.test' } = {}) {
       await go('portal');
@@ -898,6 +898,13 @@ export async function newPage(site, cfg) {
     async closeNewPassword(how = 'x') { await start(); if (how === 'outside') await p.clickAt(5, 5); else await p.click(T('new-password-close')); await gone(T('new-password-form')); await p.until(() => !localStorage.getItem('__fake_session'), 'the sign-in forgotten'); },
     newPasswordError: () => oneText(T('new-password-error')), async typeNewPassword(v) { await p.fill(T('new-password'), v); },
     async typeLogInPassword(v) { await p.fill(T('login-password'), v); }, logInErrorShown: () => visible(T('login-error')), resetErrorShown: () => visible(T('forgot-error')), async typeResetEmail(v) { await p.fill(T('forgot-email'), v); },
+    // Session 31a: the password box of "sign up" or "new password" (its window is open): the hint and whether it fits, and the message: its words, and fully on screen inside its window
+    passwordBox: (which) => p.ev((box, msg) => {
+      var e = document.querySelector(box), cs = getComputedStyle(e), g = document.createElement('canvas').getContext('2d'), m = document.querySelector(msg); g.font = cs.font;
+      var room = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), shown = !!m.getClientRects().length; if (shown) m.scrollIntoView({ block: 'nearest' });
+      var r = m.getBoundingClientRect(), onTop = shown && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { hint: e.placeholder, hintFits: g.measureText(e.placeholder).width <= room, sideways: document.documentElement.scrollWidth > innerWidth, message: shown ? m.textContent : null, messageFits: shown && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && m.scrollWidth <= m.clientWidth && m.contains(onTop) };
+    }, ...(which === 'sign up' ? [T('signup-password'), T('signup-error')] : [T('new-password'), T('new-password-error')])),
     hasStoredSignIn: () => p.ev(() => !!localStorage.getItem('__fake_session')),
     // Taps "Log out" (the dashboard's, or the account window's) and says what is on screen right after the tap
     async logOutTap(where = 'account') {
