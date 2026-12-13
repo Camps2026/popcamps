@@ -148,7 +148,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - Privacy Policy page: LIVE (`page-privacy`)
 - Terms and Conditions page: LIVE (`page-terms`)
 - Legal text corrected (Session 29, Dec 12, 2026; branch `build1-session29-legal-text`, merged into main in cd34ed5 and pushed): both pages say only what PopCamps does. When sign-in, storage, providers, backups or camp photos change, update both pages, their "Last updated" date and `session29-legal`
-- Passwords (Session 31a, Dec 12, 2026; branch `build1-session31a-password-8`, not merged yet): a new password needs at least 8 characters, in the page (sign-up and "Set a new password") and in Supabase (set to 8 by P). Change both together. Logging in never checks the length
+- Passwords (Session 31a, Dec 12, 2026; branch `build1-session31a-password-8`, merged into main in 024b21b and pushed): a new password needs at least 8 characters, in the page (sign-up and "Set a new password") and in Supabase (set to 8 by P). Change both together. Logging in never checks the length
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs

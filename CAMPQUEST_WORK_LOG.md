@@ -1704,7 +1704,7 @@ Branch `build1-session29-legal-text` (from `main`). Merged into main in cd34ed5 
 - **Later:** camp photos, if turned on, would be stored with Supabase: update both pages then.
 
 ## Session 31a: passwords need 8 characters – Dec 12, 2026
-Branch `build1-session31a-password-8` (from `main`). Not merged yet. No database change.
+Branch `build1-session31a-password-8` (from `main`). Merged into main in 024b21b and pushed. No database change.
 
 - **Why:** P set Supabase's minimum password length to 8. The page still said 6, so a 6- or 7-character password only got "That didn't work. Try again."
 - **Page (4 lines):** sign-up and "Set a new password" say "Min. 8 characters", check for 8, and say "Password must be at least 8 characters." Logging in never checks the length, so an older, shorter password still works. Look and layout unchanged.
