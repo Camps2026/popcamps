@@ -1702,3 +1702,12 @@ Branch `build1-session29-legal-text` (from `main`). Merged into main in cd34ed5 
 - **Dates:** December 12, 2026 on both. If merged on another day, change both dates and their tests (`session12`, `session25`, `session29-legal`) first.
 - **Tests:** new `tests-site/session29-legal.test.mjs` (5 tests). Changed, because the words changed: `session2`, `session12`, `session25`. `page.mjs`: `legal`. Full suite: 485 pass, 0 fail (480 before).
 - **Later:** camp photos, if turned on, would be stored with Supabase: update both pages then.
+
+## Session 31a: passwords need 8 characters – Dec 12, 2026
+Branch `build1-session31a-password-8` (from `main`). Not merged yet. No database change.
+
+- **Why:** P set Supabase's minimum password length to 8. The page still said 6, so a 6- or 7-character password only got "That didn't work. Try again."
+- **Page (4 lines):** sign-up and "Set a new password" say "Min. 8 characters", check for 8, and say "Password must be at least 8 characters." Logging in never checks the length, so an older, shorter password still works. Look and layout unchanged.
+- **Tests:** new `tests-site/session31a-password.test.mjs` (4 tests; 3 of them fail on the page before). `fake-supabase.js` refuses under 8 for a new password, like the live setting. The shared test password has 8 characters (`page.mjs`, `harness`); `session12`: the message. Full suite: 489 pass, 0 fail (485 before).
+- **Screenshots:** `~/Documents/popcamps-backups/2026-12-12/session31a-screens/` (both forms, 320 px, empty and with the message).
+- **Git:** commits from this Mac now use P's GitHub noreply address (global Git setting). Older commits keep the old address; no history rewrite.

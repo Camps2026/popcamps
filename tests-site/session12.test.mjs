@@ -55,7 +55,7 @@ t('the reset link: "Save new password"; saved, "Password changed. You\'re logged
 const REFUSE = { fail: { 'auth.updateUser': 1 } };
 t('the reset link: a refused save shows the plain message, the window stays; too short says so', {}, async (p) => {
   await newAccount(p, MAYA); await p.signin.openResetLink(MAYA, REFUSE);
-  let w = await p.signin.saveNewPassword('abc', { fails: true }); assert.equal(w.error, 'Password must be at least 6 characters.');
+  let w = await p.signin.saveNewPassword('abc', { fails: true }); assert.equal(w.error, 'Password must be at least 8 characters.');
   w = await p.signin.saveNewPassword('newsecret9', { fails: true });
   assert.equal(w.error, PLAIN); assert.doesNotMatch(JSON.stringify(w), RAW);
   assert.equal(await p.signin.saveNewPassword('newsecret9'), "Password changed. You're logged in.");
