@@ -875,7 +875,11 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
     <h1 class="h1" style="margin:4px 4px 0">My family</h1>
     <h2 class="sect">Children</h2>
     <div id="profile-children-list" class="kidlist"></div>
-    <button type="button" data-test="add-child" class="btn-white" style="margin-top:4px" onclick="requireAccount(showAddChildModal)">+ Add a child</button>
+    <!-- Session 28: one button, always the same one. No children: in an empty-state box; with children: the plain white button (renderProfileChildren) -->
+    <div id="profile-add" data-test="profile-add" class="state">
+      <h3>No children yet</h3><p>Add a child to plan their summer.</p>
+      <button type="button" data-test="add-child" class="btn" onclick="requireAccount(showAddChildModal)">+ Add a child</button>
+    </div>
     <h2 class="sect">Account</h2>
     <div class="card-box" data-test="profile-account" id="profile-account-box"></div>
   </div>
@@ -3095,7 +3099,13 @@ function renderProfileChildren() {
     return '<div data-test="profile-child" class="kidrow">' + buddySvg(child.emoji, 34) +
       '<div class="n"><b data-test="profile-child-name">' + esc(child.name) + '</b><div><span data-test="profile-child-age">Age ' + esc(child.age) + '</span>' + (n ? ' · ' + n + ' camp' + (n === 1 ? '' : 's') + ' planned' : '') + '</div></div>' +
       '<button type="button" class="link" data-test="profile-child-edit" aria-label="Edit ' + esc(child.name) + '" onclick="showEditChildModal(' + i + ')" style="min-width:44px;justify-content:center">Edit</button></div>';
-  }).join('') || '<div class="card-box muted" style="font-size:15px;margin-bottom:8px">No children yet. Add a child to plan their summer.</div>';
+  }).join('');
+  // Session 28: the button itself is never replaced, so the keyboard stays on it
+  var add = document.getElementById('profile-add'), btn = add.querySelector('button'), none = !children.length;
+  add.className = none ? 'state' : '';
+  add.querySelector('h3').hidden = add.querySelector('p').hidden = !none;
+  btn.className = none ? 'btn' : 'btn-white';
+  btn.style.marginTop = none ? '' : '4px';
 }
 
 function showEditChildModal(index) {

@@ -258,3 +258,8 @@ Build 1 is done only when every test passes on the redesigned site.
 - Each week is a real button that says whether it is open; the site's focus ring shows; no motion with "reduce motion"; fits at 320 px.
 - Open weeks stay open when the page is drawn again; another camp and back: closed.
 - "Add to my calendar" still offers every session.
+
+## Session 28, Dec 12, 2026: My family without children [session28-family-empty]
+- No children (signed out or in): one full-width box, the same look as "No saved camps yet": "No children yet", "Add a child to plan their summer.", and the green "+ Add a child", 24 px above "Account".
+- One or more children: the list and the plain white "+ Add a child"; the box leaves nothing behind and moves nothing.
+- It is always the same one button: never two, and the keyboard stays on it after adding a child or cancelling. The first child and the removal of the last one change the page without a reload. My calendar keeps its own button.

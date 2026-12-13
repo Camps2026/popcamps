@@ -1684,3 +1684,11 @@ Branch `build1-session27-sessions-by-week` (from `main`). Merged into main in 65
 - **Tests:** new `tests-site/session27-weeks.test.mjs` (17 tests) with Orkila's real 73 sessions (`orkila-sessions.sample.json`). Changed, because the wording changed: `session12` (3) and `redesign` (1). `fake-supabase.js`: `dropSessions`. `page.mjs`: `campWeeks`, `forgetDatabase`. Full suite: 471 pass, 0 fail (454 before).
 - **Screenshots:** `~/Documents/popcamps-backups/2026-12-12/session27-screens/` (Orkila, Jul 10–16 open, 320 and 1280 wide; `orkila-v2-*` after the review).
 - **Later:** the add-to-calendar window still lists all 73 Orkila sessions in one long set.
+
+## Session 28: My family's empty box – Dec 12, 2026
+Branch `build1-session28-family-empty` (from `main`). Local only, not merged or pushed; waiting for P's review. No database change.
+
+- **No children:** "No children yet" / "Add a child to plan their summer." / "+ Add a child" in the site's own empty box (`.state` and `.btn`), full width. Before: a half-width white box on a computer, with the button below it.
+- **One button:** My family's one add-child button stays in place in a wrapper (`#profile-add`); `renderProfileChildren` sets the wrapper's and the button's look. With children the wrapper has no class or style. No shared style changed.
+- **Tests:** new `tests-site/session28-family-empty.test.mjs` (9 tests); `page.mjs`: `family`. No existing test changed. Full suite: 480 pass, 0 fail. Pictures of the old and new page with 1, 2 and 3 children at 320, 390 and 1280 px are identical, pixel for pixel.
+- **Screenshots:** `~/Documents/popcamps-backups/2026-12-12/session28-screens/`.
