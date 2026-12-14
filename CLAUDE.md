@@ -160,8 +160,14 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - The Supabase code is pinned: supabase-js 2.120.0 with its fingerprint (`integrity`). The browser refuses any other file, and without it the site can't start. To update: choose an exact version, take `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@<version>/dist/umd/supabase.js`, compute `curl -s <address> | openssl dgst -sha384 -binary | base64`, change the version and the fingerprint together, try it in a real browser, and run the full suite. Look for a new version every few months
   - Sign-up and "Set a new password" refuse a password from a known data leak (`passwordLeaked`, Have I Been Pwned: only 5 characters of its SHA-1 code are sent). No answer in 3 seconds or any problem: the parent goes on
   - `signInProblem` also knows 'many' (too many tries) and 'unknown' (no owner login for this email)
-  - Length limits (`maxlength`): child 40, note 1,000, camp name 120, description 2,000, web addresses 300, city 60, hours / registration words / week label 100, sender 80, phone 30, email 254. The database has none yet (Session 33)
+  - Length limits (`maxlength`): child 40, note 1,000, camp name 120, description 2,000, web addresses 300, city 60, hours / registration words / week label 100, sender 80, phone 30, email 254. The database has its own, a little higher (Session 33, next line)
   - Logging out empties the owner login box
+- Database limits (Session 33, run by P's reviewer after P's yes on Dec 13, 2026, ~22:20 PT; `~/Documents/popcamps-backups/2026-12-13/sql/session33-2-limits-2026-12-13.sql`, undo: `session33-3-limits-2026-12-13.UNDO.sql`, not run). 13 rules are live; a save that breaks one is refused:
+  - `user_children`: name 60, age 10, emoji 20 characters; (id, user_id) unique
+  - `user_profiles`: full_name 120, zip 20
+  - `user_schedules`: notes 1,200, custom_dates 30; the child must belong to the same parent (`user_schedules_child_same_parent_fkey`: child_id + user_id → `user_children`, deleted with the child)
+  - `camp_edit_requests`: edits 60,000 bytes, status 20 characters, photos_to_add and photos_to_remove 2,000 bytes each
+  - Raising a page limit above these needs a database change first
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs

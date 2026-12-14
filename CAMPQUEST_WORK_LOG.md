@@ -1742,3 +1742,14 @@ F6 sender shown on the review page; F8 framing and allowed code sources; CAPTCHA
 
 ### For a later session (P, Dec 13, 2026)
 The owner login box still says "Already claimed your camp? Log in to manage your listing." P avoids the word "claim". Suggested: "Already manage a camp on PopCamps? Log in to update your listing."
+
+## Session 33: limits in the database – Dec 13, 2026
+From the pre-launch audit (F4, F5). No change to the site. Run in the Supabase SQL editor by P's reviewer, after P's yes, ~22:20 PT.
+
+- **Before:** the read-only check said "ok" on every line; 0 calendar rows used another parent's child.
+- **F4, lengths:** 11 limits on `user_children`, `user_profiles`, `user_schedules` and `camp_edit_requests`, a little above the page's own.
+- **F5, own children only:** a calendar row must use a child of the same parent. Before, a row with another parent's child was accepted.
+- **After:** 13 of 13 rules present and checked. No row or access rule (RLS policy) changed. The undo file was not run.
+- **Tested before:** in a temporary offline Supabase Postgres 17 on this Mac, with made-up data: good saves pass, bad ones are refused, the undo restores the structure.
+- **Files:** `~/Documents/popcamps-backups/2026-12-13/sql/` (`session33-1-…` check and results, `session33-2-…` run, `session33-3-…UNDO`).
+- **Tests:** `fake-supabase.js` does not have these rules yet at this commit; the change is on the local branch `build1-session33-fake-rules`, waiting for P.
