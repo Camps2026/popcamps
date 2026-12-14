@@ -296,6 +296,8 @@
   var emit = function (ev, s) { listeners.forEach(function (f) { f(ev, s); }); };
   var publicUser = function (u) { return { id: u.id, email: u.email, created_at: u.created_at }; };
   var tooShort = function (pw) { return String(pw == null ? '' : pw).length < 8; }, WEAK = { code: 'weak_password', message: 'simulated failure: Password should be at least 8 characters.' };
+  // Session 32: fail: { 'auth.…': 'limit' } = too many tries, with the service's own status and code
+  var refusal = function (key, message) { var f = shouldFail(key); return !f ? null : f === 'limit' ? { status: 429, code: 'over_email_send_rate_limit', message: 'simulated failure: For security purposes, you can only request this after 52 seconds.' } : { message: message }; };
   var auth = {
     // recovery: 'email' = the page was opened from the reset link sent to that address: like the real library, the link
     // signs the person in and the page hears PASSWORD_RECOVERY (and, here, nothing else: the site must not need SIGNED_IN).
@@ -312,8 +314,9 @@
     getSession: async function () { await wait(1); if (shouldFail('auth.getSession')) return { data: { session: null }, error: { name: 'AuthRetryableFetchError', message: 'simulated failure' } }; return { data: { session: session() }, error: null }; },
     // Session 31a: like the live setting, a new password needs 8 characters (sign-up and updateUser). Logging in never checks the length.
     signUp: async function (o) {
+      var no;
       await wait(cfg().latency == null ? 5 : cfg().latency);
-      if (shouldFail('auth.signUp')) return { data: { user: null }, error: { message: 'simulated failure' } };
+      if ((no = refusal('auth.signUp', 'simulated failure'))) return { data: { user: null }, error: no };
       if (tooShort(o.password)) return { data: { user: null }, error: WEAK };
       var d = db(); if (d.users.some(function (u) { return u.email === o.email; })) return { data: { user: null }, error: { message: 'User already registered' } };
       var u = { id: uuid(), email: o.email, password: o.password, created_at: new Date().toISOString() }; d.users.push(u); saveDb(d);
@@ -321,9 +324,10 @@
       return { data: { user: s.user, session: s }, error: null };
     },
     signInWithPassword: async function (o) {
+      var no;
       (window.__fakeLogIns = window.__fakeLogIns || []).push({ duringSignOut: (window.__fakeSignOuts || []).some(function (x) { return !x.done; }) });
       await wait(cfg().latency == null ? 5 : cfg().latency);
-      if (shouldFail('auth.signInWithPassword')) return { data: { user: null }, error: { message: 'simulated failure: Email not confirmed' } };
+      if ((no = refusal('auth.signInWithPassword', 'simulated failure: Email not confirmed'))) return { data: { user: null }, error: no };
       var u = db().users.find(function (x) { return x.email === o.email && x.password === o.password; });
       if (!u) return { data: { user: null }, error: { message: 'Invalid login credentials' } };
       var s = { user: publicUser(u) }; write('__fake_session', s); emit('SIGNED_IN', s);
@@ -343,13 +347,15 @@
     },
     // The reset email (never really sent): each address asked for is in window.__fakeResets. fail: "auth.resetPasswordForEmail" / "auth.updateUser".
     resetPasswordForEmail: async function (email) {
+      var no;
       await wait(cfg().latency == null ? 5 : cfg().latency);
-      if (shouldFail('auth.resetPasswordForEmail')) return { data: null, error: { message: 'simulated failure: For security purposes, you can only request this after 52 seconds.' } };
+      if ((no = refusal('auth.resetPasswordForEmail', 'simulated failure: For security purposes, you can only request this after 52 seconds.'))) return { data: null, error: no };
       (window.__fakeResets = window.__fakeResets || []).push(email); return { data: {}, error: null };
     },
     updateUser: async function (o) {
+      var no;
       await wait(cfg().latency == null ? 5 : cfg().latency);
-      if (shouldFail('auth.updateUser')) return { data: { user: null }, error: { message: 'simulated failure: New password should be different from the old password.' } };
+      if ((no = refusal('auth.updateUser', 'simulated failure: New password should be different from the old password.'))) return { data: { user: null }, error: no };
       var s = session(), d = db(), u = s && d.users.find(function (x) { return x.id === s.user.id; });
       if (!u) return { data: { user: null }, error: { message: 'Auth session missing!' } };
       if (o && o.password && tooShort(o.password)) return { data: { user: null }, error: WEAK };
@@ -359,8 +365,9 @@
     // The owner's login link. Setting magicLink: 'click' = the owner at once clicks the link in the email (signed in); otherwise only "sent".
     signInWithOtp: async function (o) {
       await wait(cfg().latency == null ? 5 : cfg().latency);
+      var no = refusal('auth.signInWithOtp', 'simulated failure'); if (no) return { data: {}, error: no };
       var u = db().users.find(function (x) { return x.email === o.email; });
-      if (!u && o.options && o.options.shouldCreateUser === false) return { data: {}, error: { message: 'Signups not allowed for otp' } };
+      if (!u && o.options && o.options.shouldCreateUser === false) return { data: {}, error: { status: 422, code: 'otp_disabled', message: 'Signups not allowed for otp' } };
       if (u && cfg().magicLink === 'click') setTimeout(function () { var s = { user: publicUser(u) }; write('__fake_session', s); emit('SIGNED_IN', s); }, 20);
       return { data: {}, error: null };
     }

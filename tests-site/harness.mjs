@@ -7,6 +7,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -18,6 +19,8 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SDK = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js(@[\w.]+)?(\/|$)/;
 // The camp photos' public address (Supabase Storage, bucket camp-photos): answered from tests-site/photos/, every request recorded
 const STORAGE = 'https://ikhvkrbwwnapeofqpxdb.supabase.co/storage/v1/object/public/camp-photos/';
+const noFingerprint = (html) => html.replace(/ integrity="sha384-[^"]+"/, '');
+const PWNED = 'https://api.pwnedpasswords.com/range/'; // cfg.leaked: the passwords it knows; 'down', 'slow' (no answer)
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 export const OLD_RULE = process.env.SCHEDULES_UNIQUE === 'old';
 // The only outside addresses the page itself names; stopped like all others.
@@ -27,7 +30,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function startSite() {
   const server = http.createServer((req, res) => {
     const p = new URL(req.url, 'http://x').pathname;
-    if (p === '/') { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(fs.readFileSync(INDEX)); return; }
+    // (Session 32: without the Supabase code's fingerprint: the stand-in is another file)
+    if (p === '/') { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(noFingerprint(fs.readFileSync(INDEX, 'utf8'))); return; }
     if (p === '/blank') { res.setHeader('content-type', 'text/html'); res.end('<!doctype html><title>blank</title>'); return; }
     const type = TYPES[path.extname(p)], file = path.join(path.dirname(INDEX), path.normalize(p));   // normalize: never above the site folder
     if (type && fs.existsSync(file)) { res.setHeader('content-type', type); res.end(fs.readFileSync(file)); return; }
@@ -65,7 +69,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   const camps = fs.readFileSync(path.join(HERE, 'camps.sample.json'), 'utf8');
   const seasons = fs.readFileSync(path.join(HERE, 'seasons.sample.json'), 'utf8');
   const photos = fs.readFileSync(path.join(HERE, 'photos.sample.json'), 'utf8');
-  const photoRequests = [];
+  const photoRequests = [], pwned = []; // pwned: what was asked about passwords (never the password)
   let onLoad = null;
   const listen = (m) => {
     if (m.sessionId !== sessionId) return;
@@ -76,12 +80,18 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
       const { requestId, request: { url } } = m.params;
       // The site with its photo switch on (PHOTOS_ENABLED = true) when the test sets photos ('on', 'denied' or 'missing')
       if (cfg.photos != null && new URL(url).origin === origin && new URL(url).pathname === '/') {
-        const html = fs.readFileSync(INDEX, 'utf8'), on = html.replace('var PHOTOS_ENABLED = false;', 'var PHOTOS_ENABLED = true;');
+        const html = noFingerprint(fs.readFileSync(INDEX, 'utf8')), on = html.replace('var PHOTOS_ENABLED = false;', 'var PHOTOS_ENABLED = true;');
         if (on === html) throw new Error('index.html has no "var PHOTOS_ENABLED = false;" line');
         s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/html; charset=utf-8' }], body: Buffer.from(on).toString('base64') }).catch(() => {});
       }
       else if (url.startsWith(`${origin}/`)) s('Fetch.continueRequest', { requestId }).catch(() => {});
-      else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\nwindow.__FAKE_PHOTOS = ${photos};\n${fake}`).toString('base64') }).catch(() => {});
+      else if (url.startsWith(PWNED)) {
+        const prefix = url.slice(PWNED.length), known = Array.isArray(cfg.leaked) ? cfg.leaked : []; pwned.push(prefix);
+        const lines = known.map((w) => crypto.createHash('sha1').update(w).digest('hex').toUpperCase()).filter((h) => h.startsWith(prefix)).map((h) => h.slice(5) + ':42');
+        if (cfg.leaked === 'down') s('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' }).catch(() => {});
+        else if (cfg.leaked !== 'slow') s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }], body: Buffer.from(['0'.repeat(35) + ':1', ...lines].join('\r\n')).toString('base64') }).catch(() => {});
+      }
+      else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }, { name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\nwindow.__FAKE_PHOTOS = ${photos};\n${fake}`).toString('base64') }).catch(() => {});
       else if (/^(data|blob):/.test(url)) s('Fetch.continueRequest', { requestId }).catch(() => {});
       else if (url.startsWith(STORAGE)) {
         const rel = decodeURIComponent(url.slice(STORAGE.length).split('?')[0]), file = path.join(HERE, 'photos', path.normalize(rel));
@@ -107,7 +117,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   };
   const base = { schedulesUnique: cfg.schedulesUnique || (OLD_RULE ? 'old' : 'new') };   // kept when a test changes the other settings
   const page = {
-    ev, errors, blocked, dialogs, origin, sleep, go, photoRequests,
+    ev, errors, blocked, dialogs, origin, sleep, go, photoRequests, pwned,
     onNewDocument: (source) => s('Page.addScriptToEvaluateOnNewDocument', { source }),
     // Chrome's own counters for this tab (Session 11: to measure what the hero's motion costs); seconds of work so far
     async metrics() { await s('Performance.enable'); return Object.fromEntries((await s('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); },
@@ -162,6 +172,8 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     moveTo: (x, y) => s('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }),
     async touchAt(x, y) { await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); },
     async clickAt(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); },
+    // Pastes into a field as a person would: the field's own limit counts (fill does not mind it) (Session 32)
+    async paste(sel, v) { await page.fill(sel, ''); await s('Input.insertText', { text: v }); },
     async fill(sel, v) { await page.until((x, val) => { var e = [].find.call(document.querySelectorAll(x), function (y) { return y.getClientRects().length; }); if (!e) return false; e.focus(); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, `field ${sel}`, sel, v); },
     // End of every test: no script errors, nothing sent to Supabase, nothing outside asked for but the page's own tags (stopped).
     async finish({ allowErrors = false } = {}) {

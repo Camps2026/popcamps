@@ -114,7 +114,7 @@ t('Privacy Policy: the new Formspree and Resend lines, camp owners who contact u
   assert.match(text, /camp owners send changes through a form, or, once we've approved them, by logging in with a one-time link we email them \(no password\)\. We review every change before it appears on the site\./);
   assert.match(text, /by our sign-in provider\) Camp owners who contact us: their name, work email, an optional phone number, and the camp details they send/);
   assert.match(text, /Send administrative information — such as password reset emails\s/); assert.doesNotMatch(text, /email login links/i);
-  assert.match(text, /Last updated December 12, 2026/);
+  assert.match(text, /Last updated December 13, 2026/);
 });
 
 // ---------------- sizes, contrast and widths ----------------

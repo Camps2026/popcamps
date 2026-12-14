@@ -106,11 +106,17 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - Login: magic link via the "Camp Owner Login" section on the Portal page
 
 ## How to approve a camp owner claim
-1. Claim arrives via Formspree → your email
-2. Supabase → Authentication → Users → "Invite User" → enter their email
-3. Copy their `user_id` from the users list
-4. Table Editor → `camp_owners` → Insert Row: `user_id` + `camp_id`
-5. Done — owner can log in and edit
+(Changed in Session 32: anyone can sign up with someone else's email, so never add the row before the person has shown the address is theirs.)
+1. Claim arrives by email. Check that the person works at the camp.
+2. Supabase → Authentication → Users: search for their email **first**.
+3. **Not there:** "Invite User" → enter their email. Wait until they reply from that address that they opened the link.
+4. **Already there:** someone may have signed up with their address.
+   - Ask them to use "Forgot your password?" on the site, set a new password, and reply from that address.
+   - Then end every older sign-in of that account, in the Supabase SQL editor (run by P's reviewer after P's yes): `delete from auth.sessions where user_id = '<their user_id>';` Refresh tokens don't expire on their own, so waiting is not enough.
+   - Then wait one hour, so any access token already issued has run out.
+5. Copy their `user_id` from the users list.
+6. Table Editor → `camp_owners` → Insert Row: `user_id` + `camp_id`
+7. Done — owner can log in and edit
 
 ## How to check registered users
 - Supabase → Authentication → Users (shows email, signup date, last login)
@@ -150,6 +156,12 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - Legal text corrected (Session 29, Dec 12, 2026; branch `build1-session29-legal-text`, merged into main in cd34ed5 and pushed): both pages say only what PopCamps does. When sign-in, storage, providers, backups or camp photos change, update both pages, their "Last updated" date and `session29-legal`
 - Passwords (Session 31a, Dec 12, 2026; branch `build1-session31a-password-8`, merged into main in 024b21b and pushed): a new password needs at least 8 characters, in the page (sign-up and "Set a new password") and in Supabase (set to 8 by P). Change both together. Logging in never checks the length
 - Sign-in that ended (Session 31, Dec 13, 2026; branch `build1-session31-signin`, merged into main in 0fc3356 and pushed): every parent save goes through `saveToAccount`, which checks the sign-in first (`stillSignedIn`) and again when no row changed, because the database then reports no error. So a new update or delete there needs `.select()`, and an update passes `true` (isChange). Logged out or another person logged in, in another tab: `signInEnded` clears the screen. `clearAccountScreen` is the one place that forgets the signed-in person (Log out, Clear my data, `signInEnded`). Only the tab opened from the reset link asks for a new password (`ARRIVED_BY_RESET_LINK`, read before `createClient`). Hearts tapped while signed out (`_guestHearts`, page memory only) are stored at sign-up or log-in
+- Security round (Session 32, Dec 13, 2026; branch `build1-session32-security`, not merged yet):
+  - The Supabase code is pinned: supabase-js 2.120.0 with its fingerprint (`integrity`). The browser refuses any other file, and without it the site can't start. To update: choose an exact version, take `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@<version>/dist/umd/supabase.js`, compute `curl -s <address> | openssl dgst -sha384 -binary | base64`, change the version and the fingerprint together, try it in a real browser, and run the full suite. Look for a new version every few months
+  - Sign-up and "Set a new password" refuse a password from a known data leak (`passwordLeaked`, Have I Been Pwned: only 5 characters of its SHA-1 code are sent). No answer in 3 seconds or any problem: the parent goes on
+  - `signInProblem` also knows 'many' (too many tries) and 'unknown' (no owner login for this email)
+  - Length limits (`maxlength`): child 40, note 1,000, camp name 120, description 2,000, web addresses 300, city 60, hours / registration words / week label 100, sender 80, phone 30, email 254. The database has none yet (Session 33)
+  - Logging out empties the owner login box
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs

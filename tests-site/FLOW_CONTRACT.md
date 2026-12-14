@@ -283,3 +283,12 @@ Build 1 is done only when every test passes on the redesigned site.
 - The reset link: only the tab it opened asks for a new password.
 - Hearts tapped while signed out are stored at sign-up or log-in, each once; if that fails they go off and the retry message shows. A reload before that still loses them.
 - "Clear my data" signs out on this device also when the service doesn't answer. Other devices stay signed in to the then empty account.
+
+## Session 32, Dec 13, 2026: messages, leaked passwords, limits [session32-security]
+- The page loads one exact version of the Supabase code, with its fingerprint.
+- Owner login: no login for this email: "We couldn’t find a camp owner login for this email. Email hello@popcamps.one and we’ll help."; no connection: "That didn’t work. Check your connection and try again."
+- Too many tries (owner login, sign-up, log-in, reset link, new password): "Too many tries. Wait a few minutes and try again."
+- Sign-up and "Set a new password" with a password from a known data leak: "This password has appeared in a data leak. Please choose a different one.", the field marked, nothing saved. Only 5 characters of its code are sent. The service down or slow: the parent goes on, after at most 3 seconds. The window closed meanwhile: no account, no new password. Logging in never asks.
+- Fields stop at their length limit (child 40, note 1,000, camp name 120, description 2,000 …).
+- Logging out, here or in another tab, empties the owner login box.
+- Both legal pages carry the date Session 32 was merged; the Privacy policy names Have I Been Pwned (this replaces the date and the provider list of Session 29).

@@ -918,6 +918,19 @@ export async function newPage(site, cfg) {
     async savedSoon(want) { let got; for (let i = 0; i < 30; i++) { got = await page.savedCamps(); if (got.length === want.length) break; await p.sleep(100); } assert.deepEqual([...got].sort(), [...want].sort()); },
     async storedCount(table, n) { let got; for (let i = 0; i < 40; i++) { got = (await p.stored(table)).length; if (got === n) return; await p.sleep(50); } assert.equal(got, n, table); },
     untilReviewError: (re) => p.until((x, src) => { var e = document.querySelector(x); return e && e.getClientRects().length && new RegExp(src).test(e.textContent); }, `review message ${re}`, T('admin-error'), re.source),
+    // Session 32: what was asked about passwords: 5 characters each time, never a password
+    passwordQuestions: () => p.pwned.slice(),
+    async closeSignUpWhileSending(email, pass) { await openSignUp(); await p.fill(T('signup-email'), email); await p.fill(T('signup-password'), pass); await p.click(T('signup-submit')); await p.click(T('signup-close')); await untilClosed('sign up'); },
+    async closeNewPasswordWhileSending(pass) { await p.fill(T('new-password'), pass); await p.fill(T('new-password-confirm'), pass); await p.click(T('new-password-submit')); await p.click(T('new-password-close')); await gone(T('new-password-form')); },
+    storedPassword: (email) => p.ev((e) => JSON.parse(localStorage.getItem('__fake_db')).users.find((u) => u.email === e).password, email), // the fake's own
+    forgotError: () => oneText(T('forgot-error')),
+    ownerLogin: {
+      async ask(email) { await page.open({ hash: '#admin-login', ready: false }); await shown(T('owner-email'), 'the owner login'); await p.fill(T('owner-email'), email); await p.click(T('owner-login-send')); await shown(T('owner-login-msg'), 'the answer'); return text(T('owner-login-msg')); },
+      // the box, shown or not: what is typed in it, and its message if that is showing
+      box: () => p.ev((i, m) => ({ email: document.querySelector(i).value, message: document.querySelector(m).style.display === 'none' ? null : document.querySelector(m).textContent }), T('owner-email'), T('owner-login-msg')),
+    },
+    // Pastes a long text into each named field that is on the page: how much of it stayed
+    async pasteLong(...names) { const out = {}; for (const n of names) { const [name, id] = [].concat(n), sel = T(name, id); await shown(sel, name); await p.paste(sel, 'x'.repeat(3000)); out[id || name] = await p.ev((x) => [].find.call(document.querySelectorAll(x), (e) => e.getClientRects().length).value.length, sel); } return out; },
     newPasswordOpen: () => visible(T('new-password-form')),
     // Is any of these words in the page at all, shown or not (also in fields)?
     wordsLeft: (...words) => p.ev((list) => { var all = [].filter.call(document.body.querySelectorAll('*'), (e) => e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE').map((e) => [].filter.call(e.childNodes, (n) => n.nodeType === 3).map((n) => n.data).join('') + ' ' + (e.type === 'checkbox' ? '' : e.value || '')).join(' '); return list.filter((w) => all.includes(w)); }, words),
