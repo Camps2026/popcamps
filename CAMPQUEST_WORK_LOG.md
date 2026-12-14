@@ -1724,3 +1724,18 @@ Branch `build1-session31-signin` (from `main`). Merged into main in 0fc3356 and 
 - **Found, not changed:** the email typed in the owner login box stays in that hidden box after logging out (as before, with the ordinary Log out too).
 - **Tests:** new `tests-site/session31-signin.test.mjs` (32 tests, 28 of them fail on the page before), with the owner's dashboard and the review page. `fake-supabase.js`: another tab's news, a list of rows in one insert, a sign-in that can't be renewed. `page.mjs`: the reset link opens with its real address. No existing test changed. Full suite: 521 pass, 0 fail (489 before). Also tried with the real Supabase library against a local stand-in server.
 - **Page diff:** `~/Documents/popcamps-backups/2026-12-12/session31-plan/session31-index-changes.diff` (the plan) and `~/Documents/popcamps-backups/2026-12-13/session31-build/` (as built).
+
+## Session 32: security round – Dec 13, 2026
+Branch `build1-session32-security` (from `main`). Not merged yet. No database change. From the pre-launch audit (F2, F3, F4, F7, B5).
+
+- **F2, approving a camp owner (`CLAUDE.md`):** look for the email in Users first. If the account already exists, the person resets the password and replies from that address, every older sign-in is ended (`delete from auth.sessions …`, run by the reviewer after P's yes), one hour passes, and only then is the `camp_owners` row added.
+- **F3, pinned code:** supabase-js 2.120.0 (what `@2` gave until now) with its fingerprint. Chrome accepts the real file and refuses one with a character added. New versions no longer arrive by themselves.
+- **F7 and B5, messages:** the owner login tells "no login for this email", "too many tries" and "no connection" apart; "Too many tries. Wait a few minutes and try again." also at sign-up, log-in, reset link and new password.
+- **Leaked passwords:** refused at sign-up and "Set a new password" (Have I Been Pwned; only 5 characters of the password's code leave the page; the parent goes on when the service is down or slower than 3 seconds). An older version from April was removed as unused code on Nov 30. New line in the Privacy policy; both legal pages dated the merge day.
+- **F4, limits in the page:** the fields whose text PopCamps stores or receives stop at a length. The longest live camp data fits (camp name 90, website 161, description 415, hours 87). Not in the old hidden forms. Database limits: Session 33.
+- **Owner login box:** emptied on logging out (found in Session 31).
+- **Tests:** new `tests-site/session32-security.test.mjs` (13 tests, 10 of them fail on the page before). `harness.mjs` answers the password check itself and takes the fingerprint off for the stand-in; `fake-supabase.js`: too many tries. Changed, because the words changed: `session12`, `session25`, `session29-legal`. Full suite: 534 pass, 0 fail (521 before).
+- **Screenshots and diffs:** `~/Documents/popcamps-backups/2026-12-13/session32-screens/`, `session32-plan/` and `session32-build/`.
+
+### Deferred
+F6 sender shown on the review page; F8 framing and allowed code sources; CAPTCHA; DMARC tightening. Deferred by P, Dec 12, 2026.

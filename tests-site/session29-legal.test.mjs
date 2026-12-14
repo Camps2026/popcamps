@@ -1,3 +1,4 @@
+// (Session 32: Have I Been Pwned added to the providers, and the date.)
 // Session 29 (Dec 12, 2026): the Privacy policy and the Terms describe only what PopCamps does. Words only: the pages'
 // headings, numbering, contents and links are as before. If a page's words change again, its date and this file change too.
 import { test, before, after } from 'node:test';
@@ -6,7 +7,7 @@ import { startSite } from './harness.mjs';
 import { newPage } from './page.mjs';
 let site; before(async () => { site = await startSite(); }); after(() => site.close());
 const t = (name, cfg, fn) => test(name, async () => { const p = await newPage(site, cfg); await p.open(); await fn(p); await p.finish(); });
-const DATE = 'Last updated December 12, 2026', times = (text, s) => text.split(s).length - 1;
+const DATE = 'Last updated December 13, 2026', times = (text, s) => text.split(s).length - 1;
 const once = (text, list) => { for (const s of list) assert.equal(times(text, s), 1, s); }, none = (text, list) => { for (const s of list) assert.equal(times(text, s), 0, s); };
 const MAIL = 'mailto:hello@popcamps.one', FAMILY = 'https://popcamps.one/#family';
 
@@ -18,7 +19,7 @@ t('Privacy policy: every new sentence once, every old one gone', {}, async (p) =
     "You need an account to add a child's profile. This data is stored securely in our database and is deleted from our active database when you use \"Clear my data\" on your profile page. Copies may remain in our private backups. If you become aware"]);
   none(text, ['Usernames', 'file storage', "don't have accounts", 'local storage', 'not logged in', 'permanently deleted', 'for a limited time', 'any information about your children', 'December 5, 2026']);
   assert.deepEqual(lists[0].map((x) => x.split(/[ :]/).slice(0, 4).join(' ')), ['Names (a first name', 'Email addresses', 'Contact or authentication data', 'Camp owners who contact', "Camp owners we've approved", "Children's ages (used to"]);
-  assert.deepEqual(lists[2], ['Supabase — database and sign-in', "Formspree — delivers the forms camp owners send us to add a camp or change a camp's details", 'Resend — sends account emails, such as password reset links', 'Google Analytics — measures how the site is used (see "Analytics and cookies" above)', 'GitHub Pages — hosts the website', "Google Fonts and jsDelivr — deliver the site's fonts and code when a page loads", 'Microsoft Outlook — our email inbox, which receives the messages and forms sent to us', 'Porkbun — our domain provider, which forwards email sent to hello@popcamps.one', 'Anthropic (Claude) — an AI assistant we use to help run and maintain PopCamps, including the website, the camp database, and reviewing camp change requests and emails we receive']);
+  assert.deepEqual(lists[2], ['Supabase — database and sign-in', "Formspree — delivers the forms camp owners send us to add a camp or change a camp's details", 'Resend — sends account emails, such as password reset links', 'Google Analytics — measures how the site is used (see "Analytics and cookies" above)', 'Have I Been Pwned — checks whether a new password has appeared in a known data leak. It receives only the first 5 characters of a scrambled version, never your password', 'GitHub Pages — hosts the website', "Google Fonts and jsDelivr — deliver the site's fonts and code when a page loads", 'Microsoft Outlook — our email inbox, which receives the messages and forms sent to us', 'Porkbun — our domain provider, which forwards email sent to hello@popcamps.one', 'Anthropic (Claude) — an AI assistant we use to help run and maintain PopCamps, including the website, the camp database, and reviewing camp change requests and emails we receive']);
 });
 t('Terms: every new sentence once, every old one gone', {}, async (p) => {
   const { text } = await p.legal('terms');

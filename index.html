@@ -32,7 +32,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Session 32: one exact version of the Supabase code, with its fingerprint: the browser refuses any other file. To update: CLAUDE.md -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <style>
 /* ── A3 · Light & airy: the only colors, font and shapes of the site ── */
 :root {
@@ -909,22 +910,22 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <section class="owner-section" aria-labelledby="owner-listing-h">
         <h3 id="owner-listing-h">Listing details</h3>
         <div class="form-grid">
-          <div class="field"><label for="edit-camp-name">Camp name</label><input id="edit-camp-name" data-test="owner-name" type="text"></div>
+          <div class="field"><label for="edit-camp-name">Camp name</label><input id="edit-camp-name" maxlength="120" data-test="owner-name" type="text"></div>
           <div class="field"><label for="edit-camp-type">Camp type</label><select id="edit-camp-type" data-test="owner-type"></select></div>
-          <div class="field"><label for="edit-website">Website</label><input id="edit-website" data-test="owner-website" type="url" placeholder="https://yourcamp.com"></div>
-          <div class="field"><label for="edit-city">City, State</label><input id="edit-city" data-test="owner-city" type="text" placeholder="Seattle, WA"></div>
-          <div class="field full"><label for="edit-description">Description</label><textarea id="edit-description" data-test="owner-description" placeholder="Describe your camp's philosophy and activities..."></textarea></div>
+          <div class="field"><label for="edit-website">Website</label><input id="edit-website" maxlength="300" data-test="owner-website" type="url" placeholder="https://yourcamp.com"></div>
+          <div class="field"><label for="edit-city">City, State</label><input id="edit-city" maxlength="60" data-test="owner-city" type="text" placeholder="Seattle, WA"></div>
+          <div class="field full"><label for="edit-description">Description</label><textarea id="edit-description" maxlength="2000" data-test="owner-description" placeholder="Describe your camp's philosophy and activities..."></textarea></div>
         </div>
       </section>
       <section class="owner-section" aria-labelledby="owner-summer-h">
         <h3 id="owner-summer-h">Summer 2027</h3>
         <p class="muted" id="owner-summer-note" data-test="owner-summer-note" style="font-size:14px;margin:-6px 0 14px" hidden></p>
         <div class="form-grid">
-          <div class="field"><label for="edit-hours">Daily hours</label><input id="edit-hours" data-test="owner-hours" type="text" placeholder="e.g. 9am–3pm"></div>
-          <div class="field" id="owner-price-field" hidden><label for="edit-price">Price</label><input id="edit-price" data-test="owner-price" type="text" placeholder="e.g. $350 a week"></div>
+          <div class="field"><label for="edit-hours">Daily hours</label><input id="edit-hours" maxlength="100" data-test="owner-hours" type="text" placeholder="e.g. 9am–3pm"></div>
+          <div class="field" id="owner-price-field" hidden><label for="edit-price">Price</label><input id="edit-price" maxlength="100" data-test="owner-price" type="text" placeholder="e.g. $350 a week"></div>
           <div class="field"><label for="edit-reg-date">Registration opens (date)</label><input id="edit-reg-date" data-test="owner-reg-date" type="date" min="2026-01-01" max="2027-12-31"></div>
-          <div class="field"><label for="edit-reg-text">Registration opens (in words)</label><input id="edit-reg-text" data-test="owner-reg-text" type="text" placeholder="e.g. Early February"></div>
-          <div class="field full"><label for="edit-reg-url">Registration link</label><input id="edit-reg-url" data-test="owner-reg-url" type="url" placeholder="https://"><p class="field-err" data-test="owner-error" id="edit-reg-url-err" hidden></p></div>
+          <div class="field"><label for="edit-reg-text">Registration opens (in words)</label><input id="edit-reg-text" maxlength="100" data-test="owner-reg-text" type="text" placeholder="e.g. Early February"></div>
+          <div class="field full"><label for="edit-reg-url">Registration link</label><input id="edit-reg-url" maxlength="300" data-test="owner-reg-url" type="url" placeholder="https://"><p class="field-err" data-test="owner-error" id="edit-reg-url-err" hidden></p></div>
         </div>
         <h4 class="weeks-h">Weeks</h4>
         <p class="muted" style="font-size:14px;margin-bottom:10px">One row per session. Mark a week “remove” to take it off.</p>
@@ -943,7 +944,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   <div class="legal">
     <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="legalBack()"></button></div>
     <div data-custom-class="body">
-      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>Privacy policy</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 12, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
+      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>Privacy policy</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 13, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>Summary of key points</h2></span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>What personal information do we process?</strong> Names (or nicknames), email addresses, children's ages, and camp schedule data you provide directly.</span></div><div><br></div>
@@ -996,6 +997,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
         <li data-custom-class="body_text"><strong>Formspree</strong> — delivers the forms camp owners send us to add a camp or change a camp's details</li>
         <li data-custom-class="body_text"><strong>Resend</strong> — sends account emails, such as password reset links</li>
         <li data-custom-class="body_text"><strong>Google Analytics</strong> — measures how the site is used (see "Analytics and cookies" above)</li>
+<li data-custom-class="body_text"><strong>Have I Been Pwned</strong> — checks whether a new password has appeared in a known data leak. It receives only the first 5 characters of a scrambled version, never your password</li>
 <li data-custom-class="body_text"><strong>GitHub Pages</strong> — hosts the website</li>
 <li data-custom-class="body_text"><strong>Google Fonts and jsDelivr</strong> — deliver the site's fonts and code when a page loads</li>
 <li data-custom-class="body_text"><strong>Microsoft Outlook</strong> — our email inbox, which receives the messages and forms sent to us</li>
@@ -1049,7 +1051,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   <div class="legal">
     <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="legalBack()"></button></div>
     <h1>Terms and conditions</h1>
-    <div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 12, 2026</span></span></strong></span></div>
+    <div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 13, 2026</span></span></strong></span></div>
 
     <h2>Agreement to our legal terms</h2>
     <p>We are doing business as PopCamps ("Company," "we," "us," "our"). We operate the website <a href="https://popcamps.one">https://popcamps.one</a> (the "Site"). PopCamps is a summer camp directory that helps parents in Washington state discover and explore local summer camp programs for children. Parents can search camps by location, age range, and date. Camp owners can ask to add their camp or send changes to their camp's listing; we review every change before it appears on the site. We do not sell products or process payments.</p>
@@ -1203,11 +1205,11 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
     <h1 class="h1" tabindex="-1" style="margin:0 4px 12px">Add my camp</h1>
     <div class="card-box">
       <form class="form" id="add-form" data-test="owner-add-form" novalidate onsubmit="event.preventDefault();submitAddCamp()">
-        <div class="field"><label for="add-camp-name">Camp name</label><input id="add-camp-name" data-test="add-camp-name" type="text" autocomplete="off" oninput="showAddMatches()"></div>
+        <div class="field"><label for="add-camp-name">Camp name</label><input id="add-camp-name" maxlength="120" data-test="add-camp-name" type="text" autocomplete="off" oninput="showAddMatches()"></div>
         <div class="add-matches" id="add-matches" data-test="add-matches" role="region" aria-labelledby="add-matches-h" hidden><span class="lbl" id="add-matches-h" data-test="add-matches-head">Already listed? Tap your camp.</span><div id="add-match-list" class="owner-choices" style="margin:0;gap:8px"></div></div>
-        <div class="field"><label for="add-website">Camp website</label><input id="add-website" data-test="add-website" type="url" inputmode="url" autocomplete="url" placeholder="mycamp.org" oninput="addEmailHint()"></div>
-        <div class="field"><label for="add-sender-name">Your name</label><input id="add-sender-name" data-test="add-sender-name" type="text" autocomplete="name"></div>
-        <div class="field"><label for="add-sender-email">Your work email</label><input id="add-sender-email" data-test="add-sender-email" type="email" autocomplete="email" placeholder="you@yourcamp.org" aria-describedby="add-email-hint"><p class="age-hint" id="add-email-hint" data-test="add-email-hint">An email at your camp's website helps us confirm it's you.</p></div>
+        <div class="field"><label for="add-website">Camp website</label><input id="add-website" maxlength="300" data-test="add-website" type="url" inputmode="url" autocomplete="url" placeholder="mycamp.org" oninput="addEmailHint()"></div>
+        <div class="field"><label for="add-sender-name">Your name</label><input id="add-sender-name" maxlength="80" data-test="add-sender-name" type="text" autocomplete="name"></div>
+        <div class="field"><label for="add-sender-email">Your work email</label><input id="add-sender-email" maxlength="254" data-test="add-sender-email" type="email" autocomplete="email" placeholder="you@yourcamp.org" aria-describedby="add-email-hint"><p class="age-hint" id="add-email-hint" data-test="add-email-hint">An email at your camp's website helps us confirm it's you.</p></div>
         <div class="field"><label class="check"><input type="checkbox" id="add-work" data-test="add-work-confirm">I confirm I work at this camp.</label></div>
         <input type="text" name="_gotcha" id="add-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <p class="msg-err" role="alert" id="add-form-error" data-test="add-form-error" style="margin:0"></p>
@@ -1248,7 +1250,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <h2 style="margin-bottom:4px">Camp owner login</h2>
       <p class="muted" style="font-size:14px;margin-bottom:14px">Already claimed your camp? Log in to manage your listing.</p>
       <div id="owner-login-form" class="form">
-        <div class="field"><label for="owner-email-input">Your email address</label><input id="owner-email-input" data-test="owner-email" type="email" autocomplete="email" placeholder="director@yourcamp.com" onkeydown="if(event.key==='Enter')sendOwnerLoginLink()"></div>
+        <div class="field"><label for="owner-email-input">Your email address</label><input id="owner-email-input" maxlength="254" data-test="owner-email" type="email" autocomplete="email" placeholder="director@yourcamp.com" onkeydown="if(event.key==='Enter')sendOwnerLoginLink()"></div>
         <button type="button" onclick="sendOwnerLoginLink()" id="owner-login-btn" data-test="owner-login-send" class="btn">Send login link</button>
         <div id="owner-login-msg" data-test="owner-login-msg" role="status" style="font-size:14px;font-weight:600;display:none;padding:12px 14px;border-radius:14px"></div>
       </div>
@@ -3054,7 +3056,7 @@ function childFieldClears(el) { el.addEventListener(el.tagName === 'SELECT' ? 'c
 function childForm(o) {
   var s = openSheet({ id: o.id, test: 'child-form', title: o.title, sub: o.sub, onClose: o.onCancel, z: 600 });
   s.body.innerHTML = '<div class="form">' +
-    '<div class="field"><label for="new-child-name">First name</label><input id="new-child-name" data-test="child-name" type="text" autocomplete="off" placeholder="e.g. Sofia" aria-describedby="child-hint"><p class="muted" id="child-hint" style="font-size:13px">A first name or nickname is fine. We don\'t need your child\'s full name.</p></div>' +
+    '<div class="field"><label for="new-child-name">First name</label><input id="new-child-name" maxlength="40" data-test="child-name" type="text" autocomplete="off" placeholder="e.g. Sofia" aria-describedby="child-hint"><p class="muted" id="child-hint" style="font-size:13px">A first name or nickname is fine. We don\'t need your child\'s full name.</p></div>' +
     '<div class="field"><label for="new-child-age">Age</label><select id="new-child-age" data-test="child-age">' + ageOptions('') + '</select></div>' +
     '<div id="buddy-slot"></div>' +
     '<p class="msg-err" role="alert" data-test="child-error" style="margin:0"></p>' +
@@ -3121,7 +3123,7 @@ function showEditChildModal(index) {
   if (!child) return;
   var s = openSheet({ id: 'edit-child-modal', test: 'edit-child-form', title: 'Edit ' + child.name });
   s.body.innerHTML = '<div class="form">' +
-    '<div class="field"><label for="edit-child-name">First name</label><input id="edit-child-name" data-test="edit-child-name" type="text" autocomplete="off" value="' + esc(child.name) + '"></div>' +
+    '<div class="field"><label for="edit-child-name">First name</label><input id="edit-child-name" maxlength="40" data-test="edit-child-name" type="text" autocomplete="off" value="' + esc(child.name) + '"></div>' +
     '<div class="field"><label for="edit-child-age">Age</label><select id="edit-child-age" data-test="edit-child-age">' + ageOptions(child.age) + '</select></div>' +
     '<div id="buddy-slot"></div>' +
     '<p class="msg-err" role="alert" data-test="edit-child-error" style="margin:0"></p>' +
@@ -3432,7 +3434,7 @@ function openEventPopup(localId) {
     '<div><span class="lbl" style="margin-bottom:6px">' + esc(who) + '’s dates</span><div class="two">' +
       dateField({ id: 'ep-start', label: 'Start', test: 'popup-start', pair: 'ep-end', value: item.customStart || '' }) +
       dateField({ id: 'ep-end', label: 'End', test: 'popup-end', pair: 'ep-start', end: true, value: item.customEnd || '' }) + '</div></div>' +
-    '<div class="field"><label for="ep-note">Note</label><textarea id="ep-note" data-test="popup-note" placeholder="e.g. Pack lunch, pickup by Grandma">' + esc(item.notes || '') + '</textarea></div>' +
+    '<div class="field"><label for="ep-note">Note</label><textarea id="ep-note" maxlength="1000" data-test="popup-note" placeholder="e.g. Pack lunch, pickup by Grandma">' + esc(item.notes || '') + '</textarea></div>' +
     '<button type="button" class="btn" data-test="popup-save">Save</button>' +
     '<div class="popup-actions"><button type="button" class="btn-white lined" data-test="popup-view-camp">View camp page</button>' +
       '<button type="button" class="btn-white lined careful" data-test="popup-remove">Remove from calendar</button>' +
@@ -4244,15 +4246,15 @@ function chgSelect(id, test, label, first, value) {
     typeOptions(value) + '</select></div>';
 }
 var CHANGE_KINDS = {
-  text: { html: function(f, o){ return chgInput(f, 'text', o[f.key]); }, start: function(f, o){ return cleanText(o[f.key]); }, value: function(f){ return cleanText(chgEl(f.key).value); },
+  text: { html: function(f, o){ return chgInput(f, 'text', o[f.key], ' maxlength="120"'); }, start: function(f, o){ return cleanText(o[f.key]); }, value: function(f){ return cleanText(chgEl(f.key).value); },
     problems: function(f, v){ return f.required && !v ? [{ el: chgEl(f.key), msg: f.required }] : []; } },
   // Session 14: "mycamp.org" or "http://…" is sent as "https://…"; a website left as it was is never checked
-  url: { html: function(f, o){ return chgInput(f, 'url', o[f.key], ' inputmode="url" placeholder="mycamp.org"'); }, start: function(f, o){ return String(o[f.key] || '').trim(); },
+  url: { html: function(f, o){ return chgInput(f, 'url', o[f.key], ' inputmode="url" maxlength="300" placeholder="mycamp.org"'); }, start: function(f, o){ return String(o[f.key] || '').trim(); },
     value: function(f, o){ var v = chgEl(f.key).value.trim(); return v === CHANGE_KINDS.url.start(f, o) ? v : siteUrl(v) || v; },
     problems: function(f, v, o){ return v === CHANGE_KINDS.url.start(f, o) || siteUrl(v) ? [] : [{ el: chgEl(f.key), msg: SITE_BAD }]; } },
   // City: the site's own city dropdown (Washington names only) under the box; a town not in the list can still be typed
   city: { html: function(f, o){ return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><div class="city-in">' +
-      '<input id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '" type="text" value="' + esc(cityText(o[f.key])) + '" autocomplete="off" aria-describedby="chg-city-hint" aria-controls="chg-city-dd"' +
+      '<input id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '" type="text" maxlength="60" value="' + esc(cityText(o[f.key])) + '" autocomplete="off" aria-describedby="chg-city-hint" aria-controls="chg-city-dd"' +
       ' oninput="onChangeCityInput()" onkeydown="if(event.key===\'Escape\')hideChangeCityDropdown()" onblur="setTimeout(hideChangeCityDropdown,180)">' +
       '<div id="chg-city-dd" class="city-dd" data-test="change-city-suggestions"></div></div><p class="age-hint" id="chg-city-hint">Washington only, for example Seattle</p></div>'; },
     start: function(f, o){ return cityValue(cityText(o[f.key])); }, value: function(f){ return cityValue(chgEl(f.key).value); },
@@ -4285,7 +4287,7 @@ var CHANGE_KINDS = {
       '<button type="button" class="btn-white lined" data-test="change-session-add" onclick="addChangeSession(null, true)">+ Add another session</button></div>'; },
     start: function(f, o){ return o.sessions; }, value: function(){ return readChangeSessions().list; }, problems: function(){ return readChangeSessions().problems; },
     same: function(a, b){ return sessionDatesKey(a) === sessionDatesKey(b); } },
-  textarea: { html: function(f, o){ return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><textarea id="chg-' + f.key + '" data-test="change-field" data-test-id="' + f.key + '">' + esc(o[f.key]) + '</textarea></div>'; },
+  textarea: { html: function(f, o){ return '<div class="field"><label for="chg-' + f.key + '">' + esc(f.label) + '</label><textarea id="chg-' + f.key + '" maxlength="2000" data-test="change-field" data-test-id="' + f.key + '">' + esc(o[f.key]) + '</textarea></div>'; },
     start: function(f, o){ return cleanText(o[f.key]); }, value: function(f){ return cleanText(chgEl(f.key).value); }, problems: function(){ return []; } }
 };
 function changeSame(f, a, b) { var k = CHANGE_KINDS[f.kind]; return k.same ? k.same(a, b) : String(a) === String(b); }
@@ -4351,9 +4353,9 @@ function renderChangeForm() {
     '<form class="form" id="change-form" data-test="change-form" novalidate onsubmit="event.preventDefault();submitChange()">' +
       '<div class="card-box form">' + html + '<label class="check"><input type="checkbox" id="chg-closed" data-test="change-closed">This camp is closed or not running</label></div>' +
       '<div class="card-box form"><div><h2 style="margin-bottom:4px">Who is sending this?</h2><p class="muted" style="font-size:14px">We use your email to check that you work at this camp.</p></div>' +
-        '<div class="field"><label for="chg-sender-name">Your name</label><input id="chg-sender-name" data-test="change-sender-name" type="text" autocomplete="name"></div>' +
-        '<div class="field"><label for="chg-sender-email">Your work email</label><input id="chg-sender-email" data-test="change-sender-email" type="email" autocomplete="email" placeholder="you@' + esc(domain || 'yourcamp.org') + '"></div>' +
-        '<div class="field"><label for="chg-sender-phone">Phone (optional)</label><input id="chg-sender-phone" data-test="change-sender-phone" type="tel" autocomplete="tel"></div>' +
+        '<div class="field"><label for="chg-sender-name">Your name</label><input id="chg-sender-name" maxlength="80" data-test="change-sender-name" type="text" autocomplete="name"></div>' +
+        '<div class="field"><label for="chg-sender-email">Your work email</label><input id="chg-sender-email" maxlength="254" data-test="change-sender-email" type="email" autocomplete="email" placeholder="you@' + esc(domain || 'yourcamp.org') + '"></div>' +
+        '<div class="field"><label for="chg-sender-phone">Phone (optional)</label><input id="chg-sender-phone" maxlength="30" data-test="change-sender-phone" type="tel" autocomplete="tel"></div>' +
         '<div class="field"><label class="check"><input type="checkbox" id="chg-work" data-test="change-work-confirm">I confirm I work at this camp.</label></div>' +
         '<input type="text" name="_gotcha" id="chg-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">' +
         '<p class="msg-err" role="alert" id="change-form-error" data-test="change-form-error" style="margin:0"></p>' +
@@ -4585,7 +4587,9 @@ async function sendOwnerLoginLink() {
     var redirectTo = window.location.origin + window.location.pathname;
     var result = await sbClient.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } });
     if (result.error) {
-      msgEl.textContent = 'No owner account found for this email. Please claim your camp below first.';
+      console.warn('Owner login link:', result.error.message);
+      var why = signInProblem(result.error);
+      msgEl.textContent = why === 'unknown' ? 'We couldn’t find a camp owner login for this email. Email hello@popcamps.one and we’ll help.' : why === 'many' ? TOO_MANY : 'That didn’t work. Check your connection and try again.';
       msgEl.style.background = 'var(--danger-bg)'; msgEl.style.color = 'var(--danger)';
     } else {
       msgEl.textContent = 'Login link sent. Check your email!';
@@ -4593,7 +4597,7 @@ async function sendOwnerLoginLink() {
     }
     msgEl.style.display = 'block';
   } catch(e) {
-    msgEl.textContent = 'Something went wrong. Please try again.';
+    msgEl.textContent = 'That didn’t work. Check your connection and try again.';
     msgEl.style.background = 'var(--danger-bg)'; msgEl.style.color = 'var(--danger)';
     msgEl.style.display = 'block';
   }
@@ -4708,7 +4712,7 @@ function ownerWeekRow(x) {
   row.innerHTML = '<legend>' + (x ? 'Week of ' + esc(tightRange(String(x.start_date).slice(0, 10), String(x.end_date).slice(0, 10))) : 'New week') + '</legend>' +
     '<div class="two"><div class="field"><label for="' + f('start') + '">Start date</label><input id="' + f('start') + '" data-test="owner-week-start" data-k="start_date" type="date" min="2027-01-01" max="2027-12-31" value="' + v('start_date') + '"></div>' +
     '<div class="field"><label for="' + f('end') + '">End date</label><input id="' + f('end') + '" data-test="owner-week-end" data-k="end_date" type="date" min="2027-01-01" max="2027-12-31" value="' + v('end_date') + '"></div></div>' +
-    '<div class="field" style="margin-top:8px"><label for="' + f('label') + '">Label (optional)</label><input id="' + f('label') + '" data-test="owner-week-label" data-k="label" type="text" placeholder="e.g. Session 1" value="' + v('label') + '"></div>' +
+    '<div class="field" style="margin-top:8px"><label for="' + f('label') + '">Label (optional)</label><input id="' + f('label') + '" data-test="owner-week-label" data-k="label" type="text" maxlength="100" placeholder="e.g. Session 1" value="' + v('label') + '"></div>' +
     '<div class="two"><div class="field"><label for="' + f('min') + '">Youngest age</label><input id="' + f('min') + '" data-test="owner-week-age-min" data-k="age_min" aria-describedby="' + f('agehint') + '" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_min') + '"></div>' +
     '<div class="field"><label for="' + f('max') + '">Oldest age</label><input id="' + f('max') + '" data-test="owner-week-age-max" data-k="age_max" aria-describedby="' + f('agehint') + '" type="number" inputmode="decimal" min="3" max="18" step="0.5" value="' + v('age_max') + '"></div></div>' +
     '<p class="age-hint" id="' + f('agehint') + '" data-test="owner-age-hint">Use .5 for half years (3.5 = 3½)</p>' +
@@ -5119,6 +5123,8 @@ function clearAccountScreen() {
   hideOwnerForm();
   document.getElementById('admin-requests-list').innerHTML = '';
   _adminData = {};
+  document.getElementById('owner-email-input').value = ''; // Session 32: the owner login box forgets the email too
+  document.getElementById('owner-login-msg').style.display = 'none';
   _userDataLoaded = false; // allow loadUserData to run again after next login
   _userDataLoad = null;    // a load still running must not fill the screen after logout
   _route.dashWanted = false;
@@ -5237,6 +5243,22 @@ function renderProfileAccount() {
   }
 }
 
+// Session 32: has this password appeared in a known data leak? Asked at sign-up and "Set a new password". The password never
+// leaves the page: only the first 5 characters of its SHA-1 code are sent, and the list that comes back is searched here.
+// No answer within 3 seconds, or any problem: false, so a parent is never stopped by it.
+var LEAKED = 'This password has appeared in a data leak. Please choose a different one.';
+async function passwordLeaked(password) {
+  var stop = new AbortController(), timer = setTimeout(function(){ stop.abort(); }, 3000);
+  try {
+    var hash = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password));
+    var code = Array.from(new Uint8Array(hash)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+    var resp = await fetch('https://api.pwnedpasswords.com/range/' + code.slice(0, 5), { signal: stop.signal, referrerPolicy: 'no-referrer' });
+    if (!resp.ok) return false;
+    return (await resp.text()).split('\n').some(function(line){ return line.split(':')[0].trim() === code.slice(5); });
+  } catch(e) { return false; }
+  finally { clearTimeout(timer); }
+}
+
 function goToSignUp(onSuccess, ctx) {
   closeOverlay('signup-modal');
   closeOverlay('login-modal');
@@ -5244,7 +5266,7 @@ function goToSignUp(onSuccess, ctx) {
     sub: ctx === 'calendar' ? 'Sign up to add this camp to your calendar and plan your whole summer.' : 'One calendar for each child, so you can plan your whole summer in one place. Free.' });
   s.body.innerHTML = '<div class="form">' +
     '<div class="msg-err" role="alert" data-test="signup-error" style="margin:0"></div>' +
-    '<div class="field"><label for="su-email">Email</label><input id="su-email" data-test="signup-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
+    '<div class="field"><label for="su-email">Email</label><input id="su-email" maxlength="254" data-test="signup-email" type="email" autocomplete="email" placeholder="maria@example.com"></div>' +
     '<div class="field"><label for="su-pass">Password</label><input id="su-pass" data-test="signup-password" type="password" autocomplete="new-password" placeholder="Min. 8 characters"></div>' +
     '<p class="center" data-test="signup-terms" style="font-size:13px">By creating an account you agree to the <a data-test="terms-link" href="#terms" target="_blank" rel="noopener">Terms</a> and <a data-test="privacy-link" href="#privacy" target="_blank" rel="noopener">Privacy policy</a></p>' +
     '<button type="button" class="btn" data-test="signup-submit">Create account</button>' +
@@ -5263,6 +5285,9 @@ function goToSignUp(onSuccess, ctx) {
     if (!email||!email.includes('@')) { markBad(emailInp); showErr(errEl,'Please enter a valid email address.'); return; }
     if (pass.length<8) { markBad(passInp); showErr(errEl,'Password must be at least 8 characters.'); return; }
     submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
+    var leaked = await passwordLeaked(pass);
+    if (!s.wrap.isConnected) return; // closed meanwhile: no account
+    if (leaked) { markBad(passInp); showErr(errEl, LEAKED); submitBtn.disabled = false; submitBtn.textContent = 'Create account'; return; }
     if (_signingOut) await _signingOut;
     // A new account has nothing stored to load (and a load now would clear the search filters)
     _userDataLoaded = true; _userDataHadCamps = _campsReady;
@@ -5271,7 +5296,8 @@ function goToSignUp(onSuccess, ctx) {
     if (signUpResp.error || taken) {
       _userDataLoaded = false;
       if (signUpResp.error) console.warn('Sign up:', signUpResp.error.message);
-      showErr(errEl, taken || signInProblem(signUpResp.error) === 'taken' ? 'That email already has an account. Log in instead.' : "That didn't work. Try again.");
+      var why = taken ? 'taken' : signInProblem(signUpResp.error);
+      showErr(errEl, why === 'taken' ? 'That email already has an account. Log in instead.' : why === 'many' ? TOO_MANY : "That didn't work. Try again.");
       submitBtn.disabled=false; submitBtn.textContent='Create account'; return;
     }
     track('sign_up', { method: 'email' });
@@ -5335,7 +5361,8 @@ function showLoginModal(onSuccess, ctx) {
       ]);
       if (signInResp.error) {
         console.warn('Log in:', signInResp.error.message);
-        showErr(errEl, signInProblem(signInResp.error) === 'mismatch' ? "That email and password don't match. Try again or reset your password." : "That didn't work. Try again.");
+        var why = signInProblem(signInResp.error);
+        showErr(errEl, why === 'mismatch' ? "That email and password don't match. Try again or reset your password." : why === 'many' ? TOO_MANY : "That didn't work. Try again.");
         submitBtn.disabled=false; submitBtn.textContent='Log in'; return;
       }
       var profileResp = await sbClient.from('user_profiles').select('*').eq('id', signInResp.data.user.id).single();
@@ -5369,10 +5396,13 @@ function showLoginModal(onSuccess, ctx) {
 }
 
 // What a sign-in service error means, in plain words. Its own text never goes on the page (only to the console).
+var TOO_MANY = 'Too many tries. Wait a few minutes and try again.';
 function signInProblem(err) {
   var code = err && err.code || '', msg = err && err.message || '';
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return 'mismatch';
   if (code === 'user_already_exists' || code === 'email_exists' || /already (been )?registered|already exists/i.test(msg)) return 'taken';
+  if (code === 'otp_disabled' || /signups not allowed/i.test(msg)) return 'unknown'; // an owner login link for an address without a login
+  if (err && err.status === 429 || /^over_.*rate_limit$/.test(code)) return 'many';
   return 'other';
 }
 
@@ -5399,7 +5429,7 @@ function showForgotPasswordModal(linkProblem) {
     try { resetResp = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('?')[0].split('#')[0] }); } catch(e) { resetResp = { error: e }; }
     if (resetResp.error) {
       console.warn('Reset link:', resetResp.error.message || resetResp.error);
-      showErr(errEl, "That didn't work. Check the address and try again.");
+      showErr(errEl, signInProblem(resetResp.error) === 'many' ? TOO_MANY : "That didn't work. Check the address and try again.");
       submitBtn.disabled = false; submitBtn.textContent = 'Send reset link'; return;
     }
     // Sent: the form makes way for what happened, and one way out
@@ -5432,13 +5462,16 @@ function showPasswordUpdateModal(onSaved) {
     if (againInp.value !== pass) { markBad(againInp); showErr(errEl, 'The passwords don’t match. Try again.'); return; }
     saving = true;
     submitBtn.disabled = true; submitBtn.textContent = 'Saving...';
+    var leaked = await passwordLeaked(pass);
+    if (closed) { saving = false; logOut(); return; } // closed meanwhile: nothing is saved
+    if (leaked) { saving = false; markBad(passInp); showErr(errEl, LEAKED); submitBtn.disabled = false; submitBtn.textContent = 'Save new password'; return; }
     var updateResp;
     try { updateResp = await sbClient.auth.updateUser({ password: pass }); } catch(e) { updateResp = { error: e }; }
     saving = false;
     if (updateResp.error) {
       if (closed) { logOut(); return; }
       console.warn('New password:', updateResp.error.message || updateResp.error);
-      showErr(errEl, "That didn't work. Try again.");
+      showErr(errEl, signInProblem(updateResp.error) === 'many' ? TOO_MANY : "That didn't work. Try again.");
       submitBtn.disabled = false; submitBtn.textContent = 'Save new password'; return;
     }
     s.close();
