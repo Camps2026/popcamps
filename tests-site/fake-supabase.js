@@ -49,13 +49,29 @@
     'boolean': function (v) { return typeof v === 'boolean' || v === 'true' || v === 'false'; },
     text: function () { return true; }, timestamptz: function (v) { return !isNaN(Date.parse(v)); }
   };
-  // Checks a row that is about to be stored, in Postgres' order: types, "own rows", NOT NULL, primary key and unique, foreign keys.
+  // The database's own limits, live since Dec 13, 2026 (Session 33, session33-2-limits-2026-12-13.sql): [column, rule, most allowed, size].
+  // Characters as char_length counts them; bytes as octet_length(value::text). An empty value always passes.
+  var chars = function (v) { return Array.from(String(v)).length; }, bytes = function (text) { return new TextEncoder().encode(text).length; };
+  var jsonbText = function (v) { return v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(jsonbText).join(', ') + ']' : '{' + Object.keys(v).map(function (k) { return JSON.stringify(k) + ': ' + jsonbText(v[k]); }).join(', ') + '}') : JSON.stringify(v === undefined ? null : v); };
+  var LIMITS = {
+    user_children: [['name', 'user_children_name_length', 60, chars], ['age', 'user_children_age_length', 10, chars], ['emoji', 'user_children_emoji_length', 20, chars]],
+    user_profiles: [['full_name', 'user_profiles_full_name_length', 120, chars], ['zip', 'user_profiles_zip_length', 20, chars]],
+    user_schedules: [['notes', 'user_schedules_notes_length', 1200, chars], ['custom_dates', 'user_schedules_custom_dates_length', 30, chars]],
+    camp_edit_requests: [['edits', 'camp_edit_requests_edits_size', 60000, function (v) { return bytes(jsonbText(v)); }], ['status', 'camp_edit_requests_status_length', 20, chars],
+      ['photos_to_add', 'camp_edit_requests_photos_to_add_size', 2000, function (v) { return bytes('{' + v.join(',') + '}'); }], ['photos_to_remove', 'camp_edit_requests_photos_to_remove_size', 2000, function (v) { return bytes('{' + v.join(',') + '}'); }]]
+  };
+  function overLimit(table, row) {
+    var x = (LIMITS[table] || []).find(function (l) { return row[l[0]] != null && l[3](row[l[0]]) > l[2]; });
+    return x ? err('23514', 'new row for relation "' + table + '" violates check constraint "' + x[1] + '"') : null;
+  }
+  // Checks a row that is about to be stored, in Postgres' order: types, "own rows", NOT NULL, limits, primary key and unique, foreign keys.
   // Returns an error response, or null.
   function refused(d, table, row, uid, existing) {
     var t = SCHEMA[table], cols = Object.keys(t.columns), c, i;
     for (i = 0; i < cols.length; i++) { c = cols[i]; if (row[c] != null && !TYPES[t.columns[c].type](row[c])) return err('22P02', 'invalid input syntax for type ' + t.columns[c].type + ': "' + row[c] + '"'); }
     if (!uid || row[t.own] !== uid) return err('42501', 'new row violates row-level security policy for table "' + table + '"');
     for (i = 0; i < cols.length; i++) { c = cols[i]; if (t.columns[c].notNull && row[c] == null) return err('23502', 'null value in column "' + c + '" of relation "' + table + '" violates not-null constraint'); }
+    var over = overLimit(table, row); if (over) return over;
     var rules = uniqueRules(table);
     for (i = 0; i < rules.length; i++) {
       var twin = d.tables[table].some(function (r) { return r !== existing && rules[i].cols.every(function (k) { return r[k] != null && row[k] != null && String(r[k]) === String(row[k]); }); });   // empty values never count as equal
@@ -66,6 +82,8 @@
       var parents = fk.refs === 'auth.users' ? d.users : d.tables[fk.refs];   // as in Postgres, not limited to own rows
       if (!parents.some(function (p) { return p.id === row[c]; })) return err('23503', 'insert or update on table "' + table + '" violates foreign key constraint "' + table + '_' + c + '_fkey"');
     }
+    // Session 33: the child and the calendar row belong to the same parent
+    if (table === 'user_schedules' && !d.tables.user_children.some(function (k) { return k.id === row.child_id && k.user_id === row.user_id; })) return err('23503', 'insert or update on table "user_schedules" violates foreign key constraint "user_schedules_child_same_parent_fkey"');
     return null;
   }
   // ON DELETE CASCADE: everything that pointed at the deleted rows goes too.
@@ -174,7 +192,7 @@
     camps: { cols: null },   // whatever the sample rows have
     camp_seasons: { cols: { id: int, camp_id: int, season_year: int, status: 0, schedule_note: 0, hours: 0, price_text: 0, registration_status: 0, registration_opens: date, registration_opens_text: 0, registration_url: 0, source_url: 0, last_checked_at: 0, last_changed_at: 0, checked_by: 0, notes: 0, created_at: 0, updated_at: 0 }, notNull: ['camp_id', 'season_year', 'status'] },
     camp_sessions: { cols: { id: int, camp_season_id: int, start_date: date, end_date: date, label: 0, age_min: num, age_max: num, hours: 0, price_text: 0, notes: 0, created_at: 0, updated_at: 0 }, notNull: ['camp_season_id', 'start_date', 'end_date'] },
-    camp_edit_requests: { cols: { id: 0, camp_id: int, user_id: 0, status: 0, edits: 0, created_at: 0, reviewed_at: 0 }, notNull: ['camp_id', 'user_id', 'status'] },
+    camp_edit_requests: { cols: { id: 0, camp_id: int, user_id: 0, status: 0, edits: 0, photos_to_add: 0, photos_to_remove: 0, created_at: 0, reviewed_at: 0 }, notNull: ['camp_id', 'user_id', 'status'] },
     camp_owners: { cols: { user_id: 0, camp_id: int } },
     site_admins: { cols: { user_id: 0 } },
     // Not in the live database yet (planned; see popcamps-sweep/PHOTOS_PLAN.md). Setting photos: 'on' = it exists with
@@ -233,6 +251,7 @@
     var spec = OWNER_TABLES[t];
     for (var k in row) if (row[k] != null && spec.cols[k] && !spec.cols[k](row[k])) return err('22P02', 'invalid input syntax for column "' + k + '": "' + row[k] + '"');
     for (var i = 0; i < (spec.notNull || []).length; i++) if (row[spec.notNull[i]] == null) return err('23502', 'null value in column "' + spec.notNull[i] + '" of relation "' + t + '" violates not-null constraint');
+    var over = overLimit(t, row); if (over) return over;
     if (t === 'camp_sessions') {
       if (row.end_date < row.start_date) return err('23514', 'new row for relation "camp_sessions" violates check constraint "camp_sessions_dates_check"');
       if ([row.age_min, row.age_max].some(function (a) { return a != null && (a < 0 || a > 21); }) || (row.age_min != null && row.age_max != null && Number(row.age_min) > Number(row.age_max))) return err('23514', 'new row for relation "camp_sessions" violates check constraint "camp_sessions_ages_check"');

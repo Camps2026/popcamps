@@ -292,3 +292,6 @@ Build 1 is done only when every test passes on the redesigned site.
 - Fields stop at their length limit (child 40, note 1,000, camp name 120, description 2,000 …).
 - Logging out, here or in another tab, empties the owner login box.
 - Both legal pages carry the date Session 32 was merged; the Privacy policy names Have I Been Pwned (this replaces the date and the provider list of Session 29).
+
+## Session 33, Dec 13, 2026: limits in the database [session33-limits]
+- The fake database has the 13 rules live since Dec 13, 2026: lengths of a child (name 60, age 10, emoji 20), a profile (name 120, zip 20), a calendar row (note 1,200, dates 30) and an edit request (60,000 bytes, status 20, photo lists 2,000 bytes each), and a calendar row only with a child of the same parent. The most allowed is stored, one more is refused.
