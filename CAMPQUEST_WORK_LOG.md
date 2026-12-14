@@ -1711,3 +1711,16 @@ Branch `build1-session31a-password-8` (from `main`). Merged into main in 024b21b
 - **Tests:** new `tests-site/session31a-password.test.mjs` (4 tests; 3 of them fail on the page before). `fake-supabase.js` refuses under 8 for a new password, like the live setting. The shared test password has 8 characters (`page.mjs`, `harness`); `session12`: the message. Full suite: 489 pass, 0 fail (485 before).
 - **Screenshots:** `~/Documents/popcamps-backups/2026-12-12/session31a-screens/` (both forms, 320 px, empty and with the message).
 - **Git:** commits from this Mac now use P's GitHub noreply address (global Git setting). Older commits keep the old address; no history rewrite.
+
+## Session 31: the page tells the truth when a sign-in has ended – Dec 13, 2026
+Branch `build1-session31-signin` (from `main`). Not merged yet. No database change. From the pre-launch audit, Phase B (findings B1–B4 and B6).
+
+- **B1 (P1), false "saved":** with an ended sign-in the database changes 0 rows and reports no error, so the page said "Note saved", "Removed from calendar" or "Your data has been cleared" while nothing had happened. `saveToAccount` now checks the sign-in before each change, and again when no row changed. Then: "You’ve been logged out, so nothing was changed. Log in and try again.", and the log-in window.
+- **B2, other tabs:** logging out, or another person logging in, in another tab now clears this one too (at once, or on coming back to it). The camp owner's dashboard and the review page make way for the home page.
+- **B3, reset link:** only the tab opened from the link asks for a new password. Before, every open tab did, and closing it in one logged out both.
+- **B4, hearts before sign-up:** stored at sign-up or log-in, each once. Before, they were lost.
+- **B6, Clear my data:** signs out on this device also without a connection.
+- **Side effects, approved by P:** text being typed when the sign-in ended is lost; after "Clear my data" other devices stay signed in to the empty account; hearts of a visitor are still lost on a reload before signing up.
+- **Found, not changed:** the email typed in the owner login box stays in that hidden box after logging out (as before, with the ordinary Log out too).
+- **Tests:** new `tests-site/session31-signin.test.mjs` (32 tests, 28 of them fail on the page before), with the owner's dashboard and the review page. `fake-supabase.js`: another tab's news, a list of rows in one insert, a sign-in that can't be renewed. `page.mjs`: the reset link opens with its real address. No existing test changed. Full suite: 521 pass, 0 fail (489 before). Also tried with the real Supabase library against a local stand-in server.
+- **Page diff:** `~/Documents/popcamps-backups/2026-12-12/session31-plan/session31-index-changes.diff` (the plan) and `~/Documents/popcamps-backups/2026-12-13/session31-build/` (as built).

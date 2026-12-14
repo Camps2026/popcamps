@@ -116,7 +116,7 @@
     if (!SCHEMA[this.t]) return err('42P01', 'relation "public.' + this.t + '" does not exist');
     var d = db(), t = this.t, rows = d.tables[t], s = session(), uid = s && s.user.id, own = SCHEMA[t].own, self = this, cols = columnsOf(t), bad, e;
     if (this.op === 'insert' || this.op === 'update') {
-      bad = Object.keys(this.v).find(function (k) { return cols.indexOf(k) < 0; });
+      bad = [].concat(this.v).reduce(function (a, v) { return a.concat(Object.keys(v)); }, []).find(function (k) { return cols.indexOf(k) < 0; });
       if (bad) return err('PGRST204', "Could not find the '" + bad + "' column of '" + t + "' in the schema cache");
     }
     for (var i = 0; i < this.filters.length; i++) {
@@ -127,11 +127,15 @@
     var mine = function (r) { return uid && r[own] === uid && self.filters.every(function (x) { return r[x[0]] != null && String(r[x[0]]) === String(x[1]); }); };
     var plain = function (r) { var o = {}; cols.forEach(function (k) { o[k] = r[k]; }); return o; };   // without "notes" while the column is not there
     if (this.op === 'insert') {
-      var row = {};
-      cols.forEach(function (k) { var c = SCHEMA[t].columns[k]; row[k] = self.v[k] !== undefined ? self.v[k] : c.def ? c.def() : null; });
-      if ((e = refused(d, t, row, uid, null))) return e;
-      rows.push(row); saveDb(d);
-      return this.returning ? this.finish([row]) : { data: null, error: null };
+      var added = [].concat(this.v).map(function (v) {   // one row or a list (Session 31); one refused: none is stored
+        var row = {};
+        cols.forEach(function (k) { var c = SCHEMA[t].columns[k]; row[k] = v[k] !== undefined ? v[k] : c.def ? c.def() : null; });
+        if (!e) e = refused(d, t, row, uid, null);
+        rows.push(row); return row;
+      });
+      if (e) return e;
+      saveDb(d);
+      return this.returning ? this.finish(added) : { data: null, error: null };
     }
     var hit = rows.filter(mine);
     if (this.op === 'update') {
@@ -304,7 +308,8 @@
       }, cfg().authDelay || 0);
       return { data: { subscription: { unsubscribe: function () {} } } };
     },
-    getSession: async function () { await wait(1); return { data: { session: session() }, error: null }; },
+    // fail: "auth.getSession" = an expired sign-in that can't be renewed without a connection (Session 31)
+    getSession: async function () { await wait(1); if (shouldFail('auth.getSession')) return { data: { session: null }, error: { name: 'AuthRetryableFetchError', message: 'simulated failure' } }; return { data: { session: session() }, error: null }; },
     // Session 31a: like the live setting, a new password needs 8 characters (sign-up and updateUser). Logging in never checks the length.
     signUp: async function (o) {
       await wait(cfg().latency == null ? 5 : cfg().latency);
@@ -370,6 +375,12 @@
     },
     inviteUser: function (email, password) { var d = db(); if (!d.users.some(function (u) { return u.email === email; })) d.users.push({ id: uuid(), email: email, password: password || uuid(), created_at: now() }); saveDb(d); return userId(d, email); },
     addOwner: function (email, campId) { var d = db(); (d.tables.camp_owners = d.tables.camp_owners || []).push({ user_id: userId(d, email), camp_id: campId }); saveDb(d); },
+    // Session 31: another tab of the same browser. told: this tab hears the news at once, as Supabase passes it on (false: a sleeping tab misses it)
+    otherTab: function (event, email, told) {
+      var d = db(), u = email && d.users.find(function (x) { return x.email === email; }), s = u ? { user: publicUser(u) } : null;
+      if (s) write('__fake_session', s); else localStorage.removeItem('__fake_session');
+      if (told) emit(event, s);
+    },
     makeAdmin: function (email) { var d = db(); (d.tables.site_admins = d.tables.site_admins || []).push({ user_id: userId(d, email) }); saveDb(d); }
   };
   // Session 23: signInLink: 'email' = the page was opened from that person's magic or invite link (#access_token=…&type=…).
@@ -377,6 +388,7 @@
   // INITIAL_SESSION (signed in), never SIGNED_IN: the hardest case for the site.
   var readSignInLink = function () {
     var c = cfg(), u = c.signInLink && /access_token=/.test(location.hash) && db().users.find(function (x) { return x.email === c.signInLink; });
+    if (c.recovery && /type=recovery/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); // Session 31: the reset link's address is cleared the same way
     if (!u) return;
     delete c.signInLink; write('__fake_cfg', c); write('__fake_session', { user: publicUser(u) });
     history.replaceState(history.state, '', location.pathname + location.search);

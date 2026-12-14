@@ -273,3 +273,13 @@ Build 1 is done only when every test passes on the redesigned site.
 - Sign-up and "Set a new password" say "Min. 8 characters". A shorter one says "Password must be at least 8 characters.", the field gets its red outline and nothing is saved or sent. Same rule as Supabase's own setting.
 - Logging in never checks the length: an account with an older, shorter password still works.
 - At 320 px both forms fit, with the hint and the message whole.
+
+## Session 31, Dec 13, 2026: a sign-in that ended, other tabs, hearts before sign-up [session31-signin]
+- The sign-in has ended (another tab, another device) and the parent changes something (note, registered, camp, heart, child, "Clear my data"): nothing changes, "You’ve been logged out, so nothing was changed. Log in and try again.", and the log-in window opens. Text being typed is lost. Logging in brings everything back. It never says "saved", "removed" or "cleared" then.
+- The sign-in can't be renewed without a connection: the usual retry message; still signed in.
+- An entry already removed on another device: a change says "Nothing was saved: this is no longer in your account. Please reload the page."; removing it works.
+- Logged out in another tab: at once, or on coming back to this one, the children, windows and email are gone: "You’ve been logged out." Public pages, the calendar and My family stay open; the camp owner's dashboard and the review page make way for the home page, with nothing typed and no request left.
+- Another person logs in, in another tab: "You’re now logged in as …", and only their data shows.
+- The reset link: only the tab it opened asks for a new password.
+- Hearts tapped while signed out are stored at sign-up or log-in, each once; if that fails they go off and the retry message shows. A reload before that still loses them.
+- "Clear my data" signs out on this device also when the service doesn't answer. Other devices stay signed in to the then empty account.

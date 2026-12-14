@@ -813,7 +813,7 @@ export async function newPage(site, cfg) {
       async closeReset() { await p.click(T('forgot-close')); await gone(T('forgot-form')); },
       // The page as opened from the reset link (the fake signs in that address and says PASSWORD_RECOVERY)
       // (cfg: the test's own settings, kept: p.cfg replaces them)
-      async openResetLink(email, cfg = {}) { await p.cfg({ ...cfg, recovery: email }); await page.reload({ ready: false }); await shown(T('new-password-form'), 'new password window'); },
+      async openResetLink(email, cfg = {}) { await p.cfg({ ...cfg, recovery: email }); mark = 0; await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/#access_token=x&refresh_token=y&type=recovery`); await shown(T('new-password-form'), 'new password window'); },
       newPasswordWindow: () => p.ev((f, e, title) => { var w = document.querySelector(f); if (!w) return null; var err = w.querySelector(e); return { title: w.querySelector(title).textContent.trim(), buttons: [].map.call(w.querySelectorAll('[type="button"]'), (b) => b.getAttribute('aria-label') || b.textContent.trim()), error: err && err.getClientRects().length ? err.textContent : null }; }, T('new-password-form'), T('new-password-error'), T('sheet-title')),
       async saveNewPassword(pass, { fails = false, confirm = pass } = {}) { // confirm: what is typed in "Confirm new password"
         await start(); await p.fill(T('new-password'), pass); await p.fill(T('new-password-confirm'), confirm); await p.click(T('new-password-submit'));
@@ -905,6 +905,24 @@ export async function newPage(site, cfg) {
       var r = m.getBoundingClientRect(), onTop = shown && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return { hint: e.placeholder, hintFits: g.measureText(e.placeholder).width <= room, sideways: document.documentElement.scrollWidth > innerWidth, message: shown ? m.textContent : null, messageFits: shown && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && m.scrollWidth <= m.clientWidth && m.contains(onTop) };
     }, ...(which === 'sign up' ? [T('signup-password'), T('signup-error')] : [T('new-password'), T('new-password-error')])),
+    // Session 31: the same browser's other tab, as this one hears it (told: false = this tab was asleep and heard nothing)
+    otherTab: {
+      logsOut: ({ told = true } = {}) => p.ev((x) => window.__fakeAdmin.otherTab('SIGNED_OUT', null, x), told),
+      logsIn: (email, { told = true } = {}) => p.ev((e, x) => window.__fakeAdmin.otherTab('SIGNED_IN', e, x), email, told),
+      opensResetLink: (email) => p.ev((e) => window.__fakeAdmin.otherTab('PASSWORD_RECOVERY', e, true), email),
+    },
+    backOnThisTab: () => p.ev(() => { document.dispatchEvent(new Event('visibilitychange')); }),
+    removeStoredEntries: () => p.ev(() => { var d = JSON.parse(localStorage.getItem('__fake_db')); d.tables.user_schedules = []; localStorage.setItem('__fake_db', JSON.stringify(d)); }), // as another device would
+    async navBadgeSoon(letter) { await p.until((x, l) => document.querySelector(x).textContent.trim() === l, `the badge "${letter}"`, T('nav-account'), letter); return page.navBadge(); },
+    async childrenSoon(want) { await p.until((x, n) => document.querySelectorAll(x).length === n, 'the children', T('profile-child'), want.length); assert.deepEqual(await readChildren(), want); },
+    async savedSoon(want) { let got; for (let i = 0; i < 30; i++) { got = await page.savedCamps(); if (got.length === want.length) break; await p.sleep(100); } assert.deepEqual([...got].sort(), [...want].sort()); },
+    async storedCount(table, n) { let got; for (let i = 0; i < 40; i++) { got = (await p.stored(table)).length; if (got === n) return; await p.sleep(50); } assert.equal(got, n, table); },
+    untilReviewError: (re) => p.until((x, src) => { var e = document.querySelector(x); return e && e.getClientRects().length && new RegExp(src).test(e.textContent); }, `review message ${re}`, T('admin-error'), re.source),
+    newPasswordOpen: () => visible(T('new-password-form')),
+    // Is any of these words in the page at all, shown or not (also in fields)?
+    wordsLeft: (...words) => p.ev((list) => { var all = [].filter.call(document.body.querySelectorAll('*'), (e) => e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE').map((e) => [].filter.call(e.childNodes, (n) => n.nodeType === 3).map((n) => n.data).join('') + ' ' + (e.type === 'checkbox' ? '' : e.value || '')).join(' '); return list.filter((w) => all.includes(w)); }, words),
+    dashboardInMenu: () => p.ev((x) => !!document.querySelector(x + ':not([hidden])'), T('nav-dashboard')),
+    tapOwnerSend: () => p.click(T('owner-submit')), tapApprove: () => p.click(T('admin-approve')),
     hasStoredSignIn: () => p.ev(() => !!localStorage.getItem('__fake_session')),
     // Taps "Log out" (the dashboard's, or the account window's) and says what is on screen right after the tap
     async logOutTap(where = 'account') {

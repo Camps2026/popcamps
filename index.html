@@ -1341,6 +1341,9 @@ var LINK_PROBLEM = (function() {
   history.replaceState(history.state, '', location.pathname + (inQuery ? (String(q) ? '?' + q : '') : location.search) + (inHash ? '' : location.hash));
   return /expired/i.test(words) ? 'expired' : 'other';
 })();
+// Session 31: did THIS tab open from the password reset link? Supabase tells every open PopCamps tab about the link; only this
+// one shows "Set a new password". Read here, before Supabase starts and clears the address.
+var ARRIVED_BY_RESET_LINK = /[#&?]type=recovery(&|$)/.test(location.hash) || /[&?]type=recovery(&|$)/.test(location.search);
 var sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // Camp photos: set to true ONLY after the camp_photos table exists in Supabase (see popcamps-sweep/PHOTOS_PLAN.md).
 // While false the site never asks for camp_photos (no failed request) and shows no photos.
@@ -3137,7 +3140,7 @@ function showEditChildModal(index) {
     var name = nameEl.value.trim(), age = ageEl.value.trim(), emoji = buddyKey(picker.value());
     if (currentUser) {
       saveBtn.disabled = true;
-      var updResp = await saveToAccount(function(){ return sbClient.from('user_children').update({name: name, age: age, emoji: emoji}).eq('id', child.id); });
+      var updResp = await saveToAccount(function(){ return sbClient.from('user_children').update({name: name, age: age, emoji: emoji}).eq('id', child.id).select(); }, true);
       saveBtn.disabled = false;
       if (!updResp) return;
     }
@@ -3178,7 +3181,7 @@ async function removeChildFromAccount(childId) {
   var uid = currentUser.id;
   var rowsResp = await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid).eq('child_id', childId).select(); });
   if (!rowsResp) return false;
-  if (await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('id', childId); })) return true;
+  if (await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('id', childId).select(); })) return true;
   await putCalendarRowsBack(childId, rowsResp.data || []);
   return false;
 }
@@ -3203,7 +3206,7 @@ async function putCalendarRowsBack(childId, rows) {
 async function removeFromScheduleById(localId) {
   var item = scheduleItems.find(function(i){ return i.localId === localId; });
   if (!item) return;
-  if (currentUser && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('id', item.dbId); }))) return;
+  if (currentUser && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('id', item.dbId).select(); }))) return;
   scheduleItems = scheduleItems.filter(function(i){ return i.localId !== localId; });
   renderSchedule();
   showToast('Removed from calendar');
@@ -3464,7 +3467,7 @@ function openEventPopup(localId) {
     if (!said.length) { s.close(); return; }
     if (currentUser && item.dbId) {
       saveBtn.disabled = true;
-      var resp = await saveToAccount(function(){ return sbClient.from('user_schedules').update(patch).eq('id', item.dbId); });
+      var resp = await saveToAccount(function(){ return sbClient.from('user_schedules').update(patch).eq('id', item.dbId).select(); }, true);
       saveBtn.disabled = false;
       if (!resp) return; // not saved: the window stays, so the parent can try again
     }
@@ -3480,13 +3483,30 @@ function openEventPopup(localId) {
 // Every change to the parent's stored data goes through here. Resolves to the response, or null when it was not
 // saved (after a short message); the caller then leaves the screen as it was. Pass a function that makes the request:
 // a Supabase request only runs once it is awaited.
-async function saveToAccount(request) {
+// Session 31: when the sign-in has ended, the database changes nothing and reports no error. So the sign-in is checked first,
+// and again when no row changed. isChange: the row must still be there (a row to remove that is already gone is fine).
+async function saveToAccount(request, isChange) {
+  var taps = _logOutTaps;
   try {
+    if (!(await stillSignedIn())) return notSavedLoggedOut(taps);
     var resp = await request();
-    if (!resp.error) return resp;
+    if (!resp.error) {
+      if (!Array.isArray(resp.data) || resp.data.length) return resp;
+      if (!(await stillSignedIn())) return notSavedLoggedOut(taps);
+      if (!isChange) return resp;
+      showToast('Nothing was saved: this is no longer in your account. Please reload the page.', 5000);
+      return null;
+    }
     console.warn('Not saved:', resp.error.message);
   } catch(e) { console.warn('Not saved:', e.message); }
   showToast("That wasn't saved. Please check your connection and try again.", 5000);
+  return null;
+}
+function notSavedLoggedOut(taps) {
+  if (taps !== _logOutTaps) return null; // they tapped "Log out" themselves
+  if (currentUser) { showToast('Nothing was changed: you’re now logged in as ' + currentUser.email + '.', 6000); return null; }
+  showLoginModal();
+  showToast('You’ve been logged out, so nothing was changed. Log in and try again.', 6000);
   return null;
 }
 
@@ -3661,6 +3681,18 @@ function showAddToScheduleModal() {
 
 /* ─── SAVED CAMPS ─── */
 var _savingCamps = new Set(); // hearts being saved right now (a second tap waits its turn)
+var _guestHearts = new Set(); // Session 31: hearts tapped while signed out, stored once the parent signs up or logs in
+async function storeGuestHearts(stored) { // stored: the camps already saved in the account
+  var uid = currentUser.id, ids = Array.from(_guestHearts).filter(function(id){ return !stored.has(id) && getCampById(id); });
+  _guestHearts = new Set();
+  if (!ids.length) return;
+  ids.forEach(function(id){ savedCamps.add(id); syncHearts(id); });
+  renderSavedTab();
+  if (await saveToAccount(function(){ return sbClient.from('user_saved_camps').insert(ids.map(function(id){ return { user_id: uid, camp_supabase_id: getCampById(id).supabaseId }; })); })) return;
+  if (!currentUser || currentUser.id !== uid) return;
+  ids.forEach(function(id){ savedCamps.delete(id); syncHearts(id); }); // not stored: the hearts say so
+  renderSavedTab();
+}
 async function toggleSave(id) {
   if (_savingCamps.has(id)) return;
   var camp = getCampById(id);
@@ -3675,12 +3707,13 @@ async function toggleSave(id) {
     var done = await saveToAccount(function() {
       return save
         ? sbClient.from('user_saved_camps').insert({user_id: uid, camp_supabase_id: camp.supabaseId})
-        : sbClient.from('user_saved_camps').delete().eq('user_id', uid).eq('camp_supabase_id', camp.supabaseId);
+        : sbClient.from('user_saved_camps').delete().eq('user_id', uid).eq('camp_supabase_id', camp.supabaseId).select();
     });
     _savingCamps.delete(id);
     if (!currentUser || currentUser.id !== uid) return; // logged out meanwhile
     if (!done) { show(!save); renderSavedTab(); return; } // put the heart back
   }
+  if (!currentUser) { if (save) _guestHearts.add(id); else _guestHearts.delete(id); }
   showToast(save ? 'Saved' : 'Removed from saved');
   if (save && camp) track('save_camp', { camp_id: camp.supabaseId });
   renderSavedTab();
@@ -5039,6 +5072,7 @@ async function fetchUserData(load) {
   }
   renderFamily();
   camps.concat(window.subPrograms || []).forEach(function(c){ syncHearts(c.id); });
+  storeGuestHearts(savedCamps); // Session 31: not awaited
   // reset all sidebar filter state so nothing is pre-selected; Session 22: except a search just opened from its address
   if (!_route.keepFilters || _route.keepFilters !== location.hash) { _route.keepFilters = null; clearFilters(true); }
   return true;
@@ -5076,8 +5110,9 @@ async function checkExistingSession() {
 
 // Session 25: the home page shows at once and the sign-out finishes in the background, on this device only (scope 'local':
 // the saved sign-in is removed first, also without a connection). A new log-in or sign-up waits for it (_signingOut).
-var _signingOut = null, _logOuts = 0;
-function logOut() {
+var _signingOut = null, _logOuts = 0, _logOutTaps = 0;
+// Takes everything of the signed-in person off the screen and out of the page's memory
+function clearAccountScreen() {
   _logOuts++;
   currentUser = null;
   isAdminUser = false;
@@ -5087,21 +5122,47 @@ function logOut() {
   _userDataLoaded = false; // allow loadUserData to run again after next login
   _userDataLoad = null;    // a load still running must not fill the screen after logout
   _route.dashWanted = false;
-  var out = new Promise(function(done){ setTimeout(done, 5000); sbClient.auth.signOut({ scope: 'local' }).then(done, done); })
-    .then(function(){ if (_signingOut === out) _signingOut = null; });
-  _signingOut = out;
   scheduleItems = [];
   children = [];
   activeChild = null;
   savedCamps = new Set();
+  _guestHearts = new Set();
   calendarView = 'plan';
   renderFamily();
   camps.concat(window.subPrograms || []).forEach(function(c){ syncHearts(c.id); });
-  renderProfileAccount();
   updateNavForUser();
+}
+function signOutHere() {
+  _logOutTaps++;
+  var out = new Promise(function(done){ setTimeout(done, 5000); sbClient.auth.signOut({ scope: 'local' }).then(done, done); })
+    .then(function(){ if (_signingOut === out) _signingOut = null; });
+  _signingOut = out;
+}
+function logOut() {
+  clearAccountScreen();
+  signOutHere();
   closeOverlay('account-modal');
   goHome();
   showToast('Logged out. See you soon!');
+}
+
+// Session 31: the sign-in on this screen is over: logged out in another tab, ended by the service (session null), or someone
+// else has logged in (their session). Public pages stay open; the dashboards make way for the home page.
+function signInEnded(session) {
+  if (!currentUser) return; // "Log out" here, or already done
+  var page = document.querySelector('.page.active').id;
+  document.querySelectorAll('.sheet-wrap').forEach(function(w){ closeOverlay(w.id); }); // they can show a child's name
+  clearAccountScreen();
+  if (page === 'page-owner' || page === 'page-admin') goHome();
+  showToast(session ? 'You’re now logged in as ' + session.user.email + '.' : 'You’ve been logged out.', 5000);
+}
+// Is the person on this screen still the one signed in? If not, the screen follows. Fails when there is no connection to find out.
+async function stillSignedIn() {
+  var uid = currentUser && currentUser.id, resp = await sbClient.auth.getSession(), session = resp.data && resp.data.session;
+  if (!session && resp.error && resp.error.name === 'AuthRetryableFetchError') throw resp.error;
+  if (session && session.user.id === uid) return !!currentUser && currentUser.id === uid;
+  if (currentUser && currentUser.id === uid) { signInEnded(session); if (session) checkExistingSession(); }
+  return false;
 }
 
 // Session 16: a PopCamps question instead of the browser's own
@@ -5117,26 +5178,15 @@ function deleteAccount() {
 async function clearMyData() {
   if (!currentUser) return;
   var uid = currentUser.id;
-  if (!(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid); }))) return;
-  if (!(await saveToAccount(function(){ return sbClient.from('user_saved_camps').delete().eq('user_id', uid); })) ||
-      !(await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('user_id', uid); })) ||
-      !(await saveToAccount(function(){ return sbClient.from('user_profiles').delete().eq('id', uid); }))) {
-    await loadUserData(uid); // part of it is gone: show what is left
+  if (!(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid).select(); }))) return;
+  if (!(await saveToAccount(function(){ return sbClient.from('user_saved_camps').delete().eq('user_id', uid).select(); })) ||
+      !(await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('user_id', uid).select(); })) ||
+      !(await saveToAccount(function(){ return sbClient.from('user_profiles').delete().eq('id', uid).select(); }))) {
+    if (currentUser && currentUser.id === uid) await loadUserData(uid); // part of it is gone: show what is left
     return;
   }
-  await sbClient.auth.signOut();
-  currentUser = null;
-  _userDataLoaded = false;
-  _userDataLoad = null;
-  scheduleItems = [];
-  children = [];
-  activeChild = null;
-  savedCamps = new Set();
-  calendarView = 'plan';
-  renderFamily();
-  camps.concat(window.subPrograms || []).forEach(function(c){ syncHearts(c.id); });
-  renderProfileAccount();
-  updateNavForUser();
+  clearAccountScreen();
+  signOutHere(); // Session 31: as "Log out" does: also without a connection
   showPage('search');
   showToast('Your data has been cleared. Sorry to see you go!');
 }
@@ -5240,6 +5290,7 @@ function goToSignUp(onSuccess, ctx) {
     }
     currentUser = { id: newUser.id, name: email, email: email, zip: '', createdAt: newUser.created_at };
     s.close(); updateNavForUser();
+    storeGuestHearts(new Set()); // Session 31: not awaited
     showToast('Welcome to PopCamps');
     // "+ Add child" is itself the child form: don't ask for a child twice
     if (onSuccess === showAddChildModal) { showAddChildModal(); return; }
@@ -5448,11 +5499,18 @@ window.addEventListener('DOMContentLoaded', function() {
   // async work with _handleAuthSession() which runs outside the lock.
   sbClient.auth.onAuthStateChange(function(event, session) {
     // The reset link has signed the parent in: once the new password is saved, log them in on the site with that session
-    if (event === 'PASSWORD_RECOVERY') { showPasswordUpdateModal(function(){ if (session) _useSession(session); }); return; }
+    if (event === 'PASSWORD_RECOVERY') {
+      if (ARRIVED_BY_RESET_LINK) { ARRIVED_BY_RESET_LINK = false; showPasswordUpdateModal(function(){ if (session) _useSession(session); }); }
+      else if (session && currentUser && currentUser.id !== session.user.id) signInEnded(null); // the link was another person's
+      return;
+    }
     // Session 23: a sign-in on a page that was signed out (the owner's link in the same tab, the log-in window) opens the
     // dashboard; the saved sign-in of a page load (INITIAL_SESSION), or SIGNED_IN repeated when the tab comes back, does not
     if (_signingOut && event !== 'SIGNED_OUT') return; // Session 25: logging out: the old sign-in, repeated meanwhile, is not a new one
     if ((event === 'INITIAL_SESSION' && !session) || event === 'SIGNED_OUT') _wasSignedOut = true;
+    // Session 31: logged out, or someone else logged in, in another tab (or the sign-in ended): nothing of the old account stays
+    if (event === 'SIGNED_OUT') signInEnded(null);
+    else if (session && currentUser && currentUser.id !== session.user.id) signInEnded(session);
     var fresh = event === 'SIGNED_IN' && _wasSignedOut;
     if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) _wasSignedOut = false;
     if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session) _useSession(session, fresh);
@@ -5508,6 +5566,8 @@ window.addEventListener('DOMContentLoaded', function() {
     [el, btn].forEach(function(x){ if (x && x.classList && x.classList.contains('bad')) { x.classList.remove('bad'); x.removeAttribute('aria-invalid'); } });
   }, true); });
 
+  // Session 31: back on this tab: is the same person still signed in? (a sleeping tab can miss the news)
+  document.addEventListener('visibilitychange', function() { if (!document.hidden && currentUser) stillSignedIn().catch(function(){}); });
   document.addEventListener('click', function(e) {
     var menu = document.getElementById('mob-menu');
     var hamburger = document.querySelector('.hamburger');
