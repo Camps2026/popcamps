@@ -1713,7 +1713,7 @@ Branch `build1-session31a-password-8` (from `main`). Merged into main in 024b21b
 - **Git:** commits from this Mac now use P's GitHub noreply address (global Git setting). Older commits keep the old address; no history rewrite.
 
 ## Session 31: the page tells the truth when a sign-in has ended – Dec 13, 2026
-Branch `build1-session31-signin` (from `main`). Not merged yet. No database change. From the pre-launch audit, Phase B (findings B1–B4 and B6).
+Branch `build1-session31-signin` (from `main`). Merged into main in 0fc3356 and pushed. No database change. From the pre-launch audit, Phase B (findings B1–B4 and B6).
 
 - **B1 (P1), false "saved":** with an ended sign-in the database changes 0 rows and reports no error, so the page said "Note saved", "Removed from calendar" or "Your data has been cleared" while nothing had happened. `saveToAccount` now checks the sign-in before each change, and again when no row changed. Then: "You’ve been logged out, so nothing was changed. Log in and try again.", and the log-in window.
 - **B2, other tabs:** logging out, or another person logging in, in another tab now clears this one too (at once, or on coming back to it). The camp owner's dashboard and the review page make way for the home page.
