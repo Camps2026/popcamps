@@ -1726,7 +1726,7 @@ Branch `build1-session31-signin` (from `main`). Merged into main in 0fc3356 and 
 - **Page diff:** `~/Documents/popcamps-backups/2026-12-12/session31-plan/session31-index-changes.diff` (the plan) and `~/Documents/popcamps-backups/2026-12-13/session31-build/` (as built).
 
 ## Session 32: security round – Dec 13, 2026
-Branch `build1-session32-security` (from `main`). Not merged yet. No database change. From the pre-launch audit (F2, F3, F4, F7, B5).
+Branch `build1-session32-security` (from `main`). Merged into main in c984ae9 and pushed. No database change. From the pre-launch audit (F2, F3, F4, F7, B5).
 
 - **F2, approving a camp owner (`CLAUDE.md`):** look for the email in Users first. If the account already exists, the person resets the password and replies from that address, every older sign-in is ended (`delete from auth.sessions …`, run by the reviewer after P's yes), one hour passes, and only then is the `camp_owners` row added.
 - **F3, pinned code:** supabase-js 2.120.0 (what `@2` gave until now) with its fingerprint. Chrome accepts the real file and refuses one with a character added. New versions no longer arrive by themselves.
@@ -1739,3 +1739,6 @@ Branch `build1-session32-security` (from `main`). Not merged yet. No database ch
 
 ### Deferred
 F6 sender shown on the review page; F8 framing and allowed code sources; CAPTCHA; DMARC tightening. Deferred by P, Dec 12, 2026.
+
+### For a later session (P, Dec 13, 2026)
+The owner login box still says "Already claimed your camp? Log in to manage your listing." P avoids the word "claim". Suggested: "Already manage a camp on PopCamps? Log in to update your listing."
