@@ -1752,4 +1752,18 @@ From the pre-launch audit (F4, F5). No change to the site. Run in the Supabase S
 - **After:** 13 of 13 rules present and checked. No row or access rule (RLS policy) changed. The undo file was not run.
 - **Tested before:** in a temporary offline Supabase Postgres 17 on this Mac, with made-up data: good saves pass, bad ones are refused, the undo restores the structure.
 - **Files:** `~/Documents/popcamps-backups/2026-12-13/sql/` (`session33-1-…` check and results, `session33-2-…` run, `session33-3-…UNDO`).
-- **Tests:** `fake-supabase.js` does not have these rules yet at this commit; the change is on the local branch `build1-session33-fake-rules`, waiting for P.
+- **Tests:** `fake-supabase.js` has the 13 rules and new `session33-limits` tests (2); merged into main in d434dde and pushed (Dec 13). Full suite 536 pass.
+
+## Session 34: the calendar and family say what is true – Dec 15, 2026
+Branch `build1-session34-family` (from `main`). Not merged yet. No database change. From the pre-launch audit, Phase C (C1 step 1, C2, C3).
+
+- **C1, session names:** a calendar entry stores only its dates. 289 of 549 live sessions (27 camps) share their dates with a differently named session, so the card could name the wrong one ("Dinosaurs" for "Robots"). Now a card names a session only when every session on those dates has that name.
+- **C2, loading:** when the camps were slow or failed, My calendar said "Your summer calendar is empty" and My family "No children yet", and adding Maya again stored a second Maya. Now: "Loading your calendar…" (saved camps, family), or "Could not load your …" with "Try again"; no "+ Add child" until the family is read; adding a child or a camp meanwhile says "Your calendar is still loading. Try again in a moment." or the "couldn't load" message.
+- **Asked by P (Dec 15):** logging in from "+ Add a child" while the camps were still loading stopped at "still loading". Now the child form opens once the family is here (once; not when it can't be read). "Add to my calendar" already went on; a test now shows it.
+- **C3, removed camps:** an entry of a camp no longer listed vanished from the calendar (still stored). Now it stays: "This camp isn’t listed anymore", its dates and note, which can be changed or removed ("View camp page" and the calendar file left out). It still counts in "weeks planned". Saved: "1 saved camp isn’t listed anymore. Remove".
+- **Tests:** new `tests-site/session34-family.test.mjs` (18 tests; on the page before, 11 of the first 15 fail, and on the approved plan the "+ Add a child" log-in test fails). `page.mjs`: helpers for these screens. `fake-supabase.js`: `.in()` on the parent tables. No existing test changed. Full suite: 554 pass, 0 fail (536 before). Also tried with the real Supabase library against a local stand-in server.
+- **Plan, diffs and screenshots:** `~/Documents/popcamps-backups/2026-12-13/session34-plan/` and `~/Documents/popcamps-backups/2026-12-15/session34-build/`.
+
+### Next (decided by P, Dec 13–15, 2026)
+- **Session 35** (with SQL and undo for P's reviewer): store the chosen session with each calendar entry (its name back on the card; a morning and an afternoon session of one camp in the same week); allow two entries of the same camp for one child when one ends on the day the next starts (e.g. Sunset Lake's Sunday changeover; real overlaps stay refused); store the camp's name with each calendar entry and saved camp, so a removed camp's card can say which camp it was (e.g. "Camp Firwood — isn't listed anymore").
+- **Session 36:** C4–C12 of the audit, and "Remove from calendar" shows "Removed · Undo" for a few seconds (no question first). The other "decisions to revisit" of Phase C stay as they are.

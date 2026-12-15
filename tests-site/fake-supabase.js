@@ -140,9 +140,9 @@
     for (var i = 0; i < this.filters.length; i++) {
       var col = this.filters[i][0], val = this.filters[i][1];
       if (cols.indexOf(col) < 0) return err('42703', 'column ' + t + '.' + col + ' does not exist');
-      if (!TYPES[SCHEMA[t].columns[col].type](val)) return err('22P02', 'invalid input syntax for type ' + SCHEMA[t].columns[col].type + ': "' + val + '"');
+      if (![].concat(val).every(TYPES[SCHEMA[t].columns[col].type])) return err('22P02', 'invalid input syntax for type ' + SCHEMA[t].columns[col].type + ': "' + val + '"');
     }
-    var mine = function (r) { return uid && r[own] === uid && self.filters.every(function (x) { return r[x[0]] != null && String(r[x[0]]) === String(x[1]); }); };
+    var mine = function (r) { return uid && r[own] === uid && self.filters.every(function (x) { return r[x[0]] != null && [].concat(x[1]).some(function (v) { return String(r[x[0]]) === String(v); }); }); };
     var plain = function (r) { var o = {}; cols.forEach(function (k) { o[k] = r[k]; }); return o; };   // without "notes" while the column is not there
     if (this.op === 'insert') {
       var added = [].concat(this.v).map(function (v) {   // one row or a list (Session 31); one refused: none is stored

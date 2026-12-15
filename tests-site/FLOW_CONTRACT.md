@@ -295,3 +295,9 @@ Build 1 is done only when every test passes on the redesigned site.
 
 ## Session 33, Dec 13, 2026: limits in the database [session33-limits]
 - The fake database has the 13 rules live since Dec 13, 2026: lengths of a child (name 60, age 10, emoji 20), a profile (name 120, zip 20), a calendar row (note 1,200, dates 30) and an edit request (60,000 bytes, status 20, photo lists 2,000 bytes each), and a calendar row only with a child of the same parent. The most allowed is stored, one more is refused.
+
+## Session 34, Dec 15, 2026: the calendar and family say what is true [session34-family]
+- Several sessions of a camp on an entry's dates with different names: the card shows the dates and no session name. One session, or all with the same name: the name, as before.
+- Until the family is read (with the camps), My calendar, Saved camps and My family say "Loading your calendar…" / "…saved camps…" / "…family…"; if it can't be read, "Could not load your …" with "Try again". Never "empty" or "No children yet" then, and no "+ Add child". "Add to my calendar" meanwhile: the message, no form. Signed out: the empty screens as before.
+- Logging in from "+ Add a child" while the camps load: the child form opens once the family is here (once). From "Add to my calendar": the add window. The family can't be read: the message only.
+- A camp no longer listed stays on the calendar: "This camp isn’t listed anymore", its dates and note; its window: "It may have closed or been removed from PopCamps. <child>’s dates and any note you wrote are still here.", registered, dates, note, Save and "Remove from calendar" (no camp page, no calendar file). In an overlap: "a camp that isn’t listed anymore". Saved camps: "1 saved camp isn’t listed anymore. Remove".
