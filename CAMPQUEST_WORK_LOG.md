@@ -1755,7 +1755,7 @@ From the pre-launch audit (F4, F5). No change to the site. Run in the Supabase S
 - **Tests:** `fake-supabase.js` has the 13 rules and new `session33-limits` tests (2); merged into main in d434dde and pushed (Dec 13). Full suite 536 pass.
 
 ## Session 34: the calendar and family say what is true – Dec 15, 2026
-Branch `build1-session34-family` (from `main`). Not merged yet. No database change. From the pre-launch audit, Phase C (C1 step 1, C2, C3).
+Branch `build1-session34-family` (from `main`), approved by P and merged into main in ce8a1c6 (merge commit) and pushed on Dec 15, 2026. Full suite on main: 554 pass, 0 fail. Live check (read-only, signed out): the live page equals main, 958 cards + 153 programs load, no script errors, `#calendar` opens the log-in window. No database change. From the pre-launch audit, Phase C (C1 step 1, C2, C3).
 
 - **C1, session names:** a calendar entry stores only its dates. 289 of 549 live sessions (27 camps) share their dates with a differently named session, so the card could name the wrong one ("Dinosaurs" for "Robots"). Now a card names a session only when every session on those dates has that name.
 - **C2, loading:** when the camps were slow or failed, My calendar said "Your summer calendar is empty" and My family "No children yet", and adding Maya again stored a second Maya. Now: "Loading your calendar…" (saved camps, family), or "Could not load your …" with "Try again"; no "+ Add child" until the family is read; adding a child or a camp meanwhile says "Your calendar is still loading. Try again in a moment." or the "couldn't load" message.

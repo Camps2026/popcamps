@@ -168,7 +168,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - `user_schedules`: notes 1,200, custom_dates 30; the child must belong to the same parent (`user_schedules_child_same_parent_fkey`: child_id + user_id → `user_children`, deleted with the child)
   - `camp_edit_requests`: edits 60,000 bytes, status 20 characters, photos_to_add and photos_to_remove 2,000 bytes each
   - Raising a page limit above these needs a database change first
-- Calendar and family honesty (Session 34, Dec 15, 2026; branch `build1-session34-family`, not merged yet):
+- Calendar and family honesty (Session 34, Dec 15, 2026; branch `build1-session34-family`, merged into main in ce8a1c6 and pushed):
   - Only the dates of a calendar entry are stored, not the session. When several sessions of the camp have those dates with different names, the card shows no session name (never a wrong one). Storing the session: Session 35
   - `familyStatus()`: 'ready', 'loading' or 'error'. Until the children and calendar are read (with the camps), My calendar, Saved camps and My family say "Loading your …" or "Could not load your …" with "Try again", never "empty", and "+ Add child" is hidden; adding a child or a camp says "Your calendar is still loading" (`familyReady`). Logging in from "+ Add a child" or "Add to my calendar" goes on once the family is here (`whenFamilyReady`)
   - A camp removed from PopCamps stays on the calendar as "This camp isn’t listed anymore" with its dates and note (`goneCamp`, `campOf(item)`); its name isn't stored yet (Session 35). Saved camps: "1 saved camp isn’t listed anymore. Remove"
