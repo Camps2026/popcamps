@@ -1091,6 +1091,25 @@ export async function newPage(site, cfg) {
     // The add-camp sheet's start date: its one-month sheet opened over it
     openAddStartDate: () => openDate('add-start'), dateSheetOpen: () => visible(T('date-sheet')),
     // Signs up from a camp's "Add to calendar", adds Maya (8), and adds that camp for July 5–9, 2027.
+    // Session 34: what My calendar, Saved camps and My family say, and whether they offer to add a child
+    familyScreens: async () => {
+      const out = {}, one = async (pg) => ({ text: await p.ev((x) => document.querySelector(x).innerText.replace(/\s+/g, ' ').trim(), T(pg)), add: await visible(`${T(pg)} ${T('add-child')}`) });
+      await go('calendar'); await p.click(T('plan-tab')); out.calendar = await one('page-calendar');
+      await p.click(T('saved-tab')); out.saved = await one('page-calendar'); await p.click(T('plan-tab'));
+      await go('profile'); out.family = await one('page-profile'); return out;
+    },
+    calendarText: () => text(T('page-calendar')), profileText: () => text(T('page-profile')),
+    untilCalendarSays: (re) => p.until((x, src) => new RegExp(src).test(document.querySelector(x).innerText.replace(/\s+/g, ' ')), `calendar says ${re}`, T('page-calendar'), re.source),
+    entryCards: () => texts(T('calendar-entry')), overlapText: () => oneText(T('overlap-note')),
+    async goneEntry() { await p.click(T('calendar-entry')); await untilOpen('entry'); return { title: await text(T('popup-name')), line: await oneText(T('popup-gone')), viewCamp: await visible(T('popup-view-camp')), calendarFile: await visible(T('popup-ics')), remove: await visible(T('popup-remove')) }; },
+    async noteAndSave(v) { await p.fill(T('popup-note'), v); await start(); await p.click(T('popup-save')); return message(); },
+    async removeOpenEntry() { await start(); await p.click(T('popup-remove')); return message(); },
+    tapAddChildOnFamily: async () => { await go('profile'); await p.click(`${T('page-profile')} ${T('add-child')}`); },
+    savedGone: async () => { await go('calendar'); await p.click(T('saved-tab')); return oneText(T('saved-gone')); },
+    storeSaved: (sid) => p.ev((id) => { var d = JSON.parse(localStorage.getItem('__fake_db')); d.tables.user_saved_camps.push({ user_id: JSON.parse(localStorage.getItem('__fake_session')).user.id, camp_supabase_id: id }); localStorage.setItem('__fake_db', JSON.stringify(d)); }, sid),
+    async removeSavedGone() { await start(); await p.click(T('saved-gone-remove')); return message(); },
+    async tapAddTooEarly() { await start(); await p.click(T('add-to-calendar')); return message(); },
+    async addPickedSession(i) { await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('add-session'), i); await p.click(T('add-confirm-dates')); await shown(T('add-registered-no')); await answerRegistered(); },
     async newFamily(camp = CAMP.steve) {
       await openCamp(camp); await tapAddToCalendar(); await signUp(); await addChild('Maya', '8');
       await untilOpen('add camp'); const said = await addToCalendar('Maya', '2027-07-05', '2027-07-09'); assert.match(said, /Added/); await shown(T('page-calendar'));
