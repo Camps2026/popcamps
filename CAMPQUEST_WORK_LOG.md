@@ -1788,7 +1788,7 @@ Database step done first; page on branch `build1-session35-sessions` (from `main
   - Two `session34-family` tests now remove the stored session / name first, so they still test older entries.
   - Full suite: 566 pass, 0 fail (554 before).
 - **Release (Dec 16):** merged into main in 071743a and pushed; full suite on main 566 pass, 0 fail. Live check (read-only, signed out): the live page equals main; 958 cards + 153 programs in ~2.1 s; the pinned supabase-js 2.120.0 loaded (200); the Session 35 code is there; `#calendar` opens the log-in window; no script errors; nothing sent. Undo only with the page back first.
-- **Still to do:** the live check after log-in, together with the two-account test, after Session 35 is live (P, Dec 15: ask first; P types the passwords).
+- **Live check after log-in:** done Dec 16 with the two-account test (see below): passed.
 - **Plan, SQL, diffs and screenshots:** `~/Documents/popcamps-backups/2026-12-15/session35-plan/` (as built: `session35-everything-as-built.diff`) and `~/Documents/popcamps-backups/2026-12-15/sql/`.
 
 ## Two-account live test (after Session 35) – Dec 16, 2026
@@ -1799,3 +1799,29 @@ Run on the live site after P's yes. Test accounts popcamps.inbox+test1 / +test2@
 - **C. Log-out in another tab: passed.** The open tab noticed within ~1 s, cleared the calendar and closed the open entry, so an unsaved note was never sent (the save-time check was not reached). After logging in again nothing had changed. Seen: that tab then says "Your summer calendar is empty" with "+ Add child", now a Session 36 item.
 - **Setup notes:** the first sign-up tries said "data leak": the check itself worked normally in the test windows (keyboard input was the cause). The first add-child script left the empty "add your first child" window open; closed with Cancel, nothing added.
 - **Removal (P's yes):** "Clear my data" in both windows ("Your data has been cleared. Sorry to see you go!", signed out, home page). P's reviewer then deleted the two logins with `2026-12-16/sql/remove-two-test-accounts-2026-12-16.sql` (md5 ea4bf076c5d67fb5224959babaa1a2c1) ~10:20 PT; the read-only check `two-account-removal-check-READ-ONLY.sql` gave 0 everywhere, 3 users in total as before (`two-account-removal-results-2026-12-16.txt`). Test windows closed and their profiles deleted.
+
+## Audit Phases D and A: decisions – Dec 16, 2026
+Reports: `~/Documents/popcamps-backups/2026-12-16/phase-d/PHASE-D-REPORT.md` and `2026-12-16/phase-a/PHASE-A-REPORT.md` (local probes only; Phase A ran on the Dec 8 backup, then again on a read-only copy of the live camp tables, see below). No change to the site or the database.
+
+### Phase D (camp owners), decided by P
+- **Session 37** (after Session 36): D-1 (asks before approving an older request when a newer one exists), D-2 (the owner dashboard checks the website the same way the change form does; approve checks website and registration link), D-3 (the same request is not sent twice), D-4 (Enter in the owner login box presses the button), plus D-5 as SQL + undo for P's reviewer (an owner can only send `status = 'pending'`).
+- **Also Session 37, owner login message:** one message in every case: "If this email has a camp owner login, a link is on its way. Nothing arrived? Email hello@popcamps.one." It no longer says whether an email has an account.
+- **Later:** owners of several camps. **P checks herself:** the Formspree plan limit and spam setting.
+
+### Phase A (directory), decided by P
+- **Session 38** (after Sessions 36 and 37): A-1, A-3, A-4, A-5, A-6, A-7, A-9.
+  - A-1 and A-7: a provider (umbrella) matches an age, name or type search when one of its programs does.
+  - A-3: "Seattle WA" and "Seattle, Washington" find Seattle; zip codes later.
+  - A-4: nearby cities never drop a typed-city match; lists for cities without one; no "and nearby" when nothing is added.
+  - A-5: when a provider's own programs match, show only the programs; show the provider card only when none of its programs match.
+  - A-6: "Multiple locations" (any capitals, with or without ", WA") is never offered as a city.
+  - A-9: a one-letter city isn't shown as a filter that isn't applied.
+- **A-2 and A-8: P's reviewer handles them, not Claude.** A-2: Edgeworks 484, 485, 486 store ages 10–9 (programs 6–18), fixed as data with undo. A-8: links, in the weekly link check.
+- **Live recheck (read-only, website key, Dec 16):** camps 1,111, camp_seasons 1,075, camp_sessions 549, run through the same local probes.
+  - A-1: 7 providers show a narrower age range than their programs (Edgeworks ×2, Seattle Bouldering Project ×3, Seattle Parks, Washington Rush). Sunset Lake is no longer one (the backup's example).
+  - A-2: confirmed.
+  - A-3: confirmed ("Seattle WA" etc. give 0).
+  - A-4: confirmed for cities without a list (Lake Stevens 22 camps, Whidbey Island, Medina, Bainbridge Island and 7 more) and for Factoria. The West Seattle camp is now "Seattle, WA", so that part is gone.
+  - A-5: confirmed.
+  - A-6: confirmed (132, 135, 1885).
+  - A-8: of the 94 links flagged on Dec 8, 90 have a different link now and 3 camps are gone. 1 is still the flagged link: 186 Snohomish Valley Golf Center (suspicious). Links were not fetched.
