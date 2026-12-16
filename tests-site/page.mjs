@@ -146,6 +146,14 @@ export async function newPage(site, cfg) {
   };
   // Returns the message the parent saw.
   const addToCalendar = async (child, a, b, registered = false) => { if (await chooseDates(child, a, b)) await answerRegistered(registered); return (await messages()).pop(); };
+  // Session 35: taps session chip number i (from 0) instead of typing dates; returns the message ("Added …" or "Already on …")
+  const addSessionNumber = async (i) => {
+    if (!(await isOpen('add camp'))) { await tapAddToCalendar(); await untilOpen('add camp'); }
+    await start(); await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('add-session'), i); await p.click(T('add-confirm-dates'));
+    await p.until((yes, m) => { var e = document.querySelector(yes); return (e && e.getClientRects().length) || window.__messages.length > m; }, 'dates accepted or refused', T('add-registered-no'), mark);
+    if (await asksRegistered()) await answerRegistered();
+    return (await messages()).pop();
+  };
   const childOptions = () => p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => ({ text: e.textContent.replace(/\s+/g, ' ').trim(), disabled: e.disabled })), T('add-child-option'));
 
   // ---- calendar ----
@@ -854,7 +862,7 @@ export async function newPage(site, cfg) {
     async typeChildName(name, edit = false) { await p.fill(T(CHILD_FIELDS[edit ? 'edit' : 'add'].name), name); },
     // camps and adding them
     openCamp, openProgram, heart, tapHeart, addButton: () => text(T('add-to-calendar')), untilAddButton: (re) => p.until((x, src) => new RegExp(src).test(document.querySelector(x).textContent), `button ${re}`, T('add-to-calendar'), re.source),
-    tapAddToCalendar, chooseChild, chooseDates, answerRegistered, asksRegistered, addToCalendar, childOptions, addFormText: () => text(T('add-form')),
+    tapAddToCalendar, chooseChild, chooseDates, answerRegistered, asksRegistered, addToCalendar, addSessionNumber, childOptions, addFormText: () => text(T('add-form')),
     campName: () => text(T('camp-name')),
     // "How to contact this camp": the page it opens, and its "Add to My Calendar"
     async contactPage() { await p.click(T('contact-camp')); await shown(T('page-register')); return { text: await text(T('page-register')), link: await p.ev((x) => { var a = document.querySelector(x); return a && [a.textContent, a.getAttribute('href'), a.target, a.rel, getComputedStyle(a).fontWeight, getComputedStyle(a).textDecorationLine]; }, T('contact-website')) }; },
@@ -1106,7 +1114,7 @@ export async function newPage(site, cfg) {
     async removeOpenEntry() { await start(); await p.click(T('popup-remove')); return message(); },
     tapAddChildOnFamily: async () => { await go('profile'); await p.click(`${T('page-profile')} ${T('add-child')}`); },
     savedGone: async () => { await go('calendar'); await p.click(T('saved-tab')); return oneText(T('saved-gone')); },
-    storeSaved: (sid) => p.ev((id) => { var d = JSON.parse(localStorage.getItem('__fake_db')); d.tables.user_saved_camps.push({ user_id: JSON.parse(localStorage.getItem('__fake_session')).user.id, camp_supabase_id: id }); localStorage.setItem('__fake_db', JSON.stringify(d)); }, sid),
+    storeSaved: (sid, name = null) => p.ev((id, nm) => { var d = JSON.parse(localStorage.getItem('__fake_db')); d.tables.user_saved_camps.push({ user_id: JSON.parse(localStorage.getItem('__fake_session')).user.id, camp_supabase_id: id, camp_name: nm }); localStorage.setItem('__fake_db', JSON.stringify(d)); }, sid, name),
     async removeSavedGone() { await start(); await p.click(T('saved-gone-remove')); return message(); },
     async tapAddTooEarly() { await start(); await p.click(T('add-to-calendar')); return message(); },
     async addPickedSession(i) { await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('add-session'), i); await p.click(T('add-confirm-dates')); await shown(T('add-registered-no')); await answerRegistered(); },
