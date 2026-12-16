@@ -1769,10 +1769,10 @@ Branch `build1-session34-family` (from `main`), approved by P and merged into ma
 - **Session 36:** C4–C12 of the audit, and "Remove from calendar" shows "Removed · Undo" for a few seconds (no question first). The other "decisions to revisit" of Phase C stay as they are.
 
 ## Session 35: the calendar remembers the session and the camp's name – Dec 15, 2026
-Database step done first; page on branch `build1-session35-sessions` (from `main` 92709a0). Page not merged yet.
+Database step done first; page on branch `build1-session35-sessions` (from `main` 92709a0), merged into main in 071743a and pushed (Dec 16, after P's review).
 
 - **Database (run by P's reviewer after P's yes):**
-  - File 1 `session35-1-check-READ-ONLY.sql`: every "must" line passed (results: `2026-12-15/sql/session35-1-results-2026-12-15.txt`). That file gives ~16:30 PT for file 1 and ~16:25 PT for file 2, but file 1's answers are from before file 2 (e.g. no session_id column yet), so file 1 ran first.
+  - File 1 `session35-1-check-READ-ONLY.sql`: every "must" line passed (results: `2026-12-15/sql/session35-1-results-2026-12-15.txt`). That file first gave ~16:30 PT for file 1 and ~16:25 PT for file 2; P's reviewer added a correction line: the order was file 1, then file 2.
   - File 2 `session35-2-sessions-names-2026-12-15.sql` (md5 fd7437f65d031e77b925fed0345a30b1) ran unchanged ~16:25 PT: 5 of 5 checks ok; 17/17 calendar rows and 3/3 saved rows got `camp_name`, 4 calendar rows got `session_id`, as file 1 predicted.
   - Undo `session35-3-sessions-names-2026-12-15.UNDO.sql` (md5 938c57431a3ac42ec32e74f00faeb0a0) not run. Rehearsed beforehand in an offline Postgres 17.12 (container removed). Checked read-only afterwards with the website key: both new columns are there.
 - **Page:** exactly the plan's diff.
@@ -1786,6 +1786,6 @@ Database step done first; page on branch `build1-session35-sessions` (from `main
   - `harness.test.mjs` column lists.
   - Two `session34-family` tests now remove the stored session / name first, so they still test older entries.
   - Full suite: 566 pass, 0 fail (554 before).
-- **Release order:** the database step is done, so the page can go live after P's review. Undo only with the page back first.
+- **Release (Dec 16):** merged into main in 071743a and pushed; full suite on main 566 pass, 0 fail. Live check (read-only, signed out): the live page equals main; 958 cards + 153 programs in ~2.1 s; the pinned supabase-js 2.120.0 loaded (200); the Session 35 code is there; `#calendar` opens the log-in window; no script errors; nothing sent. Undo only with the page back first.
 - **Still to do:** the live check after log-in, together with the two-account test, after Session 35 is live (P, Dec 15: ask first; P types the passwords).
 - **Plan, SQL, diffs and screenshots:** `~/Documents/popcamps-backups/2026-12-15/session35-plan/` (as built: `session35-everything-as-built.diff`) and `~/Documents/popcamps-backups/2026-12-15/sql/`.
