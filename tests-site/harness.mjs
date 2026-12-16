@@ -115,7 +115,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
-  const base = { schedulesUnique: cfg.schedulesUnique || (OLD_RULE ? 'old' : 'new') };   // kept when a test changes the other settings
+  const base = { schedulesUnique: cfg.schedulesUnique || (OLD_RULE ? 'old' : 'session35') };   // Session 35: the live rule since session35-2   // kept when a test changes the other settings
   const page = {
     ev, errors, blocked, dialogs, origin, sleep, go, photoRequests, pwned,
     onNewDocument: (source) => s('Page.addScriptToEvaluateOnNewDocument', { source }),

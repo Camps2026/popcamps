@@ -1765,5 +1765,27 @@ Branch `build1-session34-family` (from `main`), approved by P and merged into ma
 - **Plan, diffs and screenshots:** `~/Documents/popcamps-backups/2026-12-13/session34-plan/` and `~/Documents/popcamps-backups/2026-12-15/session34-build/`.
 
 ### Next (decided by P, Dec 13–15, 2026)
-- **Session 35** (with SQL and undo for P's reviewer): store the chosen session with each calendar entry (its name back on the card; a morning and an afternoon session of one camp in the same week); allow two entries of the same camp for one child when one ends on the day the next starts (e.g. Sunset Lake's Sunday changeover; real overlaps stay refused); store the camp's name with each calendar entry and saved camp, so a removed camp's card can say which camp it was (e.g. "Camp Firwood — isn't listed anymore").
+- **Session 35** (done Dec 15, see below; with SQL and undo for P's reviewer): store the chosen session with each calendar entry (its name back on the card; a morning and an afternoon session of one camp in the same week); allow two entries of the same camp for one child when one ends on the day the next starts (e.g. Sunset Lake's Sunday changeover; real overlaps stay refused); store the camp's name with each calendar entry and saved camp, so a removed camp's card can say which camp it was (e.g. "Camp Firwood — isn't listed anymore").
 - **Session 36:** C4–C12 of the audit, and "Remove from calendar" shows "Removed · Undo" for a few seconds (no question first). The other "decisions to revisit" of Phase C stay as they are.
+
+## Session 35: the calendar remembers the session and the camp's name – Dec 15, 2026
+Database step done first; page on branch `build1-session35-sessions` (from `main` 92709a0). Page not merged yet.
+
+- **Database (run by P's reviewer after P's yes):**
+  - File 1 `session35-1-check-READ-ONLY.sql`: every "must" line passed (results: `2026-12-15/sql/session35-1-results-2026-12-15.txt`). That file gives ~16:30 PT for file 1 and ~16:25 PT for file 2, but file 1's answers are from before file 2 (e.g. no session_id column yet), so file 1 ran first.
+  - File 2 `session35-2-sessions-names-2026-12-15.sql` (md5 fd7437f65d031e77b925fed0345a30b1) ran unchanged ~16:25 PT: 5 of 5 checks ok; 17/17 calendar rows and 3/3 saved rows got `camp_name`, 4 calendar rows got `session_id`, as file 1 predicted.
+  - Undo `session35-3-sessions-names-2026-12-15.UNDO.sql` (md5 938c57431a3ac42ec32e74f00faeb0a0) not run. Rehearsed beforehand in an offline Postgres 17.12 (container removed). Checked read-only afterwards with the website key: both new columns are there.
+- **Page:** exactly the plan's diff.
+  - The session picked is stored and named on the card; a morning and an afternoon session of one camp in one week.
+  - Touching dates (an overnight changeover) allowed; real overlaps still refused.
+  - One clash rule for adding, the calendar's "Overlap" and the entry window (P, Dec 15: also between two different camps when both camps' hours are known and apart).
+  - Removed camps and saved camps named by the stored name.
+  - Hours on a card never break in the middle (`.block-when .nw`).
+- **Tests:** new `tests-site/session35-sessions.test.mjs` (12; on the page before, 8 fail). Stand-in: the new columns, the 200 limits and the new unique rule (default). Changed on purpose:
+  - `flow.test.mjs` #7 "dates sharing one day" became "the last day only" (touching is now allowed).
+  - `harness.test.mjs` column lists.
+  - Two `session34-family` tests now remove the stored session / name first, so they still test older entries.
+  - Full suite: 566 pass, 0 fail (554 before).
+- **Release order:** the database step is done, so the page can go live after P's review. Undo only with the page back first.
+- **Still to do:** the live check after log-in, together with the two-account test, after Session 35 is live (P, Dec 15: ask first; P types the passwords).
+- **Plan, SQL, diffs and screenshots:** `~/Documents/popcamps-backups/2026-12-15/session35-plan/` (as built: `session35-everything-as-built.diff`) and `~/Documents/popcamps-backups/2026-12-15/sql/`.

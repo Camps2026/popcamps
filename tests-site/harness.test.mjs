@@ -62,7 +62,7 @@ test('the fake: primary keys, NOT NULL, types, foreign keys and defaults, as in 
     return out;
   });
   assert.deepEqual(r, { kid: [null, null, 0, true, true], kidCols: ['age', 'created_at', 'emoji', 'id', 'name', 'sort_order', 'user_id'], noName: '23502', nameEmptied: '23502', sameKidId: '23505', profile: null, profileTwice: '23505', save: null, saveTwice: '23505', saveNoCamp: '23502',
-    savedCols: ['camp_supabase_id', 'created_at', 'user_id'], row: [false, null, null, true], rowCols: ['camp_supabase_id', 'child_id', 'created_at', 'custom_dates', 'id', 'notes', 'registered', 'user_id'], noChild: '23502', noCamp: '23502', strangerChild: '23503', notAnId: '22P02', campText: '22P02', unknownColumn: 'PGRST204', unknownFilter: '42703', sameRowId: '23505', stored: 1 });
+    savedCols: ['camp_name', 'camp_supabase_id', 'created_at', 'user_id'], row: [false, null, null, true], rowCols: ['camp_name', 'camp_supabase_id', 'child_id', 'created_at', 'custom_dates', 'id', 'notes', 'registered', 'session_id', 'user_id'], noChild: '23502', noCamp: '23502', strangerChild: '23503', notAnId: '22P02', campText: '22P02', unknownColumn: 'PGRST204', unknownFilter: '42703', sameRowId: '23505', stored: 1 });
 });
 test('the fake: the unique rule of user_schedules, old and new', async () => {
   const run = (rule) => fake({ schedulesUnique: rule }, async () => {

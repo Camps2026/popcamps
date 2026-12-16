@@ -25,19 +25,22 @@
     user_profiles: { own: 'id', pk: ['id'], unique: [], columns: {
       id: { type: 'uuid', notNull: true, fk: USER_FK }, full_name: { type: 'text' }, zip: { type: 'text' }, created_at: { type: 'timestamptz', def: now } } },
     user_saved_camps: { own: 'user_id', pk: ['user_id', 'camp_supabase_id'], unique: [], columns: {
-      user_id: { type: 'uuid', notNull: true, fk: USER_FK }, camp_supabase_id: { type: 'integer', notNull: true }, created_at: { type: 'timestamptz', def: now } } },
+      user_id: { type: 'uuid', notNull: true, fk: USER_FK }, camp_supabase_id: { type: 'integer', notNull: true }, created_at: { type: 'timestamptz', def: now }, camp_name: { type: 'text' } } },
     user_schedules: { own: 'user_id', pk: ['id'], unique: [], columns: {   // unique: see uniqueRules()
       id: { type: 'uuid', notNull: true, def: uuid }, user_id: { type: 'uuid', notNull: true, fk: USER_FK }, child_id: { type: 'uuid', notNull: true, fk: { refs: 'user_children' } },
-      camp_supabase_id: { type: 'integer', notNull: true }, registered: { type: 'boolean', def: function () { return false; } }, custom_dates: { type: 'text' }, notes: { type: 'text' }, created_at: { type: 'timestamptz', def: now } } }
+      camp_supabase_id: { type: 'integer', notNull: true }, registered: { type: 'boolean', def: function () { return false; } }, custom_dates: { type: 'text' }, notes: { type: 'text' }, created_at: { type: 'timestamptz', def: now },
+      session_id: { type: 'integer' }, camp_name: { type: 'text' } } }   // Session 35 (session_id: bigint, ON DELETE SET NULL; not modelled)
   };
   // The switch (setting schedulesUnique): 'old' = the rule found live on Nov 30, 2026; 'new' = after schedule-weeks-unique-2026-11-30.sql.
   var SCHEDULES_UNIQUE = {
     old: { name: 'user_schedules_child_id_camp_supabase_id_key', cols: ['child_id', 'camp_supabase_id'] },
-    'new': { name: 'user_schedules_child_id_camp_supabase_id_custom_dates_key', cols: ['child_id', 'camp_supabase_id', 'custom_dates'] }
+    'new': { name: 'user_schedules_child_id_camp_supabase_id_custom_dates_key', cols: ['child_id', 'camp_supabase_id', 'custom_dates'] },
+    // 'session35' (the default) = after session35-2-sessions-names-2026-12-15.sql: NULLS NOT DISTINCT, so empty values count as equal
+    session35: { name: 'user_schedules_child_camp_dates_session_key', cols: ['child_id', 'camp_supabase_id', 'custom_dates', 'session_id'], nullsEqual: true }
   };
   function uniqueRules(table) {
     var rules = [{ name: table + '_pkey', cols: SCHEMA[table].pk }].concat(SCHEMA[table].unique);
-    if (table === 'user_schedules') rules.push(SCHEDULES_UNIQUE[cfg().schedulesUnique === 'old' ? 'old' : 'new']);
+    if (table === 'user_schedules') rules.push(SCHEDULES_UNIQUE[SCHEDULES_UNIQUE[cfg().schedulesUnique] ? cfg().schedulesUnique : 'session35']);
     return rules;
   }
   function columnsOf(table) {   // setting notesColumn: false = the table before "notes" was added (Nov 30, 2026)
@@ -56,7 +59,8 @@
   var LIMITS = {
     user_children: [['name', 'user_children_name_length', 60, chars], ['age', 'user_children_age_length', 10, chars], ['emoji', 'user_children_emoji_length', 20, chars]],
     user_profiles: [['full_name', 'user_profiles_full_name_length', 120, chars], ['zip', 'user_profiles_zip_length', 20, chars]],
-    user_schedules: [['notes', 'user_schedules_notes_length', 1200, chars], ['custom_dates', 'user_schedules_custom_dates_length', 30, chars]],
+    user_schedules: [['notes', 'user_schedules_notes_length', 1200, chars], ['custom_dates', 'user_schedules_custom_dates_length', 30, chars], ['camp_name', 'user_schedules_camp_name_length', 200, chars]],
+    user_saved_camps: [['camp_name', 'user_saved_camps_camp_name_length', 200, chars]],
     camp_edit_requests: [['edits', 'camp_edit_requests_edits_size', 60000, function (v) { return bytes(jsonbText(v)); }], ['status', 'camp_edit_requests_status_length', 20, chars],
       ['photos_to_add', 'camp_edit_requests_photos_to_add_size', 2000, function (v) { return bytes('{' + v.join(',') + '}'); }], ['photos_to_remove', 'camp_edit_requests_photos_to_remove_size', 2000, function (v) { return bytes('{' + v.join(',') + '}'); }]]
   };
@@ -74,7 +78,7 @@
     var over = overLimit(table, row); if (over) return over;
     var rules = uniqueRules(table);
     for (i = 0; i < rules.length; i++) {
-      var twin = d.tables[table].some(function (r) { return r !== existing && rules[i].cols.every(function (k) { return r[k] != null && row[k] != null && String(r[k]) === String(row[k]); }); });   // empty values never count as equal
+      var twin = d.tables[table].some(function (r) { return r !== existing && rules[i].cols.every(function (k) { return rules[i].nullsEqual && r[k] == null && row[k] == null ? true : r[k] != null && row[k] != null && String(r[k]) === String(row[k]); }); });   // empty values never count as equal (except NULLS NOT DISTINCT)
       if (twin) return err('23505', 'duplicate key value violates unique constraint "' + rules[i].name + '"');
     }
     for (i = 0; i < cols.length; i++) {

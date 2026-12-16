@@ -97,7 +97,7 @@ tWeeks('#7 two different weeks of the same camp are both allowed', {}, async (p)
   await p.removeEntry('Maya', steve, J5); await p.calendarIs({ Maya: [S2] }); assert.deepEqual(await rowsOf(p), [`8 ${W2}`], 'the other week stays');
   await p.openCamp(steve); assert.match(await p.addButton(), /Added for Maya \(Jul 12–16\)/);
 });
-for (const [what, a, b] of [['the same dates', J5, J9], ['dates sharing one day', J9, '2027-07-13'], ['dates inside', '2027-07-06', '2027-07-07'], ['dates around', '2027-07-01', '2027-07-31']]) {
+for (const [what, a, b] of [['the same dates', J5, J9], ['the last day only', J9, J9], ['dates inside', '2027-07-06', '2027-07-07'], ['dates around', '2027-07-01', '2027-07-31']]) {
   t(`#7 the same camp, child and overlapping dates is blocked: ${what}`, {}, async (p) => {
     await p.newFamily(); await p.openCamp(steve); assert.equal(await p.chooseDates('Maya', a, b), false, 'refused');
     await p.message(/^Already on Maya's calendar for Jul 5–9\./); assert.deepEqual(await p.openForms(), ['add camp'], 'the window stays, so other dates can be chosen'); assert.deepEqual(await rowsOf(p), [`8 ${W1}`]);

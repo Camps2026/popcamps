@@ -421,7 +421,7 @@ body.viewer-open{overflow:hidden;}
   .diff-table td[data-label]::before{content:attr(data-label) " ";color:var(--soft);font-weight:600;}
 }
 .age-hint{margin:4px 0 0;font-size:13px;color:var(--soft);}
-.diff-table .nw,.rows .nw{white-space:nowrap;}
+.diff-table .nw,.rows .nw,.block-when .nw{white-space:nowrap;}
 .diff-old{color:var(--danger);}
 .diff-new{color:var(--deep);font-weight:600;}
 .review-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
@@ -3012,10 +3012,11 @@ function closeOverlay(id) {
 /* ─── CHILDREN ─── */
 var scheduleItems = []; // [{campId, registered, child, customStart, customEnd, notes, dbId, localId, gone}]
 // Session 34: a camp that was removed from PopCamps stays on the calendar, with its dates and note (its name isn't stored)
-var _goneSaved = []; // the same for saved camps: their database ids
-function goneCamp(sid) { var c = parseSupabaseRecord({ id: sid, camp_name: 'This camp isn’t listed anymore' }, 'gone-' + sid); c.type = ''; c.gone = true; return c; }
+var _goneSaved = []; // the same for saved camps: { sid: database id, name: as stored (Session 35) }
+// Session 35: with the name stored when it was added, "Camp Firwood — isn’t listed anymore"
+function goneCamp(sid, name) { var c = parseSupabaseRecord({ id: sid, camp_name: name ? name + ' — isn’t listed anymore' : 'This camp isn’t listed anymore' }, 'gone-' + sid); c.type = ''; c.gone = true; c.goneName = name || ''; return c; }
 function campOf(item) { return getCampById(item.campId) || item.gone || null; }
-function nameInText(camp) { return camp.gone ? 'a camp that isn’t listed anymore' : camp.name; }
+function nameInText(camp) { return !camp.gone ? camp.name : camp.goneName ? camp.goneName + ' (not listed anymore)' : 'a camp that isn’t listed anymore'; }
 var activeChild = null;  // a child's id, or '__all__' (All kids)
 var calendarView = 'plan'; // 'plan' or 'saved'
 var children = [];
@@ -3338,7 +3339,8 @@ function renderSchedule() {
     var camp = campOf(item), child = kids.find(function(c){ return c.id === item.child; });
     if (!camp || !child) return;
     var range = entryRange(item, camp);
-    entries.push({ item: item, camp: camp, child: child, range: range, weeks: range ? weeksOfRange(range.start, range.end) : [], overlap: [] });
+    var session = entrySession(item, camp); // Session 35
+    entries.push({ item: item, camp: camp, child: child, range: range, session: session, hours: range && range.chosen ? entryHours(camp, session) : null, weeks: range ? weeksOfRange(range.start, range.end) : [], overlap: [] });
   });
   entries.sort(function(a, b){ var x = (a.range ? a.range.start : '9') + a.camp.name, y = (b.range ? b.range.start : '9') + b.camp.name; return x < y ? -1 : x > y ? 1 : 0; });
 
@@ -3356,7 +3358,7 @@ function renderSchedule() {
   entries.forEach(function(a, i) {
     entries.slice(i + 1).forEach(function(b) {
       if (a.child !== b.child || !a.range || !b.range) return;
-      if (a.range.start <= b.range.end && b.range.start <= a.range.end) {
+      if (datesClash({ start: a.range.start, end: a.range.end, hours: a.hours }, { start: b.range.start, end: b.range.end, hours: b.hours })) {
         var w = weeksOfRange(a.range.start > b.range.start ? a.range.start : b.range.start, a.range.end < b.range.end ? a.range.end : b.range.end);
         a.overlap = a.overlap.concat(w); b.overlap = b.overlap.concat(w); pairs.push([a, b]);
       }
@@ -3371,7 +3373,7 @@ function renderSchedule() {
   function cardsOf(list) {
     var out = [];
     list.forEach(function(e) {
-      var twin = all && out.find(function(g){ return g[0].camp === e.camp && g[0].item.customStart === e.item.customStart && g[0].item.customEnd === e.item.customEnd && g[0].item.registered === e.item.registered; });
+      var twin = all && out.find(function(g){ return g[0].camp === e.camp && g[0].item.customStart === e.item.customStart && g[0].item.customEnd === e.item.customEnd && g[0].item.registered === e.item.registered && String(g[0].item.sessionId || '') === String(e.item.sessionId || ''); });
       if (twin) twin.push(e); else out.push([e]);
     });
     return out;
@@ -3380,10 +3382,11 @@ function renderSchedule() {
     var e = group[0], c = e.camp, n = e.weeks.length, s = getCampSeason(c), link = campLink(c);
     var when = e.range && mon ? [weekdayText(e.range.start, e.range.end, mon)] : [];
     var dates = e.range && e.range.chosen ? rangeText(e.range.start, e.range.end) : '';
-    // Session 34: only the dates are stored. Several sessions on those dates with different names: no name, never a wrong one
-    var same = dates && s.status === 'dates' ? s.sessions.filter(function(x){ return x.start === e.range.start && x.end === e.range.end; }) : [];
-    var session = same.length && same.every(function(x){ return x.label === same[0].label; }) ? same[0] : null;
-    var tail = [n > 1 && mon ? 'Week ' + (e.weeks.indexOf(mon) + 1) + ' of ' + n : '', session && session.label ? session.label : '', s.hours && !s.hoursVary ? s.hours : ''].filter(Boolean);
+    // Session 35: the session the parent picked. Without one (added before, or dates typed by hand), Session 34's rule: from the
+    // dates alone, and when several sessions on those dates have different names, no name, never a wrong one
+    var same = !e.session && dates && s.status === 'dates' ? s.sessions.filter(function(x){ return x.start === e.range.start && x.end === e.range.end; }) : [];
+    var session = e.session || (same.length && same.every(function(x){ return x.label === same[0].label; }) ? same[0] : null);
+    var tail = [n > 1 && mon ? 'Week ' + (e.weeks.indexOf(mon) + 1) + ' of ' + n : '', session && session.label ? session.label : '', e.session && e.session.hours ? e.session.hours : s.hours && !s.hoursVary ? s.hours : ''].filter(Boolean);
     var overlap = group.some(function(x){ return x.overlap.indexOf(mon) >= 0; });
     return '<div class="block" style="' + tintStyle(c) + '"><button type="button" class="block-open" data-test="calendar-entry" data-test-id="' + e.item.localId + '" onclick="' + (group.length > 1 ? 'chooseEntry([' + group.map(function(x){ return '\'' + x.item.localId + '\''; }).join(',') + '])' : 'openEventPopup(\'' + e.item.localId + '\')') + '">' +
       '<span class="block-top" data-test="entry-status">' +
@@ -3396,7 +3399,7 @@ function renderSchedule() {
         (all ? '</span>' : '') +
       '</span>' +
       '<span class="block-name" style="display:block" data-test="entry-name">' + esc(c.name) + '</span>' +
-      '<span class="block-when" style="display:block">' + when.join('') + (dates ? (when.length ? ' · ' : '') + '<span data-test="entry-dates">' + dates + '</span>' : (when.length ? ' · ' : '') + 'dates not chosen yet') + tail.map(function(t){ return ' · ' + esc(t); }).join('') + '</span>' +
+      '<span class="block-when" style="display:block">' + when.join('') + (dates ? (when.length ? ' · ' : '') + '<span data-test="entry-dates">' + dates + '</span>' : (when.length ? ' · ' : '') + 'dates not chosen yet') + tail.map(function(t){ return ' · ' + (hoursTimes(t) ? '<span class="nw">' + esc(t) + '</span>' : esc(t)); }).join('') + '</span>' +
       (e.item.notes && group.length === 1 ? '<span class="block-note" data-test="entry-note-mark">Note: ' + esc(e.item.notes) + '</span>' : '') +
       '</button>' +
       (!e.item.registered && link ? '<div class="block-link"><a class="link" href="' + esc(link) + '" target="_blank" rel="noopener" onclick="track(\'visit_camp_website\', { camp_id: ' + c.supabaseId + ' })">Register on the camp’s website ↗</a></div>' : '') + '</div>';
@@ -3467,10 +3470,10 @@ function openEventPopup(localId) {
   s.wrap.querySelector('h2').dataset.test = 'popup-name';
   s.wrap.querySelector('h2').style.paddingTop = '10px';
 
-  var overlaps = [];
-  if (itemDates(item)) scheduleItems.forEach(function(o) {
+  var overlaps = [], mine = clashInfo(item);
+  if (mine) scheduleItems.forEach(function(o) {
     var d = itemDates(o), oc = campOf(o);
-    if (o !== item && o.child === item.child && d && oc && item.customStart <= d[1] && d[0] <= item.customEnd) overlaps.push(nameInText(oc) + ' (' + fmtDateRange(d[0], d[1]) + ')');
+    if (o !== item && o.child === item.child && d && oc && datesClash(mine, clashInfo(o))) overlaps.push(nameInText(oc) + ' (' + fmtDateRange(d[0], d[1]) + ')');
   });
   s.body.innerHTML = '<div class="form">' +
     (c.gone ? '<p class="muted" data-test="popup-gone" style="font-size:15px;margin:0">It may have closed or been removed from PopCamps. ' + esc(who) + '’s dates and any note you wrote are still here.</p>' : '') +
@@ -3506,9 +3509,12 @@ function openEventPopup(localId) {
     if (a !== (item.customStart || '') || b !== (item.customEnd || '')) {
       if (!a || !b) { showToast('Please fill in both dates'); return; }
       if (b < a) { showToast('End date must be after start date'); return; }
-      var dup = findDuplicate(item.campId, item.child, a, b, item);
+      // Session 35: the picked session stays while it has the new dates; otherwise the one session on them, if only one
+      var cs = c.gone ? null : getCampSeason(c), on = cs && cs.status === 'dates' ? cs.sessions.filter(function(x){ return x.start === a && x.end === b; }) : [];
+      var newSession = on.some(function(x){ return String(x.id) === String(item.sessionId); }) ? item.sessionId : on.length === 1 ? on[0].id : null;
+      var dup = findDuplicate(item.campId, item.child, a, b, item, newSession);
       if (dup) { showToast(duplicateMessage(who, dup), 5000); return; }
-      patch.custom_dates = a + '|' + b; said.push('Dates updated');
+      patch.custom_dates = a + '|' + b; patch.session_id = newSession; said.push('Dates updated');
     }
     if (notes !== (item.notes || '')) { patch.notes = notes || null; said.push('Note saved'); }
     if (registered !== !!item.registered) { patch.registered = registered; said.push(registered ? 'Marked as Registered' : 'Marked as Not Yet Registered'); }
@@ -3519,7 +3525,7 @@ function openEventPopup(localId) {
       saveBtn.disabled = false;
       if (!resp) return; // not saved: the window stays, so the parent can try again
     }
-    if (patch.custom_dates) { item.customStart = a; item.customEnd = b; }
+    if (patch.custom_dates) { item.customStart = a; item.customEnd = b; item.sessionId = newSession; }
     if ('notes' in patch) item.notes = notes;
     if ('registered' in patch) item.registered = registered;
     s.close();
@@ -3564,13 +3570,42 @@ function itemDates(item) {
   return item.customStart && item.customEnd ? [item.customStart, item.customEnd] : null;
 }
 
-// The same camp, for the same child, on overlapping dates: the only thing that can't be added. Different weeks of one
+// Session 35: the session the parent picked, while the camp still has it on the entry's dates; otherwise null
+function entrySession(item, camp) {
+  if (item.sessionId == null || !camp || camp.gone) return null;
+  var s = getCampSeason(camp);
+  var x = s.status === 'dates' ? s.sessions.find(function(y){ return String(y.id) === String(item.sessionId); }) : null;
+  return x && x.start === item.customStart && x.end === item.customEnd ? x : null;
+}
+// The daily hours known from the 2027 data, as ['09:00', '12:00']: the session's, else the camp's when it has one set of hours
+function entryHours(camp, session) {
+  if (!camp || camp.gone) return null;
+  if (session) return hoursTimes(session.hours);
+  var s = getCampSeason(camp);
+  return s.from === 'sessions' && s.status === 'dates' && !s.hoursVary ? hoursTimes(s.hours) : null;
+}
+function clashInfo(item) { var c = campOf(item), d = itemDates(item); return d ? { start: d[0], end: d[1], hours: entryHours(c, entrySession(item, c)) } : null; }
+// Session 35: do two entries of one child clash? a, b: { start, end, hours }. Sharing no day: no. Daily hours known for both
+// and apart (a morning and an afternoon class): no. One ending on the day the other starts, both longer than one day (an
+// overnight camp's changeover day): no, unless both have known daytime hours that meet (a day camp twice that day).
+// Anything else: yes.
+function datesClash(a, b) {
+  if (!(a.start <= b.end && b.start <= a.end)) return false;
+  var both = a.hours && b.hours, meet = both && a.hours[0] < b.hours[1] && b.hours[0] < a.hours[1];
+  if (both && !meet) return false;
+  if ((a.end === b.start || b.end === a.start) && a.start < a.end && b.start < b.end && !meet) return false;
+  return true;
+}
+
+// The same camp, for the same child, on clashing dates: the only thing that can't be added. Different weeks of one
 // camp are fine. Returns that entry, or undefined. exceptItem: the entry whose own dates are being changed.
-function findDuplicate(campId, childId, start, end, exceptItem) {
+// sessionId: the session being added (Session 35), if one.
+function findDuplicate(campId, childId, start, end, exceptItem, sessionId) {
+  var camp = getCampById(campId), me = { start: start, end: end, hours: entryHours(camp, entrySession({ sessionId: sessionId, customStart: start, customEnd: end }, camp)) };
   return scheduleItems.find(function(i){
     if (i === exceptItem || i.campId !== campId || i.child !== childId) return false;
-    var d = itemDates(i);
-    return d ? (start <= d[1] && d[0] <= end) : false;
+    var o = clashInfo(i);
+    return o ? datesClash(me, o) : false;
   });
 }
 
@@ -3674,6 +3709,8 @@ function showAddToScheduleModal() {
   // Session 16: sessions are kept apart by their own id (several themes can share one week); dates typed by hand select a
   // session only when exactly one has those dates
   var pickedSession = null;
+  // Session 35: the picked session, only while it has exactly these dates
+  function sessionFor(a, b) { var x = pickedSession && season.sessions.find(function(y){ return String(y.id) === pickedSession && y.start === a && y.end === b; }); return x ? x.id : null; }
   function drawSessions() {
     var now = t('add-start').value + '|' + t('add-end').value, all = [].slice.call(s.body.querySelectorAll('[data-session]'));
     var same = all.filter(function(b){ return b.dataset.dates === now; });
@@ -3689,7 +3726,7 @@ function showAddToScheduleModal() {
     customStart = t('add-start').value; customEnd = t('add-end').value;
     if (!customStart || !customEnd) { showToast('Please enter both a start and end date'); return; }
     if (customEnd < customStart) { showToast('End date must be after start date'); return; }
-    var dup = findDuplicate(c.id, selectedChild, customStart, customEnd);
+    var dup = findDuplicate(c.id, selectedChild, customStart, customEnd, null, sessionFor(customStart, customEnd));
     if (dup) { showToast(duplicateMessage(childName(selectedChild), dup), 5000); return; }
     showStep(true);
     part('reg').scrollIntoView({ block: 'nearest' });
@@ -3700,14 +3737,15 @@ function showAddToScheduleModal() {
     if (!selectedChild) { showToast('Please select a child first'); return; }
     if (!customStart || !customEnd) { showToast('Please confirm your dates first'); return; }
     var childObj = childById(selectedChild), name = childName(selectedChild);
-    var newItem = {campId: c.id, registered: registered, child: selectedChild, customStart: customStart, customEnd: customEnd, localId: Date.now() + '_' + Math.floor(Math.random() * 99999)};
-    var dup = findDuplicate(c.id, selectedChild, customStart, customEnd);
+    var newItem = {campId: c.id, registered: registered, child: selectedChild, customStart: customStart, customEnd: customEnd, sessionId: sessionFor(customStart, customEnd), localId: Date.now() + '_' + Math.floor(Math.random() * 99999)};
+    var dup = findDuplicate(c.id, selectedChild, customStart, customEnd, null, newItem.sessionId);
     if (dup) { showToast(duplicateMessage(name, dup), 5000); showStep(false); return; } // added meanwhile: back to the dates
     if (currentUser) {
       adding = true; t('add-registered-yes').disabled = t('add-registered-no').disabled = true;
       var uid = currentUser.id;
       var insResp = await saveToAccount(function(){ return sbClient.from('user_schedules').insert({
-        user_id: uid, child_id: newItem.child, camp_supabase_id: c.supabaseId, registered: registered, custom_dates: customStart + '|' + customEnd
+        user_id: uid, child_id: newItem.child, camp_supabase_id: c.supabaseId, registered: registered, custom_dates: customStart + '|' + customEnd,
+        session_id: newItem.sessionId, camp_name: c.name // Session 35
       }).select().single(); });
       adding = false; t('add-registered-yes').disabled = t('add-registered-no').disabled = false;
       if (!insResp) return; // not added: the window stays, so the parent can try again
@@ -3736,7 +3774,7 @@ async function storeGuestHearts(stored) { // stored: the camps already saved in 
   if (!ids.length) return;
   ids.forEach(function(id){ savedCamps.add(id); syncHearts(id); });
   renderSavedTab();
-  if (await saveToAccount(function(){ return sbClient.from('user_saved_camps').insert(ids.map(function(id){ return { user_id: uid, camp_supabase_id: getCampById(id).supabaseId }; })); })) return;
+  if (await saveToAccount(function(){ return sbClient.from('user_saved_camps').insert(ids.map(function(id){ return { user_id: uid, camp_supabase_id: getCampById(id).supabaseId, camp_name: getCampById(id).name }; })); })) return;
   if (!currentUser || currentUser.id !== uid) return;
   ids.forEach(function(id){ savedCamps.delete(id); syncHearts(id); }); // not stored: the hearts say so
   renderSavedTab();
@@ -3754,7 +3792,7 @@ async function toggleSave(id) {
     var uid = currentUser.id;
     var done = await saveToAccount(function() {
       return save
-        ? sbClient.from('user_saved_camps').insert({user_id: uid, camp_supabase_id: camp.supabaseId})
+        ? sbClient.from('user_saved_camps').insert({user_id: uid, camp_supabase_id: camp.supabaseId, camp_name: camp.name})
         : sbClient.from('user_saved_camps').delete().eq('user_id', uid).eq('camp_supabase_id', camp.supabaseId).select();
     });
     _savingCamps.delete(id);
@@ -3777,10 +3815,16 @@ function renderFavorites() {
   if (!el) return;
   el.innerHTML = (list.length ? '<div class="camps-grid" style="margin-top:14px">' + list.map(function(c){ return campCard(c, 'saved-card'); }).join('') + '</div>'
     : '<div class="state" data-test="saved-empty" style="margin-top:14px"><h3>No saved camps yet</h3><p>Tap the heart on any camp to save it here.</p><button type="button" class="btn" onclick="goHome()">Find camps</button></div>') +
-    (_goneSaved.length ? '<p class="fine" data-test="saved-gone">' + plural(_goneSaved.length, 'saved camp') + (_goneSaved.length === 1 ? ' isn’t' : ' aren’t') + ' listed anymore. <button type="button" class="link" data-test="saved-gone-remove" style="font-size:inherit" onclick="removeGoneSaved(this)">Remove</button></p>' : '');
+    (_goneSaved.length ? '<p class="fine" data-test="saved-gone">' + goneSavedText() + (_goneSaved.length === 1 ? ' isn’t' : ' aren’t') + ' listed anymore. <button type="button" class="link" data-test="saved-gone-remove" style="font-size:inherit" onclick="removeGoneSaved(this)">Remove</button></p>' : '');
+}
+// Session 35: "Camp Firwood", "Camp Firwood and Little Owls", "A, B and C"; "2 saved camps" when a name wasn't stored
+function goneSavedText() {
+  var names = _goneSaved.map(function(g){ return g.name; });
+  if (!names.every(Boolean)) return plural(names.length, 'saved camp');
+  return esc(names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]);
 }
 async function removeGoneSaved(btn) {
-  var uid = currentUser.id, ids = _goneSaved;
+  var uid = currentUser.id, ids = _goneSaved.map(function(g){ return g.sid; });
   btn.disabled = true;
   var done = await saveToAccount(function(){ return sbClient.from('user_saved_camps').delete().eq('user_id', uid).in('camp_supabase_id', ids).select(); });
   btn.disabled = false;
@@ -5098,7 +5142,7 @@ async function fetchUserData(load) {
   var userId = load.userId, childrenResp, savedResp, schedResp;
   try {
     childrenResp = await sbClient.from('user_children').select('*').eq('user_id', userId).order('sort_order');
-    savedResp = await sbClient.from('user_saved_camps').select('camp_supabase_id').eq('user_id', userId);
+    savedResp = await sbClient.from('user_saved_camps').select('camp_supabase_id,camp_name').eq('user_id', userId);
     schedResp = await sbClient.from('user_schedules').select('*').eq('user_id', userId);
   } catch(e) { return false; }
   if (childrenResp.error || savedResp.error || schedResp.error) return false; // keep what is on screen
@@ -5116,16 +5160,16 @@ async function fetchUserData(load) {
   if (savedResp.data) {
     savedResp.data.forEach(function(r) {
       var camp = getCampBySupabaseId(r.camp_supabase_id);
-      if (camp) savedCamps.add(camp.id); else if (load.hadCamps) _goneSaved.push(r.camp_supabase_id);
+      if (camp) savedCamps.add(camp.id); else if (load.hadCamps) _goneSaved.push({ sid: r.camp_supabase_id, name: r.camp_name || '' });
     });
   }
   scheduleItems = [];
   var gone = {}; // one per camp, so "All kids" still puts children who share it on one card
   if (schedResp.data) {
     schedResp.data.forEach(function(r) {
-      var sid = r.camp_supabase_id, camp = getCampBySupabaseId(sid) || (load.hadCamps ? gone[sid] = gone[sid] || goneCamp(sid) : null);
+      var sid = r.camp_supabase_id, camp = getCampBySupabaseId(sid) || (load.hadCamps ? gone[sid] = gone[sid] || goneCamp(sid, r.camp_name) : null);
       if (camp) {
-          var item = {campId: camp.id, registered: r.registered, child: r.child_id, dbId: r.id, localId: String(r.id)};
+          var item = {campId: camp.id, registered: r.registered, child: r.child_id, dbId: r.id, localId: String(r.id), sessionId: r.session_id == null ? null : r.session_id};
           if (r.custom_dates) {
             var parts = r.custom_dates.split('|');
             if (parts.length === 2) { item.customStart = parts[0]; item.customEnd = parts[1]; }

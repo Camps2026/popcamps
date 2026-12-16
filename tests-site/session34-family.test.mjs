@@ -14,6 +14,7 @@ const EMPTY = /is empty|No children yet|No saved camps yet|No camps added/;
 // ---- C1 ----
 for (const i of [0, 1]) t(`C1: two sessions with different names on the same dates, number ${i + 1} picked: the dates, and no session name`, week('Dinosaurs', 'Robots'), async (p) => {
   await p.newFamily(arena); await p.openCamp(SAMPLE.stem); await p.tapAddToCalendar(); await p.untilOpen('add camp'); await p.addPickedSession(i); await p.untilCalendarSays(/Issaquah/);
+  await p.changeStored('user_schedules', { session_id: null }); await p.open({ ready: false, hash: '#calendar' }); await p.untilCalendarSays(/Issaquah/); // Session 35: an entry stored before the session was
   const card = (await p.entryCards()).find((x) => /Issaquah/.test(x)); assert.match(card, /Jul 5–9/); assert.doesNotMatch(card, /Dinosaurs|Robots/);
 });
 for (const [what, labels] of [['one session', ['Dinosaurs']], ['two sessions with the same name', ['Dinosaurs', 'Dinosaurs']]]) t(`C1: ${what} on those dates: the name still shows`, week(...labels), async (p) => {
@@ -48,7 +49,7 @@ t('C2: after logging out the screens are empty again, with "Add child"; logging 
 });
 
 // ---- C3 ----
-const removed = async (p) => { await p.newFamily(); await p.saveNote('Maya', steve, A, 'Confirmation 4411'); await p.changeStored('user_schedules', { camp_supabase_id: 999999 }); await p.open({ ready: false, hash: '#calendar' }); await p.untilCalendarSays(/listed anymore/); };
+const removed = async (p) => { await p.newFamily(); await p.saveNote('Maya', steve, A, 'Confirmation 4411'); await p.changeStored('user_schedules', { camp_supabase_id: 999999, camp_name: null }); /* Session 35: stored before names were */ await p.open({ ready: false, hash: '#calendar' }); await p.untilCalendarSays(/listed anymore/); };
 t('C3: a removed camp stays on the calendar with its dates and note; the note can be changed, and it can be removed', {}, async (p) => {
   await removed(p); const [card] = await p.entryCards(); for (const x of [GONE, 'Jul 5–9', 'Confirmation 4411']) assert.ok(card.includes(x), card); assert.match(await p.calendarText(), /1 of 13 weeks planned/);
   assert.deepEqual(await p.goneEntry(), { title: GONE, line: 'It may have closed or been removed from PopCamps. Maya’s dates and any note you wrote are still here.', viewCamp: false, calendarFile: false, remove: true });
