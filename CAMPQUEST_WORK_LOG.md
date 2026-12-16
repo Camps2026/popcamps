@@ -1825,3 +1825,15 @@ Reports: `~/Documents/popcamps-backups/2026-12-16/phase-d/PHASE-D-REPORT.md` and
   - A-5: confirmed.
   - A-6: confirmed (132, 135, 1885).
   - A-8: of the 94 links flagged on Dec 8, 90 have a different link now and 3 camps are gone. 1 is still the flagged link: 186 Snohomish Valley Golf Center (suspicious). Links were not fetched.
+
+## Audit Phase E (2026 vs 2027 data): decisions – Dec 16, 2026
+Report: `~/Documents/popcamps-backups/2026-12-16/phase-e/PHASE-E-REPORT.md` (read-only copy of the live camp tables with the website key, local probes only). No change to the site or the database. P's reviewer checked the counts in the live database: they fit. Correction: every 2027 session starts in June–August 2027 and ends by Sep 3, 2027 (sessions 497 and 498, School of Rock Bellevue, camp 125, run Aug 30 – Sep 3, 2027: still summer 2027, fine).
+
+### Decided by P
+- **Session 38** (added to A-1, A-3–A-7, A-9):
+  - E-1: in a date search only 2027 sessions count (as the "2027 dates posted" switch already does); last summer's dates never match. The date picker must not offer a 2026 search as if it were 2027. Found: "Until Jul 31, 2027" said "822 with 2027 dates on these days", 744 of them with no 2027 dates; Jul 6–10, 2026 said "384 with 2027 dates".
+  - E-2: hours, before & after care and meals known only from the 2026 listing are labelled "Last summer (2026)", in the same style as "Last summer's dates (2026)", on cards, the camp page and My calendar. Ages stay unlabelled. Found: 880 of 958 cards have no 2027 dates (2026 hours on 562, care on 84, meals on 55).
+  - E-3: the wording becomes "2027 dates not yet on PopCamps" (700 of 846 camps without 2027 dates were never checked).
+- **E-4: P's reviewer handles it as a data fix with undo, not Claude** (7 descriptions with 2026 dates: Renton Civic Theatre 1354–1357, STS 1863–1865).
+- **Later:** E-5 (a provider card's registration line comes from its first program) and an age limit on "Dates checked".
+- **Checked and fine:** registration lines are never invented (12 of 14 match the saved page proof, 2 checked by hand by P on Dec 9); every camp with 2027 dates shows "Dates checked"; 2026 dates show only under "Last summer's dates (2026)".
