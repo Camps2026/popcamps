@@ -1806,7 +1806,7 @@ Reports: `~/Documents/popcamps-backups/2026-12-16/phase-d/PHASE-D-REPORT.md` and
 ### Phase D (camp owners), decided by P
 - **Session 37** (after Session 36): D-1 (asks before approving an older request when a newer one exists), D-2 (the owner dashboard checks the website the same way the change form does; approve checks website and registration link), D-3 (the same request is not sent twice), D-4 (Enter in the owner login box presses the button), plus D-5 as SQL + undo for P's reviewer (an owner can only send `status = 'pending'`).
 - **Also Session 37, owner login message:** one message in every case: "If this email has a camp owner login, a link is on its way. Nothing arrived? Email hello@popcamps.one." It no longer says whether an email has an account.
-- **Later:** owners of several camps. **P checks herself:** the Formspree plan limit and spam setting.
+- **Later:** owners of several camps. **P checks:** the Formspree plan limit and spam setting.
 
 ### Phase A (directory), decided by P
 - **Session 38** (after Sessions 36 and 37): A-1, A-3, A-4, A-5, A-6, A-7, A-9.
