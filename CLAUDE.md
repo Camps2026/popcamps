@@ -183,7 +183,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - Remove shows "Removed · Undo" for 8 seconds (`showToast`'s action, `undoRemove`). The bottom message has the light edge `1.5px solid var(--line)` so it shows over the footer
   - After a log-out in another tab, My calendar, Saved camps and My family say "You’ve been logged out" (`_loggedOutElsewhere`, `loggedOutHtml`)
   - A save refused with 23503 (something it points to is gone) says "Please reload the page"
-- Camp-owner fixes (Session 37, Dec 17, 2026; branch `build1-session37-owners`, built, not merged yet):
+- Camp-owner fixes (Session 37, Dec 17, 2026; branch `build1-session37-owners`, merged into main in 3f23666 and pushed):
   - Approving a request when a newer one for the same camp is waiting or approved asks "Approve the older request?" (`askApproveOlder`)
   - The dashboard's website is checked with `siteUrl` / `SITE_BAD`, as in the change form (an empty one is refused); the registration link must be a real https address (`seasonProblems`); Approve checks both
   - The same changes as the request still waiting are not sent again ("These changes are already waiting for review.", `_ownerWaiting`, `sameEdits`)
