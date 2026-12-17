@@ -158,7 +158,7 @@ export async function newPage(site, cfg) {
 
   // ---- calendar ----
   const ids = async (camp) => p.ev((x, nm, n) => [].reduce.call(document.querySelectorAll(x), (a, e) => { if (e.getClientRects().length && (!n || e.querySelector(nm).textContent.trim() === n) && a.indexOf(e.dataset.testId) < 0) a.push(e.dataset.testId); return a; }, []), T('calendar-entry'), T('entry-name'), camp ? camp.name : null);
-  const closeEntry = async () => { if (await isOpen('entry')) { await p.click(T('popup-close')); await untilClosed('entry'); } };
+  const closeEntry = async () => { if (await isOpen('entry')) { await p.click(T('popup-close')); if (await visible(T('discard-yes'))) await p.click(T('discard-yes')); await untilClosed('entry'); } };
   const openEntryById = async (id) => { await p.click(T('calendar-entry', id)); await untilOpen('entry'); };
   const readPopup = async () => ({ camp: await text(T('popup-name')), start: await value(T('popup-start')) || null, end: await value(T('popup-end')) || null, registered: await p.ev((x) => document.querySelector(x).getAttribute('aria-pressed') === 'true', T('popup-registered-yes')), note: await value(T('popup-note')) });
   // Opens the entry of this child, camp and start date (start null: the entry without dates)
@@ -1118,6 +1118,33 @@ export async function newPage(site, cfg) {
     async removeSavedGone() { await start(); await p.click(T('saved-gone-remove')); return message(); },
     async tapAddTooEarly() { await start(); await p.click(T('add-to-calendar')); return message(); },
     async addPickedSession(i) { await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('add-session'), i); await p.click(T('add-confirm-dates')); await shown(T('add-registered-no')); await answerRegistered(); },
+    // ---- Session 36: the calendar's C4–C12, "Removed · Undo", the signed-out view ----
+    entryChanged: () => shownTexts(T('entry-changed')), popupChanged: () => oneText(T('popup-changed')),
+    focused: () => p.ev(() => { var e = document.activeElement; return e && e !== document.body ? e.dataset.test || e.tagName : null; }),
+    async undo() { await start(); await p.click(T('toast-undo')); return message(); },
+    toastLook: () => p.ev((x) => { var cs = getComputedStyle(document.querySelector(x)); return { border: cs.borderTopWidth + ' ' + cs.borderTopStyle + ' ' + cs.borderTopColor, bg: cs.backgroundColor }; }, T('toast')),
+    typeNote: (v) => p.fill(T('popup-note'), v), setStart: (iso) => pickDate('popup-start', iso), endShown: () => value(T('popup-end')),
+    entryOpen: () => isOpen('entry'), discardAsked: () => visible(T('discard-ask')),
+    async tapClose() { await p.click(T('popup-close')); await p.sleep(60); },
+    async keepEditing() { await p.click(T('discard-cancel')); await p.sleep(60); },
+    async discard() { await p.click(T('discard-yes')); await untilClosed('entry'); },
+    async viewCampFromEntry() { await p.click(T('popup-view-camp')); await p.sleep(60); },
+    phoneBack: () => historyStep(-1),
+    // The Google / Apple Calendar file of the open entry, as text
+    calendarFile: () => p.ev((x) => { var out, B = window.Blob; window.Blob = function(parts, o){ out = parts[0]; return new B(parts, o); };
+      var a = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){}; try { document.querySelector(x).click(); } finally { window.Blob = B; HTMLAnchorElement.prototype.click = a; } return out; }, T('popup-ics')),
+    // On another device: the child is removed (with their calendar rows)
+    removeChildElsewhere: (name) => p.ev((n) => { var d = JSON.parse(localStorage.getItem('__fake_db')), k = d.tables.user_children.find((c) => c.name === n);
+      d.tables.user_children = d.tables.user_children.filter((c) => c !== k); d.tables.user_schedules = d.tables.user_schedules.filter((r) => r.child_id !== k.id); localStorage.setItem('__fake_db', JSON.stringify(d)); }, name),
+    // The add window, saving slowly: tap "Not yet" and read which buttons can be pressed while it saves
+    async answerAndLook() { await p.click(T('add-registered-no')); await p.sleep(80);
+      return p.ev((c, x) => ({ cancel: !document.querySelector(c).disabled, close: !document.querySelector(x).disabled }), T('add-cancel'), `${T('add-form')} .sheet-head .iconbtn`); },
+    tapTypeFilter: (type) => p.ev((x) => document.querySelector(x).click(), T('filter-type', type)),
+    pressedTypes: () => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.dataset.testId), T('filter-type')),
+    async openSaved() { await p.click(T('saved-tab')); await p.sleep(60); },
+    escape: () => p.key('Escape'), showCamps: () => showCamps(), go: (name) => go(name),
+    loggedOutTexts: () => shownTexts(T('logged-out')), childTabsText: () => text('#child-tabs'), profileAddShown: () => visible('#profile-add'),
+    async loggedOutLogIn() { await p.click(T('logged-out-login')); await untilOpen('log in'); },
     async newFamily(camp = CAMP.steve) {
       await openCamp(camp); await tapAddToCalendar(); await signUp(); await addChild('Maya', '8');
       await untilOpen('add camp'); const said = await addToCalendar('Maya', '2027-07-05', '2027-07-09'); assert.match(said, /Added/); await shown(T('page-calendar'));

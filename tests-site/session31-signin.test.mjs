@@ -49,7 +49,7 @@ t('B1 an expired sign-in that can\'t be renewed without a connection: the retry 
 t('B1 an entry already removed on another device: a note says it isn\'t there; removing it just works', {}, async (p) => {
   await p.newFamily(); await p.removeStoredEntries();
   assert.match(await p.saveNote('Maya', steve, J5, 'hello', { stay: true }), GONE); await p.closeEntry();
-  assert.match(await p.removeEntry('Maya', steve, J5), /^Removed from calendar$/); await p.calendarIs({ Maya: [] });
+  assert.match(await p.removeEntry('Maya', steve, J5), /^Removed$/); await p.calendarIs({ Maya: [] });
 });
 t('B1 another person is signed in by now: a change goes to nobody, and the page shows that person', {}, async (p) => {
   await p.owner.asP.invite(OTHER); await family(p); await p.openCamp(arena); const was = await everything(p);
