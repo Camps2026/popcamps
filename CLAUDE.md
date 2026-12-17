@@ -177,7 +177,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - The card names the stored session (`entrySession`: only while the camp still has it on the entry's dates), with that session's hours
   - One rule for "Already on …", the "Overlap" flags and the entry window's overlap note: `datesClash` (hours from `entryHours`: 2027 data only). No clash: no shared day; daily hours known for both and apart (a morning and an afternoon session, also of two different camps); one ending on the day the other starts, both longer than a day, unless both have known daytime hours that meet. Anything else, or hours unknown: a clash
   - A removed camp: "Camp Firwood — isn’t listed anymore" (card and window), "Camp Firwood (not listed anymore)" in overlaps; saved: "A and B aren’t listed anymore. Remove" (the count when a name wasn't stored)
-- Calendar fixes (Session 36, Dec 16, 2026; branch `build1-session36-calendar`, not merged yet):
+- Calendar fixes (Session 36, Dec 16, 2026; branch `build1-session36-calendar`, merged into main in 84814e7 and pushed):
   - A card flags a camp that changed: "Not running in 2027" / "Not on the camp’s 2027 dates" (`entryChange`)
   - The entry window asks "Discard your changes?" before unsaved changes are lost (`openSheet`'s `canClose`, `askDiscard`)
   - Remove shows "Removed · Undo" for 8 seconds (`showToast`'s action, `undoRemove`). The bottom message has the light edge `1.5px solid var(--line)` so it shows over the footer
