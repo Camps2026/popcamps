@@ -190,7 +190,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - Enter in the owner login box clicks the button. Every answer is "If this email has a camp owner login, a link is on its way. Nothing arrived? Email hello@popcamps.one." (`OWNER_LINK_SENT`); only an unreachable service says "Check your connection". The box's line: "Already manage a camp on PopCamps? Log in to update your listing." (P avoids "claim")
   - D-5 (owner requests only as 'pending'): `~/Documents/popcamps-backups/2026-12-17/sql/session37-2-…sql`, undo `session37-3-…UNDO.sql` (not run)
   - New owner requests must be 'pending' (database rule; INSERT rule "Owners can submit requests" ends with AND (status = 'pending'); run by P's reviewer on Dec 17, 2026, ~12:37 PT)
-- Directory and 2026 vs 2027 (Session 38, Dec 17, 2026; branch `build1-session38-directory`, not merged yet):
+- Directory and 2026 vs 2027 (Session 38, Dec 17, 2026; branch `build1-session38-directory`, merged into main in 3dfa1be and pushed):
   - A provider matches an age, name or type search when it or one of its programs does (`orItsPrograms`); for age the provider's own ages (`getCampSeason().own`), so a gap between programs never matches. Its card and page show the whole range of its own and its programs' ages; the owner's change form still shows its own
   - A provider's card is left out when one of its programs is in the results (`withoutListedProviders`), in both date groups
   - The city box drops a trailing "WA" / "Washington" (`typedCity`); one letter is no city (no tag, "All of Washington"). Analytics counts "Seattle WA" as "Seattle, WA"
