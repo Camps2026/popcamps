@@ -1,7 +1,7 @@
 // Session 19 (Dec 9, 2026): the "2027 dates posted" switch in the Filters panel ("Only show camps that have announced
 // 2027 dates"). Off by default: search exactly as before. On: only camps whose 2027 season has dates (partial or confirmed,
 // with sessions; an umbrella through its programs); with a date range, only those with a 2027 session in it; never the
-// "haven't posted 2027 dates yet" section. The count line says "N camps · with 2027 dates posted". Age, city and the other
+// "2027 dates not yet on PopCamps" section (its wording since Session 38). The count line says "N camps · with 2027 dates posted". Age, city and the other
 // filters keep their usual rules (an umbrella's ages stay its listing's until every program has 2027 ages).
 // In plain actions only (page.mjs knows the elements).
 import { test, before, after } from 'node:test';
@@ -25,7 +25,7 @@ t('off by default: every search shows the same camps and groups as before, and n
   await p.search({ start: J5, end: J9 }); const g = await p.resultGroups();
   assert.deepEqual(g.dated.sort(), ids(steve, orkila, stem, umbrella));
   for (const c of [arena, review, noDates]) assert.ok(g.undated.includes(String(c.id)), `${c.name} still listed below`);
-  assert.match(g.heading, /^Camps that haven't posted 2027 dates yet/);
+  assert.match(g.heading, /^2027 dates not yet on PopCamps/); // Session 38 (E-3)
 });
 
 t('on, no dates: only the camps with posted 2027 dates (the umbrella through its program); the count says why the list is shorter', ON, async (p) => {
@@ -59,13 +59,14 @@ t('on, with city, age and dates together: exactly the camps that pass all of the
   assert.deepEqual(await p.resultIds(), []);
 });
 
-t('umbrella and programs follow the usual rules: in Shoreline the umbrella and its dated program; the umbrella keeps its listing ages', ON, async (p) => {
+// Session 38 (A-5): when one of its programs is listed, the provider's own card is left out
+t('umbrella and programs follow the usual rules: in Shoreline its dated program (not the umbrella too); the umbrella keeps its listing ages', ON, async (p) => {
   await p.search({ city: 'Shoreline', age: '5' }); await p.datesPosted(true);
-  assert.deepEqual(await sorted(p), ids(umbrella, program), 'the programs without 2027 dates are hidden');
+  assert.deepEqual(await sorted(p), ids(program), 'the programs without 2027 dates are hidden, and so is the umbrella'); 
   await p.search({ city: 'Shoreline', age: '9' }); await p.datesPosted(true);   // Storytellers is 4–6; Dandylyon Drama is listed 4–15
   assert.deepEqual(await sorted(p), ids(umbrella));
   await p.datesPosted(false);
-  assert.ok((await p.resultIds()).length > 1, 'off again: the other programs are back');
+  assert.deepEqual(await sorted(p), ['1839'], 'off again: Playmakers (7–10) is back, in place of the umbrella (Session 38, A-5)');
 });
 
 t('turning it off: the chip, "Clear all", and the "Show all camps" button on an empty list', ON, async (p) => {

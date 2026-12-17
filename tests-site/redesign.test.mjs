@@ -85,14 +85,14 @@ t('summer bar: a Sunday-to-Friday overnight session is one week; the bar grows f
   const c = await p.card(sealth); assert.deepEqual([c.months, c.on, c.weeks], [['Jun', 'Jul', 'Aug', 'Sep'], ['2027-08-30', '2027-09-06'], summer('2027-06-07', '2027-09-06')]);
 });
 t('summer bar: My Calendar shows the planned weeks', {}, async (p) => { await p.newFamily(); await p.go('calendar'); assert.deepEqual(await p.summary(), { line: '1 of 13 weeks planned · 0 of 1 camp registered', on: ['2027-07-05'] }); });
-t('"2027 dates not yet posted": no 2027 dates, dates waiting for review, or another year; and no bar; "Not running in 2027"', ON, async (p) => {
-  for (const c of [arena, review, noDates]) { const x = await p.card(c); assert.deepEqual([x.dates, x.on, x.weeks], ['2027 dates not yet posted', [], []], c.name); }
+t('"2027 dates not yet on PopCamps" (Session 38, E-3; before: "not yet posted"): no 2027 dates, dates waiting for review, or another year; and no bar; "Not running in 2027"', ON, async (p) => {
+  for (const c of [arena, review, noDates]) { const x = await p.card(c); assert.deepEqual([x.dates, x.on, x.weeks], ['2027 dates not yet on PopCamps', [], []], c.name); }
   assert.equal((await p.card(notRunning)).dates, 'Not running in 2027'); assert.equal((await p.card(arena)).reg, 'Registration opens Feb 1, 2099');
-  await p.openCamp(arena); const page = await p.campPage(); assert.equal(page.season, '2027 dates not yet posted'); assert.equal(page.checked, null, 'no "dates checked" without dates');
+  await p.openCamp(arena); const page = await p.campPage(); assert.equal(page.season, '2027 dates not yet on PopCamps'); assert.equal(page.checked, null, 'no "dates checked" without dates');
 });
-for (const [how, cfg] of [['empty', {}], ['not allowed to be read', { seasons: 'denied' }], ['failing', { seasons: 'on', fail: { 'camp_sessions.select': 'network' } }]]) t(`without readable 2027 tables (${how}) the site works from the listing: every card "2027 dates not yet posted", listing ages and hours`, cfg, async (p) => {
-  const c = await p.card(stem); assert.deepEqual([c.dates, c.meta], ['2027 dates not yet posted', 'Issaquah · Ages 6–12']); assert.equal((await p.card(program, umbrella)).meta, 'Shoreline · Ages 4–6 · 9am–Noon');
-  await p.openCamp(stem); assert.equal((await p.campPage()).season, '2027 dates not yet posted');
+for (const [how, cfg] of [['empty', {}], ['not allowed to be read', { seasons: 'denied' }], ['failing', { seasons: 'on', fail: { 'camp_sessions.select': 'network' } }]]) t(`without readable 2027 tables (${how}) the site works from the listing: every card "2027 dates not yet on PopCamps", listing ages, and hours labelled as last summer's (Session 38)`, cfg, async (p) => {
+  const c = await p.card(stem); assert.deepEqual([c.dates, c.meta], ['2027 dates not yet on PopCamps', 'Issaquah · Ages 6–12']); assert.equal((await p.card(program, umbrella)).meta, 'Shoreline · Ages 4–6 · Last summer (2026): 9am–Noon');
+  await p.openCamp(stem); assert.equal((await p.campPage()).season, '2027 dates not yet on PopCamps');
 });
 t('2027 ages replace the listing ages, on the card, the camp page and in the age filter; without 2027 ages the listing ages stay', ON, async (p) => {
   assert.equal((await p.card(stem)).meta, 'Issaquah · Ages 3½–11 · 9am–3pm'); await p.openCamp(stem); assert.equal((await p.campPage()).ages, '3½–11');
@@ -134,7 +134,7 @@ t('date search: 2027 sessions are found by their real dates; nothing found at al
   await p.search({ start: '2027-07-05', end: '2027-07-09' }); assert.deepEqual((await p.resultGroups()).dated.sort(), [steve, orkila, stem, umbrella].map((c) => String(c.id)).sort());
   await p.search({ start: '2027-07-27', end: '2027-07-28' }); assert.deepEqual((await p.resultGroups()).dated, [String(steve.id)], 'a break week of the STEM camp');
   await p.search({ start: '2027-11-01', end: '2027-11-05' }); assert.deepEqual((await p.resultGroups()).dated, []); assert.equal(await p.noResults(), null, 'the camps without 2027 dates are still listed');
-  await p.filters({ name: 'zzzz' }); assert.match(await p.noResults(), /Most camps haven't posted 2027 dates yet/);
+  await p.filters({ name: 'zzzz' }); assert.match(await p.noResults(), /Most camps' 2027 dates are not yet on PopCamps/); // Session 38 (E-3)
 });
 t('soonest start first; camps without 2027 dates after them; home and filter dates are one', ON, async (p) => {
   await p.search({}); const ids = await p.resultIds(); assert.deepEqual(ids.slice(0, 5), [stem, steve, orkila, umbrella, sealth].map((c) => String(c.id)));
