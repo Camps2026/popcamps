@@ -54,7 +54,7 @@ t('C3: a removed camp stays on the calendar with its dates and note; the note ca
   await removed(p); const [card] = await p.entryCards(); for (const x of [GONE, 'Jul 5–9', 'Confirmation 4411']) assert.ok(card.includes(x), card); assert.match(await p.calendarText(), /1 of 13 weeks planned/);
   assert.deepEqual(await p.goneEntry(), { title: GONE, line: 'It may have closed or been removed from PopCamps. Maya’s dates and any note you wrote are still here.', viewCamp: false, calendarFile: false, remove: true });
   assert.equal(await p.noteAndSave('Call them'), 'Note saved'); assert.equal((await p.stored('user_schedules'))[0].notes, 'Call them');
-  await p.goneEntry(); assert.equal(await p.removeOpenEntry(), 'Removed from calendar'); assert.equal((await p.stored('user_schedules')).length, 0);
+  await p.goneEntry(); assert.equal(await p.removeOpenEntry(), 'Removed · Undo'); assert.equal((await p.stored('user_schedules')).length, 0);
 });
 t('C3: a removed camp that overlaps another is named in plain words', {}, async (p) => {
   await removed(p); await p.openCamp(arena); await p.addToCalendar('Maya', A, B); assert.match(await p.overlapText(), /a camp that isn’t listed anymore/);

@@ -469,9 +469,11 @@ body.viewer-open{overflow:hidden;}
 .legal ul,.legal ol{padding-left:22px;}
 .legal a{color:var(--deep);text-underline-offset:3px;}
 
-.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:0 auto;width:fit-content;max-width:min(420px,calc(100vw - 32px));background:var(--deep);color:#fff;padding:14px 20px;border-radius:22px;font-weight:600;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(29,36,34,.25);transform:translateY(24px);opacity:0;visibility:hidden;transition:opacity .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1);z-index:900;pointer-events:none;}
+.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:0 auto;width:fit-content;max-width:min(420px,calc(100vw - 32px));background:var(--deep);color:#fff;padding:14px 20px;border-radius:22px;border:1.5px solid var(--line);font-weight:600;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(29,36,34,.25);transform:translateY(24px);opacity:0;visibility:hidden;transition:opacity .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1);z-index:900;pointer-events:none;}
 .toast.show{transform:none;opacity:1;visibility:visible;}
+/* Session 36: the edge of the site's outlined buttons (.lined), so the message stands out over the dark green footer too */
 .toast .buddy-icon{display:inline-block;vertical-align:-4px;margin-right:4px;}
+.toast .link{color:#fff;margin:-12px 0;pointer-events:auto;} /* Session 36: "Removed · Undo" (the site's text button, white on the message) */
 footer.foot{max-width:1120px;margin:0 auto;width:100%;padding:28px 20px 32px;font-size:13px;line-height:1.6;color:var(--soft);}
 /* Session 16 (FOOTER_TREELINE_APPROVED): deep forest green with the treeline across its top, light text; full width, the words
    in the page's own column */
@@ -1429,7 +1431,8 @@ function openSheet(o) {
     '<div class="sheet-head"><div style="min-width:0">' + (o.above || '') + '<h2 id="' + o.id + '-title" data-test="sheet-title">' + (o.titleHtml || esc(o.title)) + '</h2>' + (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') + '</div>' +
     '<button type="button" class="iconbtn gray" aria-label="Close"' + (o.closeTest ? ' data-test="' + o.closeTest + '"' : '') + '>' + icon('close', 16) + '</button></div><div class="sheet-body" data-test="sheet-body"></div></div>';
   function close() { closeOverlay(o.id); }
-  function dismiss() { close(); if (o.onClose) o.onClose(); }
+  // Session 36: o.canClose() may keep the window open (it then asks first); ✕, Escape, a tap outside and Back all come here
+  function dismiss() { if (o.canClose && !o.canClose()) return; close(); if (o.onClose) o.onClose(); }
   wrap._dismiss = dismiss; // Session 22: the phone's Back closes the top window as its ✕ does
   wrap._cleanup = function() { document.removeEventListener('keydown', onKey, true); if (before && before.isConnected && before.focus) before.focus({ preventScroll: true }); };
   function onKey(e) {
@@ -2708,22 +2711,37 @@ function buildPhoneFlow(c) {
 function completeContact() { if (currentCamp) requireAccount(ensureChildThenSchedule, 'calendar'); }
 function completePhone() { if (currentCamp) requireAccount(ensureChildThenSchedule, 'calendar'); }
 
+// Session 36 (C6): the calendar standard's own ID (the same for the same entry, so adding it again updates it) and time
+// stamp; commas, semicolons, backslashes and line breaks marked as the standard asks; long lines folded; the camp's city
+// and website. Dates are the parent's own day, whatever the time zone.
+function icsText(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsFold(line) { // at most 75 bytes a line; a following line starts with a space
+  var out = '', n = 0;
+  Array.from(line).forEach(function(ch) {
+    var b = new TextEncoder().encode(ch).length;
+    if (n + b > 74) { out += '\r\n '; n = 1; }
+    out += ch; n += b;
+  });
+  return out;
+}
 function downloadICS(item, camp) {
   var s = item.customStart, e = item.customEnd;
   if (!s || !e) { showToast('No dates set for this camp'); return; }
-  var endExcl = new Date(e + 'T12:00:00');
-  endExcl.setDate(endExcl.getDate() + 1);
-  function fmtD(d) { return d.toISOString().split('T')[0].replace(/-/g,''); }
-  var desc = 'Added via PopCamps' + (item.notes ? '\\n' + item.notes.replace(/\n/g,'\\n') : '');
+  function fmtD(iso) { return iso.replace(/-/g, ''); }
+  var link = campLink(camp);
   var ics = [
     'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PopCamps//EN',
     'BEGIN:VEVENT',
-    'DTSTART;VALUE=DATE:' + fmtD(new Date(s + 'T12:00:00')),
-    'DTEND;VALUE=DATE:'   + fmtD(endExcl),
-    'SUMMARY:'  + camp.name,
-    'DESCRIPTION:' + desc,
+    'UID:popcamps-' + (item.dbId || item.localId) + '@popcamps.one',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
+    'DTSTART;VALUE=DATE:' + fmtD(s),
+    'DTEND;VALUE=DATE:'   + fmtD(addDaysISO(e, 1)),
+    'SUMMARY:'  + icsText(camp.name),
+    'DESCRIPTION:' + icsText('Added via PopCamps' + (item.notes ? '\n' + item.notes : '')),
+    camp.location ? 'LOCATION:' + icsText(camp.location) : '',
+    link ? 'URL:' + link : '',
     'END:VEVENT','END:VCALENDAR'
-  ].join('\r\n');
+  ].filter(Boolean).map(icsFold).join('\r\n');
   var blob = new Blob([ics], {type:'text/calendar;charset=utf-8'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2737,6 +2755,7 @@ function fmtDateRange(startStr, endStr) {
   var e = new Date(endStr + 'T12:00:00');
   var sm = months[s.getMonth()], sd = s.getDate();
   var em = months[e.getMonth()], ed = e.getDate();
+  if (startStr === endStr) return sm + ' ' + sd; // Session 36 (C8): one day, "Jul 5" (not "Jul 5\u20135")
   if (sm === em) return sm + ' ' + sd + '\u2013' + ed;
   return sm + ' ' + sd + ' \u2013 ' + em + ' ' + ed;
 }
@@ -3032,6 +3051,11 @@ function familyStatus() {
   return _familyFailed || loadState === 'error' ? 'error' : 'loading';
 }
 function syncFamily() { if (familyStatus() !== _familyDrawn) renderFamily(); }
+// Session 36: logged out in another tab (or the sign-in ended) while this one was open. Until the next log-in or a reload,
+// My calendar, Saved camps and My family say so, in the site's empty box, instead of looking like an empty account.
+var _loggedOutElsewhere = false;
+function loggedOutHere() { return !currentUser && _loggedOutElsewhere; }
+function loggedOutHtml(what) { return '<div class="state" data-test="logged-out"><h3>You’ve been logged out</h3><p>Log in to see your ' + what + '.</p><button type="button" class="btn" data-test="logged-out-login" onclick="showLoginModal()">Log in</button></div>'; }
 function familyWaitHtml(what) { return familyStatus() === 'error' ? loadErrorHtml('Could not load your ' + what) : '<div class="state" role="status"><p style="margin:0">Loading your ' + what + '…</p></div>'; }
 // After logging in from "+ Add a child" or "Add to my calendar": what the parent was doing goes on once the family is here
 // (the camps may still be loading). If the family can't be read, the message about that is enough.
@@ -3144,8 +3168,9 @@ function renderFamily() { _familyDrawn = familyStatus(); renderChildTabs(); rend
 function renderProfileChildren() {
   var list = document.getElementById('profile-children-list');
   if (!list) return;
-  document.getElementById('profile-add').hidden = familyStatus() !== 'ready';
+  document.getElementById('profile-add').hidden = familyStatus() !== 'ready' || loggedOutHere();
   if (familyStatus() !== 'ready') { list.innerHTML = familyWaitHtml('family'); return; }
+  if (loggedOutHere()) { list.innerHTML = loggedOutHtml('family'); return; } // Session 36
   list.innerHTML = children.map(function(child, i) {
     var n = scheduleItems.filter(function(x){ return x.child === child.id; }).map(function(x){ return x.campId; }).filter(function(x, k, a){ return a.indexOf(x) === k; }).length;
     return '<div data-test="profile-child" class="kidrow">' + buddySvg(child.emoji, 34) +
@@ -3247,13 +3272,42 @@ async function putCalendarRowsBack(childId, rows) {
 
 
 /* ─── CALENDAR ENTRIES ─── */
+// Session 36: no question first; "Removed · Undo" for 8 seconds. Undo stores the removed row again (a new id), so the
+// entry comes back with its dates, session, note and "Registered". The keyboard goes to Undo, then to the card in its place.
 async function removeFromScheduleById(localId) {
   var item = scheduleItems.find(function(i){ return i.localId === localId; });
   if (!item) return;
-  if (currentUser && item.dbId && !(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('id', item.dbId).select(); }))) return;
+  var resp = null, uid = currentUser && currentUser.id;
+  if (currentUser && item.dbId && !(resp = await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('id', item.dbId).select(); }))) return;
+  var row = resp && resp.data && resp.data[0], at = entryIndex(localId);
   scheduleItems = scheduleItems.filter(function(i){ return i.localId !== localId; });
   renderSchedule();
-  showToast('Removed from calendar');
+  var canUndo = !item.dbId || (row && row.user_id === uid);
+  showToast('Removed', 8000, null, canUndo ? { label: 'Undo', test: 'toast-undo', run: function(){ undoRemove(item, row, uid); }, gone: function(){ focusEntryAt(at); } } : null);
+  if (!canUndo) focusEntryAt(at);
+}
+async function undoRemove(item, row, uid) {
+  if (scheduleItems.indexOf(item) >= 0 || !childById(item.child)) return; // already back, or the child was removed meanwhile
+  if (item.dbId) {
+    if (!currentUser || currentUser.id !== uid) return;
+    var copy = Object.assign({}, row); delete copy.id; delete copy.created_at; // the database gives new ones
+    var resp = await saveToAccount(function(){ return sbClient.from('user_schedules').insert(copy).select().single(); });
+    if (!resp || !currentUser || currentUser.id !== uid || scheduleItems.indexOf(item) >= 0) return;
+    item.dbId = resp.data.id;
+  }
+  scheduleItems.push(item);
+  renderSchedule();
+  focusEntry(item.localId);
+  var child = childById(item.child);
+  showToast('Back on ' + child.name + '’s calendar', 0, child);
+}
+// Session 36 (C12): the card of an entry after the calendar is drawn again, so the keyboard keeps its place
+function entryButtons() { return [].slice.call(document.querySelectorAll('#plan-view [data-test="calendar-entry"]')); }
+function entryIndex(localId) { return entryButtons().findIndex(function(b){ return (b.getAttribute('onclick') || '').indexOf('\'' + localId + '\'') >= 0; }); }
+function focusEntry(localId) { var b = entryButtons()[entryIndex(localId)]; if (b) b.focus({ preventScroll: true }); }
+function focusEntryAt(i) { // after a removal: the card now in its place, else the one before, else "Find camps"
+  var list = entryButtons(), b = i < 0 ? null : list[Math.min(i, list.length - 1)] || document.querySelector('#plan-view [data-test="calendar-find"]');
+  if (b) b.focus({ preventScroll: true });
 }
 
 // "Find camps" in open weeks: searches from that Monday to the Friday of the last of them
@@ -3264,6 +3318,7 @@ function ageFromCalendar() {
 }
 function findCampsFromCalendar() { ageFromCalendar(); goHome(); }
 function goToSearchFromCalendar(mondayISO, lastMondayISO) {
+  clearFilters(); // Session 36 (C10): as "Clear all" (types, care, meals, name…); the typed city stays
   ageFromCalendar();
   setSearchDates(mondayISO, addDaysISO(lastMondayISO || mondayISO, 4));
   showResults({ quiet: true });
@@ -3274,7 +3329,7 @@ function renderChildTabs() {
   var el = document.getElementById('child-tabs'); if (!el) return;
   if (activeChild !== '__all__' && !childById(activeChild)) activeChild = children.length ? children[0].id : null;
   if (activeChild === '__all__' && children.length < 2) activeChild = children.length ? children[0].id : null;
-  if (familyStatus() !== 'ready') { el.innerHTML = ''; return; }
+  if (familyStatus() !== 'ready' || loggedOutHere()) { el.innerHTML = ''; return; }
   el.innerHTML = children.map(function(c) {
     return '<button type="button" class="child-tab' + (c.id === activeChild ? ' active' : '') + '" data-test="child-tab" data-child-id="' + esc(c.id) + '" aria-pressed="' + (c.id === activeChild) + '">' + buddySvg(c.emoji, 18) + '<span>' + esc(c.name) + '</span></button>';
   }).join('') +
@@ -3331,6 +3386,7 @@ function renderSchedule() {
   document.getElementById('saved-tab').textContent = 'Saved camps' + (nSaved ? ' (' + nSaved + ')' : '');
   if (familyStatus() !== 'ready') { (saved ? favEl : planEl).innerHTML = '<div style="margin-top:14px">' + familyWaitHtml(saved ? 'saved camps' : 'calendar') + '</div>'; return; }
   if (saved) { renderFavorites(); return; }
+  if (loggedOutHere()) { planEl.innerHTML = '<div style="margin-top:14px">' + loggedOutHtml('calendar') + '</div>'; return; }
 
   var all = activeChild === '__all__';
   var kids = all ? children : children.filter(function(c){ return c.id === activeChild; });
@@ -3387,7 +3443,7 @@ function renderSchedule() {
     var same = !e.session && dates && s.status === 'dates' ? s.sessions.filter(function(x){ return x.start === e.range.start && x.end === e.range.end; }) : [];
     var session = e.session || (same.length && same.every(function(x){ return x.label === same[0].label; }) ? same[0] : null);
     var tail = [n > 1 && mon ? 'Week ' + (e.weeks.indexOf(mon) + 1) + ' of ' + n : '', session && session.label ? session.label : '', e.session && e.session.hours ? e.session.hours : s.hours && !s.hoursVary ? s.hours : ''].filter(Boolean);
-    var overlap = group.some(function(x){ return x.overlap.indexOf(mon) >= 0; });
+    var overlap = group.some(function(x){ return x.overlap.indexOf(mon) >= 0; }), changed = entryChange(e.item, c);
     return '<div class="block" style="' + tintStyle(c) + '"><button type="button" class="block-open" data-test="calendar-entry" data-test-id="' + e.item.localId + '" onclick="' + (group.length > 1 ? 'chooseEntry([' + group.map(function(x){ return '\'' + x.item.localId + '\''; }).join(',') + '])' : 'openEventPopup(\'' + e.item.localId + '\')') + '">' +
       '<span class="block-top" data-test="entry-status">' +
         (all ? '<span class="kids" data-test="entry-kids">' + group.map(function(x){ return kidHtml(x.child); }).join('') + '</span><span class="st">' : '') +
@@ -3400,6 +3456,7 @@ function renderSchedule() {
       '</span>' +
       '<span class="block-name" style="display:block" data-test="entry-name">' + esc(c.name) + '</span>' +
       '<span class="block-when" style="display:block">' + when.join('') + (dates ? (when.length ? ' · ' : '') + '<span data-test="entry-dates">' + dates + '</span>' : (when.length ? ' · ' : '') + 'dates not chosen yet') + tail.map(function(t){ return ' · ' + (hoursTimes(t) ? '<span class="nw">' + esc(t) + '</span>' : esc(t)); }).join('') + '</span>' +
+      (changed ? '<span class="overlap" data-test="entry-changed" style="display:block;margin-top:3px">' + changed.short + '</span>' : '') + // Session 36 (C4)
       (e.item.notes && group.length === 1 ? '<span class="block-note" data-test="entry-note-mark">Note: ' + esc(e.item.notes) + '</span>' : '') +
       '</button>' +
       (!e.item.registered && link ? '<div class="block-link"><a class="link" href="' + esc(link) + '" target="_blank" rel="noopener" onclick="track(\'visit_camp_website\', { camp_id: ' + c.supabaseId + ' })">Register on the camp’s website ↗</a></div>' : '') + '</div>';
@@ -3465,6 +3522,7 @@ function openEventPopup(localId) {
   if (!c) return;
   var child = childById(item.child), who = child ? child.name : 'Your child', registered = !!item.registered;
   var s = openSheet({ id: 'event-popup', test: 'entry-popup', title: c.name, closeTest: 'popup-close',
+    canClose: function(){ if (!unsaved()) return true; askDiscard(s.close); return false; }, // Session 36 (C5)
     above: c.gone ? '' : '<span class="pill" style="background:' + typeLook(c)[0] + ';margin-top:8px">' + esc(typeLabel(c)) + '</span>',
     sub: '<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap" data-test="popup-child">For ' + (child ? '<b style="color:var(--ink)">' + kidHtml(child) + '</b>' : '') + (c.gone ? '' : '<span>· ' + esc(cityText(c.location)) + '</span>') + '</span>' });
   s.wrap.querySelector('h2').dataset.test = 'popup-name';
@@ -3475,9 +3533,11 @@ function openEventPopup(localId) {
     var d = itemDates(o), oc = campOf(o);
     if (o !== item && o.child === item.child && d && oc && datesClash(mine, clashInfo(o))) overlaps.push(nameInText(oc) + ' (' + fmtDateRange(d[0], d[1]) + ')');
   });
+  var changed = entryChange(item, c); // Session 36 (C4)
   s.body.innerHTML = '<div class="form">' +
     (c.gone ? '<p class="muted" data-test="popup-gone" style="font-size:15px;margin:0">It may have closed or been removed from PopCamps. ' + esc(who) + '’s dates and any note you wrote are still here.</p>' : '') +
     (overlaps.length ? '<div class="note" data-test="popup-overlap">' + icon('overlap', 18) + '<div><b>Overlap:</b> ' + esc(overlaps.join(', ')) + '</div></div>' : '') +
+    (changed ? '<div class="note" data-test="popup-changed"><div><b>' + changed.short + ':</b> ' + changed.long + '</div></div>' : '') +
     '<div data-test="popup-status"><span class="lbl" id="reg-q">Did you sign up on the camp’s website?</span><div class="two" style="margin-top:8px;gap:8px" role="group" aria-labelledby="reg-q">' +
       '<button type="button" class="choice" data-test="popup-registered-yes">Yes, registered</button><button type="button" class="choice" data-test="popup-registered-no">Not yet</button></div></div>' +
     '<div><span class="lbl" style="margin-bottom:6px">' + esc(who) + '’s dates</span><div class="two">' +
@@ -3494,13 +3554,29 @@ function openEventPopup(localId) {
   $('popup-registered-yes').onclick = function(){ registered = true; draw(); };
   $('popup-registered-no').onclick = function(){ registered = false; draw(); };
   draw();
-  $('popup-start').addEventListener('change', function(){ autoEnd('ep-start', 'ep-end'); syncDateFields(s.body); });
+  // Session 36 (C7): moving the start keeps the length (Jul 5–9 moved to Jul 12 becomes Jul 12–16); with no end yet, as before
+  var lastStart = item.customStart || '';
+  $('popup-start').addEventListener('change', function() {
+    var a = $('popup-start').value, b = $('popup-end').value;
+    if (lastStart && b && b >= lastStart) $('popup-end').value = addDaysISO(a, Math.round((dayOf(b) - dayOf(lastStart)) / 86400000));
+    else autoEnd('ep-start', 'ep-end');
+    lastStart = a;
+    syncDateFields(s.body);
+  });
+  // Session 36 (C5): what the parent changed here and hasn't saved
+  function unsaved() {
+    return $('popup-start').value !== (item.customStart || '') || $('popup-end').value !== (item.customEnd || '') ||
+      $('popup-note').value.trim() !== (item.notes || '') || registered !== !!item.registered;
+  }
   if (!c.gone) $('popup-ics').onclick = function(){ downloadICS(item, c); };
   if (!c.gone) $('popup-view-camp').onclick = function() {
-    s.close();
-    var parent = c.displayType === 'sub-program' ? camps.find(function(p){ return p.name === c.parentId; }) : null;
-    if (parent) { openUmbrellaDetail(parent.id); openProgram(c.id); } // a program inside an umbrella camp
-    else openCampById(c.id);
+    function go() {
+      s.close();
+      var parent = c.displayType === 'sub-program' ? camps.find(function(p){ return p.name === c.parentId; }) : null;
+      if (parent) { openUmbrellaDetail(parent.id); openProgram(c.id); } // a program inside an umbrella camp
+      else openCampById(c.id);
+    }
+    if (unsaved()) askDiscard(go); else go();
   };
   $('popup-remove').onclick = function(){ s.close(); removeFromScheduleById(item.localId); };
   var saveBtn = $('popup-save');
@@ -3530,8 +3606,17 @@ function openEventPopup(localId) {
     if ('registered' in patch) item.registered = registered;
     s.close();
     renderSchedule();
+    focusEntry(item.localId); // Session 36 (C12)
     showToast(said.length === 1 ? said[0] : 'Changes saved');
   };
+}
+// Session 36 (C5): closing the entry window with unsaved changes asks first (as "Reject these changes?" does)
+function askDiscard(onDiscard) {
+  var q = openSheet({ id: 'discard-ask-modal', test: 'discard-ask', title: 'Discard your changes?', z: 600, sub: 'Your changes to the dates, note or “Registered” haven’t been saved.' });
+  q.body.innerHTML = '<div class="form"><button type="button" class="btn" style="background:var(--danger)" data-test="discard-yes">Discard changes</button>' +
+    '<button type="button" class="btn-white lined" data-test="discard-cancel">Keep editing</button></div>';
+  q.body.querySelector('[data-test="discard-cancel"]').onclick = q.close;
+  q.body.querySelector('[data-test="discard-yes"]').onclick = function(){ q.close(); onDiscard(); };
 }
 
 // Every change to the parent's stored data goes through here. Resolves to the response, or null when it was not
@@ -3552,6 +3637,8 @@ async function saveToAccount(request, isChange) {
       return null;
     }
     console.warn('Not saved:', resp.error.message);
+    // Session 36 (C11): something it points to is gone (a child removed on another device, a session taken off the list)
+    if (resp.error.code === '23503') { showToast('That wasn’t saved: something changed since this page was loaded. Please reload the page.', 6000); return null; }
   } catch(e) { console.warn('Not saved:', e.message); }
   showToast("That wasn't saved. Please check your connection and try again.", 5000);
   return null;
@@ -3576,6 +3663,22 @@ function entrySession(item, camp) {
   var s = getCampSeason(camp);
   var x = s.status === 'dates' ? s.sessions.find(function(y){ return String(y.id) === String(item.sessionId); }) : null;
   return x && x.start === item.customStart && x.end === item.customEnd ? x : null;
+}
+// Session 36 (C4): has the camp changed since this entry was added? { short, long } for the card and its window, or null.
+// Not running in 2027; or, with the parent's own dates, a weekday among them that none of the camp's 2027 sessions has
+// (part of a session, or two sessions in a row, is fine). Camps without 2027 dates, and camps no longer listed: null.
+function entryChange(item, camp) {
+  if (!camp || camp.gone) return null;
+  var s = getCampSeason(camp), d = itemDates(item);
+  if (s.status === 'not_running') return { short: 'Not running in ' + SEASON_YEAR, long: 'PopCamps lists this camp as not running in ' + SEASON_YEAR + '. Check the camp’s website.' };
+  if (s.status !== 'dates' || !d) return null;
+  for (var day = d[0]; day <= d[1]; day = addDaysISO(day, 1)) {
+    var weekend = dayOf(day).getDay() % 6 === 0 && day !== d[0] && day !== d[1]; // a weekend between two weeks
+    if (!weekend && !s.sessions.some(function(x){ return x.start <= day && day <= x.end; })) {
+      return { short: 'Not on the camp’s ' + SEASON_YEAR + ' dates', long: 'the camp’s ' + SEASON_YEAR + ' sessions don’t include ' + fmtDateRange(d[0], d[1]) + '. Check the camp’s website, or change the dates.' };
+    }
+  }
+  return null;
 }
 // The daily hours known from the 2027 data, as ['09:00', '12:00']: the session's, else the camp's when it has one set of hours
 function entryHours(camp, session) {
@@ -3741,13 +3844,14 @@ function showAddToScheduleModal() {
     var dup = findDuplicate(c.id, selectedChild, customStart, customEnd, null, newItem.sessionId);
     if (dup) { showToast(duplicateMessage(name, dup), 5000); showStep(false); return; } // added meanwhile: back to the dates
     if (currentUser) {
-      adding = true; t('add-registered-yes').disabled = t('add-registered-no').disabled = true;
+      // Session 36 (C9): Cancel and ✕ are off while it is being saved (closed another way, it is still added, and the calendar shows it)
+      adding = true; t('add-registered-yes').disabled = t('add-registered-no').disabled = t('add-cancel').disabled = s.wrap.querySelector('.sheet-head .iconbtn').disabled = true;
       var uid = currentUser.id;
       var insResp = await saveToAccount(function(){ return sbClient.from('user_schedules').insert({
         user_id: uid, child_id: newItem.child, camp_supabase_id: c.supabaseId, registered: registered, custom_dates: customStart + '|' + customEnd,
         session_id: newItem.sessionId, camp_name: c.name // Session 35
       }).select().single(); });
-      adding = false; t('add-registered-yes').disabled = t('add-registered-no').disabled = false;
+      adding = false; t('add-registered-yes').disabled = t('add-registered-no').disabled = t('add-cancel').disabled = s.wrap.querySelector('.sheet-head .iconbtn').disabled = false;
       if (!insResp) return; // not added: the window stays, so the parent can try again
       if (!currentUser || currentUser.id !== uid) return; // logged out meanwhile
       newItem.dbId = insResp.data.id;
@@ -3813,6 +3917,7 @@ function renderSavedTab() {
 function renderFavorites() {
   var el = document.getElementById('sched-favorites'), list = savedCampList();
   if (!el) return;
+  if (loggedOutHere()) { el.innerHTML = '<div style="margin-top:14px">' + loggedOutHtml('saved camps') + '</div>'; return; } // Session 36
   el.innerHTML = (list.length ? '<div class="camps-grid" style="margin-top:14px">' + list.map(function(c){ return campCard(c, 'saved-card'); }).join('') + '</div>'
     : '<div class="state" data-test="saved-empty" style="margin-top:14px"><h3>No saved camps yet</h3><p>Tap the heart on any camp to save it here.</p><button type="button" class="btn" onclick="goHome()">Find camps</button></div>') +
     (_goneSaved.length ? '<p class="fine" data-test="saved-gone">' + goneSavedText() + (_goneSaved.length === 1 ? ' isn’t' : ' aren’t') + ' listed anymore. <button type="button" class="link" data-test="saved-gone-remove" style="font-size:inherit" onclick="removeGoneSaved(this)">Remove</button></p>' : '');
@@ -4072,11 +4177,18 @@ document.addEventListener('click', function(){ _route.liveY = window.scrollY; },
 window.addEventListener('pagehide', function(){ if (_route.ready && !isAuthHash(location.hash)) history.replaceState(Object.assign({}, history.state, { y: window.scrollY, shown: _resultsShown }), ''); });
 
 // child: shows that child's buddy at the start of the message
-function showToast(msg, ms, child) {
+// Session 36: action { label, test, run, gone }: a button after the words ("Removed · Undo"), which gets the keyboard;
+// gone() runs if the keyboard is still on it when the message goes away
+function showToast(msg, ms, child, action) {
   var t = document.getElementById('toast');
-  t.innerHTML = (child ? buddySvg(child.emoji, 20) : '') + esc(msg);
+  t.innerHTML = (child ? buddySvg(child.emoji, 20) : '') + esc(msg) + (action ? ' · <button type="button" class="link" data-test="' + action.test + '">' + esc(action.label) + '</button>' : '');
   t.classList.add('show');
-  clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove('show'); }, ms || 3200);
+  if (action) { var b = t.querySelector('button'); b.onclick = function(){ t.classList.remove('show'); action.run(); }; b.focus({ preventScroll: true }); }
+  clearTimeout(t._t); t._t = setTimeout(function(){
+    var had = action && t.contains(document.activeElement);
+    t.classList.remove('show');
+    if (had && action.gone) action.gone();
+  }, ms || 3200);
 }
 
 /* ═══════════════════════════════════════════════
@@ -5227,6 +5339,7 @@ var _signingOut = null, _logOuts = 0, _logOutTaps = 0;
 // Takes everything of the signed-in person off the screen and out of the page's memory
 function clearAccountScreen() {
   _logOuts++;
+  _loggedOutElsewhere = false; // Session 36: signInEnded sets it again after
   currentUser = null;
   isAdminUser = false;
   hideOwnerForm();
@@ -5270,6 +5383,7 @@ function signInEnded(session) {
   var page = document.querySelector('.page.active').id;
   document.querySelectorAll('.sheet-wrap').forEach(function(w){ closeOverlay(w.id); }); // they can show a child's name
   clearAccountScreen();
+  if (!session) { _loggedOutElsewhere = true; renderFamily(); } // Session 36: "You’ve been logged out", not an empty calendar
   if (page === 'page-owner' || page === 'page-admin') goHome();
   showToast(session ? 'You’re now logged in as ' + session.user.email + '.' : 'You’ve been logged out.', 5000);
 }

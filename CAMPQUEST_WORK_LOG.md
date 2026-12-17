@@ -1871,3 +1871,32 @@ Report: `~/Documents/popcamps-backups/2026-12-16/phase-h/PHASE-H-REPORT.md` (liv
   - H-10: the sitemap's date is brought up to date.
 - **Checked and fine:** private screens (calendar, saved, family, owner, admin) can't be indexed (only `#…` addresses, content only after sign-in); Analytics never gets the `#…` part, so not a sign-in link's `#access_token`; internal files are not published; robots.txt and sitemap valid; the only image loaded is the favicon; the Back cache works; every database request was a read.
 - **Later (launch and marketing):** every shared link shows the home page's preview, and Google knows only one PopCamps page (per-camp pages would need separate files or a build step).
+
+## Fix order before launch (decided by P, Dec 16, 2026)
+Everything from the audit is fixed before launch, in this order:
+- **Session 36:** C4–C12, "Removed · Undo", and the signed-out My calendar view after a log-out in another tab.
+- **Session 37:** D-1 to D-4, D-5 (SQL + undo for P's reviewer), and the single owner-login message.
+- **Session 38:** A-1, A-3 to A-7, A-9, and E-1 to E-3.
+- **Session 39:** G-1 to G-6.
+- **Session 40:** H-1 (with the sharing picture P's reviewer designs and P approves), H-2 to H-10, the iPhone home-screen icon, and a `CLAUDE.md` line about the one allowed 404 file.
+
+Each session: plan with exact changes (diff saved for P's reviewer) → P's yes → build on a local branch from main, full suite, notes, local commit, as-built diff → P's review → merge (merge commit, no force), full suite on main, push, live check, notes "merged and pushed". A database change: SQL + undo for P's reviewer, run only after P's yes and before the page that needs it. Existing elements and styles only; nothing that works changes unless the plan says so and P approved it.
+
+## Session 36: the calendar's last audit fixes (C4–C12), "Removed · Undo", the signed-out view – Dec 16, 2026
+Branch `build1-session36-calendar` (from `main` d38d60b). **Built, not merged or pushed** (waiting for P's review). No database change. Plan approved by P on Dec 16 with answers: the signed-out view only after a log-out in another tab; Undo 8 seconds; wording as planned; the one style line for Undo allowed.
+
+- **C4:** a card says "Not running in 2027" or "Not on the camp’s 2027 dates" (orange, like "Overlap"); the entry window explains in the yellow note box. Part of a session, sessions back to back, camps without 2027 dates and removed camps are never flagged.
+- **C5:** closing the entry window with unsaved changes (✕, Escape, tap outside, Back, "View camp page") asks "Discard your changes?" ("Discard changes" / "Keep editing", the look of "Reject these changes?"). Save and Remove never ask.
+- **C6:** the calendar file has its ID and time stamp, marked commas, semicolons and backslashes, folded long lines, the camp's city and website; dates no longer shift in far time zones. **P checks it on the iPhone and in Google Calendar after the merge.**
+- **C7:** moving an entry's start keeps its length (entry window only).
+- **C8:** one day reads "Jul 5".
+- **C9:** Cancel and ✕ of the add window are off while it saves.
+- **C10:** "Find camps" in an open week clears the filters like "Clear all" (the typed city stays), then age and week.
+- **C11:** a refused save because something is gone (e.g. a child removed on another device): "That wasn’t saved: something changed since this page was loaded. Please reload the page." Other failures keep their messages.
+- **C12:** after Save the keyboard returns to the same card.
+- **Removed · Undo:** no question first; 8 seconds; the keyboard goes to Undo, then to the card in its place; Undo stores the same entry again (a new row id) and says "Back on Maya’s calendar". Already removed on another device: just "Removed".
+- **Signed-out view:** after a log-out in another tab, My calendar, Saved camps and My family show "You’ve been logged out / Log in to see your … / Log in" in the site's empty box, without "+ Add child", until the next log-in or a reload. Logging out on the same tab is unchanged.
+- **Added by P at approval:** the bottom message had the same dark green as the footer and almost disappeared over it. It now has the light edge of the outlined buttons (`1.5px solid var(--line)`); checked over the footer and over the light page at 320 and 390 px.
+- **Found, not changed:** at 320 px the top bar's "Sign up / Log in" button is cut ("Sign up / L…"), the same on `main` (G session material).
+- **Tests:** new `tests-site/session36-calendar.test.mjs` (27; on the page before, 21 fail and the 6 "nothing changes" checks pass). `page.mjs`: Session 36 helpers, and `closeEntry` answers "Discard changes" when asked. Changed on purpose: `session34-family` C3 and `session31-signin` B1 (the removal message). C11's "session removed" case can't be tested here (the stand-in doesn't model that link); the child case is. Full suite: 593 pass, 0 fail (566 before).
+- **Plan, diffs and screenshots:** `~/Documents/popcamps-backups/2026-12-16/session36-plan/` (with the Phase C report, copied from the Dec 13 session record) and `~/Documents/popcamps-backups/2026-12-16/session36-build/`.
