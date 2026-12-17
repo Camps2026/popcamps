@@ -182,7 +182,7 @@
   //   camps, camp_seasons, camp_sessions: everyone reads. camps: only admins update. camp_seasons, camp_sessions: only admins
   //   insert and update; only admins delete camp_sessions.
   //   camp_edit_requests: a signed-in user inserts rows for themself, only for a camp they own (a camp_owners row); reads their
-  //   own; admins read all and are the only ones who update.
+  //   own; admins read all and are the only ones who update. Since Session 37 (D-5) an inserted request must be 'pending'.
   //   Setting rules: 'before' = the rules before that file (owner-rules-2026-12-01.BEFORE.txt): a camp's owner may also update
   //   its listing, nobody deletes camp_sessions, and a request may name any camp.
   //   camp_owners, site_admins: each user reads only their own rows; nobody writes them from the site (__fakeAdmin does, as P).
@@ -216,7 +216,8 @@
     if (t === 'camp_photos') return op === 'select' && (row.status === 'approved' || admin || owns(d, uid, row.camp_id));
     if (t === 'camp_edit_requests') {
       if (op === 'select') return admin || (!!uid && row.user_id === uid);
-      if (op === 'insert') return !!uid && row.user_id === uid && (before || owns(d, uid, row.camp_id));
+      // Session 37 (D-5, session37-2-…sql): a request is sent only as 'pending'. rules: 'beforeD5' = as before that file
+      if (op === 'insert') return !!uid && row.user_id === uid && (before || owns(d, uid, row.camp_id)) && (before || c.rules === 'beforeD5' || row.status === 'pending');
       return op === 'update' && admin;
     }
     return op === 'select' && !!uid && row.user_id === uid;   // camp_owners, site_admins
@@ -320,7 +321,8 @@
   var publicUser = function (u) { return { id: u.id, email: u.email, created_at: u.created_at }; };
   var tooShort = function (pw) { return String(pw == null ? '' : pw).length < 8; }, WEAK = { code: 'weak_password', message: 'simulated failure: Password should be at least 8 characters.' };
   // Session 32: fail: { 'auth.…': 'limit' } = too many tries, with the service's own status and code
-  var refusal = function (key, message) { var f = shouldFail(key); return !f ? null : f === 'limit' ? { status: 429, code: 'over_email_send_rate_limit', message: 'simulated failure: For security purposes, you can only request this after 52 seconds.' } : { message: message }; };
+  var refusal = function (key, message) { var f = shouldFail(key); return !f ? null : f === 'limit' ? { status: 429, code: 'over_email_send_rate_limit', message: 'simulated failure: For security purposes, you can only request this after 52 seconds.' }
+    : f === 'network' ? { name: 'AuthRetryableFetchError', status: 0, message: 'simulated failure: Failed to fetch' } : { message: message }; }; // 'network': the service can't be reached (as supabase-js reports it)
   var auth = {
     // recovery: 'email' = the page was opened from the reset link sent to that address: like the real library, the link
     // signs the person in and the page hears PASSWORD_RECOVERY (and, here, nothing else: the site must not need SIGNED_IN).
@@ -387,6 +389,7 @@
     },
     // The owner's login link. Setting magicLink: 'click' = the owner at once clicks the link in the email (signed in); otherwise only "sent".
     signInWithOtp: async function (o) {
+      window.__fakeLog.push({ key: 'auth.signInWithOtp' }); // Session 37: counted (D-4)
       await wait(cfg().latency == null ? 5 : cfg().latency);
       var no = refusal('auth.signInWithOtp', 'simulated failure'); if (no) return { data: {}, error: no };
       var u = db().users.find(function (x) { return x.email === o.email; });

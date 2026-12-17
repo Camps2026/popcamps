@@ -1250,9 +1250,9 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   <div class="narrow owner-view" data-portal-view="admin-login" data-test="admin-login" hidden style="max-width:860px;display:flex;flex-direction:column;gap:12px">
     <div id="owner-login-section" class="card-box">
       <h2 style="margin-bottom:4px">Camp owner login</h2>
-      <p class="muted" style="font-size:14px;margin-bottom:14px">Already claimed your camp? Log in to manage your listing.</p>
+      <p class="muted" style="font-size:14px;margin-bottom:14px">Already manage a camp on PopCamps? Log in to update your listing.</p>
       <div id="owner-login-form" class="form">
-        <div class="field"><label for="owner-email-input">Your email address</label><input id="owner-email-input" maxlength="254" data-test="owner-email" type="email" autocomplete="email" placeholder="director@yourcamp.com" onkeydown="if(event.key==='Enter')sendOwnerLoginLink()"></div>
+        <div class="field"><label for="owner-email-input">Your email address</label><input id="owner-email-input" maxlength="254" data-test="owner-email" type="email" autocomplete="email" placeholder="director@yourcamp.com" onkeydown="if(event.key==='Enter')document.getElementById('owner-login-btn').click()"></div>
         <button type="button" onclick="sendOwnerLoginLink()" id="owner-login-btn" data-test="owner-login-send" class="btn">Send login link</button>
         <div id="owner-login-msg" data-test="owner-login-msg" role="status" style="font-size:14px;font-weight:600;display:none;padding:12px 14px;border-radius:14px"></div>
       </div>
@@ -4789,6 +4789,9 @@ var FIELD_NAMES = { camp_name: 'Camp name', camp_type: 'Type', website_url: 'Web
   registration_opens: 'Registration opens (date)', registration_opens_text: 'Registration opens', registration_url: 'Registration link', schedule_note: 'Schedule note',
   start_date: 'Start', end_date: 'End', label: 'Label', age_min: 'Youngest age', age_max: 'Oldest age' };
 
+// Session 37: one answer whether or not this email has an owner login (also for "too many tries", which only an address with a
+// login can reach), so the box never tells anyone whether an account exists. Only a lost connection is said as such.
+var OWNER_LINK_SENT = 'If this email has a camp owner login, a link is on its way. Nothing arrived? Email hello@popcamps.one.';
 async function sendOwnerLoginLink() {
   var email = (document.getElementById('owner-email-input').value || '').trim();
   var msgEl = document.getElementById('owner-login-msg');
@@ -4799,13 +4802,12 @@ async function sendOwnerLoginLink() {
   try {
     var redirectTo = window.location.origin + window.location.pathname;
     var result = await sbClient.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } });
-    if (result.error) {
-      console.warn('Owner login link:', result.error.message);
-      var why = signInProblem(result.error);
-      msgEl.textContent = why === 'unknown' ? 'We couldn’t find a camp owner login for this email. Email hello@popcamps.one and we’ll help.' : why === 'many' ? TOO_MANY : 'That didn’t work. Check your connection and try again.';
+    if (result.error) console.warn('Owner login link:', result.error.message);
+    if (result.error && result.error.name === 'AuthRetryableFetchError') { // the service couldn't be reached
+      msgEl.textContent = 'That didn’t work. Check your connection and try again.';
       msgEl.style.background = 'var(--danger-bg)'; msgEl.style.color = 'var(--danger)';
     } else {
-      msgEl.textContent = 'Login link sent. Check your email!';
+      msgEl.textContent = OWNER_LINK_SENT;
       msgEl.style.background = 'var(--ok-bg)'; msgEl.style.color = 'var(--ink)';
     }
     msgEl.style.display = 'block';
@@ -4857,7 +4859,7 @@ function syncDashboardNav() {
 }
 
 function hideOwnerForm() {
-  ownerCampId = null; ownerCampData = null; ownerSeason = null; ownerSessions = [];
+  ownerCampId = null; ownerCampData = null; ownerSeason = null; ownerSessions = []; _ownerWaiting = null;
   syncDashboardNav();
   var area = document.getElementById('owner-edit-area'); if (area) area.style.display = 'none';
   document.querySelectorAll('#owner-edit-area input, #owner-edit-area textarea').forEach(function(i){ i.value = ''; });
@@ -4904,11 +4906,12 @@ async function populateOwnerForm(camp) {
   $('owner-edit-area').style.display = 'block';
   // An earlier request still waiting; Session 23: and whether the latest one was rejected (the owner is told)
   var rr = await Promise.all([
-    sbClient.from('camp_edit_requests').select('id,created_at').eq('camp_id', ownerCampId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1),
+    sbClient.from('camp_edit_requests').select('id,created_at,edits').eq('camp_id', ownerCampId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1),
     sbClient.from('camp_edit_requests').select('id,status').eq('camp_id', ownerCampId).order('created_at', { ascending: false }).limit(1)
   ]);
   var pr = rr[0], lr = rr[1];
   var pending = !pr.error && pr.data && pr.data[0];
+  _ownerWaiting = pending ? withoutSender(pending.edits) : null; // Session 37 (D-3)
   $('owner-rejected-notice').style.display = !lr.error && lr.data && lr.data[0] && lr.data[0].status === 'rejected' ? 'flex' : 'none';
   var noticeEl = $('owner-pending-notice');
   noticeEl.style.display = pending ? 'flex' : 'none';
@@ -4960,7 +4963,9 @@ function weekProblems(w) {
 }
 function seasonProblems(season) {
   var u = season.registration_url;
-  return u && !/^https:\/\//i.test(u) ? ['The registration link must start with https://'] : [];
+  if (!u) return [];
+  if (!/^https:\/\//i.test(u)) return ['The registration link must start with https://'];
+  return siteUrl(u) ? [] : ['The registration link must be a web address, for example https://mycamp.org/register']; // Session 37 (D-2)
 }
 // Reads the form. Returns { edits, problems: [{el, msg}] }; edits holds only what changed.
 function readOwnerForm() {
@@ -4969,6 +4974,12 @@ function readOwnerForm() {
   var now = { camp_name: $('edit-camp-name').value, camp_type: $('edit-camp-type').value, website_url: $('edit-website').value, city_state: $('edit-city').value, description: $('edit-description').value };
   OWNER_FIELDS.listing.forEach(function(k){ if (!sameValue(ownerCampData[k], now[k])) listing[k] = blankToNull(now[k]); });
   if ('camp_name' in listing && !listing.camp_name) problems.push({ el: $('edit-camp-name'), msg: 'Please keep a camp name.' });
+  // Session 37 (D-2): a changed website is checked as in "Change my camp's info"; "mycamp.org" is sent as "https://mycamp.org"
+  if ('website_url' in listing) {
+    if (!siteUrl(listing.website_url)) problems.push({ el: $('edit-website'), msg: SITE_BAD });
+    else if (siteUrl(listing.website_url) === ownerCampData.website_url) delete listing.website_url; // "mycamp.org" for "https://mycamp.org": no change
+    else listing.website_url = siteUrl(listing.website_url);
+  }
   var cur = ownerSeason || {}, nowS = { hours: $('edit-hours').value, registration_opens: $('edit-reg-date').value, registration_opens_text: $('edit-reg-text').value, registration_url: $('edit-reg-url').value };
   if (OWNER_ASKS_PRICE) nowS.price_text = $('edit-price').value; // Session 24: off: the price is never read, never sent
   Object.keys(nowS).forEach(function(k){ if (!sameValue(cur[k] == null ? '' : String(cur[k]).slice(0, k === 'registration_opens' ? 10 : undefined), nowS[k])) season[k] = blankToNull(nowS[k]); });
@@ -5020,6 +5031,7 @@ async function submitOwnerEdits() {
   var r = readOwnerForm();
   if (r.problems.length) { showOwnerErrors(r.problems); return; }
   if (!Object.keys(r.edits).length) { top.textContent = 'Nothing has changed yet.'; top.style.display = 'block'; return; }
+  if (_ownerWaiting && sameEdits(r.edits, _ownerWaiting)) { top.textContent = 'These changes are already waiting for review.'; top.style.display = 'block'; return; } // Session 37 (D-3)
   btn.disabled = true; btn.textContent = 'Sending...';
   var sess = (await sbClient.auth.getSession()).data.session;
   if (!sess) { showToast('Please log in again.'); btn.disabled = false; btn.textContent = 'Send for review'; return; }
@@ -5027,6 +5039,7 @@ async function submitOwnerEdits() {
   try { resp = await sbClient.from('camp_edit_requests').insert({ camp_id: ownerCampId, user_id: sess.user.id, status: 'pending', edits: Object.assign({ owner_email: sess.user.email || null }, r.edits) }); } catch (e) { resp = { error: e }; }
   btn.disabled = false; btn.textContent = 'Send for review';
   if (resp.error) { top.textContent = 'Your changes weren’t sent. Please check your connection and try again.'; top.style.display = 'block'; return; }
+  _ownerWaiting = r.edits;
   showToast('Changes sent for review!');
   document.getElementById('owner-rejected-notice').style.display = 'none'; // Session 23: a new request replaces the rejected one
   var noticeEl = document.getElementById('owner-pending-notice');
@@ -5035,6 +5048,15 @@ async function submitOwnerEdits() {
 }
 
 function ownerLogout() { logOut(); }
+
+// Session 37 (D-3): the changes of the request still waiting (without who sent it), so the same ones aren't sent twice
+var _ownerWaiting = null;
+function withoutSender(edits) { var e = Object.assign({}, edits && typeof edits === 'object' ? edits : {}); delete e.owner_email; return e; }
+// Two requests' changes, compared whatever the order of their parts (the database may store them in another order)
+function sameEdits(a, b) {
+  function key(v) { return v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(key).join(',') + ']' : '{' + Object.keys(v).sort().map(function(k){ return JSON.stringify(k) + ':' + key(v[k]); }).join(',') + '}') : JSON.stringify(v === undefined ? null : v); }
+  return key(a) === key(b);
+}
 
 /* ─── ADMIN REVIEW ─── */
 // A request as it will be applied: only the allowed fields. Requests sent before Dec 1, 2026 (one flat object) give their
@@ -5122,7 +5144,8 @@ async function loadAdminRequests() {
 // Approve: every step is checked, also for "0 rows changed" (what the database answers when a rule doesn't allow it).
 // The request is marked approved only when every step worked; otherwise the step is named and it stays pending.
 // Steps that worked stay done; approving again is safe (a week that is already there is not added twice).
-async function approveEditRequest(requestId, btn) {
+// Session 37 (D-1): olderOk = P already said yes to approving it although a newer request for the camp exists
+async function approveEditRequest(requestId, btn, olderOk) {
   var card = btn.closest('.review-card'), errEl = card.querySelector('[data-test="admin-error"]'), info = _adminData[requestId];
   function fail(msg) { errEl.textContent = msg + ' The request is still pending.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Approve & publish'; }
   function rows(r, n) { return !r.error && Array.isArray(r.data) && r.data.length === n; }
@@ -5130,10 +5153,18 @@ async function approveEditRequest(requestId, btn) {
   errEl.style.display = 'none';
   btn.disabled = true; btn.textContent = 'Approving...';
   try {
-    var rq = await sbClient.from('camp_edit_requests').select('id,camp_id,status,edits').eq('id', requestId).maybeSingle();
+    var rq = await sbClient.from('camp_edit_requests').select('id,camp_id,status,edits,created_at').eq('id', requestId).maybeSingle();
     if (rq.error || !rq.data) return fail('Reading the request failed.');
     if (rq.data.status !== 'pending') return fail('This request was already ' + rq.data.status + '.');
     var campId = rq.data.camp_id, plan = cleanEdits(rq.data.edits), name = info.camp.camp_name || 'this camp';
+    // Session 37 (D-1): a newer request for this camp, still waiting or already approved: ask first
+    if (!olderOk) {
+      var nr = await sbClient.from('camp_edit_requests').select('id,status,created_at').eq('camp_id', campId).in('status', ['pending', 'approved']);
+      if (nr.error) return fail('Checking for newer requests failed.');
+      var newer = (nr.data || []).filter(function(x){ return x.id !== requestId && new Date(x.created_at) > new Date(rq.data.created_at); })
+        .sort(function(a, b){ return new Date(b.created_at) - new Date(a.created_at); })[0];
+      if (newer) { btn.disabled = false; btn.textContent = 'Approve & publish'; askApproveOlder(requestId, btn, newer, name); return; }
+    }
     // The camp's 2027 season and weeks as they are now
     var sr = await sbClient.from('camp_seasons').select('id,status').eq('camp_id', campId).eq('season_year', SEASON_YEAR).maybeSingle();
     if (sr.error) return fail('Reading the 2027 season failed.');
@@ -5144,6 +5175,8 @@ async function approveEditRequest(requestId, btn) {
     if (strange.length) return fail('Checking the weeks failed: week ' + strange.join(', ') + ' is not one of this camp’s weeks.');
     var problems = [].concat.apply(seasonProblems(plan.season), plan.add.map(weekProblems).concat(plan.update.map(function(u){ return weekProblems(Object.assign({}, mine(u.id), u)); })));
     if (plan.listing.camp_name === null || plan.listing.camp_name === '') problems.push('The camp name can’t be empty.');
+    // Session 37 (D-2): the website must be a web address; "mycamp.org" (a request from before) is published as "https://mycamp.org"
+    if ('website_url' in plan.listing) { if (siteUrl(plan.listing.website_url)) plan.listing.website_url = siteUrl(plan.listing.website_url); else problems.push('The website isn’t a web address.'); }
     if (problems.length) return fail('Checking the request failed: ' + problems.filter(function(p, i, a){ return a.indexOf(p) === i; }).join(' '));
     if (plan.remove.length && !confirm('Remove these weeks from ' + name + '?\n' + plan.remove.map(function(id){ return '• ' + weekText(mine(id)); }).join('\n'))) { btn.disabled = false; btn.textContent = 'Approve & publish'; return; }
     var summer = Object.keys(plan.season).length || plan.add.length || plan.update.length || plan.remove.length, now = new Date().toISOString();
@@ -5191,7 +5224,17 @@ async function approveEditRequest(requestId, btn) {
   loadAdminRequests();
 }
 
-// Session 23: Reject asks first (Approve & publish does not)
+// Session 37 (D-1): approving an older request when a newer one exists asks first (the look of "Reject these changes?")
+function askApproveOlder(requestId, btn, newer, name) {
+  var when = new Date(newer.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  var s = openSheet({ id: 'older-ask-modal', test: 'admin-older-ask', title: 'Approve the older request?', z: 600,
+    sub: 'A newer request for ' + esc(name) + ', sent ' + esc(when) + ', ' + (newer.status === 'approved' ? 'was already approved' : 'is still waiting') + '. Approving this older one can undo its changes.' });
+  s.body.innerHTML = '<div class="form"><button type="button" class="btn" data-test="admin-older-yes">Approve older request</button>' +
+    '<button type="button" class="btn-white lined" data-test="admin-older-cancel">Cancel</button></div>';
+  s.body.querySelector('[data-test="admin-older-cancel"]').onclick = s.close;
+  s.body.querySelector('[data-test="admin-older-yes"]').onclick = function(){ s.close(); approveEditRequest(requestId, btn, true); };
+}
+// Session 23: Reject asks first (Approve & publish asks only for an older request, Session 37)
 function askRejectEditRequest(requestId, btn) {
   var s = openSheet({ id: 'reject-ask-modal', test: 'admin-reject-ask', title: 'Reject these changes?', z: 600, sub: 'The owner will see that they were not published.' });
   s.body.innerHTML = '<div class="form"><button type="button" class="btn" style="background:var(--danger)" data-test="admin-reject-yes">Reject changes</button>' +
