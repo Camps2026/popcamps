@@ -1837,3 +1837,18 @@ Report: `~/Documents/popcamps-backups/2026-12-16/phase-e/PHASE-E-REPORT.md` (rea
 - **E-4: P's reviewer handles it as a data fix with undo, not Claude** (7 descriptions with 2026 dates: Renton Civic Theatre 1354–1357, STS 1863–1865).
 - **Later:** E-5 (a provider card's registration line comes from its first program) and an age limit on "Dates checked".
 - **Checked and fine:** registration lines are never invented (12 of 14 match the saved page proof, 2 checked by hand by P on Dec 9); every camp with 2027 dates shows "Dates checked"; 2026 dates show only under "Last summer's dates (2026)".
+
+## Audit Phase G (phone use and accessibility): decisions – Dec 16, 2026
+Report: `~/Documents/popcamps-backups/2026-12-16/phase-g/PHASE-G-REPORT.md` (local tests with test data, 83 screenshots in `screens/`; 320/375/390/430 px, 768, 1024, 1280, 1440; real clicks and key presses; no password box read). No change to the site or the database. Full suite on main: 566 pass, 0 fail.
+
+### Decided by P
+- **Session 39 (accessibility, after Sessions 36–38):**
+  - G-1: after a screen change, focus moves to the new screen's heading, as the owner page already does (`preventScroll`); Back to results returns focus to the name of the card the parent came from. Found: focus dropped to the page itself after every screen change.
+  - G-2: Tab with the phone menu open no longer reaches the controls behind it.
+  - G-3: the browser tab title changes with the screen (e.g. "Camp Sealth · PopCamps"); a title never includes a child's name.
+  - G-4: the results screen gets a heading.
+  - G-5: a "Skip to content" link.
+  - G-6, if simple: with WCAG text spacing at 320 px, the calendar entry's dates and the results summary are no longer cut.
+- **Later:** pixel font sizes (a browser's own font-size setting has no effect; zoom works).
+- **After Session 39:** P does a short VoiceOver check on an iPhone.
+- **Checked and fine:** no sideways scroll at any width; every control named, at least 44 px high (text links in sentences excepted) and with enough contrast; a focus ring at every keyboard stop; windows keep focus inside, close with Escape and return focus to their button; Back closes the top window first and returns to results at the same scroll; landscape and pinch zoom work.
