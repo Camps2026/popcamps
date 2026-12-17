@@ -715,7 +715,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
           <button type="button" class="clear-x" id="location-clear-btn" onclick="clearLocationInput()" aria-label="Clear city"></button>
         </div>
         <div id="city-dropdown" class="city-dd"></div>
-        <label class="check" id="nearby-toggle-hero" style="display:none"><input type="checkbox" id="include-nearby" onchange="toggleNearby('hero')">Include nearby cities</label>
+        <label class="check" id="nearby-toggle-hero" style="display:none"><input type="checkbox" id="include-nearby" data-test="search-nearby" onchange="toggleNearby('hero')">Include nearby cities</label>
       </div>
       <div class="field">
         <label for="age-filter">Child's age</label>
@@ -771,7 +771,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
           <div class="filter-group" role="group" aria-labelledby="ft-loc">
             <span class="lbl" id="ft-loc">Location</span>
             <div id="location-filter-chips" class="chips"><span class="muted" style="font-size:14px">Loading cities…</span></div>
-            <label class="check" style="margin-top:6px"><input type="checkbox" id="include-nearby-fp" onchange="toggleNearby('fp')">Include nearby cities</label>
+            <label class="check" style="margin-top:6px"><input type="checkbox" id="include-nearby-fp" data-test="filter-nearby" onchange="toggleNearby('fp')">Include nearby cities</label>
           </div>
           <div class="filter-divider"></div>
           <div class="filter-group" role="group" aria-labelledby="ft-dates">
@@ -847,7 +847,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
       <span class="pill" id="umb-type" data-test="umbrella-type"></span>
       <h1 data-test="umbrella-name" id="umb-name"></h1>
       <p id="umb-loc" data-test="umbrella-loc"></p>
-      <p id="umb-summary" style="margin-top:6px"></p>
+      <p id="umb-summary" data-test="umbrella-ages" style="margin-top:6px"></p>
       <a class="link" id="umb-website-btn" href="#" target="_blank" rel="noopener" style="margin-top:6px">Camp's website ↗</a>
     </section>
     <h2 class="block-h" id="pb-count"></h2>
@@ -1454,11 +1454,11 @@ function openSheet(o) {
 }
 
 /* ─── DATE FIELDS: a button that opens a one-month sheet, which closes on a tap ─── */
-// dateField({id, label, test, end: true, pair: <id of the start/end field>, value, change: 'js()', short})
+// dateField({id, label, test, end: true, pair: <id of the start/end field>, value, change: 'js()', short, min: <first day allowed>})
 function dateField(o) {
   return '<div class="field"><span class="lbl" id="' + o.id + '-lbl">' + esc(o.label) + '</span>' +
     '<button type="button" class="datebtn" id="' + o.id + '-btn" data-test="' + o.test + '-open" aria-labelledby="' + o.id + '-lbl ' + o.id + '-btn" aria-haspopup="dialog" onclick="openDateSheet(\'' + o.id + '\')"></button>' +
-    '<input type="hidden" id="' + o.id + '" data-test="' + o.test + '" data-label="' + esc(o.label) + '" data-role="' + (o.end ? 'end' : 'start') + '" data-pair="' + o.pair + '"' + (o.clear ? ' data-clear="1"' : '') + (o.change ? ' onchange="' + o.change + '"' : '') + ' value="' + (o.value || '') + '"></div>';
+    '<input type="hidden" id="' + o.id + '" data-test="' + o.test + '" data-label="' + esc(o.label) + '" data-role="' + (o.end ? 'end' : 'start') + '" data-pair="' + o.pair + '"' + (o.clear ? ' data-clear="1"' : '') + (o.min ? ' data-min="' + o.min + '"' : '') + (o.change ? ' onchange="' + o.change + '"' : '') + ' value="' + (o.value || '') + '"></div>';
 }
 function syncDateFields(root) {
   (root || document).querySelectorAll('input[data-pair]').forEach(function(inp) {
@@ -1476,8 +1476,9 @@ function openDateSheet(inputId) {
   var inp = document.getElementById(inputId); if (!inp) return;
   var pair = document.getElementById(inp.dataset.pair), isEnd = inp.dataset.role === 'end';
   var min = isEnd && pair && pair.value ? pair.value : '';
+  if (inp.dataset.min && inp.dataset.min > min) min = inp.dataset.min; // Session 38 (E-1): the search's dates start in 2027
   var today = isoOf(new Date()), firstOpen = today > SEASON_YEAR + '-06-01' ? today : SEASON_YEAR + '-06-01';
-  var month = (isEnd && min ? min : inp.value || firstOpen).slice(0, 7); // the end calendar opens on the start month
+  var month = (isEnd && pair && pair.value ? min : inp.value || firstOpen).slice(0, 7); // the end calendar opens on the start month
   var s = openSheet({ id: 'date-sheet', test: 'date-sheet', title: inp.dataset.label, closeTest: 'date-close', z: 700 });
   function set(v) {
     inp.value = v; s.close();
@@ -1528,6 +1529,7 @@ function tintStyle(camp) { var l = typeLook(camp); return '--tint:' + l[0] + ';-
 // The summer shown everywhere (the only place the year is set)
 var SEASON_YEAR = 2027;
 var SUMMER_FIRST = '2027-06-07', SUMMER_LAST = '2027-08-30'; // Mondays of the first and last week of the summer (13 weeks: Jun 7 – Sep 3)
+var SEARCH_FIRST_DAY = SEASON_YEAR + '-01-01'; // Session 38 (E-1): the first day a date search can start or end
 var _seasonRows = null; // null: not readable (today's data is used); otherwise Map of camps.id → {season, sessions}
 
 async function readAllRows(table, columns, filter) {
@@ -1692,7 +1694,7 @@ function buildCampSeason(camp) {
     }
     var hours = out.sessions.map(function(x){ return x.hours; }).filter(function(h, i, a){ return h && a.indexOf(h) === i; });
     if (hours.length && subs.length && (withDates.length < subs.length || hours.length > 1)) out.hours = '';
-    else if (hours.length) { out.hours = hours.length === 1 ? hours[0] : 'Hours vary'; out.hoursVary = hours.length > 1; }
+    else if (hours.length) { out.hours = hours.length === 1 ? hours[0] : 'Hours vary'; out.hoursVary = hours.length > 1; out.hours2027 = true; }
     var checked = withDates.map(function(e){ return e.season.last_checked_at || ''; }).sort().pop();
     if (checked) out.checkedOn = new Date(checked).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric' });
     out.changedAt = withDates.map(function(e){ return e.season.last_changed_at || ''; }).sort().pop();
@@ -1702,9 +1704,24 @@ function buildCampSeason(camp) {
 }
 function finishSeason(camp, out) {
   out.agesText = agesText(out.ageMin, out.ageMax);
-  out.datesText = out.status === 'dates' ? wideRange(out.start, out.end) + (out.anyWeek ? ' · join any week' : '') : out.status === 'not_running' ? 'Not running in ' + SEASON_YEAR : SEASON_YEAR + ' dates not yet posted';
+  // Session 38 (A-1, P's answer): a provider shows the whole range of its own ages and its programs' ("Ages 6–15"). Its own
+  // ages are kept for the age search (own), which asks the provider and each program, so a gap between programs never matches.
+  out.own = { ageMin: out.ageMin, ageMax: out.ageMax, agesText: out.agesText };
+  if (camp.umbrella) {
+    var known = [out.own].concat((window.subPrograms || []).filter(function(p){ return p.parentId === camp.name; }).map(getCampSeason)).filter(function(x){ return x.agesText; });
+    if (known.length) {
+      out.ageMin = Math.min.apply(null, known.map(function(x){ return x.ageMin; }));
+      out.ageMax = Math.max.apply(null, known.map(function(x){ return x.ageMax; }));
+      out.agesText = agesText(out.ageMin, out.ageMax);
+    }
+  }
+  out.hoursLastSummer = !!out.hours && !out.hours2027; // Session 38 (E-2): known only from last summer's listing
+  // Session 38 (E-3): "not yet on PopCamps": most of these camps haven't been checked yet, so we can't say they haven't posted
+  out.datesText = out.status === 'dates' ? wideRange(out.start, out.end) + (out.anyWeek ? ' · join any week' : '') : out.status === 'not_running' ? 'Not running in ' + SEASON_YEAR : SEASON_YEAR + ' dates not yet on PopCamps';
   return out;
 }
+// Session 38 (E-2): the label of hours, before & after care and meals known only from last summer's listing (never ages)
+var LAST_SUMMER = 'Last summer (' + (SEASON_YEAR - 1) + ')';
 
 /* ─── SUMMER BAR ─── */
 // The weeks (as Mondays) a date range runs in: every week with one of its Mon–Fri days; a weekend alone counts for its own week.
@@ -1886,15 +1903,72 @@ var NEARBY_CITIES = {
   'Wilkeson, WA':          ['Buckley, WA','Enumclaw, WA','Orting, WA'],
   'Enumclaw, WA':          ['Auburn, WA','Buckley, WA','Wilkeson, WA']
 };
+// Session 38 (A-4): lists for cities that had none, naming only cities with camps. Each pair here counts both ways
+// (Lake Stevens lists Marysville, so Marysville's nearby cities also include Lake Stevens). The list above is unchanged.
+var NEARBY_MORE = {
+  'Lake Stevens, WA':      ['Marysville, WA','Everett, WA','Snohomish, WA','Granite Falls, WA'],
+  'Granite Falls, WA':     ['Lake Stevens, WA','Arlington, WA'],
+  'Arlington, WA':         ['Marysville, WA','Stanwood, WA','Lake Stevens, WA'],
+  'Tulalip, WA':           ['Marysville, WA','Everett, WA'],
+  'Whidbey Island, WA':    ['Oak Harbor, WA','Mukilteo, WA','Anacortes, WA'],
+  'Oak Harbor, WA':        ['Whidbey Island, WA','Anacortes, WA'],
+  'Anacortes, WA':         ['Mount Vernon, WA','Samish Island, WA','Oak Harbor, WA'],
+  'Mount Vernon, WA':      ['Anacortes, WA','Samish Island, WA','Stanwood, WA'],
+  'Samish Island, WA':     ['Anacortes, WA','Mount Vernon, WA','Bellingham, WA'],
+  'Orcas Island, WA':      ['San Juan Islands, WA','Friday Harbor, WA'],
+  'San Juan Islands, WA':  ['Orcas Island, WA','Friday Harbor, WA'],
+  'Friday Harbor, WA':     ['San Juan Islands, WA','Orcas Island, WA'],
+  'Medina, WA':            ['Bellevue, WA','Kirkland, WA'],
+  'Factoria, WA':          ['Bellevue, WA','Newcastle, WA','Mercer Island, WA'],
+  'Newcastle, WA':         ['Bellevue, WA','Renton, WA','Issaquah, WA'],
+  'Lake Forest Park, WA':  ['Kenmore, WA','Shoreline, WA','Bothell, WA','Seattle, WA'],
+  'Normandy Park, WA':     ['Burien, WA','Seattle, WA'],
+  'Vashon Island, WA':     ['Seattle, WA'],
+  'Bainbridge Island, WA': ['Seattle, WA','Indianola, WA'],
+  'Indianola, WA':         ['Bainbridge Island, WA'],
+  'Seabeck, WA':           ['Bremerton, WA'],
+  'Port Orchard, WA':      ['Bremerton, WA','Gig Harbor, WA'],
+  'Belfair, WA':           ['Allyn, WA','Bremerton, WA'],
+  'Allyn, WA':             ['Belfair, WA'],
+  'Longbranch, WA':        ['Lakebay, WA','Gig Harbor, WA'],
+  'Lakebay, WA':           ['Longbranch, WA','Gig Harbor, WA'],
+  'Carnation, WA':         ['Duvall, WA','Fall City, WA','Redmond, WA','Snoqualmie, WA'],
+  'Fall City, WA':         ['Carnation, WA','Snoqualmie, WA','Preston, WA','Issaquah, WA','North Bend, WA'],
+  'Preston, WA':           ['Issaquah, WA','Fall City, WA','Snoqualmie, WA'],
+  'Gold Bar, WA':          ['Monroe, WA'],
+  'Covington, WA':         ['Kent, WA','Maple Valley, WA','Auburn, WA'],
+  'Sumner, WA':            ['Puyallup, WA','Auburn, WA'],
+  'Fife, WA':              ['Tacoma, WA','Federal Way, WA','Puyallup, WA'],
+  'University Place, WA':  ['Tacoma, WA','Lakewood, WA','Steilacoom, WA'],
+  'Lakewood, WA':          ['Tacoma, WA','University Place, WA','Steilacoom, WA'],
+  'Steilacoom, WA':        ['Lakewood, WA','University Place, WA','Tacoma, WA'],
+  'Ellensburg, WA':        ['Cle Elum, WA'],
+  'Cle Elum, WA':          ['Ellensburg, WA'],
+  'Leavenworth, WA':       ['Lake Wenatchee, WA'],
+  'Lake Wenatchee, WA':    ['Leavenworth, WA'],
+  'Elma, WA':              ['Montesano, WA'],
+  'Montesano, WA':         ['Elma, WA'],
+  'Ridgefield, WA':        ['Vancouver, WA']
+};
+function nearbyOf(city) {
+  var out = (NEARBY_CITIES[city] || []).concat(NEARBY_MORE[city] || []);
+  Object.keys(NEARBY_MORE).forEach(function(k){ if (NEARBY_MORE[k].indexOf(city) >= 0) out.push(k); });
+  return out;
+}
 function getNearbyExpansion(cities) {
   var expanded = cities.slice();
   cities.forEach(function(city) {
-    (NEARBY_CITIES[city] || []).forEach(function(n) {
+    nearbyOf(city).forEach(function(n) {
       if (expanded.indexOf(n) === -1) expanded.push(n);
     });
   });
   return expanded;
 }
+// Session 38 (A-3): what was typed in the city box, without a state at the end: "Seattle WA", "Seattle, WA" and
+// "Seattle, Washington" are all "Seattle". "Washington" alone stays as typed.
+function typedCity(v) { return String(v || '').trim().replace(/^(.+?)[\s,]+(wa|washington)\.?$/i, '$1').trim(); }
+// Session 38 (A-6): "Multiple locations" is never offered as a city (any capitals, with or without ", WA")
+function isOneCity(c) { return !!c && !/^multiple locations(, *wa)?$/i.test(String(c).trim()); }
 function isNearbyOn() {
   var h = document.getElementById('include-nearby');
   var fp = document.getElementById('include-nearby-fp');
@@ -1913,7 +1987,7 @@ function showNearbyToggleHero(show) {
 }
 
 function populateCityAutocomplete(cities) {
-  _allCities = cities.filter(function(c){ return c !== 'Multiple locations, WA'; });
+  _allCities = cities.filter(isOneCity);
 }
 
 // The one city dropdown (parent search and the owner's Change form): up to 8 names from _allCities containing what was typed.
@@ -1955,7 +2029,7 @@ function handleCityKey(e) {
 function populateCityFilter(cities) {
   var container = document.getElementById('location-filter-chips');
   if (!container) return;
-  var filtered = cities.filter(function(city){ return city !== 'Multiple locations, WA'; }), count = {};
+  var filtered = cities.filter(isOneCity), count = {};
   camps.concat(window.subPrograms || []).forEach(function(c){ count[c.location] = (count[c.location] || 0) + 1; });
   // The cities with the most camps; the rest behind "+ N more"
   var top = filtered.length > 9 ? filtered.slice().sort(function(a, b){ return (count[b] || 0) - (count[a] || 0); }).slice(0, 7) : filtered;
@@ -2064,17 +2138,18 @@ function heartHtml(camp, test, big) {
 function syncHearts(id) { document.querySelectorAll('[data-heart="' + id + '"]').forEach(function(b){ b.setAttribute('aria-pressed', String(savedCamps.has(id))); }); }
 function cityText(loc) { return String(loc || '').replace(/, WA$/, ''); }
 function isFresh(iso, days) { return !!iso && (new Date() - new Date(iso)) / 86400000 < days; }
-// "Bellevue · Ages 5–11 · 9am–3pm"; "Overnight · Orcas Island · Ages 8–18". Hours only when known.
+// "Bellevue · Ages 5–11 · 9am–3pm"; "Overnight · Orcas Island · Ages 8–18". Hours only when known; known only from last
+// summer's listing: "Last summer (2026): 9am–3pm" (Session 38, E-2)
 function metaLine(camp) {
   var s = getCampSeason(camp);
-  return [camp.overnight ? 'Overnight' : '', cityText(camp.location), s.agesText ? 'Ages ' + s.agesText : '', s.hours].filter(Boolean).join(' · ');
+  return [camp.overnight ? 'Overnight' : '', cityText(camp.location), s.agesText ? 'Ages ' + s.agesText : '', s.hours && s.hoursLastSummer ? LAST_SUMMER + ': ' + s.hours : s.hours].filter(Boolean).join(' · ');
 }
 function multiText(camp) {
   if (!camp.umbrella || !camp.programCount) return '';
   var cities = (window.subPrograms || []).filter(function(p){ return p.parentId === camp.name; }).map(function(p){ return p.location; }).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
   return cities.length > 1 ? 'See all ' + cities.length + ' locations →' : 'See all ' + camp.programCount + ' program' + (camp.programCount === 1 ? '' : 's') + ' →';
 }
-// undated: listed under "Camps that haven't posted 2027 dates yet" in a date search
+// undated: listed under "2027 dates not yet on PopCamps" in a date search
 function campCard(c, test, undated) {
   var s = getCampSeason(c), multi = multiText(c), photo = cardPhotoHtml(c);
   return '<article data-test="' + (test || 'camp-card') + '" data-test-id="' + c.supabaseId + '"' + (undated ? ' data-test-group="undated"' : '') + ' class="camp-card" style="' + tintStyle(c) + '">' +
@@ -2110,7 +2185,7 @@ function showResults(o) {
   o = o || {};
   if (!o.keepNew) activeFilters.fresh = false;
   if (!o.quiet) {
-    var raw = (document.getElementById('location-input').value || '').trim().toLowerCase();
+    var raw = typedCity(document.getElementById('location-input').value).toLowerCase(); // Session 38 (A-3): "Seattle WA" is Seattle
     var city = !raw ? '(any)' : (_allCities.find(function(c){ var l = c.toLowerCase(); return l === raw || l === raw + ', wa'; }) || '(other)');
     track('search', { search_term: city, age: document.getElementById('age-filter').value, used_dates: !!(document.getElementById('date-start').value || document.getElementById('date-end').value) });
   }
@@ -2168,7 +2243,7 @@ function renderCamps(data) {
   }
   if (!data.length) {
     var d = searchDates(), is2027 = d.start.indexOf('2027') === 0 || d.end.indexOf('2027') === 0;
-    grid.innerHTML = '<div class="state" data-test="no-results"><h3>' + (is2027 ? "Most camps haven't posted 2027 dates yet. We're adding them as they're announced. Search without dates to browse all camps." : 'No camps match your filters') + '</h3><p></p>' +
+    grid.innerHTML = '<div class="state" data-test="no-results"><h3>' + (is2027 ? "Most camps' 2027 dates are not yet on PopCamps. We're adding them as they're announced. Search without dates to browse all camps." : 'No camps match your filters') + '</h3><p></p>' +
       (is2027 ? '<button type="button" class="btn" data-test="search-without-dates" onclick="setSearchDates(\'\',\'\');applyFilters()">Search without dates</button>' : '<button type="button" class="btn" onclick="clearFilters()">Clear filters</button>') + '</div>';
     return;
   }
@@ -2186,7 +2261,7 @@ function resultCardsHtml(data, from, to) {
   for (var i = from; i < to; i++) {
     if (i === _undatedFrom) {
       if (i === 0) out.push('<p class="undated-note" data-test="no-dated-results">No camps with posted ' + SEASON_YEAR + ' dates run on these dates yet.</p>');
-      out.push('<h2 class="undated-head" data-test="undated-head">Camps that haven\'t posted ' + SEASON_YEAR + ' dates yet (' + (data.length - _undatedFrom) + ')</h2>');
+      out.push('<h2 class="undated-head" data-test="undated-head">' + SEASON_YEAR + ' dates not yet on PopCamps (' + (data.length - _undatedFrom) + ')</h2>'); // Session 38 (E-3)
     }
     if (i === at && !currentUser) out.push(nudgeHtml());
     out.push(campCard(data[i], null, _undatedFrom >= 0 && i >= _undatedFrom));
@@ -2229,68 +2304,50 @@ function onSearchDate(prefix) { // prefix '' = home, 'fp-' = filters
   if (searchView === 'results') applyFilters();
 }
 
-function parseSessionDate(str) { // last summer's listing text ("Jun 22"): always 2026
-  var m = str.trim().match(/^([A-Za-z]+)\s+(\d+)/);
-  if (!m || MONTHS.indexOf(m[1]) < 0) return null;
-  return new Date(2026, MONTHS.indexOf(m[1]), parseInt(m[2]));
-}
-// With 2027 sessions: their real dates. Otherwise today's data (the listing's 2026 dates), as before.
-function campHasSessionInRange(camp, startDate, endDate) {
-  var s = getCampSeason(camp);
-  if (s.status === 'dates') {
-    if (s.sessions.some(function(x){ return dayOf(x.start) <= endDate && dayOf(x.end) >= startDate; })) return true;
-  }
-  var dates = camp.dates;
-  if (!dates || dates === 'TBD') {
-    // Umbrella camps: check if any sub-program falls in the date range
-    if (camp.umbrella && window.subPrograms) {
-      return window.subPrograms.some(function(sp) { return sp.parentId === camp.name && campHasSessionInRange(sp, startDate, endDate); });
-    }
-    return false; // no dates: not in a date search
-  }
-  if (!Array.isArray(dates)) dates = [dates];
-  return dates.some(function(dateStr) {
-    var cleaned = dateStr.replace(/^[^:]+:\s*/, ''); // strip "Week 1: ", "Session A: " etc.
-    var parts = cleaned.split('–');
-    var sessStart = parseSessionDate(parts[0]);
-    if (!sessStart) return false;
-    var sessEnd = sessStart;
-    if (parts[1]) {
-      var endStr = parts[1].trim();
-      sessEnd = /^[A-Za-z]/.test(endStr) ? (parseSessionDate(endStr) || sessStart) : new Date(2026, sessStart.getMonth(), parseInt(endStr));
-    }
-    return sessStart <= endDate && sessEnd >= startDate;
-  });
-}
-
+// Session 38 (E-1): a date search counts only 2027 sessions (has2027SessionInRange); last summer's listing dates never match.
 // Does one of the camp's 2027 sessions (an umbrella: its programs' too) fall in the range?
 function has2027SessionInRange(camp, startDate, endDate) {
   var s = getCampSeason(camp);
   return s.status === 'dates' && s.sessions.some(function(x){ return dayOf(x.start) <= endDate && dayOf(x.end) >= startDate; });
 }
 
+// Session 38 (A-1, A-7): a provider matches a name, age or type when it does, or when one of its programs does
+function programsOf(camp) { return camp.umbrella ? (window.subPrograms || []).filter(function(p){ return p.parentId === camp.name; }) : []; }
+function orItsPrograms(test) { return function(c){ return test(c) || programsOf(c).some(test); }; }
+// Session 38 (A-4): does Nearby add a city with camps that the search didn't already have? (cities: the whole nearby list)
+function nearbyAddsCamps(cities, had) {
+  var lower = cities.map(function(c){ return c.toLowerCase(); });
+  return camps.concat(window.subPrograms || []).some(function(c){ return lower.indexOf(c.location.toLowerCase()) >= 0 && !had(c); });
+}
+// Session 38 (A-5): a provider whose own programs are in the results is left out (each program's card leads to it)
+function withoutListedProviders(list, all) {
+  var listed = {}; all.forEach(function(c){ if (c.displayType === 'sub-program') listed[c.parentId] = true; });
+  return list.filter(function(c){ return !(c.umbrella && listed[c.name]); });
+}
+
 function applyFilters() {
   let data = [...camps];
   const locEl = document.getElementById('location-input');
-  const query = locEl ? locEl.value.trim().toLowerCase() : '';
+  // Session 38: the city without a state at the end (A-3); one letter is no search, and nothing says it is (A-9)
+  const typed = typedCity(locEl ? locEl.value : ''), query = typed.toLowerCase(), cityOn = query.length > 1;
 
   // When a city/location filter is active, include sub-programs matching that city
   // so each location has its own visible card in results
   var locChipsActive = activeFilters.location && activeFilters.location.length > 0;
-  if ((query && query.length > 1) || locChipsActive) data = data.concat(window.subPrograms || []);
-  if (query && query.length > 1) {
+  var nearbyAdds = false; // Session 38 (A-4): "and nearby" only when Nearby adds a city with camps
+  if (cityOn || locChipsActive) data = data.concat(window.subPrograms || []);
+  if (cityOn) {
     var exactCity = _allCities.find(function(c){ return c.toLowerCase().replace(', wa','') === query || c.toLowerCase() === query; });
-    if (isNearbyOn() && exactCity) {
-      var nearbySet = getNearbyExpansion([exactCity]).map(function(c){ return c.toLowerCase(); });
-      data = data.filter(function(c){ return nearbySet.indexOf(c.location.toLowerCase()) >= 0; });
-    } else {
-      data = data.filter(c => c.location.toLowerCase().includes(query));
-    }
+    var typedMatch = function(c){ return c.location.toLowerCase().includes(query); };
+    var nearbySet = isNearbyOn() && exactCity ? getNearbyExpansion([exactCity]).map(function(c){ return c.toLowerCase(); }) : [];
+    // Session 38 (A-4): the typed-city matches always stay; Nearby adds its cities' camps to them
+    data = data.filter(function(c){ return typedMatch(c) || nearbySet.indexOf(c.location.toLowerCase()) >= 0; });
+    nearbyAdds = nearbyAddsCamps(nearbySet, typedMatch);
   }
 
   const nameEl = document.getElementById('filter-name-search');
   const nameQuery = nameEl ? nameEl.value.trim().toLowerCase() : '';
-  if (nameQuery && nameQuery.length > 1) data = data.filter(c => c.name.toLowerCase().includes(nameQuery));
+  if (nameQuery && nameQuery.length > 1) data = data.filter(orItsPrograms(function(c){ return c.name.toLowerCase().includes(nameQuery); }));
 
   // Age filter (exact age; 2027 session ages when there are any)
   const ageEl = document.getElementById('age-filter');
@@ -2298,15 +2355,16 @@ function applyFilters() {
   if (ageVal && ageVal !== 'Any') {
     var age = parseInt(ageVal);
     // Session 25: a camp with no ages listed (agesText is empty) is left out; before, it matched every age
-    data = data.filter(function(c){ var s = getCampSeason(c); return s.agesText && Math.floor(s.ageMin) <= age && Math.floor(s.ageMax) >= age; });
+    data = data.filter(orItsPrograms(function(c){ var s = getCampSeason(c).own; return s.agesText && Math.floor(s.ageMin) <= age && Math.floor(s.ageMax) >= age; }));
   }
 
   var d = searchDates();
 
-  if (activeFilters.type.length) data = data.filter(c => activeFilters.type.some(t => c.type.includes(t)));
+  if (activeFilters.type.length) data = data.filter(orItsPrograms(function(c){ return activeFilters.type.some(function(t){ return c.type.includes(t); }); }));
   if (locChipsActive) {
     var locFilter = isNearbyOn() ? getNearbyExpansion(activeFilters.location) : activeFilters.location;
     data = data.filter(c => locFilter.includes(c.location));
+    if (isNearbyOn() && nearbyAddsCamps(locFilter, function(c){ return activeFilters.location.indexOf(c.location) >= 0; })) nearbyAdds = true;
   }
   function checked(id) { var e = document.getElementById(id); return !!(e && e.checked); }
   function uncheck(id) { return function(){ document.getElementById(id).checked = false; }; }
@@ -2320,21 +2378,25 @@ function applyFilters() {
   if (postedOnly) data = data.filter(function(c){ return getCampSeason(c).status === 'dates'; });
 
   // Dates last, after every other filter: the camps running on those dates first; below them the camps that match
-  // everything else but haven't posted 2027 dates (never one "not running", never one whose dates are other days)
+  // everything else but have no 2027 dates on PopCamps yet (never one "not running", never one whose dates are other days)
   var undated = [];
   if (d.start || d.end) {
     var filterStart = d.start ? new Date(d.start + 'T00:00:00') : new Date(2000, 0, 1);
     var filterEnd = d.end ? new Date(d.end + 'T23:59:59') : new Date(2099, 11, 31);
     var inRange = [];
     data.forEach(function(c) {
-      // With the switch on, only a 2027 session counts (never last summer's listing text), and nobody goes in the undated list
-      if (postedOnly ? has2027SessionInRange(c, filterStart, filterEnd) : campHasSessionInRange(c, filterStart, filterEnd)) { inRange.push(c); return; }
+      // Session 38 (E-1): only a 2027 session counts, never last summer's listing text (before, only with the switch on).
+      // With the switch on, nobody goes in the undated list
+      if (has2027SessionInRange(c, filterStart, filterEnd)) { inRange.push(c); return; }
       if (postedOnly) return;
       var st = getCampSeason(c).status;
       if (st !== 'dates' && st !== 'not_running') undated.push(c);
     });
     data = inRange;
   }
+  // Session 38 (A-5): in both groups, a provider is left out when one of its programs is listed
+  var listedNow = data.concat(undated);
+  data = withoutListedProviders(data, listedNow); undated = withoutListedProviders(undated, listedNow);
   data = bySoonest(data, d.start, d.end);
   var dated = data.length;
   _undatedFrom = undated.length ? dated : -1;
@@ -2349,13 +2411,13 @@ function applyFilters() {
     if (!outside) inSheet++;
     tags.push('<button type="button" class="chip tagchip" data-test="filter-tag" data-test-id="' + esc(label) + '" aria-label="Remove filter ' + esc(label) + '" onclick="window._filterTagRemovers[' + (window._filterTagRemovers.length - 1) + ']()">' + esc(label) + icon('close', 12) + '</button>');
   }
-  if (query) addTag(locEl.value.trim(), clearLocationInput, true);
+  if (cityOn) addTag(locEl.value.trim(), clearLocationInput, true); // Session 38 (A-9): not for one letter, which isn't applied
   if (ageVal && ageVal !== 'Any') addTag('Age ' + ageVal, function(){ ageEl.value = 'Any'; }, true);
   if (d.start || d.end) addTag(d.start && d.end ? wideRange(d.start, d.end, false) : d.start ? 'From ' + shortDay(d.start) : 'Until ' + shortDay(d.end), function(){ setSearchDates('', ''); });
   if (nameQuery && nameQuery.length > 1) addTag('Name: ' + nameQuery, function(){ nameEl.value = ''; });
   activeFilters.type.forEach(function(t){ addTag(t, function(){ setChip('type', t, false); }); });
   (activeFilters.location || []).forEach(function(l){ addTag(cityText(l), function(){ setChip('location', l, false); }); });
-  if (isNearbyOn() && (query.length > 1 || locChipsActive)) addTag('Nearby cities', function(){ uncheck('include-nearby')(); uncheck('include-nearby-fp')(); }, true);
+  if (nearbyAdds) addTag('Nearby cities', function(){ uncheck('include-nearby')(); uncheck('include-nearby-fp')(); }, true); // Session 38 (A-4)
   if (checked('filter-before-after-care')) addTag('Before & after care', uncheck('filter-before-after-care'));
   if (checked('filter-meals')) addTag('Meals', uncheck('filter-meals'));
   if (checked('filter-overnight')) addTag('Overnight', uncheck('filter-overnight'));
@@ -2365,8 +2427,9 @@ function applyFilters() {
   var fc = document.getElementById('filter-count'); fc.textContent = inSheet; fc.hidden = !inSheet;
 
   // Summary pill and count line
-  var places = query ? locEl.value.trim().replace(/, WA$/i, '') : locChipsActive ? activeFilters.location.map(cityText).join(', ') : 'All of Washington';
-  document.getElementById('sum-top').textContent = places + (isNearbyOn() && (query || locChipsActive) ? ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age ' + ageVal : 'Any age');
+  // Session 38: "Seattle WA" reads "Seattle" (A-3); one letter reads as no city (A-9); "and nearby" only when it adds camps (A-4)
+  var places = cityOn ? typed : locChipsActive ? activeFilters.location.map(cityText).join(', ') : 'All of Washington';
+  document.getElementById('sum-top').textContent = places + (nearbyAdds ? ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age ' + ageVal : 'Any age');
   document.getElementById('sum-dates').textContent = d.start && d.end ? wideRange(d.start, d.end) : d.start ? 'From ' + longDay(d.start) : d.end ? 'Until ' + longDay(d.end) : 'Any dates';
   var n = data.length, word = n + ' camp' + (n === 1 ? '' : 's');
   document.getElementById('results-count').innerHTML = loadState === 'ready' ? '<b>' + word + '</b>' + (postedOnly ? ' · with ' + SEASON_YEAR + ' dates posted' : undated.length ? ' · ' + dated + ' with ' + SEASON_YEAR + ' dates on these days' : n && data.some(function(c){ return getCampSeason(c).status === 'dates'; }) ? ' · soonest start first' : '') : 'Loading camps…';
@@ -2617,12 +2680,15 @@ function renderCampPage(c) {
   $('detail-loc').textContent = [provider, c.location, c.overnight ? 'Overnight' : ''].filter(Boolean).join(' · ');
   $('detail-heart').innerHTML = heartHtml(c, 'camp-heart', true);
   var none = function(t){ return '<div class="v none">' + t + '</div>'; };
+  // Session 38 (E-2): under what is known only from last summer's listing, the tile's small line "Last summer (2026)".
+  // Before & after care and meals come only from the listing (the 2027 tables have neither).
+  var last = function(test){ return '<div class="s" data-test="' + test + '">' + LAST_SUMMER + '</div>'; };
   $('detail-tiles').innerHTML =
     '<div class="tile"><div class="k">Ages</div><div data-test="camp-ages">' + (s.agesText ? '<div class="v">' + s.agesText + '</div>' : none('Not posted yet')) + '</div></div>' +
-    '<div class="tile"><div class="k">Hours</div><div data-test="camp-hours">' + (s.hours ? '<div class="v"' + (s.hours.length > 12 ? ' style="font-size:15px"' : '') + '>' + esc(s.hoursVary ? 'Varies by session' : s.hours) + '</div>' : c.overnight ? '<div class="v">Overnight</div>' : none('Not posted yet')) + '</div></div>' +
+    '<div class="tile"><div class="k">Hours</div><div data-test="camp-hours">' + (s.hours ? '<div class="v"' + (s.hours.length > 12 ? ' style="font-size:15px"' : '') + '>' + esc(s.hoursVary ? 'Varies by session' : s.hours) + '</div>' : c.overnight ? '<div class="v">Overnight</div>' : none('Not posted yet')) + '</div>' + (s.hours && s.hoursLastSummer ? last('camp-hours-last') : '') + '</div>' +
     seasonTile(c, s) +
-    (c.beforeAfterCare ? '<div class="tile"><div class="k">Before &amp; after care</div><div class="v none" style="color:var(--ink)">Available</div></div>' : '') +
-    (c.mealsAvailable ? '<div class="tile"><div class="k">Meals</div><div class="v none" style="color:var(--ink)">Available</div></div>' : '');
+    (c.beforeAfterCare ? '<div class="tile"><div class="k">Before &amp; after care</div><div class="v none" style="color:var(--ink)">Available</div>' + last('camp-care-last') + '</div>' : '') +
+    (c.mealsAvailable ? '<div class="tile"><div class="k">Meals</div><div class="v none" style="color:var(--ink)">Available</div>' + last('camp-meals-last') + '</div>' : '');
   var link = campLink(c) || (c.displayType === 'sub-program' && umbrellaCurrentCamp ? campLink(umbrellaCurrentCamp) : '');
   var chk = $('detail-checked');
   chk.hidden = !(s.status === 'dates' && s.checkedOn);
@@ -3442,7 +3508,8 @@ function renderSchedule() {
     // dates alone, and when several sessions on those dates have different names, no name, never a wrong one
     var same = !e.session && dates && s.status === 'dates' ? s.sessions.filter(function(x){ return x.start === e.range.start && x.end === e.range.end; }) : [];
     var session = e.session || (same.length && same.every(function(x){ return x.label === same[0].label; }) ? same[0] : null);
-    var tail = [n > 1 && mon ? 'Week ' + (e.weeks.indexOf(mon) + 1) + ' of ' + n : '', session && session.label ? session.label : '', e.session && e.session.hours ? e.session.hours : s.hours && !s.hoursVary ? s.hours : ''].filter(Boolean);
+    // Session 38 (E-2): hours known only from last summer's listing say so ("Last summer (2026): 9am–3pm")
+    var tail = [n > 1 && mon ? 'Week ' + (e.weeks.indexOf(mon) + 1) + ' of ' + n : '', session && session.label ? session.label : '', e.session && e.session.hours ? e.session.hours : s.hours && !s.hoursVary ? (s.hoursLastSummer ? LAST_SUMMER + ': ' + s.hours : s.hours) : ''].filter(Boolean);
     var overlap = group.some(function(x){ return x.overlap.indexOf(mon) >= 0; }), changed = entryChange(e.item, c);
     return '<div class="block" style="' + tintStyle(c) + '"><button type="button" class="block-open" data-test="calendar-entry" data-test-id="' + e.item.localId + '" onclick="' + (group.length > 1 ? 'chooseEntry([' + group.map(function(x){ return '\'' + x.item.localId + '\''; }).join(',') + '])' : 'openEventPopup(\'' + e.item.localId + '\')') + '">' +
       '<span class="block-top" data-test="entry-status">' +
@@ -3680,12 +3747,13 @@ function entryChange(item, camp) {
   }
   return null;
 }
-// The daily hours known from the 2027 data, as ['09:00', '12:00']: the session's, else the camp's when it has one set of hours
+// The daily hours known from the 2027 data, as ['09:00', '12:00']: the session's, else the camp's when it has one set of hours.
+// Session 38: never hours known only from last summer's listing (a camp with 2027 dates but no 2027 hours: unknown)
 function entryHours(camp, session) {
   if (!camp || camp.gone) return null;
   if (session) return hoursTimes(session.hours);
   var s = getCampSeason(camp);
-  return s.from === 'sessions' && s.status === 'dates' && !s.hoursVary ? hoursTimes(s.hours) : null;
+  return s.from === 'sessions' && s.status === 'dates' && !s.hoursVary && !s.hoursLastSummer ? hoursTimes(s.hours) : null;
 }
 function clashInfo(item) { var c = campOf(item), d = itemDates(item); return d ? { start: d[0], end: d[1], hours: entryHours(c, entrySession(item, c)) } : null; }
 // Session 35: do two entries of one child clash? a, b: { start, end, hours }. Sharing no day: no. Daily hours known for both
@@ -4016,7 +4084,7 @@ function searchQuery() {
 // …and back: puts the search of an address in the search box and the Filters panel
 function setSearchFromQuery(qs) {
   var p = new URLSearchParams(qs || ''), $ = function(id){ return document.getElementById(id); };
-  var iso = function(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : ''; };
+  var iso = function(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || '') && v >= SEARCH_FIRST_DAY ? v : ''; }; // Session 38 (E-1): never a date before 2027
   $('location-input').value = p.get('city') || ''; updateLocationClear(); hideCityDropdown(); showNearbyToggleHero(!!p.get('city'));
   var age = p.get('age'), ageEl = $('age-filter'); ageEl.value = [].some.call(ageEl.options, function(o){ return o.value === age; }) ? age : 'Any';
   setSearchDates(iso(p.get('from')), iso(p.get('to')));
@@ -4405,7 +4473,7 @@ function changeOriginals(c) {
   var timed = s.status === 'dates' && s.sessions.some(function(x){ return x.hours; });
   var o = {
     camp_name: c.name, camp_type: c.type === 'Default' ? '' : c.type, website_url: c.websiteUrl || '', city_state: c.location || '', description: c.desc || '',
-    age_min: s.ageMin ? s.ageMin : '', age_max: s.ageMax != null && s.ageMax < 99 ? s.ageMax : '', hours: s.hours || '',
+    age_min: s.own.ageMin ? s.own.ageMin : '', age_max: s.own.ageMax != null && s.own.ageMax < 99 ? s.own.ageMax : '', hours: s.hours || '', // Session 38: a provider's own ages, never its programs'
     sessions: sessionsSorted(dated.map(function(x){ var r = { id: x.id, start_date: String(x.start_date).slice(0, 10), end_date: String(x.end_date).slice(0, 10) }; if (x.label) r.label = x.label; return r; }))
   };
   o.ages_source = aged ? 'camp_sessions ' + SEASON_YEAR : o.age_min !== '' || o.age_max !== '' ? 'camps (2026 listing)' : '';
@@ -5778,8 +5846,8 @@ function showErr(el, msg, brief) {
 
 // Auto-render camps on page load so Search page shows results immediately
 window.addEventListener('DOMContentLoaded', function() {
-  document.getElementById('hero-dates').innerHTML = dateField({ id: 'date-start', label: 'Start date', test: 'search-start', pair: 'date-end', change: "onSearchDate('')", clear: true }) + dateField({ id: 'date-end', label: 'End date', test: 'search-end', pair: 'date-start', end: true, change: "onSearchDate('')", clear: true });
-  document.getElementById('fp-dates').innerHTML = dateField({ id: 'fp-date-start', label: 'Start', test: 'filter-start', pair: 'fp-date-end', change: "onSearchDate('fp-')", clear: true }) + dateField({ id: 'fp-date-end', label: 'End', test: 'filter-end', pair: 'fp-date-start', end: true, change: "onSearchDate('fp-')", clear: true });
+  document.getElementById('hero-dates').innerHTML = dateField({ id: 'date-start', label: 'Start date', test: 'search-start', pair: 'date-end', change: "onSearchDate('')", clear: true, min: SEARCH_FIRST_DAY }) + dateField({ id: 'date-end', label: 'End date', test: 'search-end', pair: 'date-start', end: true, change: "onSearchDate('')", clear: true, min: SEARCH_FIRST_DAY });
+  document.getElementById('fp-dates').innerHTML = dateField({ id: 'fp-date-start', label: 'Start', test: 'filter-start', pair: 'fp-date-end', change: "onSearchDate('fp-')", clear: true, min: SEARCH_FIRST_DAY }) + dateField({ id: 'fp-date-end', label: 'End', test: 'filter-end', pair: 'fp-date-start', end: true, change: "onSearchDate('fp-')", clear: true, min: SEARCH_FIRST_DAY });
   startLogoHop();
   document.getElementById('foot-year').textContent = new Date().getFullYear(); // Session 25: never goes stale
   document.getElementById('list-type').innerHTML = typeOptions();

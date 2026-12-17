@@ -750,6 +750,15 @@ export async function newPage(site, cfg) {
       if (sheet) await closeFilters(); return out;
     },
     countLine: () => text(T('results-count')),
+    // Session 38: the Nearby switch (in the Filters panel; on or off), the city box's suggestions for what is typed, every city
+    // chip (also those behind "+ N more"), the camp page's "Last summer (2026)" lines, a provider page's ages, the date sheet's
+    // back arrow
+    async nearby(on) { await openFilters(); if ((await p.ev((x) => document.querySelector(x).checked, T('filter-nearby'))) !== on) await p.click(T('filter-nearby')); await closeFilters(); },
+    async cityOptions(typed) { await goHome(); await p.fill(T('search-city'), typed); return shownTexts(T('city-option')); },
+    locationChips: () => p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => e.dataset.testId), T('filter-location')),
+    async lastSummerLines() { return { hours: await oneText(T('camp-hours-last')), care: await oneText(T('camp-care-last')), meals: await oneText(T('camp-meals-last')) }; },
+    async providerAges(camp) { await showCamps(); await p.click(T('camp-card', camp.id)); await shown(T('page-umbrella')); return oneText(T('umbrella-ages')); },
+    datePrev: () => p.click(T('date-prev')), openFilters: () => openFilters(),
     datesPostedOff: () => p.click(T('dates-posted-off')),
     filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelector(x).children, (e) => e.textContent).join('|'), T('search-summary')),
     // calendar

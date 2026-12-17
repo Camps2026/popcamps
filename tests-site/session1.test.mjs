@@ -27,7 +27,7 @@ t('A2 date search: the camps on those dates first; below, the camps without 2027
   assert.deepEqual(g.dated.sort(), [steve, orkila, stem, umbrella].map(id).sort());
   for (const c of [arena, review, noDates]) assert.ok(g.undated.includes(id(c)), `${c.name} has no 2027 dates yet`);
   for (const c of [notRunning, sealth]) assert.ok(!g.undated.includes(id(c)) && !g.dated.includes(id(c)), `${c.name} is left out`);
-  assert.equal(g.heading, `Camps that haven't posted 2027 dates yet (${g.undated.length})`); assert.equal(g.none, null);
+  assert.equal(g.heading, `2027 dates not yet on PopCamps (${g.undated.length})`); // Session 38 (E-3) assert.equal(g.none, null);
   assert.equal(await p.resultCount(), g.dated.length + g.undated.length);
   await p.filters({ type: 'STEM' }); const s = await p.resultGroups(); assert.deepEqual(s.dated, [id(stem)]); assert.ok(s.undated.length > 0);
   for (const x of s.undated) assert.match(p.sample(x).camp_type, /STEM/, 'the other filters apply to the second group too');
@@ -38,7 +38,7 @@ t('A2 date search: nothing on those dates yet — says so, and still lists the c
 });
 t('A2 paging counts both groups together', { ...ON, copies: 3 }, async (p) => {
   await p.search({ start: J5, end: J9 }); const n = await p.resultCount(); assert.ok(n > 30, String(n)); assert.equal((await p.resultIds()).length, 30);
-  await p.showMore(); const g = await p.resultGroups(); assert.equal(g.dated.length + g.undated.length, Math.min(60, n)); assert.match(g.heading, /^Camps that haven't posted 2027 dates yet \(\d+\)$/);
+  await p.showMore(); const g = await p.resultGroups(); assert.equal(g.dated.length + g.undated.length, Math.min(60, n)); assert.match(g.heading, /^2027 dates not yet on PopCamps \(\d+\)$/); // Session 38 (E-3)
 });
 
 // ---------------- A3 ----------------
