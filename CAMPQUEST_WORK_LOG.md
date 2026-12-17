@@ -1852,3 +1852,22 @@ Report: `~/Documents/popcamps-backups/2026-12-16/phase-g/PHASE-G-REPORT.md` (loc
 - **Later:** pixel font sizes (a browser's own font-size setting has no effect; zoom works).
 - **After Session 39:** P does a short VoiceOver check on an iPhone.
 - **Checked and fine:** no sideways scroll at any width; every control named, at least 44 px high (text links in sentences excepted) and with enough contrast; a focus ring at every keyboard stop; windows keep focus inside, close with Escape and return focus to their button; Back closes the top window first and returns to results at the same scroll; landscape and pinch zoom work.
+
+## Audit Phase H (speed and sharing): decisions – Dec 16, 2026
+Report: `~/Documents/popcamps-backups/2026-12-16/phase-h/PHASE-H-REPORT.md` (live, read-only, signed out, headless Chrome, Google Analytics blocked; Lighthouse reports in `lighthouse/`). No change to the site or the database. Measured on slow 4G: first paint 1.1 s, camps ready 3.4 s, 352 KB on a first visit (136 KB on a repeat visit); slow 3G: 3.1 s / 8.9 s. Lighthouse on a phone: performance 90–92, accessibility 100, best practices 100, SEO 92.
+- **Analytics slip:** in 4 of 9 Lighthouse runs the Analytics block did not apply (Claude's quoting error), so 4 test page views reached Google Analytics on Dec 16, ~19:15 PT (recorded as `https://popcamps.one/`, nothing personal). P: leave them.
+
+### Decided by P
+- **Session 40 (speed and sharing, after Sessions 36–39):**
+  - H-1: a new 1200×630 sharing picture under ~300 KB (designed by P's reviewer, approved by P); `og:image:width` / `height`, `og:image:alt`, `twitter:image:alt`, `og:site_name`; the iPhone home-screen icon (`apple-touch-icon`) from the approved icon design.
+  - H-2: the Supabase code's `<script>` line (unchanged, with its fingerprint) moves to just before the main script, so the page draws while it downloads.
+  - H-3: both camp pages (rows 1–1,000 and 1,001–) are asked for at the same time.
+  - H-4: the page area is at least one screen tall, so the footer no longer jumps when the camps arrive.
+  - H-5: the structured data says Washington; no `LocalBusiness`; no search address the page ignores (`?search=`); `og:url` with the slash, like the canonical; the meta description shortened.
+  - H-6: the Privacy policy's opt-out link gets words instead of the bare address.
+  - H-7: the results summary button's name includes the words it shows (voice control).
+  - H-8: `PopCamps.mp4` is removed from the site (it stays in git history).
+  - H-9: a small 404 page linking back to PopCamps. P allows this one extra file (an exception to the single-file rule).
+  - H-10: the sitemap's date is brought up to date.
+- **Checked and fine:** private screens (calendar, saved, family, owner, admin) can't be indexed (only `#…` addresses, content only after sign-in); Analytics never gets the `#…` part, so not a sign-in link's `#access_token`; internal files are not published; robots.txt and sitemap valid; the only image loaded is the favicon; the Back cache works; every database request was a read.
+- **Later (launch and marketing):** every shared link shows the home page's preview, and Google knows only one PopCamps page (per-camp pages would need separate files or a build step).
