@@ -16,6 +16,7 @@ const HTML = fs.readFileSync(process.env.SITE_INDEX || new URL('../index.html', 
 const LEAK = 'This password has appeared in a data leak. Please choose a different one.', MANY = 'Too many tries. Wait a few minutes and try again.', BAD = 'password1', GOOD = 'quiet-otter-42';
 const five = (w) => crypto.createHash('sha1').update(w).digest('hex').toUpperCase().slice(0, 5);
 const OWNER = 'owner@camp.test', { stem } = SAMPLE;
+const OWNER_LINK = 'If this email has a camp owner login, a link is on its way. Nothing arrived? Email hello@popcamps.one.'; // Session 37
 
 // ---------------- F3 ----------------
 test('F3 the Supabase code: one exact version, its fingerprint, and nothing else from that address', () => {
@@ -25,10 +26,11 @@ test('F3 the Supabase code: one exact version, its fingerprint, and nothing else
 
 // ---------------- F7, B5 ----------------
 t('F7 the owner login: no login for this email, too many tries, no connection, sent', {}, async (p) => {
-  assert.equal(await p.ownerLogin.ask('nobody@camp.test'), 'We couldn’t find a camp owner login for this email. Email hello@popcamps.one and we’ll help.');
-  await p.cfg({ fail: { 'auth.signInWithOtp': 'limit' } }); assert.equal(await p.ownerLogin.ask(OWNER), MANY);
-  await p.cfg({ fail: { 'auth.signInWithOtp': 1 } }); assert.equal(await p.ownerLogin.ask(OWNER), 'That didn’t work. Check your connection and try again.');
-  await p.cfg({}); await p.owner.asP.invite(OWNER); assert.equal(await p.ownerLogin.ask(OWNER), 'Login link sent. Check your email!');
+  // Session 37: the same answer with or without a login, and for too many tries; only a lost connection is said as such
+  assert.equal(await p.ownerLogin.ask('nobody@camp.test'), OWNER_LINK);
+  await p.cfg({ fail: { 'auth.signInWithOtp': 'limit' } }); assert.equal(await p.ownerLogin.ask(OWNER), OWNER_LINK);
+  await p.cfg({ fail: { 'auth.signInWithOtp': 'network' } }); assert.equal(await p.ownerLogin.ask(OWNER), 'That didn’t work. Check your connection and try again.');
+  await p.cfg({}); await p.owner.asP.invite(OWNER); assert.equal(await p.ownerLogin.ask(OWNER), OWNER_LINK);
 });
 t('B5 too many tries: sign-up, log-in, reset link and new password say to wait', {}, async (p) => {
   await p.cfg({ fail: { 'auth.signUp': 'limit', 'auth.signInWithPassword': 'limit', 'auth.resetPasswordForEmail': 'limit' } });
@@ -81,7 +83,7 @@ t('F4 the camp owner forms: add, change and the dashboard', { seasons: 'on', mag
 
 // ---------------- the owner login box ----------------
 for (const how of ['Log out', 'another tab']) t(`the owner login box is empty after logging out (${how})`, { seasons: 'on', magicLink: 'click' }, async (p) => {
-  await p.owner.asP.invite(OWNER); await p.owner.asP.addOwner(OWNER, stem); await p.owner.logIn(OWNER); assert.deepEqual(await p.ownerLogin.box(), { email: OWNER, message: 'Login link sent. Check your email!' });
+  await p.owner.asP.invite(OWNER); await p.owner.asP.addOwner(OWNER, stem); await p.owner.logIn(OWNER); assert.deepEqual(await p.ownerLogin.box(), { email: OWNER, message: OWNER_LINK });
   if (how === 'Log out') await p.owner.logOut(); else { await p.otherTab.logsOut(); await p.untilScreen('search'); }
   assert.deepEqual(await p.ownerLogin.box(), { email: '', message: null }); assert.deepEqual(await p.wordsLeft(OWNER), []);
 });

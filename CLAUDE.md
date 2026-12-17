@@ -45,7 +45,7 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 - `camps` — main camp listings. Policy: anyone can read; only an admin can update (since Dec 1, 2026); nobody can add or delete through the website key.
 - `camp_owners` — links `auth.users.id` to `camps.id` (plain integer, no FK). Policy: each user sees only their own ownership rows; owners are added only by P in the dashboard.
 - `site_admins` — stores admin user_id. Policy: a signed-in user can see only their own admin row; nobody can add admins through the website key.
-- `camp_edit_requests` — staging table for owner edits pending admin review. Policy: a camp's owner can submit requests for that camp and see their own; admins see all and are the only ones who can update them (since Dec 1, 2026). Requests carry the sender's email as `edits.owner_email` (shown on the review page, never applied).
+- `camp_edit_requests` — staging table for owner edits pending admin review. Policy: a camp's owner can submit requests for that camp and see their own; admins see all and are the only ones who can update them (since Dec 1, 2026). Session 37 (D-5, once run): an owner's request must have `status = 'pending'`. Requests carry the sender's email as `edits.owner_email` (shown on the review page, never applied).
 - `user_profiles` — stores parent user name, email, zip. Policy: each parent can read and change only their own rows.
 - `user_children` — stores children profiles per parent user. Policy: each parent can read and change only their own rows.
 - `user_schedules` — stores camps added to each child's calendar. Policy: each parent can read and change only their own rows. Since Session 35 (Dec 15, 2026) also `session_id` (the 2027 session picked, `camp_sessions.id`, emptied if that session is deleted) and `camp_name` (the name when added, 200 at most); no repeat of child + camp + dates + session (`user_schedules_child_camp_dates_session_key`, NULLS NOT DISTINCT).
@@ -183,6 +183,12 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - Remove shows "Removed · Undo" for 8 seconds (`showToast`'s action, `undoRemove`). The bottom message has the light edge `1.5px solid var(--line)` so it shows over the footer
   - After a log-out in another tab, My calendar, Saved camps and My family say "You’ve been logged out" (`_loggedOutElsewhere`, `loggedOutHtml`)
   - A save refused with 23503 (something it points to is gone) says "Please reload the page"
+- Camp-owner fixes (Session 37, Dec 17, 2026; branch `build1-session37-owners`, built, not merged yet):
+  - Approving a request when a newer one for the same camp is waiting or approved asks "Approve the older request?" (`askApproveOlder`)
+  - The dashboard's website is checked with `siteUrl` / `SITE_BAD`, as in the change form (an empty one is refused); the registration link must be a real https address (`seasonProblems`); Approve checks both
+  - The same changes as the request still waiting are not sent again ("These changes are already waiting for review.", `_ownerWaiting`, `sameEdits`)
+  - Enter in the owner login box clicks the button. Every answer is "If this email has a camp owner login, a link is on its way. Nothing arrived? Email hello@popcamps.one." (`OWNER_LINK_SENT`); only an unreachable service says "Check your connection". The box's line: "Already manage a camp on PopCamps? Log in to update your listing." (P avoids "claim")
+  - D-5 (owner requests only as 'pending'): `~/Documents/popcamps-backups/2026-12-17/sql/session37-2-…sql`, undo `session37-3-…UNDO.sql`; run by P's reviewer after P's yes (check the work log)
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs

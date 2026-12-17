@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { startSite } from './harness.mjs';
 import { newPage, CAMP } from './page.mjs';
 let site; before(async () => { site = await startSite(); }); after(() => site.close());
-const fake = async (fn) => { const p = await site.newPage({}); await p.go(`${p.origin}/`); const r = await p.ev(fn); await p.finish(); return r; };
+const fake = async (fn, cfg = {}) => { const p = await site.newPage(cfg); await p.go(`${p.origin}/`); const r = await p.ev(fn); await p.finish(); return r; };
 
 test('each limit: the most allowed is stored, one more is refused by its own rule', async () => {
   const r = await fake(async () => {
@@ -25,7 +25,7 @@ test('each limit: the most allowed is stored, one more is refused by its own rul
     await two(60000, (n) => ask({ edits: { x: x(n - 9) } })); await two(20, (n) => ask({ status: x(n) }));
     await two(2000, (n) => ask({ photos_to_add: [x(n - 2)] })); await two(2000, (n) => ask({ photos_to_remove: [x(n - 2)] }));
     return out;
-  });
+  }, { rules: 'beforeD5' }); // Session 37: since D-5 an owner can send only 'pending', so the status limit is checked with the rules before it
   const names = ['user_children_name_length', 'user_children_age_length', 'user_children_emoji_length', 'user_profiles_full_name_length', 'user_profiles_zip_length', 'user_schedules_notes_length', 'user_schedules_custom_dates_length',
     'camp_edit_requests_edits_size', 'camp_edit_requests_status_length', 'camp_edit_requests_photos_to_add_size', 'camp_edit_requests_photos_to_remove_size'];
   assert.deepEqual(r, names.flatMap((n) => ['stored', `23514 ${n}`]));

@@ -285,7 +285,8 @@ export async function newPage(site, cfg) {
       return { message: said, error: await oneText(T('owner-form-error')), problems: (await p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => !e.hidden).map((e) => e.textContent), T('owner-error'))) };
     },
     // Signed in as this user, sends a request straight to the database (as a crafted request would come)
-    sendRaw: (campId, edits) => p.ev(async (c, e) => { var s = JSON.parse(localStorage.getItem('__fake_session')).user.id, r = await window.supabase.createClient().from('camp_edit_requests').insert({ camp_id: c, user_id: s, status: 'pending', edits: e }); return r.error ? r.error.code : null; }, campId, edits),
+    // (Session 37: status, to try one other than 'pending')
+    sendRaw: (campId, edits, status = 'pending') => p.ev(async (c, e, st) => { var s = JSON.parse(localStorage.getItem('__fake_session')).user.id, r = await window.supabase.createClient().from('camp_edit_requests').insert({ camp_id: c, user_id: s, status: st, edits: e }); return r.error ? r.error.code : null; }, campId, edits, status),
     // The admin page: one entry per pending request
     requests: () => p.ev((card, camp, by, ch, ig) => [].map.call(document.querySelectorAll(card), (c) => ({ camp: c.querySelector(camp).textContent, by: c.querySelector(by).textContent, changes: [].map.call(c.querySelectorAll(ch), (r) => [].map.call(r.children, (td) => td.textContent).join(' | ')), ignored: (c.querySelector(ig) || {}).textContent || null })), T('admin-request'), T('admin-camp'), T('admin-by'), T('admin-change'), T('admin-ignored')),
     // Approve or reject the request of this camp; returns the message, or the error shown on that request
@@ -934,6 +935,13 @@ export async function newPage(site, cfg) {
     forgotError: () => oneText(T('forgot-error')),
     ownerLogin: {
       async ask(email) { await page.open({ hash: '#admin-login', ready: false }); await shown(T('owner-email'), 'the owner login'); await p.fill(T('owner-email'), email); await p.click(T('owner-login-send')); await shown(T('owner-login-msg'), 'the answer'); return text(T('owner-login-msg')); },
+      // Session 37 (D-4): Enter pressed twice quickly in the box: how many links were asked for, and the answer
+      async enterTwice(email) {
+        await page.open({ hash: '#admin-login', ready: false }); await shown(T('owner-email'), 'the owner login'); await p.fill(T('owner-email'), email);
+        await p.key('Enter'); await p.key('Enter'); await shown(T('owner-login-msg'), 'the answer'); await p.sleep(100);
+        return { links: await p.ev(() => window.__fakeLog.filter((x) => x.key === 'auth.signInWithOtp').length), message: await text(T('owner-login-msg')) };
+      },
+      intro: () => text(`${T('admin-login')} #owner-login-section p`),
       // the box, shown or not: what is typed in it, and its message if that is showing
       box: () => p.ev((i, m) => ({ email: document.querySelector(i).value, message: document.querySelector(m).style.display === 'none' ? null : document.querySelector(m).textContent }), T('owner-email'), T('owner-login-msg')),
     },
@@ -990,6 +998,22 @@ export async function newPage(site, cfg) {
     async rejectAnswer(yes) {
       await p.click(T(yes ? 'admin-reject-yes' : 'admin-reject-cancel')); await gone(T('admin-reject-ask'), 'the window closed');
       if (yes) await message(/rejected|failed/);
+    },
+    // Session 37 (D-1): Approve on one request (its id). Returns the "Approve the older request?" window if it opened
+    // ({ asked: { title, text, buttons } }), otherwise what happened ({ asked: null, message, error })
+    async approveRequest(id) {
+      const card = T('admin-request', id); await shown(card, 'the request'); await start(); await p.click(`${card} ${T('admin-approve')}`);
+      await p.until((a, m, c, e) => !!document.querySelector(a) || window.__messages.length > m || (!!document.querySelector(c) && getComputedStyle(document.querySelector(c + ' ' + e)).display !== 'none'), 'asked or reviewed', T('admin-older-ask'), mark, card, T('admin-error'));
+      if (await visible(T('admin-older-ask'))) return { asked: { title: await text(`${T('admin-older-ask')} ${T('sheet-title')}`), text: await text(`${T('admin-older-ask')} .sub`), buttons: await texts(`${T('admin-older-ask')} ${T('sheet-body')} button`) } };
+      return { asked: null, message: (await messages()).pop() || null, error: await oneText(`${card} ${T('admin-error')}`) };
+    },
+    // ... and the answer to that window: "cancel" (nothing happens) or "yes" (approved, or the error shown on the request)
+    async olderAnswer(yes, id) {
+      await start(); await p.click(T(yes ? 'admin-older-yes' : 'admin-older-cancel')); await gone(T('admin-older-ask'), 'the window closed');
+      if (!yes) return { message: null, error: null };
+      const card = T('admin-request', id);
+      await p.until((m, c, e) => window.__messages.length > m || (!!document.querySelector(c) && getComputedStyle(document.querySelector(c + ' ' + e)).display !== 'none'), 'reviewed', mark, card, T('admin-error'));
+      return { message: (await messages()).pop() || null, error: await oneText(`${card} ${T('admin-error')}`) };
     },
 
     // ---- Session 29: the Privacy policy and the Terms, as read on the page ----
