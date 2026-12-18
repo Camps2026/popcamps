@@ -16,6 +16,14 @@ test('the site loads from the local server; every outside request is stopped and
   assert.equal(p.blocked.filter((u) => u.includes('supabase.co')).length, 1, 'and it is recorded');
   p.blocked.length = 0; await p.finish();
 });
+test('the site\'s font, Plus Jakarta Sans, comes from tests-site/fonts/: widths are measured as on popcamps.one (Session 39a)', async () => {
+  const html = process.env.SITE_INDEX ? fs.readFileSync(process.env.SITE_INDEX, 'utf8') : read('../index.html');
+  assert.match(html, /https:\/\/fonts\.googleapis\.com\/css2\?family=Plus\+Jakarta\+Sans:/, 'the page still asks for this font'); assert.match(html, /--font:'Plus Jakarta Sans',/);
+  const p = await site.newPage(); await p.go(`${p.origin}/`);
+  assert.equal(await p.ev(() => document.fonts.check('600 14px "Plus Jakarta Sans"') && document.fonts.check('700 21px "Plus Jakarta Sans"') && document.fonts.check('400 16px "Plus Jakarta Sans"')), true, 'loaded');
+  assert.deepEqual(p.blocked.filter((u) => /fonts\.(googleapis|gstatic)\.com/.test(u)), [], 'no font address stopped');
+  await p.finish();
+});
 test('the fake: own rows only, insert refused when signed out, queries run only when awaited, failures can be simulated', async () => {
   const r = await fake({}, async () => {
     var out = {}, A = 'a@x.test', B = 'b@x.test', nobody = crypto.randomUUID();

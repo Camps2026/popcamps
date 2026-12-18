@@ -127,6 +127,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
 - Always test at 390x844 mobile viewport (iPhone size)
 - Use `mcp__chrome-devtools__emulate` + `mcp__chrome-devtools__take_screenshot` to check layout
 - Use `mcp__chrome-devtools__evaluate_script` to force-show UI states
+- The test kit (`tests-site/`, `./run.sh`) measures with the site's real font (Session 39a): a copy of Plus Jakarta Sans and its licence in `tests-site/fonts/`, answered by `harness.mjs` in place of Google Fonts. A new font, weight or Google Fonts address on the site must be added there too; until then every test fails, on purpose
 
 ## Current site state (as of Nov 24, 2026)
 - Title: `popcamps | Washington Summer Camp Directory` (the home page's; other screens have their own since Session 39)
@@ -204,7 +205,7 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - A window whose code doesn't focus a field starts on its title (`openSheet`); the phone menu keeps Tab inside it and its button
   - The tab title follows the screen (`screenTitle`, e.g. "Camp Sealth · PopCamps"); home keeps the page's title. Never a child's or person's name
   - Results have a hidden heading "Camp results"; "Skip to content" is the first Tab stop (`skip-link`)
-  - The results summary and date fields wrap instead of "…"; "Any age" uses a no-break space. Below 360 px the top bar is tighter so "Sign up / Log in" fits from 330 px; at 320 px the live site (real font) still shows "Sign up / Log…", 1.3 px short (open; the test kit doesn't load the web font)
+  - The results summary and date fields wrap instead of "…"; "Any age" uses a no-break space. Below 360 px the top bar is tighter (side padding 10 px; below 330 px 8 px, Session 39a, branch `build1-session39a-font`, not merged yet) so "Sign up / Log in" is whole from 320 px with the site's font
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs
