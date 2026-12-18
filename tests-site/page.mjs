@@ -16,6 +16,8 @@ export const CAMP = { steve: { id: 8, name: "Steve & Kate's Camp" }, arena: { id
 export const SAMPLE = { stem: { id: 36, name: 'Arena Sports + STEM Camp – Issaquah' }, orkila: { id: 1, name: 'YMCA Camp Orkila' }, sealth: { id: 3, name: 'Camp Sealth' }, review: { id: 19, name: 'MoPOP Camps' }, notRunning: { id: 20, name: 'Pacific Northwest Ballet Summer Programs' } };
 const ROWS = JSON.parse(fs.readFileSync(new URL('./camps.sample.json', import.meta.url), 'utf8'));
 export const EMAIL = 'maria@example.test', PASSWORD = 'secret12';
+// Session 39: every date field (search, Filters, calendar entry, add window): the buttons named <field>-start-open / -end-open
+const DATE_FIELDS = '[data-test$="start-open"],[data-test$="end-open"]';
 const ANY = /./, monday = (label) => label.split('–')[0].trim();   // "Jul 5–9" → "Jul 5"
 
 export async function newPage(site, cfg) {
@@ -760,7 +762,7 @@ export async function newPage(site, cfg) {
     async providerAges(camp) { await showCamps(); await p.click(T('camp-card', camp.id)); await shown(T('page-umbrella')); return oneText(T('umbrella-ages')); },
     datePrev: () => p.click(T('date-prev')), openFilters: () => openFilters(),
     datesPostedOff: () => p.click(T('dates-posted-off')),
-    filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelector(x).children, (e) => e.textContent).join('|'), T('search-summary')),
+    filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelector(x).children, (e) => e.textContent.replace(/\u00a0/g, ' ')).join('|'), T('search-summary')), // Session 39: "Any age" is kept together with a no-break space
     // calendar
     showAllKids, summary: async () => ({ line: await text(T('summary-line')), on: await idsOf(`${T('summary')} ${T('summer-week-on')}`) }),
     allKidsCards: () => p.ev((c, k) => [].map.call(document.querySelectorAll(c), (e) => [].map.call(e.querySelectorAll(k), (x) => x.dataset.testId)), T('calendar-entry'), T('kid')),
@@ -1096,8 +1098,8 @@ export async function newPage(site, cfg) {
         var twin = b.cloneNode(false); twin.textContent = 'PopCamps'; twin.style.position = 'absolute'; b.parentElement.appendChild(twin); out.plain = twin.getBoundingClientRect().width; twin.remove(); return out;
       }, T('logo')),
       click: () => p.click(T('logo')),
-      // Reaches it with the Tab key, from the top of the page
-      async tabTo() { await p.ev(() => { document.activeElement.blur(); window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); }); await p.key('Tab'); await p.until((x) => document.activeElement === document.querySelector(x), 'the keyboard on the logo', T('logo')); },
+      // Reaches it with the Tab key, from the top of the page (Session 39: past "Skip to content", the first stop)
+      async tabTo() { await p.ev(() => { document.activeElement.blur(); window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); }); await p.key('Tab'); await p.key('Tab'); await p.until((x) => document.activeElement === document.querySelector(x), 'the keyboard on the logo', T('logo')); },
       enter: () => p.key('Enter'),
       async mouseOver() { const [x, y] = await p.ev((s) => { var r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, T('logo')); await p.moveTo(x, y); },
       mouseAway: () => p.moveTo(200, 500),
@@ -1178,6 +1180,35 @@ export async function newPage(site, cfg) {
     escape: () => p.key('Escape'), showCamps: () => showCamps(), go: (name) => go(name),
     loggedOutTexts: () => shownTexts(T('logged-out')), childTabsText: () => text('#child-tabs'), profileAddShown: () => visible('#profile-add'),
     async loggedOutLogIn() { await p.click(T('logged-out-login')); await untilOpen('log in'); },
+    // ---- Session 39: keyboard, headings, titles, text spacing (G-1 to G-6) ----
+    a11y: {
+      // What has the keyboard: '<data-test or tag> <its text>', or 'BODY'
+      focused: () => p.ev(() => { var e = document.activeElement; if (!e || e === document.body) return 'BODY'; return (e.dataset.test || e.tagName) + ' ' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40); }),
+      untilFocus: (re) => p.until((src) => { var e = document.activeElement; return e && e !== document.body && new RegExp(src).test((e.dataset.test || e.tagName) + ' ' + e.textContent.replace(/\s+/g, ' ').trim()); }, `the keyboard on ${re}`, re.source),
+      // Puts the keyboard on the k-th shown element (as Tab would), then keys
+      focusOn: (sel, k = 0) => p.ev((x, i) => { var e = [].filter.call(document.querySelectorAll(x), (y) => y.getClientRects().length)[i]; e.scrollIntoView({ block: 'center' }); e.focus(); }, sel, k),
+      fromTop: () => p.ev(() => { document.activeElement.blur(); window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); }),
+      key: (k) => p.key(k),
+      shiftTab: () => p.ev(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }))),
+      ring: () => p.ev(() => getComputedStyle(document.activeElement).outlineStyle),
+      // The top window's title has the keyboard (with this text, if given)
+      onSheetHeading: (txt) => p.until((t) => { var e = document.activeElement, w = e && e.closest('[role="dialog"]'); return w && e.id && w.getAttribute('aria-labelledby') === e.id && (!t || e.textContent.trim() === t); }, 'the window\'s title has the keyboard', txt || ''),
+      inSheet: (sel) => p.ev((x) => document.querySelector(x).contains(document.activeElement), sel),
+      tap: (sel) => p.ev((x) => document.querySelector(x).click(), sel),
+      title: () => p.ev(() => document.title),
+      untilTitle: (want) => p.until((w) => document.title === w, `title "${want}"`, want),
+      setAddress: (h) => p.ev((x) => { location.hash = x; }, h),
+      shownHeadings: (sel) => p.ev((x) => [].filter.call(document.querySelectorAll(x + ' h1'), (e) => e.getClientRects().length).map((e) => [e.textContent, Math.round(e.getBoundingClientRect().width)]), sel),
+      box: (sel) => p.ev((x) => { var r = document.querySelector(x).getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height), width: Math.round(r.width) }; }, sel),
+      // WCAG 1.4.12 text spacing, added to the page
+      textSpacing: () => p.ev(() => { var s = document.createElement('style'); s.textContent = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}'; document.head.appendChild(s); }),
+      // Shown texts that don't fit their box: the results summary's two lines, every date field
+      summaryCut: () => p.ev((x) => [].filter.call(document.querySelector(x).children, (e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()), T('search-summary')),
+      summaryTop: () => p.ev((x) => document.querySelector(x).children[0].textContent, T('search-summary')),
+      dateFieldsCut: () => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()), DATE_FIELDS),
+      dateFieldHeights: () => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height)), DATE_FIELDS),
+      topBar: () => p.ev((b, n) => { var e = document.querySelector(b), cs = getComputedStyle(e); return { cut: e.scrollWidth > e.clientWidth, pad: cs.paddingLeft, bar: getComputedStyle(document.querySelector(n).firstElementChild).paddingLeft, sideways: document.documentElement.scrollWidth > innerWidth }; }, T('nav-account'), T('nav')),
+    },
     async newFamily(camp = CAMP.steve) {
       await openCamp(camp); await tapAddToCalendar(); await signUp(); await addChild('Maya', '8');
       await untilOpen('add camp'); const said = await addToCalendar('Maya', '2027-07-05', '2027-07-09'); assert.match(said, /Added/); await shown(T('page-calendar'));
