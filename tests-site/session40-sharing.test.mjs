@@ -1,7 +1,7 @@
 // Session 40 (Phase H of the audit, H-1 to H-10): sharing tags and icons (H-1), the Supabase code after the page (H-2), both camp
 // pages at once (H-3), the footer below the first screen (H-4), search-engine details (H-5), the opt-out link's words (H-6), the
 // results summary's name (H-7), no video (H-8), the 404 page (H-9), the sitemap's date (H-10).
-// H-1-PIC is a PLACEHOLDER: it fails on purpose until the sharing picture P approved is in the site folder.
+// H-1-PIC: the sharing picture P approved (og-image-2027.png).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -41,7 +41,7 @@ test('H-1 the tab icon: the Day camp scene (mint sky, mountain, meadow, deep gre
   assert.match(svg, /<path fill="#143430" fill-rule="evenodd" d="M20 12H36A12 12 0 0 1 36 36H28V52H20ZM28 20V28H36A4 4 0 0 0 36 20Z"/);
   assert.doesNotMatch(svg, /<text|font|<image|#3FD1B8/i);
 });
-test('H-1-PIC (PLACEHOLDER: fails until the sharing picture P approved is added): the picture is there, 1200 × 630, under 300 KB', () => {
+test('H-1-PIC the picture is there, 1200 × 630, under 300 KB', () => {
   const file = path.join(DIR, new URL(og('og:image')).pathname); assert.ok(fs.existsSync(file), `${path.basename(file)} is not in the site folder yet`);
   const i = picture(file); assert.ok(['png', 'jpeg'].includes(i.kind), i.kind); assert.deepEqual([i.w, i.h], [1200, 630]); assert.ok(i.bytes < 307200, `${i.bytes} bytes`);
   assert.equal(path.extname(file), i.kind === 'png' ? '.png' : '.jpg');
