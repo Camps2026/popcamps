@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F4F3">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Page not found · PopCamps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Session 40 (H-9): the one page besides index.html (P's exception to the single-file rule). GitHub Pages shows it for an
+     address that doesn't exist. No script, no analytics, nothing stored. Its styles are copies of index.html's (colors, font,
+     top bar, logo, the empty box .state, the button .btn): when those change there, change them here too. Every address
+     starts with "/" because this page can be shown at any depth (popcamps.one/a/b/c). -->
+<style>
+:root{--bg:#F2F4F3;--ink:#1D2422;--soft:#56605C;--white:#fff;--deep:#143430;--teal:#0F9A85;--font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;line-height:1.45;font-size:16px;overflow-wrap:break-word;}
+a{color:var(--ink);}
+h1,h2,h3,h4{font-weight:700;line-height:1.25;letter-spacing:-.01em;}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px;width:100%;}
+nav.top{background:var(--bg);}
+nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px 9px 20px;min-height:62px;}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.01em;min-height:44px;display:flex;align-items:center;text-decoration:none;}
+.logo .pop{display:flex;color:var(--teal);}
+.logo .pop span:first-child{margin-right:-.0205em;}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;font-size:16px;font-weight:700;text-decoration:none;color:#fff;background:var(--deep);border:0;padding:13px 18px;min-height:50px;border-radius:999px;line-height:1.3;}
+.btn:hover{background:#0d2522;}
+.state{grid-column:1/-1;text-align:center;padding:44px 20px;background:var(--white);border-radius:24px;}
+.state p{font-size:15px;color:var(--soft);line-height:1.5;margin-bottom:16px;}
+.state .btn{width:auto;display:inline-flex;}
+.h1{font-size:28px;letter-spacing:-.02em;}
+@media(max-width:359px){nav.top .bar{padding-left:12px;gap:8px;}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="PopCamps">
+  <div class="bar">
+    <a class="logo" data-test="logo" href="/" aria-label="PopCamps"><span class="pop" aria-hidden="true"><span>P</span><span>o</span><span>p</span></span><span aria-hidden="true">Camps</span></a>
+  </div>
+</nav>
+<main class="wrap" style="padding-top:8px;padding-bottom:40px">
+  <div class="state">
+    <h1 class="h1" style="font-size:24px;margin:0 0 8px">This page isn’t on PopCamps</h1>
+    <p>The address may have a typo, or the page has moved. Every camp is on the PopCamps home page.</p>
+    <a class="btn" href="/">Search camps</a>
+  </div>
+</main>
+</body>
+</html>

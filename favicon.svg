@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#143430"/>
-  <path fill="#3FD1B8" fill-rule="evenodd" d="M20 12H36A12 12 0 0 1 36 36H28V52H20ZM28 20V28H36A4 4 0 0 0 36 20Z"/>
+  <defs>
+    <clipPath id="c"><rect width="64" height="64" rx="14"/></clipPath>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2F1EC"/><stop offset="1" stop-color="#C4E0D9"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="64" height="64" fill="url(#s)"/>
+    <path d="M2 46 L27 13 L52 46Z" fill="#B9DAD3"/>
+    <path d="M0 52 H24 C40 52 52 48 64 40 V64 H0Z" fill="#4C8C80"/>
+    <path fill="#143430" fill-rule="evenodd" d="M20 12H36A12 12 0 0 1 36 36H28V52H20ZM28 20V28H36A4 4 0 0 0 36 20Z" transform="translate(-2 0)"/>
+  </g>
 </svg>
