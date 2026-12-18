@@ -147,7 +147,7 @@ t('E-2 My calendar: last summer\'s hours say so', ON, async (p) => {
 const ses = (id, label, hours, season) => ({ id, camp_season_id: season, start_date: A, end_date: B, label, age_min: null, age_max: null, hours });
 const morningAnd = (arenaSeasonHours) => ({ seasons: 'on', dropSessions: 101, campPatch: { [arena.id]: { hours: '1pm–4pm' } },
   moreSeasons: { camp_sessions: [ses(901, 'Morning', '9am–12pm', 101), ses(960, 'Afternoon', null, 190)], camp_seasons: [{ id: 190, camp_id: arena.id, season_year: 2027, status: 'confirmed', hours: arenaSeasonHours, notes: 'Full 2027 schedule posted' }] } });
-const maya = async (p) => { await p.newFamily(steve); await p.changeStored('user_schedules', { custom_dates: '2027-08-02|2027-08-06' }); await p.open({ ready: false, hash: '' }); await p.campsReady(); };
+const maya = async (p) => { await p.newFamily(steve); await p.changeStored('user_schedules', { custom_dates: '2027-08-02|2027-08-06' }); await p.open({ ready: false, hash: '' }); await p.campsReady(); await p.familyLoaded(); };
 t('Overlap: a camp\'s 2026-only hours are unknown for the check, so a morning camp the same week is an overlap', morningAnd(null), async (p) => {
   await maya(p); await p.openCamp(stem); await p.addSessionNumber(0); await p.openCamp(arena); assert.match(await p.addSessionNumber(0), /Added/);
   assert.match(await p.overlapText(), /Arena Sports Flag Football/);

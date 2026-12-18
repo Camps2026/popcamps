@@ -788,6 +788,8 @@ export async function newPage(site, cfg) {
     forgetDatabase: () => p.ev(() => localStorage.removeItem('__fake_db')), // the next page load starts the fake database again (Session 27)
     cfg: p.cfg, stored: p.stored, accounts: p.accounts, changeStored: p.changeStored, sleep: p.sleep,
     async open({ ready = true, hash = '' } = {}) { mark = 0; if (hash) await p.go(`${p.origin}/blank`); await p.go(`${p.origin}/${hash}`); if (ready) await page.campsReady(); },
+    // Session 39a: until the signed-in family (children and calendar) is read; a tap before that says "still loading", as it should
+    familyLoaded: () => p.until(() => familyStatus() === 'ready', 'the family loaded'),
     async campsReady() {   // the home page shows camps, and "Browse all" leads to all of them
       await p.until((h, b, r) => [].some.call(document.querySelectorAll(h), (e) => e.getClientRects().length) ? !!document.querySelector(b) : !!document.querySelector(r), 'camps loaded', T('home-view'), T('browse-all'), T('camp-card'));
       if (await visible(T('home-view'))) await p.click(T('browse-all'));

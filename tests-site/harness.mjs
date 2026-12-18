@@ -23,8 +23,14 @@ const noFingerprint = (html) => html.replace(/ integrity="sha384-[^"]+"/, '');
 const PWNED = 'https://api.pwnedpasswords.com/range/'; // cfg.leaked: the passwords it knows; 'down', 'slow' (no answer)
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 export const OLD_RULE = process.env.SCHEDULES_UNIQUE === 'old';
-// The only outside addresses the page itself names; stopped like all others.
-const PAGE_TAGS = [/^https:\/\/www\.googletagmanager\.com\//, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//];
+// The only outside address the page itself names; stopped like all others. (Session 39a: the fonts are answered below, so a font
+// address the kit can't answer fails the test.)
+const PAGE_TAGS = [/^https:\/\/www\.googletagmanager\.com\//];
+// Session 39a: the site's font, Plus Jakarta Sans, from tests-site/fonts/ (a copy of Google's, SIL Open Font License), so widths are measured
+// as on popcamps.one. The page's stylesheet address and its 4 font files are answered from there; any other font address is still stopped.
+const FONT_CSS = /^https:\/\/fonts\.googleapis\.com\/css2\?family=Plus\+Jakarta\+Sans:/;
+const FONT_FILE = /^https:\/\/fonts\.gstatic\.com\/s\/plusjakartasans\/v12\/([\w-]+\.woff2)$/;
+const FONTS = path.join(HERE, 'fonts');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function startSite() {
@@ -92,6 +98,8 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
         else if (cfg.leaked !== 'slow') s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }], body: Buffer.from(['0'.repeat(35) + ':1', ...lines].join('\r\n')).toString('base64') }).catch(() => {});
       }
       else if (SDK.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }, { name: 'content-type', value: 'application/javascript' }], body: Buffer.from(`window.__FAKE_CAMPS = ${camps};\nwindow.__FAKE_SEASONS = ${seasons};\nwindow.__FAKE_PHOTOS = ${photos};\n${fake}`).toString('base64') }).catch(() => {});
+      else if (FONT_CSS.test(url)) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/css' }, { name: 'access-control-allow-origin', value: '*' }], body: fs.readFileSync(path.join(FONTS, 'plus-jakarta-sans.css')).toString('base64') }).catch(() => {});
+      else if (FONT_FILE.test(url) && fs.existsSync(path.join(FONTS, FONT_FILE.exec(url)[1]))) s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'font/woff2' }, { name: 'access-control-allow-origin', value: '*' }], body: fs.readFileSync(path.join(FONTS, FONT_FILE.exec(url)[1])).toString('base64') }).catch(() => {});
       else if (/^(data|blob):/.test(url)) s('Fetch.continueRequest', { requestId }).catch(() => {});
       else if (url.startsWith(STORAGE)) {
         const rel = decodeURIComponent(url.slice(STORAGE.length).split('?')[0]), file = path.join(HERE, 'photos', path.normalize(rel));
@@ -109,7 +117,8 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   // site's own motion; 'reduce' keeps it too, with the phone's "reduce motion" setting on.
   if (!cfg.motion) await s('Page.addScriptToEvaluateOnNewDocument', { source: "document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='*{transition:none!important;animation:none!important;scroll-behavior:auto!important}';document.head.appendChild(st);});" });
   if (cfg.motion === 'reduce') await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  const go = async (url) => { const done = new Promise((r) => { onLoad = r; }); await s('Page.navigate', { url }); await done; onLoad = null; };
+  const go = async (url) => { const done = new Promise((r) => { onLoad = r; }); await s('Page.navigate', { url }); await done; onLoad = null; await fontsReady(); };
+  const fontsReady = () => s('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => 1)', awaitPromise: true }).catch(() => {});   // Session 39a: measure with the real font
   const ev = async (fn, ...args) => {
     const r = await s('Runtime.evaluate', { expression: `(${fn})(${args.map((a) => JSON.stringify(a)).join(',')})`, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
@@ -122,7 +131,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     // Chrome's own counters for this tab (Session 11: to measure what the hero's motion costs); seconds of work so far
     async metrics() { await s('Performance.enable'); return Object.fromEntries((await s('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); },
     async cfg(c) { await ev((x) => localStorage.setItem('__fake_cfg', JSON.stringify(x)), { ...base, ...c }); },
-    async reloadHere() { const done = new Promise((r) => { onLoad = r; }); await s('Page.reload'); await done; onLoad = null; },
+    async reloadHere() { const done = new Promise((r) => { onLoad = r; }); await s('Page.reload'); await done; onLoad = null; await fontsReady(); },
     async until(fn, what, ...args) { const t0 = Date.now(); for (;;) { let v; try { v = await ev(fn, ...args); } catch { v = false; } if (v) return v; if (Date.now() - t0 > 4000) throw new assert.AssertionError({ message: `never happened: ${what || fn}` }); await sleep(25); } },
     // ---- the fake database, as stored ----
     stored: (t) => ev((x) => JSON.parse(localStorage.getItem('__fake_db') || '{"tables":{}}').tables[x] || [], t),

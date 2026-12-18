@@ -13,7 +13,7 @@ const ses = (id, label, hours = null, start = A, end = B, season = 101) => ({ id
 const only = (season, ...list) => ({ seasons: 'on', dropSessions: season, moreSeasons: { camp_sessions: list } });
 const stemRows = async (p) => (await p.stored('user_schedules')).filter((r) => String(r.camp_supabase_id) === String(stem.id));
 // Maya, with her first camp moved out of the way (to August), so only the camps of each test are in July
-const maya = async (p) => { await p.newFamily(arena); await p.changeStored('user_schedules', { custom_dates: '2027-08-02|2027-08-06' }); await p.open({ ready: false, hash: '' }); await p.campsReady(); };
+const maya = async (p) => { await p.newFamily(arena); await p.changeStored('user_schedules', { custom_dates: '2027-08-02|2027-08-06' }); await p.open({ ready: false, hash: '' }); await p.campsReady(); await p.familyLoaded(); };
 
 // ---- the session picked ----
 for (const [i, name, other] of [[0, 'Dinosaurs', 'Robots'], [1, 'Robots', 'Dinosaurs']])

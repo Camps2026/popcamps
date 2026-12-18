@@ -45,7 +45,7 @@ for (const from of ['profile', 'calendar']) {
 
 t('edit: a child saved earlier with age "?" is asked for an age; nothing changes until one is chosen; the age can\'t be emptied again', {}, async (p) => {
   await p.signUp(); await p.addChild('Maya', '8');
-  await p.changeStored('user_children', { age: '?' }); await p.reload();          // as saved before Session 18
+  await p.changeStored('user_children', { age: '?' }); await p.reload(); await p.familyLoaded();          // as saved before Session 18
   assert.deepEqual(await p.readChildren(), ['Maya, ?']);
   await p.openEditChild('Maya'); assert.equal(await p.ageShown(true), '');
   let r = await p.tryChild({ edit: true });

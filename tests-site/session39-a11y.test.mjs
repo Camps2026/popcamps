@@ -117,10 +117,10 @@ t('G-6 without extra spacing: one line at 390; whole on two lines at 320 (was "A
 });
 
 // ---------- the top bar at 320 px ----------
-t('Top bar: "Sign up / Log in" whole from 320 px; tighter below 360 px only; nothing wider than the screen', ON, async (p, k) => {
-  for (const w of [320, 330, 359, 360, 390]) {
+t('Top bar: "Sign up / Log in" whole from 320 px with the site\'s font; tighter below 360 px only, a little more below 330 px (39a); nothing wider than the screen', ON, async (p, k) => {
+  for (const w of [320, 321, 325, 329, 330, 359, 360, 390]) {
     await p.resize(w, 700); await p.sleep(80); const b = await k.topBar();
     assert.equal(b.cut, false, `${w}`); assert.equal(b.sideways, false, `${w}`);
-    assert.deepEqual([b.pad, b.bar], w < 360 ? ['10px', '12px'] : ['15px', '20px'], `${w}`);
+    assert.deepEqual([b.pad, b.bar], w < 330 ? ['8px', '12px'] : w < 360 ? ['10px', '12px'] : ['15px', '20px'], `${w}`);
   }
 });
