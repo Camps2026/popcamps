@@ -41,7 +41,9 @@ export async function startSite() {
     if (p === '/blank') { res.setHeader('content-type', 'text/html'); res.end('<!doctype html><title>blank</title>'); return; }
     const type = TYPES[path.extname(p)], file = path.join(path.dirname(INDEX), path.normalize(p));   // normalize: never above the site folder
     if (type && fs.existsSync(file)) { res.setHeader('content-type', type); res.end(fs.readFileSync(file)); return; }
-    res.statusCode = 404; res.end();
+    // Session 40 (H-9): an address that isn't a file gets the site's 404.html with status 404, as GitHub Pages does
+    const missing = path.join(path.dirname(INDEX), '404.html');
+    res.statusCode = 404; if (fs.existsSync(missing)) { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(fs.readFileSync(missing)); return; } res.end();
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -128,6 +130,12 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
   const page = {
     ev, errors, blocked, dialogs, origin, sleep, go, photoRequests, pwned,
     onNewDocument: (source) => s('Page.addScriptToEvaluateOnNewDocument', { source }),
+    // Session 40 (H-7): an element's name as Chrome's accessibility tree gives it (what a screen reader or voice control uses)
+    async axName(sel) {
+      const { root } = await s('DOM.getDocument', { depth: 0 }), { nodeId } = await s('DOM.querySelector', { nodeId: root.nodeId, selector: sel });
+      if (!nodeId) return null; const { nodes } = await s('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+      return nodes[0] && nodes[0].name ? nodes[0].name.value : null;
+    },
     // Chrome's own counters for this tab (Session 11: to measure what the hero's motion costs); seconds of work so far
     async metrics() { await s('Performance.enable'); return Object.fromEntries((await s('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); },
     async cfg(c) { await ev((x) => localStorage.setItem('__fake_cfg', JSON.stringify(x)), { ...base, ...c }); },

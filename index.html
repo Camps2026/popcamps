@@ -15,25 +15,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#F2F4F3">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>PopCamps | Washington Summer Camp Directory</title>
-<meta name="description" content="Browse hundreds of summer camps for kids across Seattle, the Eastside, and communities throughout Washington state. Find the right camp for your family on popcamps.">
+<meta name="description" content="Browse hundreds of summer camps for kids across Seattle, the Eastside and Washington state. Find the right camp for your family on PopCamps.">
 <link rel="canonical" href="https://popcamps.one/">
 <meta name="google-site-verification" content="UpzpVcPfNDCPpKCylyfHxS3nozoHgnAhgIpDpE0A6jo">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:title" content="PopCamps — Washington Summer Camp Directory">
 <meta property="og:description" content="Find the best summer camps in Washington state. Filter by age, type, and dates.">
-<meta property="og:url" content="https://popcamps.one">
-<meta property="og:image" content="https://popcamps.one/og-image.png">
+<meta property="og:url" content="https://popcamps.one/">
+<meta property="og:site_name" content="PopCamps">
+<!-- Session 40 (H-1): the sharing picture, 1200 x 630, under 300 KB (designed by P's reviewer, approved by P) -->
+<meta property="og:image" content="https://popcamps.one/og-image-2027.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PopCamps: find your kid&#39;s summer camp across Washington State">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://popcamps.one/og-image.png">
+<meta name="twitter:image" content="https://popcamps.one/og-image-2027.png">
+<meta name="twitter:image:alt" content="PopCamps: find your kid&#39;s summer camp across Washington State">
 <meta name="twitter:title" content="PopCamps — Washington Summer Camp Directory">
 <meta name="twitter:description" content="Find the best summer camps in Washington state. Filter by age, type, and dates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- Session 32: one exact version of the Supabase code, with its fingerprint: the browser refuses any other file. To update: CLAUDE.md -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <style>
 /* ── A3 · Light & airy: the only colors, font and shapes of the site ── */
 :root {
@@ -46,7 +51,7 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;line-height:1.45;font-size:16px;overflow-wrap:break-word;}
-#pages{flex:1;}
+#pages{flex:1;min-height:100vh;} /* Session 40 (H-4): the footer starts below the first screen */
 button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit;}
 button{cursor:pointer;background:none;border:0;text-align:inherit;}
 button:disabled{opacity:.55;cursor:default;}
@@ -733,7 +738,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,[role="heading"][tabindex="-1"]:
     <h1 class="sr" data-test="results-heading">Camp results</h1>
     <div class="sum-row">
       <button type="button" class="iconbtn" data-back data-test="results-back" aria-label="Back to home" onclick="resultsBack()" id="results-back-btn"></button>
-      <button type="button" class="sum-pill" data-test="search-summary" onclick="goHome();document.getElementById('location-input').focus()" aria-label="Change search"><b id="sum-top">All of Washington · Any age</b><span id="sum-dates">Any dates</span></button>
+      <button type="button" class="sum-pill" data-test="search-summary" onclick="goHome();document.getElementById('location-input').focus()"><b id="sum-top">All of Washington · Any age</b><span id="sum-dates">Any dates</span><span class="sr">, change search</span></button>
     </div>
     <div class="filter-row">
       <button type="button" class="filters-btn" data-test="filters-open" onclick="toggleMobileFilters(true)" aria-haspopup="dialog"><svg aria-hidden="true" class="ico" data-test="filter-icon" width="18" height="18" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Filters <i id="filter-count" data-test="filter-count" hidden>0</i></button>
@@ -979,7 +984,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,[role="heading"][tabindex="-1"]:
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Sensitive Information.</strong> We do not process sensitive information.</span></div><div><br></div>
       <div style="line-height:1.5;"><strong><span data-custom-class="heading_2">Information automatically collected</span></strong></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text">When you visit our Services, certain information is collected automatically, such as your IP address, browser type, device characteristics, operating system, and referring URLs. This information is used to maintain security and operation of our Services.</span></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Analytics and cookies.</strong> We use Google Analytics to understand how people use PopCamps, for example which searches are popular and which camps get saved or clicked. Google Analytics uses cookies and similar technology to collect general information such as pages visited, actions taken on the site, device and browser type, and approximate location (city or region). We do not send Google your name, your email address or your children's names. When you search, we measure the city and age you searched for; these are not linked to your name or email address. You can opt out of Google Analytics on all websites by installing Google's opt-out browser add-on: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener" data-custom-class="link">https://tools.google.com/dlpage/gaoptout</a></span></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Analytics and cookies.</strong> We use Google Analytics to understand how people use PopCamps, for example which searches are popular and which camps get saved or clicked. Google Analytics uses cookies and similar technology to collect general information such as pages visited, actions taken on the site, device and browser type, and approximate location (city or region). We do not send Google your name, your email address or your children's names. When you search, we measure the city and age you searched for; these are not linked to your name or email address. You can opt out of Google Analytics on all websites by installing <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener" data-custom-class="link">Google's opt-out browser add-on</a>.</span></div>
 
       <div><br></div>
       <div id="pp-infouse" style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>2. How do we process your information?</h2></span></strong></div>
@@ -1326,6 +1331,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,[role="heading"][tabindex="-1"]:
 </footer>
 <div data-test="toast" class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- Session 32: one exact version of the Supabase code, with its fingerprint: the browser refuses any other file. To update: CLAUDE.md. Session 40 (H-2): here, not in the <head>, so the page draws while it downloads -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 /* ═══════════════════════════════════════════════
    Data flows: Supabase → parseSupabaseRecord() → camps[] → applyFilters() → renderCamps();
@@ -2054,22 +2061,21 @@ async function loadCampsFromSupabase() {
     var allRows = [];
     var seasonRows = loadSeasonRows(); // at the same time; never throws
     var photoRows = loadPhotoRows();   // also; never throws
-    var from = 0;
     var batchSize = 1000;
+    var page = function(from) { return client.from('camps').select('*').range(from, from + batchSize - 1); };
+    // Session 40 (H-3): rows 1–1,000 and 1,001–2,000 are asked for at the same time; any later page one after the other
+    var firstTwo = [Promise.resolve(page(0)), Promise.resolve(page(batchSize))]; // each asked once, both now
+    firstTwo[1].catch(function(){}); // if the first fails, the second's answer is never read: no extra error in the console
 
     // Page through all records (Supabase returns max 1000 at a time)
-    while (true) {
-      var result = await client
-        .from('camps')
-        .select('*')
-        .range(from, from + batchSize - 1);
+    for (var from = 0; ; from += batchSize) {
+      var result = from < 2 * batchSize ? await firstTwo[from / batchSize] : await page(from);
 
       if (result.error) throw new Error('Supabase error: ' + result.error.message);
       if (!result.data || result.data.length === 0) break;
 
       allRows = allRows.concat(result.data);
       if (result.data.length < batchSize) break;
-      from += batchSize;
     }
 
     if (allRows.length === 0) throw new Error('no camps');
@@ -6001,28 +6007,8 @@ window.addEventListener('DOMContentLoaded', function() {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "PopCamps",
-  "url": "https://popcamps.one",
-  "description": "Seattle and Pacific Northwest summer camp directory for kids. Browse hundreds of camps by age, type, location, and dates.",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://popcamps.one/?search={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "PopCamps",
-  "url": "https://popcamps.one",
-  "description": "Seattle and Pacific Northwest summer camp directory for kids.",
-  "areaServed": {
-    "@type": "State",
-    "name": "Washington"
-  },
-  "serviceType": "Summer Camp Directory"
+  "url": "https://popcamps.one/",
+  "description": "Washington state summer camp directory for kids. Browse hundreds of camps by age, type, location, and dates."
 }
 </script>
 </body>

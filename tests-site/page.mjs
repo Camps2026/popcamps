@@ -682,7 +682,7 @@ export async function newPage(site, cfg) {
 
   const page = {
     owner, photos, campOwner, motion, scene, scenery,
-    resize: p.resize, shot: p.shot, ev: p.ev, // ev: only for scripts outside the tests (screenshots); the test files may not use it
+    resize: p.resize, shot: p.shot, axName: p.axName, goUrl: p.go, origin: p.origin, ev: p.ev, // ev: only for scripts outside the tests (screenshots); the test files may not use it
     sample: (id) => ROWS.find((r) => String(r.id) === String(id)),
     // buddies
     buddyChoices: () => idsOf(T('buddy-option')),
@@ -762,7 +762,7 @@ export async function newPage(site, cfg) {
     async providerAges(camp) { await showCamps(); await p.click(T('camp-card', camp.id)); await shown(T('page-umbrella')); return oneText(T('umbrella-ages')); },
     datePrev: () => p.click(T('date-prev')), openFilters: () => openFilters(),
     datesPostedOff: () => p.click(T('dates-posted-off')),
-    filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelector(x).children, (e) => e.textContent.replace(/\u00a0/g, ' ')).join('|'), T('search-summary')), // Session 39: "Any age" is kept together with a no-break space
+    filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelectorAll(x + ' > :not(.sr)'), (e) => e.textContent.replace(/\u00a0/g, ' ')).join('|'), T('search-summary')), // Session 39: "Any age" is kept together with a no-break space
     // calendar
     showAllKids, summary: async () => ({ line: await text(T('summary-line')), on: await idsOf(`${T('summary')} ${T('summer-week-on')}`) }),
     allKidsCards: () => p.ev((c, k) => [].map.call(document.querySelectorAll(c), (e) => [].map.call(e.querySelectorAll(k), (x) => x.dataset.testId)), T('calendar-entry'), T('kid')),
@@ -1205,11 +1205,31 @@ export async function newPage(site, cfg) {
       // WCAG 1.4.12 text spacing, added to the page
       textSpacing: () => p.ev(() => { var s = document.createElement('style'); s.textContent = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}'; document.head.appendChild(s); }),
       // Shown texts that don't fit their box: the results summary's two lines, every date field
-      summaryCut: () => p.ev((x) => [].filter.call(document.querySelector(x).children, (e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()), T('search-summary')),
+      summaryCut: () => p.ev((x) => [].filter.call(document.querySelectorAll(x + ' > :not(.sr)'), (e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()), T('search-summary')),
       summaryTop: () => p.ev((x) => document.querySelector(x).children[0].textContent, T('search-summary')),
       dateFieldsCut: () => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim()), DATE_FIELDS),
       dateFieldHeights: () => p.ev((x) => [].filter.call(document.querySelectorAll(x), (e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height)), DATE_FIELDS),
       topBar: () => p.ev((b, n) => { var e = document.querySelector(b), cs = getComputedStyle(e); return { cut: e.scrollWidth > e.clientWidth, pad: cs.paddingLeft, bar: getComputedStyle(document.querySelector(n).firstElementChild).paddingLeft, sideways: document.documentElement.scrollWidth > innerWidth }; }, T('nav-account'), T('nav')),
+    },
+    // ---- Session 40: speed and sharing ----
+    s40: {
+      // Camp requests asked so far (the stand-in logs each one when it starts)
+      campRequests: () => p.ev(() => (window.__fakeLog || []).filter((e) => e.key === 'camps.select').length),
+      // Where the footer starts, the screen's height, and whether anything is wider than the screen
+      footer: () => p.ev((x) => { var f = document.querySelector(x); return { top: Math.round(f.getBoundingClientRect().top + scrollY), screen: innerHeight, wide: document.documentElement.scrollWidth > innerWidth }; }, T('footer')),
+      // The results summary: its name in Chrome's accessibility tree, and the words it shows
+      summary: async () => ({ name: (await p.axName(T('search-summary'))).replace(/\u00a0/g, ' '), shown: await p.ev((x) => [].map.call(document.querySelectorAll(x + ' > :not(.sr)'), (e) => e.textContent.replace(/\u00a0/g, ' ')).join(' '), T('search-summary')) }),
+      // The Privacy policy's opt-out link, and any of its links whose words are a bare web address
+      optOut: () => p.ev((pg) => { var a = document.querySelector(pg + ' a[href*="gaoptout"]'); return { text: a.textContent, href: a.getAttribute('href'), target: a.target, bare: [].filter.call(document.querySelectorAll(pg + ' a'), (e) => /^https?:\/\/[^/]*google/.test(e.textContent.trim())).map((e) => e.textContent) }; }, T('page-privacy')),
+      // The 404 page (it has no data-test names but the logo's): its title, headings, links, scripts, robots, every address it names
+      other: () => p.ev((h, a, m, r) => ({ title: document.title, h1: [].map.call(document.querySelectorAll(h), (e) => e.textContent), links: [].map.call(document.querySelectorAll(a), (e) => [e.getAttribute('href'), e.textContent.trim()]),
+        scripts: document.scripts.length, robots: (document.querySelector(m) || {}).content, refs: [].map.call(document.querySelectorAll(r), (e) => e.getAttribute('href') || e.getAttribute('src')),
+        font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth > innerWidth }), 'h1', 'a', 'meta[name="robots"]', '[href],[src]'),
+      // The 404 page's "Search camps" link, really clicked
+      searchCamps: () => p.click('a[href="/"]', 'Search camps'),
+      loadError: () => p.until(() => /Could not load camp data/.test(document.body.textContent), 'the load error'),
+      campGone: () => shown(T('camp-gone'), '"This camp isn’t listed anymore"'),
+      homeShown: () => p.until((x) => { var e = document.querySelector(x); return e && e.getClientRects().length; }, 'the home page', T('home-view')),
     },
     async newFamily(camp = CAMP.steve) {
       await openCamp(camp); await tapAddToCalendar(); await signUp(); await addChild('Maya', '8');

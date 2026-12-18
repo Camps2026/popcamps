@@ -59,8 +59,9 @@ t('reduce motion: the logo never moves, on opening, hover or keyboard', REDUCE, 
   assert.deepEqual(await p.logo.hops(), []);
   const l = await p.logo.look(); assert.deepEqual(l.parts.map((x) => x.color), [TEAL, TEAL, TEAL, INK]);
 });
-t('the tab icon: a drawn teal P on deep green, rounded, with no text or font', {}, async (p) => {
+// Session 40: P chose the camp-scene tab icon ("A · Day camp"): a drawn deep green P on the mint scene, rounded (details: session40-sharing)
+t('the tab icon: a drawn deep green P on the Day camp scene, rounded, with no text or font', {}, async (p) => {
   const i = await p.tabIcon(); assert.equal(i.type, 'image/svg+xml');
-  assert.match(i.svg, /<rect [^>]*rx="12"[^>]*fill="#143430"/); assert.match(i.svg, /<path [^>]*fill="#3FD1B8"/);
+  assert.match(i.svg, /<rect width="64" height="64" rx="14"\/>/); assert.match(i.svg, /<path fill="#143430" fill-rule="evenodd"/);
   assert.doesNotMatch(i.svg, /<text|font|f5c842|1a3a2a/i);
 });
