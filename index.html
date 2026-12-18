@@ -80,6 +80,7 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .nav-account{font-size:14px;font-weight:600;background:var(--white);padding:0 15px;min-height:44px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
 /* Session 16: signed in, the account button is a round badge with the email's first letter (44 px to tap, 36 px to see) */
 .nav-account.initial{width:44px;padding:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;overflow:visible;}
+@media(max-width:359px){nav.top .bar{gap:8px;padding-left:12px;}.nav-account{padding:0 10px;}} /* Session 39: "Sign up / Log in" whole at 320 px */
 .nav-account.initial span{width:36px;height:36px;border-radius:50%;background:var(--deep);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .iconbtn{width:44px;height:44px;flex:none;border-radius:999px;background:var(--white);display:flex;align-items:center;justify-content:center;color:var(--ink);text-decoration:none;}
 .iconbtn.gray{background:var(--bg);}
@@ -97,6 +98,7 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .btn-white,.btn-outline{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;font-size:16px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--white);border:0;padding:13px 18px;min-height:50px;border-radius:999px;line-height:1.3;}
 .btn-white.lined,.btn-outline{border:1.5px solid var(--line);}
 .btn.auto,.btn-white.auto{width:auto;display:inline-flex;}
+.btn-white.skip{position:fixed;top:8px;left:8px;z-index:400;width:auto;}.btn-white.skip:not(:focus){top:-80px;} /* Session 39 (G-5): above the screen until the keyboard reaches it */
 .link{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--deep);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;}
 .link.danger{color:var(--danger);}
 .link.plain{font-weight:600;}
@@ -124,7 +126,6 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 .inp.bad,.field input.bad,.field select.bad,.field textarea.bad,.datebtn.bad{outline:2px solid var(--danger);outline-offset:2px;} /* Session 16: one error outline, like the checkbox */
 .check input.bad{outline:2px solid var(--danger);outline-offset:2px;}
 ::placeholder{color:#66706C;opacity:1;}
-.datebtn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .datebtn.empty{color:#66706C;}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 .form{display:flex;flex-direction:column;gap:14px;}
@@ -221,8 +222,8 @@ nav.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;just
 /* ── Results and filters ── */
 .sum-row{display:flex;align-items:center;gap:10px;padding:4px 0;}
 .sum-pill{flex:1;min-width:0;background:var(--white);border-radius:999px;padding:8px 18px;min-height:52px;}
-.sum-pill b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.sum-pill span{display:block;font-size:13px;color:var(--soft);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sum-pill b{display:block;font-size:15px;}
+.sum-pill span{display:block;font-size:13px;color:var(--soft);margin-top:1px;}
 .filter-row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
 .filters-btn{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:0 16px;min-height:44px;border-radius:999px;background:var(--deep);color:#fff;}
 .filters-btn i{font-style:normal;font-size:13px;line-height:20px;min-width:20px;text-align:center;background:var(--white);color:var(--ink);border-radius:999px;padding:0 6px;}
@@ -551,7 +552,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 .chosen-camp{display:flex;justify-content:space-between;align-items:center;gap:10px;}
 .chosen-camp b{display:block;font-size:17px;}
 .chosen-camp small{display:block;font-size:14px;color:var(--soft);}
-.owner-view h1:focus{outline:none;}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,[role="heading"][tabindex="-1"]:focus{outline:none;} /* Session 39 (G-1): a heading the page moves the keyboard to, as the owner page's */
 @media(min-width:900px){
   .owner-hero{padding:40px 48px 150px;}
   .owner-hero h1{font-size:44px;}
@@ -671,7 +672,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 </style>
 </head>
 <body>
-
+<button type="button" class="btn-white skip" data-test="skip-link" onclick="focusScreen()">Skip to content</button>
 <nav class="top" data-test="nav" aria-label="Main">
   <div class="bar">
     <button type="button" class="logo" data-test="logo" aria-label="PopCamps" onclick="goHome()"><span class="pop" aria-hidden="true"><span>P</span><span>o</span><span>p</span></span><span aria-hidden="true">Camps</span></button>
@@ -728,6 +729,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
   </div>
 
   <div class="wrap" id="results-view" data-test="results-view" hidden>
+    <h1 class="sr" data-test="results-heading">Camp results</h1>
     <div class="sum-row">
       <button type="button" class="iconbtn" data-back data-test="results-back" aria-label="Back to home" onclick="resultsBack()" id="results-back-btn"></button>
       <button type="button" class="sum-pill" data-test="search-summary" onclick="goHome();document.getElementById('location-input').focus()" aria-label="Change search"><b id="sum-top">All of Washington · Any age</b><span id="sum-dates">Any dates</span></button>
@@ -892,7 +894,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div id="page-admin" data-test="page-admin" class="page">
   <div class="admin-page">
     <div class="owner-header">
-      <div><div class="k">PopCamps admin</div><div class="t">Review pending edits</div></div>
+      <div><div class="k">PopCamps admin</div><div class="t" role="heading" aria-level="1">Review pending edits</div></div>
       <button type="button" class="btn-white auto" data-test="owner-logout" onclick="ownerLogout()">Log out</button>
     </div>
     <div id="admin-requests-list" data-test="admin-list"><div class="state"><p>Loading…</p></div></div>
@@ -903,7 +905,7 @@ body:has(.sheet-wrap) .toast{bottom:auto;top:12px;}
 <div id="page-owner" data-test="page-owner" class="page">
   <div class="owner-page">
     <div class="owner-header">
-      <div><div class="k">Camp owner dashboard</div><div class="t" id="owner-camp-name-title">Your camp</div></div>
+      <div><div class="k">Camp owner dashboard</div><div class="t" id="owner-camp-name-title" role="heading" aria-level="1">Your camp</div></div>
       <button type="button" class="btn-white auto" data-test="owner-logout" onclick="ownerLogout()">Log out</button>
     </div>
     <div id="owner-edit-area" data-test="owner-form" style="display:none">
@@ -1434,14 +1436,18 @@ function openSheet(o) {
   // Session 36: o.canClose() may keep the window open (it then asks first); ✕, Escape, a tap outside and Back all come here
   function dismiss() { if (o.canClose && !o.canClose()) return; close(); if (o.onClose) o.onClose(); }
   wrap._dismiss = dismiss; // Session 22: the phone's Back closes the top window as its ✕ does
-  wrap._cleanup = function() { document.removeEventListener('keydown', onKey, true); if (before && before.isConnected && before.focus) before.focus({ preventScroll: true }); };
+  wrap._cleanup = function() {
+    document.removeEventListener('keydown', onKey, true);
+    if (before && before.isConnected && before.focus && before.getClientRects().length) before.focus({ preventScroll: true });
+    else if (!document.querySelector('.sheet-wrap')) focusScreen(); // Session 39: its button is gone (another screen): the screen's heading
+  };
   function onKey(e) {
     if (!wrap.isConnected || [].slice.call(document.querySelectorAll('.sheet-wrap')).pop() !== wrap) return; // only the top one
     if (e.key === 'Escape') { e.stopPropagation(); dismiss(); }
     if (e.key === 'Tab') { // stay inside the window
       var f = [].filter.call(wrap.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea'), function(x){ return !x.disabled && x.getClientRects().length; });
       if (!f.length) return;
-      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === wrap.querySelector('h2'))) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && (document.activeElement === f[f.length - 1] || !wrap.contains(document.activeElement))) { e.preventDefault(); f[0].focus(); }
     }
   }
@@ -1449,6 +1455,8 @@ function openSheet(o) {
   wrap.addEventListener('click', function(e){ if (e.target === wrap) dismiss(); });
   wrap.querySelector('.sheet-head .iconbtn').onclick = dismiss;
   document.body.appendChild(wrap);
+  // Session 39 (G-1): the keyboard starts inside the window: on its heading, unless the window put it on a field itself
+  Promise.resolve().then(function(){ if (wrap.isConnected && !wrap.contains(document.activeElement)) { var h = wrap.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });
   routeSoon();
   return { wrap: wrap, box: wrap.firstChild, body: wrap.querySelector('.sheet-body'), close: close, dismiss: dismiss };
 }
@@ -2429,7 +2437,7 @@ function applyFilters() {
   // Summary pill and count line
   // Session 38: "Seattle WA" reads "Seattle" (A-3); one letter reads as no city (A-9); "and nearby" only when it adds camps (A-4)
   var places = cityOn ? typed : locChipsActive ? activeFilters.location.map(cityText).join(', ') : 'All of Washington';
-  document.getElementById('sum-top').textContent = places + (nearbyAdds ? ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age ' + ageVal : 'Any age');
+  document.getElementById('sum-top').textContent = places + (nearbyAdds ? ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age\u00a0' + ageVal : 'Any\u00a0age'); // Session 39 (G-6): the age never splits when the line wraps
   document.getElementById('sum-dates').textContent = d.start && d.end ? wideRange(d.start, d.end) : d.start ? 'From ' + longDay(d.start) : d.end ? 'Until ' + longDay(d.end) : 'Any dates';
   var n = data.length, word = n + ' camp' + (n === 1 ? '' : 's');
   document.getElementById('results-count').innerHTML = loadState === 'ready' ? '<b>' + word + '</b>' + (postedOnly ? ' · with ' + SEASON_YEAR + ' dates posted' : undated.length ? ' · ' + dated + ' with ' + SEASON_YEAR + ' dates on these days' : n && data.some(function(c){ return getCampSeason(c).status === 'dates'; }) ? ' · soonest start first' : '') : 'Loading camps…';
@@ -4030,7 +4038,34 @@ function showPage(p) {
   document.querySelectorAll('.mobile-menu [data-page]').forEach(function(b){ var on = b.dataset.page === here; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (p === 'portal') portalView('home', true); // "For camp owners" always opens on the three choices
   window.scrollTo(0, 0);
+  // Session 39 (G-1): another screen: the keyboard (and a screen reader) starts at its heading. Not when the page opens, nor under a window
+  var key = routeKey(currentHash());
+  if (key !== _route.screen) { _route.screen = key; if (_route.ready && !_route.quiet && !document.querySelector('.sheet-wrap')) focusScreen(); }
   routeSoon();
+}
+// The heading of the screen on show: its h1 (the owner dashboard's and the review page's title; an h2 on the owner login)
+function screenHeading() {
+  var act = document.querySelector('.page.active'), first = function(sel){ return act && [].find.call(act.querySelectorAll(sel), function(h){ return h.getClientRects().length; }); };
+  return first('h1') || first('[role="heading"]') || first('h2');
+}
+function focusScreen() { var h = screenHeading(); if (!h) return; if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+// Session 39 (G-1): back on results or a provider page, the keyboard goes to the card the parent opened
+function focusCardOf(st) {
+  var act = document.querySelector('.page.active'), card = st.card && act && [].find.call(act.querySelectorAll('.camp-card[data-test-id="' + st.card + '"] .card-link'), function(l){ return l.getClientRects().length; });
+  if (card && !document.querySelector('.sheet-wrap')) card.focus({ preventScroll: true }); // (the home page's hidden cards don't count)
+}
+// Session 39 (G-3): the browser tab's title follows the screen. Never a child's or a person's name; home keeps the page's own title
+var HOME_TITLE = document.title;
+function screenTitle() {
+  var act = document.querySelector('.page.active'), p = act ? act.id.replace('page-', '') : 'search', v = document.querySelector('#page-portal [data-portal-view]:not([hidden])');
+  var t = {
+    search: searchView === 'results' ? 'Camp results' : '', detail: currentCamp && currentCamp.name, umbrella: umbrellaCurrentCamp && umbrellaCurrentCamp.name,
+    register: currentCamp && currentCamp.name, missing: document.querySelector('#missing-body [data-test="camp-gone"]') ? 'Camp not listed' : '',
+    schedule: calendarView === 'saved' ? 'Saved camps' : 'My calendar', profile: 'My family', privacy: 'Privacy policy', terms: 'Terms and conditions',
+    portal: { add: 'Add my camp', 'change-search': 'Change my camp’s info', 'change-form': 'Change my camp’s info', 'admin-login': 'Camp owner login' }[v && v.dataset.portalView] || 'For camp owners',
+    admin: 'Review edits', owner: 'Camp dashboard'
+  }[p];
+  return t ? t + ' · PopCamps' : HOME_TITLE;
 }
 /* ═══════════════════════════════════════════════
    PAGE ADDRESSES (Session 22)
@@ -4045,7 +4080,7 @@ function showPage(p) {
    Closed with its ✕, the step goes away again, so the next Back goes to the screen before.
    Supabase's sign-in addresses (#access_token=…, error=…) are left alone; Supabase reads and clears them.
 ═══════════════════════════════════════════════ */
-var _route = { ready: false, soon: false, routing: false, cur: null, liveY: 0, pending: null, missing: '', silent: 0, keepFilters: null, dashWanted: false };
+var _route = { ready: false, soon: false, routing: false, cur: null, liveY: 0, pending: null, missing: '', silent: 0, keepFilters: null, dashWanted: false, screen: null, quiet: false, tapCard: null };
 function isAuthHash(h) { return /access_token=|refresh_token=|error=|error_description=|type=recovery/.test(h || ''); }
 function routeKey(h) { return String(h || '').split('?')[0]; }
 function hereHash() { return location.hash === '#' ? '' : location.hash; }
@@ -4122,7 +4157,7 @@ function routeSettle() {
   var now = currentHash(), was = hereHash(), st = history.state || {}, url = location.pathname + location.search + now;
   if (routeKey(now) !== routeKey(was) && !routing && !/^#(admin|owner)$/.test(now)) {
     // another screen: a new step. The one left keeps where it was scrolled and how many results were shown.
-    history.replaceState(Object.assign({}, st, { y: _route.liveY, shown: _resultsShown, sheet: false, dup: !!(st.sheet || st.dup) }), '');
+    history.replaceState(Object.assign({}, st, { y: _route.liveY, shown: _resultsShown, sheet: false, dup: !!(st.sheet || st.dup), card: _route.tapCard }), '');
     _route.pending = null; // a link still waiting for the camps is forgotten: the parent went somewhere else
     history.pushState({ n: (st.n || 0) + 1, from: was, src: routeSrc() }, '', url);
   } else if (now !== was || routing) history.replaceState(Object.assign({}, st, { src: routeSrc() }), '', url);
@@ -4134,6 +4169,8 @@ function routeSettle() {
   if (open && !st.sheet && tapped) history.pushState(Object.assign({}, st, { n: st.n + 1, sheet: true, dup: false }), '', url);
   else if (!open && st.sheet) { _route.silent++; history.back(); } // closed with its ✕: its step goes too
   _route.cur = history.state;
+  _route.screen = routeKey(now); _route.tapCard = null;
+  document.title = screenTitle();
 }
 // An arrow on the page: when the screen it leads to is the previous step, it is Back; otherwise it goes there
 function backTo(hash, otherwise) {
@@ -4167,7 +4204,7 @@ function applyRoute(hash, st, how) {
   if (key === '#search') {
     setSearchFromQuery(q); showSearchView('results'); showPage('search');
     if (how === 'load') _route.keepFilters = 'next'; // signing in doesn't reset a search opened from its address
-    if (!_route.pending) { if (st.shown > RESULTS_PAGE && currentFilteredData) { _resultsShown = st.shown; renderCamps(currentFilteredData); } restore(); }
+    if (!_route.pending) { if (st.shown > RESULTS_PAGE && currentFilteredData) { _resultsShown = st.shown; renderCamps(currentFilteredData); } restore(); focusCardOf(st); }
     return;
   }
   if (m) {
@@ -4178,7 +4215,7 @@ function applyRoute(hash, st, how) {
     if (m[1] === 'owners-change') openChangeForm(c.id, st.src);
     else if (m[1] === 'contact' && (reg === 'contact' || reg === 'phone')) { currentCamp = c; openRegFlow(reg); }
     else openCampRoute(c, st);
-    restore(); return;
+    restore(); focusCardOf(st); return;
   }
   if (key === '#calendar' || key === '#saved') { calendarView = key === '#saved' ? 'saved' : 'plan'; renderSchedule(); showPage('schedule'); }
   else if (key === '#family') showPage('profile');
@@ -4204,7 +4241,7 @@ function signInGate(hash) {
   if (currentUser) return;
   sbClient.auth.getSession().then(function(r){ if (!(r && r.data && r.data.session)) ask(); }, ask);
 }
-function routeAfterCamps() { var p = _route.pending; if (!p) return; _route.pending = null; applyRoute(p.hash, p.st, p.how); }
+function routeAfterCamps() { var p = _route.pending; if (!p) return; _route.pending = null; _route.quiet = p.how === 'load'; applyRoute(p.hash, p.st, p.how); _route.quiet = false; }
 function routeStart() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // each step's own scroll is put back here
   var h = hereHash(), st = history.state && typeof history.state.n === 'number' ? history.state : null;
@@ -4214,7 +4251,7 @@ function routeStart() {
   if (st.sheet) st = Object.assign({}, st, { sheet: false, dup: true }); // a window open at the refresh is gone now
   history.replaceState(st, '');
   _route.cur = st;
-  applyRoute(h, st, 'load');
+  _route.quiet = true; applyRoute(h, st, 'load'); _route.quiet = false; // opening the page: the keyboard starts at the top, as usual
 }
 window.addEventListener('popstate', function(e) {
   var st = e.state, prev = _route.cur || {}, h = hereHash();
@@ -4240,7 +4277,8 @@ window.addEventListener('popstate', function(e) {
 });
 // Where the page is scrolled: as of the last scroll, and at each tap (before the tap changes the screen)
 window.addEventListener('scroll', function(){ _route.liveY = window.scrollY; }, { passive: true });
-document.addEventListener('click', function(){ _route.liveY = window.scrollY; }, true);
+// Session 39: …and the card tapped (its name or the card itself, not its heart), so Back can return the keyboard to it
+document.addEventListener('click', function(e){ _route.liveY = window.scrollY; var c = e.target.closest && e.target.closest('.camp-card'); _route.tapCard = c && !e.target.closest('button:not(.card-link),a') ? c.dataset.testId : null; }, true);
 // A refresh or leaving: this step keeps where it was scrolled and how many results were shown
 window.addEventListener('pagehide', function(){ if (_route.ready && !isAuthHash(location.hash)) history.replaceState(Object.assign({}, history.state, { y: window.scrollY, shown: _resultsShown }), ''); });
 
@@ -5945,6 +5983,13 @@ window.addEventListener('DOMContentLoaded', function() {
     var menu = document.getElementById('mob-menu');
     var hamburger = document.querySelector('.hamburger');
     if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) toggleMenu(false);
+  });
+  // Session 39 (G-2): with the phone menu open, Tab goes round the menu and its button only, as in the other windows
+  document.addEventListener('keydown', function(e) {
+    var menu = document.getElementById('mob-menu'), hamburger = document.querySelector('.hamburger');
+    if (e.key !== 'Tab' || !menu.classList.contains('open') || document.querySelector('.sheet-wrap')) return;
+    var f = [hamburger].concat([].filter.call(menu.querySelectorAll('button'), function(b){ return b.getClientRects().length; })), i = f.indexOf(document.activeElement);
+    if (e.shiftKey ? i <= 0 : i < 0 || i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : i < 0 ? 1 : 0].focus(); }
   });
   document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !document.querySelector('.sheet-wrap')) { toggleMenu(false); if (document.getElementById('filters-panel-aside').classList.contains('mobile-open')) toggleMobileFilters(false); } });
 });
