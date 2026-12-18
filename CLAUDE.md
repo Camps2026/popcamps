@@ -199,12 +199,12 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - A date search counts only 2027 sessions (`has2027SessionInRange`); `campHasSessionInRange` and `parseSessionDate` were removed. The search date fields start at Jan 1, 2027 (`SEARCH_FIRST_DAY`, `dateField`'s `min`); an address's dates before that are dropped
   - Hours known only from the 2026 listing (`hoursLastSummer`), before & after care and meals (2026 listing only) say "Last summer (2026)" (`LAST_SUMMER`) on cards, the camp page and My calendar; ages are never labelled. The Overlap check (`entryHours`) never uses 2026-only hours
   - "2027 dates not yet on PopCamps" on cards and pages, as the heading in a date search, and in the empty 2027 search. "More 2027 dates not yet posted", "No camps with posted 2027 dates…" and the "2027 dates posted" switch keep "posted"
-- Accessibility (Session 39, Dec 17, 2026; branch `build1-session39-a11y`, not merged yet):
+- Accessibility (Session 39, Dec 17, 2026; branch `build1-session39-a11y`, merged into main in 1fbe25f and pushed):
   - A screen change puts the keyboard on the new screen's heading, without a ring (`focusScreen`, from `showPage`); not when the page first opens, nor under a window. Back to results or to a provider page returns it to the card opened (`focusCardOf`, the step's `card`)
   - A window whose code doesn't focus a field starts on its title (`openSheet`); the phone menu keeps Tab inside it and its button
   - The tab title follows the screen (`screenTitle`, e.g. "Camp Sealth · PopCamps"); home keeps the page's title. Never a child's or person's name
   - Results have a hidden heading "Camp results"; "Skip to content" is the first Tab stop (`skip-link`)
-  - The results summary and date fields wrap instead of "…"; "Any age" uses a no-break space. Below 360 px the top bar is tighter so "Sign up / Log in" fits
+  - The results summary and date fields wrap instead of "…"; "Any age" uses a no-break space. Below 360 px the top bar is tighter so "Sign up / Log in" fits from 330 px; at 320 px the live site (real font) still shows "Sign up / Log…", 1.3 px short (open; the test kit doesn't load the web font)
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs
