@@ -146,7 +146,7 @@ These go in the batch only as routine updates (`last_checked_at` and `notes`). P
 - **One page lists several locations or age groups, and it isn't clear which part matches our camp.**
 - The weekday pattern is mixed or unclear (some sessions fit 2027, some fit 2026).
 - Teens / adults without numeric ages.
-- A required field is proposed as "not published by camp" after 3 checks in a row without it (section 12).
+- A required field is proposed as "not published by camp" after 3 checks in a row without it (section 12, which also lists two exceptions).
 
 ### 10.5 🔴 Red: not stored; status → `needs_review`
 - **The proof check failed** (section 10.1).
@@ -198,6 +198,12 @@ Either way, it's recorded as the notes line `Full 2027 schedule posted`. The cam
 **"Not published by camp."** A required field counts as filled when either:
 - the camp's own page says it isn't published or given (with a quote, under the proof rule); or
 - dates are posted and the field hasn't been found in 3 checks in a row. This is only proposed, as yellow, and is recorded only when P approves it in a batch. It is never set automatically.
+
+**Two exceptions to the 3-check rule.** "Not published by camp" isn't proposed after 3 checks when:
+- the camp gives the field for some of its sessions but not all (e.g. ages on 3 of 5 sessions). The field is published, just not for every session; or
+- the field is hours and the camp is marked overnight in our listing. Its hours are stored as "Overnight" once its page says it is overnight or resident (section 2). Until then, nothing is proposed for hours.
+
+In both cases the field stays empty where it is missing, the camp stays `partial`, and it keeps being checked.
 
 It's recorded as a line in `notes`: `Not published by camp: ages` (or `hours`). This stops a camp from being checked forever.
 
