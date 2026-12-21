@@ -1241,6 +1241,14 @@ export async function newPage(site, cfg) {
       menuTap: () => p.click(T('nav-menu')), key: p.key, noScript: () => p.noScript(), access: () => p.access(),
       tapCalendar: async () => { await p.click(T('add-to-calendar')); await shown(T('page-camp'), 'the camp in the app'); return { hash: await p.ev(() => location.hash), name: await text(T('camp-name')) }; },
     },
+    // Session 41-fix: each row of "Last summer's dates (2026)": its words, and whether every line of it stays inside its row and its list
+    s41fix: {
+      lastSummer: () => p.ev((x) => [].map.call(document.querySelectorAll(x + ' > *'), (row) => { var box = document.querySelector(x).getBoundingClientRect(), w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT), lines = [], n;
+        while ((n = w.nextNode())) { var r = document.createRange(); r.selectNodeContents(n); lines.push(...[].filter.call(r.getClientRects(), (l) => l.width > 0)); }
+        lines = lines, right = Math.min(box.right, row.getBoundingClientRect().right, innerWidth);
+        return { text: row.textContent, lines: new Set(lines.map((l) => Math.round(l.top))).size, fits: lines.every((l) => l.right <= right + 0.5 && l.left >= box.left - 0.5) }; }), T('last-summer')),
+      resize: (w) => p.resize(w, 844),
+    },
     s40: {
       // Camp requests asked so far (the stand-in logs each one when it starts)
       campRequests: () => p.ev(() => (window.__fakeLog || []).filter((e) => e.key === 'camps.select').length),
