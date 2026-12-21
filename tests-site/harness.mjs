@@ -33,12 +33,20 @@ const FONT_FILE = /^https:\/\/fonts\.gstatic\.com\/s\/plusjakartasans\/v12\/([\w
 const FONTS = path.join(HERE, 'fonts');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function startSite() {
+// Session 41: pages: <folder> also serves the generated pages from there (default: the site folder), a folder's index.html at
+// its address with "/", as GitHub Pages does (without the "/": sent on to it)
+export async function startSite({ pages = path.dirname(INDEX) } = {}) {
   const server = http.createServer((req, res) => {
     const p = new URL(req.url, 'http://x').pathname;
     // (Session 32: without the Supabase code's fingerprint: the stand-in is another file)
     if (p === '/') { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(noFingerprint(fs.readFileSync(INDEX, 'utf8'))); return; }
     if (p === '/blank') { res.setHeader('content-type', 'text/html'); res.end('<!doctype html><title>blank</title>'); return; }
+    if (/^\/(camps|summer-camps|static)\//.test(p)) {
+      const f = path.join(pages, path.normalize(p)), dir = path.join(f, 'index.html');
+      if (!p.endsWith('/') && fs.existsSync(dir)) { res.statusCode = 301; res.setHeader('location', p + '/'); res.end(); return; }
+      const hit = p.endsWith('/') ? dir : f, kind = p.endsWith('/') ? 'text/html; charset=utf-8' : TYPES[path.extname(p)];
+      if (kind && fs.existsSync(hit)) { res.setHeader('content-type', kind); res.end(fs.readFileSync(hit)); return; }
+    }
     const type = TYPES[path.extname(p)], file = path.join(path.dirname(INDEX), path.normalize(p));   // normalize: never above the site folder
     if (type && fs.existsSync(file)) { res.setHeader('content-type', type); res.end(fs.readFileSync(file)); return; }
     // Session 40 (H-9): an address that isn't a file gets the site's 404.html with status 404, as GitHub Pages does
@@ -139,6 +147,7 @@ async function newPage({ send, listeners, origin, cfg = {} }) {
     // Chrome's own counters for this tab (Session 11: to measure what the hero's motion costs); seconds of work so far
     async metrics() { await s('Performance.enable'); return Object.fromEntries((await s('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); },
     async cfg(c) { await ev((x) => localStorage.setItem('__fake_cfg', JSON.stringify(x)), { ...base, ...c }); },
+    noScript: () => s('Emulation.setScriptExecutionDisabled', { value: true }),   // Session 41: the pages after this run no script
     async reloadHere() { const done = new Promise((r) => { onLoad = r; }); await s('Page.reload'); await done; onLoad = null; await fontsReady(); },
     async until(fn, what, ...args) { const t0 = Date.now(); for (;;) { let v; try { v = await ev(fn, ...args); } catch { v = false; } if (v) return v; if (Date.now() - t0 > 4000) throw new assert.AssertionError({ message: `never happened: ${what || fn}` }); await sleep(25); } },
     // ---- the fake database, as stored ----

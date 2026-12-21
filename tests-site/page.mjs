@@ -1212,6 +1212,35 @@ export async function newPage(site, cfg) {
       topBar: () => p.ev((b, n) => { var e = document.querySelector(b), cs = getComputedStyle(e); return { cut: e.scrollWidth > e.clientWidth, pad: cs.paddingLeft, bar: getComputedStyle(document.querySelector(n).firstElementChild).paddingLeft, sideways: document.documentElement.scrollWidth > innerWidth }; }, T('nav-account'), T('nav')),
     },
     // ---- Session 40: speed and sharing ----
+    // Session 41 (the generated pages): the same words read from the app and from a generated page
+    s41: {
+      // The rows the app reads, as the generator gets them
+      rows: () => p.ev(async () => ({ camps: await readAllRows('camps', '*'), seasons: await readAllRows('camp_seasons', '*', ['season_year', SEASON_YEAR]), sessions: await readAllRows('camp_sessions', '*') })),
+      // A listing on the app's own screen: all its words, in order (a camp: with every week open; without the "Open a week" hint)
+      async app(camp) {
+        const provider = camp.display_type === 'umbrella', [scr, title] = provider ? [T('page-umbrella'), T('umbrella-name')] : [T('page-camp'), T('camp-name')];
+        await p.ev((i) => { location.hash = '#camp-' + i; }, camp.id); await p.until((x, n) => { var e = document.querySelector(x); return e.getClientRects().length && e.textContent === n; }, `"${camp.camp_name}" in the app`, title, camp.camp_name);
+        await p.until((i) => location.hash === '#camp-' + i, 'its address', camp.id);
+        if (provider) return p.ev((parts, card, hero) => { var t = (e) => e.textContent.replace(/\s+/g, ' ').trim(), a = document.querySelector(hero).lastElementChild; return { words: parts.map((x) => t(document.querySelector(x))), site: a.style.display === 'none' ? null : a.getAttribute('href'), cards: [].map.call(document.querySelectorAll(card), t) }; }, [T('umbrella-type'), T('umbrella-name'), T('umbrella-loc'), T('umbrella-ages')], `${T('page-umbrella')} ${T('program')}`, T('umbrella-hero'));
+        return p.ev((scrn, week, hint, bar, reg) => { var e = document.querySelector(scrn), c = e.cloneNode(true), link = e.querySelector(reg);
+          c.querySelectorAll(week).forEach((x) => { x.hidden = false; }); c.querySelectorAll(hint + ',[hidden]').forEach((x) => x.remove());
+          return { words: c.textContent.replace(/\s+/g, ' ').trim(), bars: [].map.call(c.querySelectorAll(bar), (x) => x.getAttribute('aria-label')), register: link ? link.getAttribute('href') : null }; }, scr, T('wk-list'), T('week-hint'), T('summer-bar'), T('register-link'));
+      },
+      // The app's city search: every card, in order (the sample has fewer than one screenful)
+      async appCity(city) {
+        await p.ev((c) => { location.hash = '#search?city=' + c; }, city); await p.until((x, c) => document.querySelector(x).textContent.indexOf(c) === 0, `results for ${city}`, T('search-summary'), city); assert.equal(await visible(T('results-more')), false);
+        return { count: (await text(T('results-count'))).split(' · ')[0], cards: await p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => ({ id: e.dataset.testId, text: e.textContent.replace(/\s+/g, ' ').trim() })), `${T('results-view')} ${T('camp-card')}`) };
+      },
+      // A generated page: all its words but the breadcrumb and the "last updated" line, and what search engines read
+      read: () => p.ev(() => { var t = (e) => (e ? e.textContent : '').replace(/\s+/g, ' ').trim(), q = (n) => document.querySelector('[data-test="' + n + '"]'), href = (n) => (q(n) ? q(n).getAttribute('href') : null), one = (x, a) => { var l = document.querySelectorAll(x); return l.length === 1 ? l[0].getAttribute(a) : 'count ' + l.length; };
+        var page = q('generated-page'), own = page.cloneNode(true); own.querySelectorAll('[data-test="crumbs"],[data-test="page-updated"]').forEach((e) => e.remove());
+        return { words: t(own), type: t(q('camp-type')), name: t(q('camp-name')), loc: t(q('camp-loc')), ages: t(q('umbrella-ages')), site: href('umbrella-website'), programs: t(q('program-count')), count: t(q('city-count')), cards: [].map.call(page.querySelectorAll('[data-test="camp-card"],[data-test="program"]'), (e) => ({ id: e.dataset.testId, text: t(e), href: e.querySelector('[data-test="card-name"]').getAttribute('href') })),
+          bars: [].map.call(own.querySelectorAll('[data-test="summer-bar"]'), (e) => e.getAttribute('aria-label')), register: href('register-link'), title: document.title, h1: [].map.call(document.querySelectorAll('[data-test="generated-page"] h1'), t), description: one('[name="description"]', 'content'), canonical: one('[rel="canonical"]', 'href'), main: t(page), wide: document.documentElement.scrollWidth > innerWidth,
+          data: [].map.call(document.querySelectorAll('[type="application/ld+json"]'), (e) => JSON.parse(e.textContent)), broken: [].filter.call(document.images, (i) => i.complete && !i.naturalWidth).length, font: getComputedStyle(document.body).fontFamily }; }),
+      menu: () => p.ev((b) => { var e = document.querySelector(b), m = document.querySelector('[id="' + e.getAttribute('aria-controls') + '"]'); return { open: m.getClientRects().length > 0, expanded: e.getAttribute('aria-expanded'), focus: (document.activeElement.textContent || document.activeElement.getAttribute('aria-label') || '').trim() }; }, T('nav-menu')),
+      menuTap: () => p.click(T('nav-menu')), key: p.key, noScript: () => p.noScript(), access: () => p.access(),
+      tapCalendar: async () => { await p.click(T('add-to-calendar')); await shown(T('page-camp'), 'the camp in the app'); return { hash: await p.ev(() => location.hash), name: await text(T('camp-name')) }; },
+    },
     s40: {
       // Camp requests asked so far (the stand-in logs each one when it starts)
       campRequests: () => p.ev(() => (window.__fakeLog || []).filter((e) => e.key === 'camps.select').length),
