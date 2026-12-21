@@ -2023,3 +2023,26 @@ Branch `build1-session41a-pages` (from `main` 934c82a): cad02e2 (41a: generator,
 - **Tests:** new `tests-site/session41-pages.test.mjs` (19): every sample listing compared with the app in Chrome, the city page with the app's city search, labels, titles/descriptions/canonical/structured data, slugs, dates, every safety stop, removed camps, the pilot, the command, no JavaScript, 320/390/1,280 px and accessibility, the phone menu, "Add to my calendar", and the pages in the repo. `harness.mjs` serves the page folders; `session40-sharing` H-10 now allows the generated addresses after the home page. Full suite on 51559b1: 700 pass, 0 fail (P's reviewer: same). Outside the suite, with live data: all 1,126 listings and 32 future city pages equal to the app in Chrome.
 - **Records:** `~/Documents/popcamps-backups/2026-12-21/session41a-build/`, `session41a-fix/`, `session41b-prep/`, `session41b-merge/`.
 - **Next (41c):** all cities (about 1,159 pages), footer link "Camps by city", `/sweep` step 11b, live check.
+
+## New camp scout – Dec 21, 2026
+Database only; no change to the site, the tests or the generated pages. Research by Claude Code in `~/Documents/popcamps-sweep/`; SQL run in the Supabase SQL editor by P's reviewer after P's yes (~15:40 PT).
+
+- **Tracker:** Claude Sheet "PopCamps new camp scout" (https://claude.ai/artifact/T7XjZ71jHsLcvgbzMxgzmL), three tabs:
+  - **Candidates:** 46 providers not on PopCamps.
+  - **Cities to scout:** 28 areas, 11 first-passed.
+  - **How it works** (the repeatable 8 steps): find, check, pick a batch, research by Claude Code with the sweep's page reader and saved proof, review, P approves line by line, `listing.mjs --plan` builds the SQL + undo, run after P's yes.
+- **Batch 2026-12-22-a (10 parks departments):** research files in `~/Documents/popcamps-backups/2026-12-22/scout/`, SQL in `~/Documents/popcamps-backups/2026-12-22/sql/`: `listing-batch-2026-12-22-a.sql` (SHA-256 308dcc6abcb992cec37f06e8e206d79c1e02b42ab4d5e194a1e4de0ce3bc047c), all 5 checks ok; `undo-listing-batch-2026-12-22-a.sql` (not run); results in `listing-batch-2026-12-22-a-results.txt`.
+- **Added (live):**
+  - 1936 Federal Way Community Center – Summer Camps (provider), with its programs 1937 K–8th Summer Camp, 1938 Fireflies Preschool Camp, 1939 Teen Leaders-in-Training Camp (DCIT).
+  - 1940 Yakima Parks & Recreation – Summer Sports Day Camp.
+  - All five: 2027 "not posted".
+- **Live check after the run:** 1,131 rows, 961 cards, no camp with backwards ages (min above max).
+- **Not added:**
+  - Vancouver: partner companies only.
+  - Auburn: no summer camps posted yet; recheck in spring.
+- **Waiting for spring / check by hand:**
+  - Metro Parks Tacoma, Spokane Parks, Everett Parks, Pierce County Parks: their sites refuse the sweep's robot (never worked around).
+  - Spokane Valley: details behind a catalog tab.
+  - Bellingham: details only in a 56.7 MB PDF.
+  - Outside companies in city catalogs (Skyhawks, Journey to STEAM etc.): left for later.
+- **For the next page refresh:** the 5 new listings get static pages (asked of P as usual). Federal Way's page says registration opens March 9, 2027, for the weekly sweep to propose.
