@@ -1,0 +1,462 @@
+{
+ "note": "Kept by site-pages/generate.mjs. An address (slug) here never changes. Never edit by hand.",
+ "total": 1126,
+ "camps": {
+  "45": {
+   "slug": "studio-east-performing-arts-camps-kirkland",
+   "print": "3ff03bd88ea599ee",
+   "changed": "2026-12-21"
+  },
+  "80": {
+   "slug": "kirkland-parks-junior-summer-day-camp",
+   "print": "57b3900d7cb9843e",
+   "changed": "2026-12-21"
+  },
+  "126": {
+   "slug": "kirkland-arts-center-youth-camps",
+   "print": "d882175158aaf167",
+   "changed": "2026-12-21"
+  },
+  "269": {
+   "slug": "camp-invention-benjamin-franklin-elementary-kirkland",
+   "print": "2c69bd8cbcd0c166",
+   "changed": "2026-12-21"
+  },
+  "334": {
+   "slug": "kirkland-parks-peter-kirk-day-camp",
+   "print": "72026d6084802c91",
+   "changed": "2026-12-21"
+  },
+  "335": {
+   "slug": "kirkland-parks-creart-studioz-art-camps",
+   "print": "b42834c93bbeebe3",
+   "changed": "2026-12-21"
+  },
+  "336": {
+   "slug": "kirkland-parks-youth-tech-computer-camps",
+   "print": "40e75bf01c08edd6",
+   "changed": "2026-12-21"
+  },
+  "337": {
+   "slug": "kirkland-parks-incrediflix-filmmaking-camps",
+   "print": "599a8dcc33ba82c8",
+   "changed": "2026-12-21"
+  },
+  "338": {
+   "slug": "kirkland-parks-mad-science-camps",
+   "print": "fcf3846ef494389f",
+   "changed": "2026-12-21"
+  },
+  "339": {
+   "slug": "kirkland-parks-challenge-island-steam-camps",
+   "print": "5ac18a90923a6dab",
+   "changed": "2026-12-21"
+  },
+  "340": {
+   "slug": "kirkland-parks-little-medical-school-seattle-camps",
+   "print": "c23bf2dbd3977f69",
+   "changed": "2026-12-21"
+  },
+  "342": {
+   "slug": "kirkland-parks-tga-tennis-and-pickleball-camps",
+   "print": "c452d805c7ace6b3",
+   "changed": "2026-12-21"
+  },
+  "343": {
+   "slug": "kirkland-parks-northwest-university-sports-academies",
+   "print": "0e67caf828d33a9c",
+   "changed": "2026-12-21"
+  },
+  "344": {
+   "slug": "kirkland-parks-nature-adventure-camp",
+   "print": "e824051cd9acb49d",
+   "changed": "2026-12-21"
+  },
+  "345": {
+   "slug": "kirkland-parks-la-luna-rhythmic-gymnastics-camp",
+   "print": "7e47ca8bcaf4f6dc",
+   "changed": "2026-12-21"
+  },
+  "346": {
+   "slug": "kirkland-parks-stand-up-paddleboard-camp",
+   "print": "0d36177c0b96d43b",
+   "changed": "2026-12-21"
+  },
+  "347": {
+   "slug": "kirkland-parks-challenger-international-soccer-camps",
+   "print": "f3aa5215bd4318ff",
+   "changed": "2026-12-21"
+  },
+  "348": {
+   "slug": "kirkland-parks-play-well-teknologies-lego-engineering-camps",
+   "print": "fade98c6e8f9854a",
+   "changed": "2026-12-21"
+  },
+  "349": {
+   "slug": "kirkland-parks-rugby-splash-camp-eastside-lions",
+   "print": "c1a848039e8ccdab",
+   "changed": "2026-12-21"
+  },
+  "350": {
+   "slug": "kirkland-parks-mcvander-co-ed-ball-hockey-camp",
+   "print": "25055367932fb9b3",
+   "changed": "2026-12-21"
+  },
+  "351": {
+   "slug": "kirkland-parks-summer-fencing-camp-kaizen-academy",
+   "print": "3c426f61d4531f54",
+   "changed": "2026-12-21"
+  },
+  "352": {
+   "slug": "kirkland-parks-dance-sampler-camp",
+   "print": "d2ca2b9dbe205e99",
+   "changed": "2026-12-21"
+  },
+  "353": {
+   "slug": "eastside-dream-elite-cheer-camp-kirkland",
+   "print": "b4d1776502ac8912",
+   "changed": "2026-12-21"
+  },
+  "354": {
+   "slug": "kirkland-parks-kirkland-kids-summer-cooking-camp",
+   "print": "859b80526d7bd9c6",
+   "changed": "2026-12-21"
+  },
+  "355": {
+   "slug": "kirkland-parks-leap-into-summer-ice-skating-camp-sno-king",
+   "print": "d790dfb7a112a28a",
+   "changed": "2026-12-21"
+  },
+  "356": {
+   "slug": "kirkland-parks-empowered-kids-running-and-outdoor-camp-pnw-run-club",
+   "print": "7a17816f484e2385",
+   "changed": "2026-12-21"
+  },
+  "358": {
+   "slug": "kirkland-parks-learnin-the-ropes-jump-rope-camp",
+   "print": "c079954aa39eb385",
+   "changed": "2026-12-21"
+  },
+  "359": {
+   "slug": "kirkland-parks-creative-kid-fitness-camp-tanya-dance-fitness",
+   "print": "a87d124924f73d6c",
+   "changed": "2026-12-21"
+  },
+  "360": {
+   "slug": "kirkland-parks-park-art-and-play-camp",
+   "print": "df7bc8781788d5d0",
+   "changed": "2026-12-21"
+  },
+  "361": {
+   "slug": "kirkland-parks-teen-treks-and-trails-day-camp",
+   "print": "9d9315ced344674c",
+   "changed": "2026-12-21"
+  },
+  "362": {
+   "slug": "kirkland-parks-rec-n-roll-mobile-program",
+   "print": "aef93e14ba63bf6c",
+   "changed": "2026-12-21"
+  },
+  "365": {
+   "slug": "kirkland-parks-martial-arts-programs-nkcc",
+   "print": "2dc2e8ee17cb2257",
+   "changed": "2026-12-21"
+  },
+  "368": {
+   "slug": "kirkland-parks-pnw-kids-run-club-year-round",
+   "print": "e09ba555192c74f5",
+   "changed": "2026-12-21"
+  },
+  "369": {
+   "slug": "kirkland-parks-periwinkle-outdoor-explorers",
+   "print": "289f370726d402f2",
+   "changed": "2026-12-21"
+  },
+  "370": {
+   "slug": "kirkland-parks-mixed-media-after-school-art",
+   "print": "6c75ec27c9d24e5c",
+   "changed": "2026-12-21"
+  },
+  "397": {
+   "slug": "heartwood-nature-programs-camp-heronswood-kirkland",
+   "print": "9651714059bf761f",
+   "changed": "2026-12-21"
+  },
+  "495": {
+   "slug": "nike-soccer-camp-kirkland",
+   "print": "af396acf54562160",
+   "changed": "2026-12-21"
+  },
+  "499": {
+   "slug": "pedalheads-bike-camp-kirkland",
+   "print": "faeef670e003345c",
+   "changed": "2026-12-21"
+  },
+  "510": {
+   "slug": "snapology-steam-camps-kirkland",
+   "print": "f46640d8deed8776",
+   "changed": "2026-12-21"
+  },
+  "815": {
+   "slug": "pedalheads-northwest-university-pavilion-kirkland",
+   "print": "3c1a0576985f3162",
+   "changed": "2026-12-21"
+  },
+  "816": {
+   "slug": "pedalheads-northwest-university-the-caf-kirkland",
+   "print": "6c3023f36b3a1ad9",
+   "changed": "2026-12-21"
+  },
+  "1329": {
+   "slug": "tops-summer-camps-at-eastside-tennis-center-kirkland",
+   "print": "880886c71f9ad349",
+   "changed": "2026-12-21"
+  },
+  "1341": {
+   "slug": "al-art-studio-kirkland",
+   "print": "962b593538368d3f",
+   "changed": "2026-12-21"
+  },
+  "1353": {
+   "slug": "cyan-swim-camp-kirkland",
+   "print": "431edaef6d92a185",
+   "changed": "2026-12-21"
+  },
+  "1379": {
+   "slug": "positive-ally-summer-camp-kirkland",
+   "print": "26b51359e5d2ef8c",
+   "changed": "2026-12-21"
+  },
+  "1400": {
+   "slug": "rockory-music-school-summer-camps-kirkland",
+   "print": "126981faa1c5ea19",
+   "changed": "2026-12-21"
+  },
+  "1401": {
+   "slug": "nw-film-camp-creator-camp-kirkland",
+   "print": "ca74f67ce46d5ee4",
+   "changed": "2026-12-21"
+  },
+  "1406": {
+   "slug": "nbc-basketball-junior-day-camp-kirkland",
+   "print": "ec2e4d34cdcc3e2f",
+   "changed": "2026-12-21"
+  },
+  "1407": {
+   "slug": "nbc-basketball-complete-skills-day-camp-kirkland",
+   "print": "9a8de19a5c781a9f",
+   "changed": "2026-12-21"
+  },
+  "1416": {
+   "slug": "creative-sprouts-summer-camp-kirkland",
+   "print": "e565d8d7fd4f6645",
+   "changed": "2026-12-21"
+  },
+  "1417": {
+   "slug": "sur-la-table-kids-great-kids-bake-week-kirkland",
+   "print": "c066d534fc5af3af",
+   "changed": "2026-12-21"
+  },
+  "1418": {
+   "slug": "sur-la-table-kids-cook-bake-and-create-kirkland",
+   "print": "9fbe33e1fe12293c",
+   "changed": "2026-12-21"
+  },
+  "1419": {
+   "slug": "sur-la-table-kids-world-of-flavor-kirkland",
+   "print": "59b88211bb2042ac",
+   "changed": "2026-12-21"
+  },
+  "1420": {
+   "slug": "sur-la-table-teens-technique-and-taste-mastery-kirkland",
+   "print": "52ee45b057b4798a",
+   "changed": "2026-12-21"
+  },
+  "1421": {
+   "slug": "sur-la-table-teens-the-pastry-showcase-kirkland",
+   "print": "d2a77b098adcff06",
+   "changed": "2026-12-21"
+  },
+  "1422": {
+   "slug": "sur-la-table-teens-culinary-world-tour-kirkland",
+   "print": "d29bd13963206dd0",
+   "changed": "2026-12-21"
+  },
+  "1488": {
+   "slug": "eastside-dance-summer-full-day-camp-kirkland",
+   "print": "81c5dd71c9bbe416",
+   "changed": "2026-12-21"
+  },
+  "1524": {
+   "slug": "my-world-mandarin-nature-camp-north-eastside-kirkland",
+   "print": "c480d5b2ee5b55e3",
+   "changed": "2026-12-21"
+  },
+  "1600": {
+   "slug": "froglegs-cooking-camp-kirkland",
+   "print": "33caf3a4b93349fc",
+   "changed": "2026-12-21"
+  },
+  "1686": {
+   "slug": "central-park-tennis-club-summer-camp-kirkland",
+   "print": "cacce71b513edb4c",
+   "changed": "2026-12-21"
+  },
+  "1687": {
+   "slug": "central-park-tennis-club-stars-ages-6-12-kirkland",
+   "print": "834705652532bbc2",
+   "changed": "2026-12-21"
+  },
+  "1688": {
+   "slug": "central-park-tennis-club-champs-ages-12-18-kirkland",
+   "print": "d144e3c0d8481854",
+   "changed": "2026-12-21"
+  },
+  "1718": {
+   "slug": "nike-basketball-camp-at-shoot-360-kirkland",
+   "print": "c31b06702fde29b8",
+   "changed": "2026-12-21"
+  },
+  "1720": {
+   "slug": "nbc-basketball-camp-at-puget-sound-adventist-academy-kirkland",
+   "print": "646d6c2f4c1385f0",
+   "changed": "2026-12-21"
+  },
+  "1743": {
+   "slug": "nbc-volleyball-camp-at-puget-sound-adventist-academy-kirkland",
+   "print": "b60b30ab47549330",
+   "changed": "2026-12-21"
+  },
+  "1751": {
+   "slug": "annas-art-lab-summer-camp-kirkland",
+   "print": "84575691f9efc3b6",
+   "changed": "2026-12-21"
+  },
+  "1752": {
+   "slug": "steamoji-carnival-of-creativity-digital-storytelling-and-fabrication-camp-kirkland",
+   "print": "27cc23493ff46237",
+   "changed": "2026-12-21"
+  },
+  "1753": {
+   "slug": "steamoji-junior-robotics-and-coding-madness-camp-kirkland",
+   "print": "6a0a7267245e44f0",
+   "changed": "2026-12-21"
+  },
+  "1754": {
+   "slug": "steamoji-the-art-of-games-plan-make-play-camp-kirkland",
+   "print": "6a76c55e2976e9d0",
+   "changed": "2026-12-21"
+  },
+  "1755": {
+   "slug": "steamoji-lego-robotics-camp-kirkland",
+   "print": "4451502a3d06709c",
+   "changed": "2026-12-21"
+  },
+  "1756": {
+   "slug": "steamoji-marble-run-madness-design-and-engineer-camp-kirkland",
+   "print": "560b839038f378a3",
+   "changed": "2026-12-21"
+  },
+  "1757": {
+   "slug": "steamoji-arduino-in-action-build-code-move-camp-kirkland",
+   "print": "65630ad2ba806965",
+   "changed": "2026-12-21"
+  },
+  "1915": {
+   "slug": "ebc-basketball-summer-weekly-camps-kirkland",
+   "print": "a65ad624ba5185b7",
+   "changed": "2026-12-21"
+  },
+  "1916": {
+   "slug": "ebc-basketball-tryout-tune-up-camp-kirkland",
+   "print": "1011c788ec57551b",
+   "changed": "2026-12-21"
+  },
+  "1921": {
+   "slug": "trackers-earth-kirkland",
+   "print": "dcba05fb0d967aec",
+   "changed": "2026-12-21"
+  },
+  "1922": {
+   "slug": "trackers-earth-basecamp-explorers-kirkland",
+   "print": "968aed1f532fa2dc",
+   "changed": "2026-12-21"
+  },
+  "1923": {
+   "slug": "trackers-earth-role-playing-games-kirkland",
+   "print": "366062dc85cd92bc",
+   "changed": "2026-12-21"
+  },
+  "1924": {
+   "slug": "trackers-earth-folk-crafts-kirkland",
+   "print": "1f31f44a8acaf671",
+   "changed": "2026-12-21"
+  },
+  "1925": {
+   "slug": "trackers-earth-rovers-adventure-grades-k-1-kirkland",
+   "print": "809cff17d8eff63d",
+   "changed": "2026-12-21"
+  },
+  "1926": {
+   "slug": "trackers-earth-rangers-camp-kirkland",
+   "print": "3448e841f8caf8b5",
+   "changed": "2026-12-21"
+  },
+  "1927": {
+   "slug": "trackers-earth-forest-ninja-kirkland",
+   "print": "7c785be62e12d62d",
+   "changed": "2026-12-21"
+  },
+  "1928": {
+   "slug": "trackers-earth-trackers-ultimate-adventure-kirkland",
+   "print": "b94a26ea032100d0",
+   "changed": "2026-12-21"
+  },
+  "1929": {
+   "slug": "trackers-earth-wizards-academy-school-of-magic-kirkland",
+   "print": "1254d40031741bf1",
+   "changed": "2026-12-21"
+  },
+  "1930": {
+   "slug": "trackers-earth-secret-agent-academy-kirkland",
+   "print": "bcaedfb50fe47699",
+   "changed": "2026-12-21"
+  },
+  "1931": {
+   "slug": "trackers-earth-realms-role-playing-kirkland",
+   "print": "7aebf9185d7738c1",
+   "changed": "2026-12-21"
+  },
+  "1932": {
+   "slug": "trackers-earth-trackers-memkin-kirkland",
+   "print": "98cfdcb034834845",
+   "changed": "2026-12-21"
+  },
+  "1933": {
+   "slug": "trackers-earth-treasure-hunters-kirkland",
+   "print": "6917cedb324ffe14",
+   "changed": "2026-12-21"
+  },
+  "1934": {
+   "slug": "trackers-earth-mariners-expedition-kirkland",
+   "print": "0db3016c424931bd",
+   "changed": "2026-12-21"
+  },
+  "1935": {
+   "slug": "trackers-earth-leader-in-training-lit-kirkland",
+   "print": "f0a1f8b2c4b5e57c",
+   "changed": "2026-12-21"
+  }
+ },
+ "cities": {
+  "kirkland": {
+   "place": "Kirkland, WA",
+   "print": "a79e346bc2d08e80",
+   "changed": "2026-12-21"
+  }
+ },
+ "hub": {
+  "print": "bf5dd52e306bd536",
+  "changed": "2026-12-21"
+ }
+}

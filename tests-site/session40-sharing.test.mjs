@@ -135,8 +135,9 @@ test('H-9 the 404 page’s styles are the same as index.html’s', () => {
 });
 
 // ---------------- H-10 ----------------
-test('H-10 the sitemap: one address, dated this release or later', () => {
+test('H-10 the sitemap: the home page once and first, dated this release or later (Session 41: the generated pages follow it)', () => {
   const x = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
-  assert.deepEqual([...x.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), [SITE]);
+  const all = [...x.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]); assert.equal(all[0], SITE); assert.equal(all.filter((a) => a === SITE).length, 1);
+  assert.ok(all.slice(1).every((a) => /^https:\/\/popcamps\.one\/(camps|summer-camps)\/([a-z0-9-]+\/)?$/.test(a)), all.join(' '));
   const d = x.match(/<lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/)[1]; assert.ok(d >= '2026-12-18', d);
 });

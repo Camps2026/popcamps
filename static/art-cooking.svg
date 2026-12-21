@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="ckSun"><stop offset="0" stop-color="#FCE2A0" stop-opacity=".95"></stop><stop offset="1" stop-color="#FCE2A0" stop-opacity="0"></stop></radialGradient></defs>
+<g class="st-in"><circle class="st-halo" cx="330" cy="37" r="24" fill="url(#ckSun)" style="transform-origin:330px 37px"></circle><circle cx="330" cy="37" r="8.5" fill="#F6C561"></circle></g>
+<g class="st-in" style="animation-delay:.05s"><path d="M-10 60 C70 50 140 52 200 56 C270 60 330 48 410 52 V130 H-10z" fill="#8A6B2E" opacity=".14"></path></g>
+<g class="st-in" style="animation-delay:.15s"><path d="M-10 70 C60 64 120 66 190 70 C260 74 330 62 410 66 V130 H-10z" fill="#8A6B2E" opacity=".24"></path></g>
+<g class="st-in" style="animation-delay:.25s"><path d="M-10 86 C60 84 125 74 205 74 C285 74 345 84 410 83 V130 H-10z" fill="#8A6B2E" opacity=".42"></path></g>
+<g class="st-in" style="animation-delay:.45s">
+ <!-- prep table (in the distance, on the middle hill) with mixing bowl, whisk, rolling pin -->
+ <g transform="translate(110 67.8) scale(.95)">
+  <ellipse cx="0" cy=".5" rx="22" ry="2" fill="#8A6B2E" opacity=".3"></ellipse>
+  <path d="M-15 -11 L-17 0 H-14.6 L-12.6 -11z" fill="#6B5222"></path><path d="M15 -11 L17 0 H14.6 L12.6 -11z" fill="#4F3C18"></path>
+  <path d="M-14 -5 H14" stroke="#6B5222" stroke-width="1.2"></path>
+  <path d="M-11 -11 L-12.4 -3" stroke="#4F3C18" stroke-width="1.6" opacity=".7"></path><path d="M11 -11 L12.4 -3" stroke="#4F3C18" stroke-width="1.6" opacity=".7"></path><path d="M-17 -16.6 H17 L20 -14 H-20z" fill="#D8C08C"></path><rect x="-20" y="-14" width="40" height="2.4" rx=".6" fill="#B08F4F"></rect><rect x="-20" y="-11.6" width="40" height="1.4" fill="#6B5222"></rect>
+  <g transform="translate(0 -1.6)"><path d="M-15 -14 A7 6.4 0 0 0 -1 -14z" fill="#B08F4F"></path><path d="M-8 -14 H-1 A7 6.4 0 0 1 -8 -7.6z" fill="#8A6B2E"></path><ellipse cx="-8" cy="-14" rx="7" ry="1.3" fill="#6B5222"></ellipse><path d="M-6.5 -14.6 L-2 -24" stroke="#4F3C18" stroke-width="1.1" stroke-linecap="round"></path><path d="M-6.4 -14.4 C-9.2 -18 -6.2 -21.4 -4.6 -19.2 C-3.4 -17.4 -4.6 -15.8 -6.4 -14.4z M-6.4 -14.4 C-6.6 -17.6 -5 -19.4 -4.6 -19.2" fill="none" stroke="#6B5222" stroke-width=".7"></path><rect x="3" y="-17.4" width="13" height="3.2" rx="1.6" fill="#B08F4F"></rect><rect x="3" y="-15.6" width="13" height="1.4" rx=".7" fill="#8A6B2E"></rect><path d="M1 -15.8 H3 M16 -15.8 H18" stroke="#6B5222" stroke-width="1.4" stroke-linecap="round"></path></g></g>
+ <!-- stove with frying pan, pancake and spatula, gentle steam -->
+ <g transform="translate(266 80) scale(1.4)">
+ <ellipse cx="0" cy=".5" rx="17" ry="2" fill="#8A6B2E" opacity=".45"></ellipse>
+ <rect x="-11" y="-1.2" width="3" height="1.4" fill="#4F3C18"></rect><rect x="8" y="-1.2" width="3" height="1.4" fill="#4F3C18"></rect>
+ <path d="M-12 -15 H12 V-1 H-12z" fill="#B08F4F"></path><path d="M0 -15 H12 V-1 H0z" fill="#8A6B2E"></path>
+ <circle cx="-7" cy="-12.6" r=".9" fill="#4F3C18"></circle><circle cx="-3.5" cy="-12.6" r=".9" fill="#4F3C18"></circle><circle cx="3.5" cy="-12.6" r=".9" fill="#4F3C18"></circle><circle cx="7" cy="-12.6" r=".9" fill="#4F3C18"></circle>
+ <rect x="-8.5" y="-10.6" width="17" height="7.6" rx="1" fill="#6B5222"></rect><rect x="-6" y="-8.2" width="12" height="3.6" rx=".8" fill="#4F3C18"></rect>
+ <path d="M-5 -9.6 H5" stroke="#D8C08C" stroke-width=".8" stroke-linecap="round"></path>
+ <rect x="-13.5" y="-16.8" width="27" height="2" rx=".8" fill="#D8C08C"></rect>
+ <ellipse cx="5.8" cy="-17" rx="4.2" ry=".7" fill="#4F3C18" opacity=".6"></ellipse>
+ <path d="M-12 -20 H1.6 L.4 -17.2 H-10.8z" fill="#6B5222"></path><path d="M-5.2 -20 H1.6 L.4 -17.2 H-5.2z" fill="#4F3C18"></path>
+ <ellipse cx="-5.2" cy="-20" rx="6.8" ry="1.2" fill="#4F3C18"></ellipse><ellipse cx="-5.2" cy="-20.1" rx="4" ry=".8" fill="#D8C08C"></ellipse>
+ <path d="M1.4 -19.4 L12.5 -21.8" stroke="#4F3C18" stroke-width="1.7" stroke-linecap="round"></path>
+ <path d="M-9 -22 L-4 -23.2 L-3.4 -21.8 L-8.4 -20.6z" fill="#EFE2C4"></path>
+ <path d="M-3.8 -22.5 L5 -31" stroke="#6B5222" stroke-width="1.1" stroke-linecap="round"></path><path d="M3.6 -29.6 L5.6 -31.6" stroke="#4F3C18" stroke-width="1.8" stroke-linecap="round"></path>
+ <g class="st-tw" style="animation-delay:.3s"><path d="M-10 -24.5 C-12 -27 -8 -29 -10 -32" fill="none" stroke="#FFFDF6" stroke-width="1.8" stroke-linecap="round" opacity=".9"></path></g>
+ <g class="st-tw" style="animation-delay:1.4s"><path d="M-6 -25.5 C-8 -28 -4 -30 -6 -33.5" fill="none" stroke="#FFFDF6" stroke-width="1.8" stroke-linecap="round" opacity=".9"></path></g></g>
+</g></svg>
