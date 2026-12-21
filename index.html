@@ -2714,7 +2714,7 @@ function renderCampPage(c) {
   else {
     var old = (Array.isArray(c.dates) ? c.dates : [c.dates]).filter(function(x){ return x && x !== 'TBD'; }), list = old.filter(isLikelySessionItem);
     if (!list.length) list = old;
-    if (list.length) more += '<h2 class="block-h">Last summer’s dates (2026)</h2><div class="rows" data-test="last-summer">' + list.map(function(x){ return '<div class="r off"><b style="max-width:none;font-size:15px">' + esc(stripPrice(x)) + '</b></div>'; }).join('') + '</div><p class="checked">For reference only. This camp’s ' + SEASON_YEAR + ' dates may differ.</p>';
+    if (list.length) more += '<h2 class="block-h">Last summer’s dates (2026)</h2><div class="rows" data-test="last-summer">' + list.map(function(x){ return '<div class="r off"><b style="flex:1;min-width:0;max-width:none;font-size:15px;overflow-wrap:break-word">' + esc(stripPrice(x)) + '</b></div>'; }).join('') + '</div><p class="checked">For reference only. This camp’s ' + SEASON_YEAR + ' dates may differ.</p>';
   }
   if (c.desc) more += '<h2 class="block-h">About this camp</h2><p class="about">' + esc(c.desc) + '</p>';
   var at = document.activeElement && document.activeElement.classList.contains('wk-btn') ? document.activeElement.id : ''; // drawn again: the keyboard stays on its week
