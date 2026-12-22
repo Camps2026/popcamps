@@ -2046,3 +2046,19 @@ Database only; no change to the site, the tests or the generated pages. Research
   - Bellingham: details only in a 56.7 MB PDF.
   - Outside companies in city catalogs (Skyhawks, Journey to STEAM etc.): left for later.
 - **For the next page refresh:** the 5 new listings get static pages (asked of P as usual). Federal Way's page says registration opens March 9, 2027, for the weekly sweep to propose.
+
+### Batch 2026-12-22-b (10 camps)
+- **Files:** research in `~/Documents/popcamps-backups/2026-12-22/scout-b/`, SQL in `~/Documents/popcamps-backups/2026-12-22/sql/`: `listing-batch-2026-12-22-b.sql` (SHA-256 58de96e0c4aac0bddcbd8c770a94b986a66f7b7bed2689051fbe7161044d518f), run by P's reviewer after P's yes (~19:55 PT), all 6 checks ok; `undo-listing-batch-2026-12-22-b.sql` (not run); results in `listing-batch-2026-12-22-b-results.txt`.
+- **Added (live):**
+  - 1941 Mt. Spokane Summer Day Camps (Mead).
+  - 1942 Camp Gifford (Loon Lake, overnight).
+  - 1943 YMCA Camp Dudley (Naches, overnight, hours "Overnight").
+  - 1944 Yakima Area Arboretum – Nature Day Camp (Yakima).
+  - 1945 Wild Whatcom – Summer Camps and 1946 Wild Whatcom – Preschool Summer Camps (Bellingham).
+  - All six: 2027 "not posted". Wild Whatcom and Camp Dudley have 2027 dates posted, for the weekly sweep to propose.
+- **Live check after the run:** 1,137 rows, 967 cards, no camp with backwards ages (min above max).
+- **Not added / later:**
+  - Craven Farm and Pasado's: recheck in spring.
+  - Gonzaga Camp Foley and Charles Wright Academy: their sites refuse the sweep's robot (never worked around); check by hand.
+  - Vancouver Lake Crew: no official website found.
+- **Supabase note for future batches:** the SQL editor showed a false "creates a table without RLS … 1st" warning, triggered by the text "1st–7th grade" inside a description. The batch has no create/alter/drop/grant/policy. "Run without RLS" runs it as written; never choose "Run and enable RLS" for such a warning. A read-only check right after confirmed RLS on for all 10 tables, 10 tables, 18 policies, 0 public views, 0 SECURITY DEFINER functions.
