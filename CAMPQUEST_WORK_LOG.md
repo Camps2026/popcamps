@@ -2062,3 +2062,20 @@ Database only; no change to the site, the tests or the generated pages. Research
   - Gonzaga Camp Foley and Charles Wright Academy: their sites refuse the sweep's robot (never worked around); check by hand.
   - Vancouver Lake Crew: no official website found.
 - **Supabase note for future batches:** the SQL editor showed a false "creates a table without RLS … 1st" warning, triggered by the text "1st–7th grade" inside a description. The batch has no create/alter/drop/grant/policy. "Run without RLS" runs it as written; never choose "Run and enable RLS" for such a warning. A read-only check right after confirmed RLS on for all 10 tables, 10 tables, 18 policies, 0 public views, 0 SECURITY DEFINER functions.
+
+### Batch 2026-12-22-c (9 camps)
+- **Files:** research in `~/Documents/popcamps-backups/2026-12-22/scout-c/`, SQL in `~/Documents/popcamps-backups/2026-12-22/sql/`: `listing-batch-2026-12-22-c.sql` (SHA-256 71b606e811666990cec5e3f4d3991aef0aba36ed29aec8bcd3fb880b0ff8d34d), run by P's reviewer after P's yes (Dec 22, ~14:20 PT), all 12 checks ok (1958 confirmed by a separate read-only check); `undo-listing-batch-2026-12-22-c.sql` (not run); results in `listing-batch-2026-12-22-c-results.txt`.
+- **Added (live):**
+  - 1947 CBRC Health & Fitness – Kid's Camp (Richland).
+  - 1948 VITAL Climbing Gym – Summer Camp (Bellingham).
+  - 1949 Gabriel's Art Kids – Summer Camp (provider), with its programs 1950 Little Sprouts, 1951 Budding Artists, 1952 Art & Play, 1953 Ceramics Camp, 1954 Outdoor Art Camp (Bellingham).
+  - 1955 Seattle Botanic Gardens – Summer Camp (provider, formerly UW Botanic Gardens), with its programs 1956 Fir Camp, 1957 Cedar Camp, 1958 Hemlock Camp (Seattle; the page's own "typically" ages).
+  - All 2027 "not posted" (the two providers have no season row of their own). Seattle Botanic Gardens has 2027 dates posted and its lottery closes Jan 6, 2027, 4pm, for the weekly sweep to propose.
+- **Live check after the run:** 1,149 rows, 971 cards, no camp with backwards ages (min above max).
+- **Not added / later:**
+  - Tacoma Youth Symphony: already listed as TYSA (1573–1578); missed on Dec 21 because of the abbreviation.
+  - WSU Tri-Cities: camp page gone.
+  - Bellingham Arts Academy for Youth: read the other 10 summer course pages first.
+  - Academy of Children's Theatre: wait for a 2027 summer list with ages.
+  - Mid-Columbia Gymnastics and The Neighborhood Playhouse: check by hand.
+- **Security check right after:** RLS on for all 10 tables, 10 tables, 18 policies, 0 public views, 0 SECURITY DEFINER functions. No Supabase warning this time.
