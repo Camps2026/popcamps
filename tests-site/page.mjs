@@ -7,7 +7,7 @@ import fs from 'node:fs';
 
 export const T = (name, id) => `[data-test="${name}"]${id == null ? '' : `[data-test-id="${id}"]`}`;
 // Which windows can be open, and how each is closed without saving
-const FORMS = { 'sign up': ['signup-form', 'signup-cancel'], 'log in': ['login-form', 'login-close'], 'add child': ['child-form', 'child-cancel'], 'edit child': ['edit-child-form', 'edit-child-cancel'], 'add camp': ['add-form', 'add-cancel'], entry: ['entry-popup', 'popup-close'], account: ['account-panel', null] };
+const FORMS = { 'sign up': ['signup-form', 'signup-cancel'], 'log in': ['login-form', 'login-close'], 'add child': ['child-form', 'child-cancel'], 'edit child': ['edit-child-form', 'edit-child-cancel'], 'add camp': ['add-form', 'add-cancel'], entry: ['entry-popup', 'popup-close'], 'own plan': ['own-plan-form', 'own-plan-cancel'], 'own plan entry': ['own-plan-popup', 'own-plan-close'], account: ['account-panel', null] };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // How the site writes a date range: "Jul 5–9", "Jun 28 – Jul 2"
 export const shownDates = (a, b) => { const [, m1, d1] = a.split('-').map(Number), [, m2, d2] = b.split('-').map(Number); return m1 === m2 ? `${MONTHS[m1 - 1]} ${d1}–${d2}` : `${MONTHS[m1 - 1]} ${d1} – ${MONTHS[m2 - 1]} ${d2}`; };
@@ -1156,7 +1156,7 @@ export async function newPage(site, cfg) {
     async tapAddTooEarly() { await start(); await p.click(T('add-to-calendar')); return message(); },
     async addPickedSession(i) { await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('add-session'), i); await p.click(T('add-confirm-dates')); await shown(T('add-registered-no')); await answerRegistered(); },
     // ---- Session 36: the calendar's C4–C12, "Removed · Undo", the signed-out view ----
-    entryChanged: () => shownTexts(T('entry-changed')), popupChanged: () => oneText(T('popup-changed')),
+    entryChanged: () => shownTexts(T('entry-changed')), popupOverlap: () => oneText(T('popup-overlap')), popupChanged: () => oneText(T('popup-changed')),
     focused: () => p.ev(() => { var e = document.activeElement; return e && e !== document.body ? e.dataset.test || e.tagName : null; }),
     async undo() { await start(); await p.click(T('toast-undo')); return message(); },
     toastLook: () => p.ev((x) => { var cs = getComputedStyle(document.querySelector(x)); return { border: cs.borderTopWidth + ' ' + cs.borderTopStyle + ' ' + cs.borderTopColor, bg: cs.backgroundColor }; }, T('toast')),
@@ -1267,6 +1267,55 @@ export async function newPage(site, cfg) {
       loadError: () => p.until(() => /Could not load camp data/.test(document.body.textContent), 'the load error'),
       campGone: () => shown(T('camp-gone'), '"This camp isn’t listed anymore"'),
       homeShown: () => p.until((x) => { var e = document.querySelector(x); return e && e.getClientRects().length; }, 'the home page', T('home-view')),
+    },
+    // ---- Session 42: own plans (not camps) ----
+    plans: {
+      button: () => oneText(T('add-own-plan')),
+      async open() { await go('calendar'); await p.click(T('add-own-plan')); await untilOpen('own plan'); },
+      async fill({ title, start: a, end: b, note } = {}) { if (title != null) await p.fill(T('own-plan-title'), title); if (a) await pickDate('own-plan-start', a); if (b) await pickDate('own-plan-end', b); if (note != null) await p.fill(T('own-plan-note'), note); },
+      children: () => p.ev((x) => [].map.call(document.querySelectorAll(x), (b) => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? ' ✓' : '')), T('own-plan-child')),
+      tapChild: (name) => clickNamed(T('own-plan-child'), name),
+      async save() { await start(); await p.click(T('own-plan-save')); return message(); },
+      // Opens the form, fills it in and saves; returns the message
+      async add(o) { await this.open(); await this.fill(o); const m = await this.save(); await untilClosed('own plan'); return m; },
+      // A tap on "Add" that must be refused in the form: the words, and what is marked
+      async refused() { await p.click(T('own-plan-save')); await shown(T('own-plan-error')); return { says: await text(T('own-plan-error')), marked: await p.ev(() => [].map.call(document.querySelectorAll('[aria-invalid="true"]'), (e) => e.dataset.test)), focus: await p.ev(() => document.activeElement.dataset.test) }; },
+      doubleTap: async () => { await start(); await p.ev((x) => { var b = document.querySelector(x); b.click(); b.click(); }, T('own-plan-save')); return message(); },
+      busy: () => p.ev((...l) => l.map((x) => document.querySelector(x).disabled), T('own-plan-save'), T('own-plan-cancel'), `${T('own-plan-form')} .sheet-head .iconbtn`),
+      tapSave: async () => { await start(); await p.click(T('own-plan-save')); },
+      cancel: async () => { await p.click(T('own-plan-cancel')); await p.sleep(60); }, close: async () => { await p.click(T('own-plan-close')); await p.sleep(60); },
+      discard: async () => { await p.click(T('discard-yes')); await p.sleep(80); }, discardText: () => oneText(T('discard-ask')),
+      isOpen: () => visible(`${T('own-plan-form')},${T('own-plan-popup')}`),
+      async openEntry(title, i = 0) { await go('calendar'); const at = await p.until((x, nm, n) => { var l = [].filter.call(document.querySelectorAll(x), (e) => e.querySelector(nm).textContent.trim() === n); return l.length && l.map((e) => [].indexOf.call(document.querySelectorAll(x), e) + 1); }, `the plan "${title}"`, T('calendar-entry'), T('entry-name'), title);
+        await p.ev((x, k) => document.querySelectorAll(x)[k].click(), T('calendar-entry'), at[i] - 1); },
+      chooser: async () => { await shown(T('choose-entry')); return { title: await text(`${T('choose-entry')} ${T('sheet-title')}`), kids: await texts(T('choose-entry-kid')) }; },
+      choose: async (name) => { await clickNamed(T('choose-entry-kid'), name); await untilOpen('own plan entry'); },
+      // The open plan's window: its fields and every button under them
+      window: async () => { await untilOpen('own plan entry'); return { heading: await text(`${T('own-plan-popup')} ${T('sheet-title')}`), who: await text(T('own-plan-for')), title: await value(T('own-plan-title')), start: await value(T('own-plan-start')), end: await value(T('own-plan-end')), note: await value(T('own-plan-note')), overlap: await oneText(T('own-plan-overlap')),
+        buttons: await p.ev((x) => [].filter.call(document.querySelectorAll(x + ' button'), (b) => b.getClientRects().length && !/-open$/.test(b.dataset.test)).map((b) => b.textContent.trim()), `${T('own-plan-popup')} ${T('sheet-body')}`), campThings: await p.ev((x) => /register|sign up|camp page/i.test(document.querySelector(x).textContent), T('own-plan-popup')) }; },
+      async edit(title, o) { await this.openEntry(title); await untilOpen('own plan entry'); await this.fill(o); return this.save(); },
+      async remove(title) { await this.openEntry(title); await untilOpen('own plan entry'); await start(); await p.click(T('own-plan-remove')); return message(); },
+      calendarFile: () => p.ev((x) => { var out, B = window.Blob; window.Blob = function (parts, o) { out = parts[0]; return new B(parts, o); }; var a = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {}; try { document.querySelector(x).click(); } finally { window.Blob = B; HTMLAnchorElement.prototype.click = a; } return out; }, T('own-plan-ics')),
+      // Every card, week by week: { 'Jul 5–9': ['My own plan | Grandma | Mon–Fri · Jul 5–9', ...] }; the last item 'Open week', 'Open for everyone' or 'Nothing yet for Leo'
+      weeks: () => p.ev((wk, lb, en, nm, dt, ov, gp) => { var out = {}; document.querySelectorAll(wk).forEach((w) => { var l = [].map.call(w.querySelectorAll(en), (e) => e.querySelector(nm).textContent.trim() + ' | ' + e.querySelector(dt).parentNode.textContent.trim() + (e.querySelector(ov) ? ' | overlap' : '')); w.querySelectorAll(gp).forEach((g) => l.push(g.firstElementChild.textContent.trim())); if (w.querySelector(en)) out[w.querySelector(lb).textContent.trim()] = l; }); return out; }, T('calendar-week'), T('week-label'), T('calendar-entry'), T('entry-name'), T('entry-dates'), T('entry-overlap'), `${T('calendar-open-week')},${T('kids-gap')}`),
+      looks: () => p.ev((en, own, kd, lk) => [].filter.call(document.querySelectorAll(en), (e) => e.querySelector(own)).map((e) => ({ bg: getComputedStyle(e.parentNode).backgroundColor, pill: e.querySelector(own).textContent, links: e.parentNode.querySelectorAll(lk).length, kids: [].map.call(e.querySelectorAll(kd), (k) => k.textContent.trim()) })), T('calendar-entry'), T('entry-own'), T('kid'), 'a[href]'),
+      stored: async () => (await p.stored('user_own_plans')).map((r) => [r.title, r.start_date, r.end_date, r.notes]),
+      changeStored: (set) => p.ev((o) => { var d = JSON.parse(localStorage.getItem('__fake_db')); if (o) d.tables.user_own_plans.forEach((r) => Object.assign(r, o)); else d.tables.user_own_plans = []; localStorage.setItem('__fake_db', JSON.stringify(d)); }, set),
+      paste: async (title, note) => { await p.paste(T('own-plan-title'), title); await p.paste(T('own-plan-note'), note); },
+      // The stand-in's rules for the table, as in session42-2-own-plans-2026-12-23.sql
+      rules: () => p.ev(async () => {
+        var c = window.supabase.createClient('x', 'y'), J = '2027-07-05', x = (n) => 'é'.repeat(n), code = async (q) => { var e = (await q).error; if (!e) return null; var m = /constraint "user_own_plans_(.*)"/.exec(e.message); return e.code + (m ? ' ' + m[1] : ''); };
+        var join = async (email) => { var u = (await c.auth.signUp({ email: email, password: 'secret12' })).data.user.id; return { u: u, kid: (await c.from('user_children').insert({ user_id: u, name: 'K' }).select().single()).data.id }; };
+        var a = await join('a@x.test'), add = (o) => code(c.from('user_own_plans').insert(Object.assign({ user_id: a.u, child_id: a.kid, title: 'T', start_date: J, end_date: J }, o))), out = {};
+        out.title200 = await add({ title: x(200) }); out.title201 = await add({ title: x(201) }); out.blank = await add({ title: '   ' }); out.note1200 = await add({ notes: x(1200) }); out.note1201 = await add({ notes: x(1201) }); out.backwards = await add({ end_date: '2027-07-04' }); out.noTitle = await add({ title: null });
+        await c.auth.signOut(); var b = await join('b@x.test'); out.otherChild = await add({ user_id: b.u }); var row = (k) => ({ user_id: b.u, child_id: k, title: 'T', start_date: J, end_date: J });
+        await c.from('user_own_plans').insert([row(b.kid), row(a.kid)]); out.bothOrNone = JSON.parse(localStorage.getItem('__fake_db')).tables.user_own_plans.length; out.bSees = (await c.from('user_own_plans').select('*')).data.length; out.bAsA = await add({});
+        await c.auth.signOut(); out.signedOut = await code(c.from('user_own_plans').select('*')); return out; }),
+      asked: () => p.ev(() => window.__fakeLog.filter((x) => /^user_own_plans/.test(x.key)).map((x) => x.key)),
+      analytics: () => p.ev(() => JSON.stringify((window.dataLayer || []).map((x) => [].slice.call(x)))),
+      fine: () => p.ev((x) => /“Registered” is your own note/.test(document.querySelector(x).textContent), T('calendar')),
+      removeChildAsks: async (name) => { await openEditChild(name); await p.click(T('edit-child-remove')); return p.ev((x) => { for (var e = document.querySelector(x); !/^Remove /.test(e.textContent.trim()); e = e.parentNode); return e.textContent.trim().split('?')[0] + '?'; }, T('edit-child-remove-yes')); },
+      overflow: () => p.ev(() => document.documentElement.scrollWidth - document.documentElement.clientWidth + [].reduce.call(document.querySelectorAll('[role="dialog"]'), (a, e) => a + Math.max(0, e.scrollWidth - e.clientWidth), 0)),
     },
     async newFamily(camp = CAMP.steve) {
       await openCamp(camp); await tapAddToCalendar(); await signUp(); await addChild('Maya', '8');

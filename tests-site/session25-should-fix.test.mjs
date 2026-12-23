@@ -22,7 +22,7 @@ t('1 the footer shows this year; the Terms date line has the look of the Privacy
   assert.equal(await p.footerCopyright(), `© ${new Date().getFullYear()} PopCamps`);
   await p.openPrivacy(); const privacy = await p.updatedLine('privacy');
   await p.scenery.openTerms(); const terms = await p.updatedLine('terms');
-  assert.equal(privacy.text, 'Last updated December 13, 2026'); assert.equal(terms.text, 'Last updated December 13, 2026');
+  assert.equal(privacy.text, 'Last updated December 23, 2026'); assert.equal(terms.text, 'Last updated December 13, 2026');
   assert.deepEqual(terms.look, privacy.look);
 });
 t('N1 Privacy\'s four links name and open #family', {}, async (p) => {
