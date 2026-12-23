@@ -58,6 +58,13 @@ PopCamps (popcamps.one) is a Washington state summer camp directory. Parents sea
 - `camp_sessions` — one row per session (real start_date/end_date, optional label, ages, hours, price). 549 rows as of Dec 11, 2026. Checks: end ≥ start, ages 0–21 (decimals allowed), min ≤ max. Policy: same as camp_seasons, plus admins can delete (since Dec 1, 2026).
 - Storage bucket: `camp-photos` (public, unused — photo upload feature removed). Dec 1, 2026: `~/Documents/popcamps-backups/2026-12-01/sql/storage-lockdown-2026-12-01.sql` was written (removes the two broad camp-photos storage rules, limits the bucket to images ≤ 2 MB; undo: `.UNDO.sql`). Written; check the work log for whether it was run.
 - Camp photos (display only, Dec 1, 2026): `PHOTOS_ENABLED` near the top of the script in `index.html` is `false`, so the site never asks for `camp_photos`. Turn it on only after the `camp_photos` table exists (draft: `camp-photos-table-DRAFT.sql`; plan: `~/Documents/popcamps-sweep/PHOTOS_PLAN.md`, 6 photos per camp).
+  - Rules before photos are turned on (decided by P, Dec 22, 2026):
+    - Copyright: the camp must own each photo or have the right to share it, and give PopCamps permission to show it on its listing.
+    - Children: a camp's parent photo release often covers only the camp's own site and social media, so "we have releases" is not enough. Default rule: no recognizable children. Only the place, activities from behind or at a distance, the logo, or staff who agreed.
+    - Required checkbox when sending a photo: "I own this photo or have the right to share it, anyone recognizable in it has given permission (from a parent for anyone under 18), and PopCamps may show it on this listing. I can ask for it to be removed at any time."
+    - P approves every photo before it goes live. Any removal request (including from a parent) is handled quickly.
+    - Remove location (GPS) data from every file. No children's names in captions.
+    - Before turning photos on: update the Privacy and Terms pages and have an attorney review the final wording. Stay on free plans (Supabase free storage).
 
 ## camps table key columns
 | Column | Description |
