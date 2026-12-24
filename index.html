@@ -954,10 +954,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,[role="heading"][tabindex="-1"]:
   <div class="legal">
     <div class="backrow"><button type="button" class="iconbtn" data-back data-test="legal-back" aria-label="Back" onclick="legalBack()"></button></div>
     <div data-custom-class="body">
-      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>Privacy policy</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 13, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
+      <div><strong><span style="font-size:26px;"><span data-custom-class="title"><h1>Privacy policy</h1></span></span></strong></div><div><span style="color:rgb(127,127,127);"><strong><span style="font-size:15px;"><span data-custom-class="subtitle">Last updated December 23, 2026</span></span></strong></span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text">This Privacy Notice for <strong>PopCamps</strong> ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use our services, including when you visit our website at <a href="https://popcamps.one/" target="_blank" data-custom-class="link">https://popcamps.one/</a> or use our camp directory and planning tools.</span></div><div><br></div><div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Questions or concerns?</strong> If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@popcamps.one" data-custom-class="link">hello@popcamps.one</a>.</span></div>
 
       <div><br></div><div style="line-height:1.5;"><strong><span data-custom-class="heading_1"><h2>Summary of key points</h2></span></strong></div>
-      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>What personal information do we process?</strong> Names (or nicknames), email addresses, children's ages, and camp schedule data you provide directly.</span></div><div><br></div>
+      <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>What personal information do we process?</strong> Names (or nicknames), email addresses, children's ages, camp schedule data, and your own calendar plans (title, dates and an optional note) you provide directly.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we process any sensitive personal information?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we collect information from third parties?</strong> No.</span></div><div><br></div>
       <div style="line-height:1.5;"><span data-custom-class="body_text"><strong>Do we sell your data?</strong> No. We do not sell or share your personal information for advertising purposes.</span></div><div><br></div>
@@ -3302,7 +3302,7 @@ function showEditChildModal(index) {
 
   var askBtn = slot.querySelector('button');
   askBtn.onclick = function() {
-    slot.innerHTML = '<div style="background:var(--danger-bg);border-radius:18px;padding:16px"><p style="font-size:15px;font-weight:600;color:var(--danger);margin-bottom:12px">Remove ' + esc(child.name) + ' and all their scheduled camps?</p><div class="two">' +
+    slot.innerHTML = '<div style="background:var(--danger-bg);border-radius:18px;padding:16px"><p style="font-size:15px;font-weight:600;color:var(--danger);margin-bottom:12px">Remove ' + esc(child.name) + ' and all their scheduled camps' + (ownPlans.some(function(i){ return i.child === child.id; }) ? ' and plans' : '') + '?</p><div class="two">' +
       '<button type="button" class="btn" style="background:var(--danger)" data-test="edit-child-remove-yes">Yes, remove</button>' +
       '<button type="button" class="btn-white" data-test="edit-child-remove-no">Cancel</button></div></div>';
     slot.scrollIntoView({ block: 'nearest' });
@@ -3316,6 +3316,7 @@ function showEditChildModal(index) {
         if (!removed || !childById(child.id)) return; // not removed, or logged out meanwhile
       }
       scheduleItems = scheduleItems.filter(function(i){ return i.child !== child.id; });
+      ownPlans = ownPlans.filter(function(i){ return i.child !== child.id; }); // Session 42: the database removes them with the child
       children = children.filter(function(c){ return c.id !== child.id; });
       if (activeChild === child.id || (activeChild === '__all__' && children.length < 2)) activeChild = children.length ? children[0].id : null;
       renderFamily();
@@ -3479,13 +3480,17 @@ function renderSchedule() {
     var session = entrySession(item, camp); // Session 35
     entries.push({ item: item, camp: camp, child: child, range: range, session: session, hours: range && range.chosen ? entryHours(camp, session) : null, weeks: range ? weeksOfRange(range.start, range.end) : [], overlap: [] });
   });
+  ownPlans.forEach(function(item) { // Session 42: the parent's own plans, between the camps
+    var child = kids.find(function(c){ return c.id === item.child; }), a = item.customStart, b = item.customEnd;
+    if (child) entries.push({ item: item, own: true, weekend: weekendOnly(a, b), camp: { name: item.title }, child: child, range: { start: a, end: b, chosen: true }, session: null, hours: null, weeks: weeksOfRange(a, b), overlap: [] });
+  });
   entries.sort(function(a, b){ var x = (a.range ? a.range.start : '9') + a.camp.name, y = (b.range ? b.range.start : '9') + b.camp.name; return x < y ? -1 : x > y ? 1 : 0; });
 
   if (!entries.length) {
     var one = kids.length === 1 ? kids[0] : null;
     planEl.innerHTML = (kids.length ? summaryCard(kids, entries, all) : '') +
       '<div data-test="calendar-empty" id="sched-empty" class="state" style="margin-top:14px"><h3>' + (one ? 'No camps added for ' + esc(one.name) + ' yet' : children.length ? 'No camps added yet' : 'Your summer calendar is empty') + '</h3>' +
-      '<p>Browse camps and tap <b>Add to my calendar</b> on any camp to start building your summer plan.</p><button type="button" class="btn" data-test="calendar-find" onclick="findCampsFromCalendar()">Find camps</button></div>' +
+      '<p>Browse camps and tap <b>Add to my calendar</b> on any camp to start building your summer plan.</p><button type="button" class="btn" data-test="calendar-find" onclick="findCampsFromCalendar()">Find camps</button></div>' + (kids.length ? addPlanButton() : '') +
       '<p class="fine">Once camps are here, you can note which ones you’ve registered for on the camp’s own website.</p>';
     return;
   }
@@ -3494,28 +3499,31 @@ function renderSchedule() {
   var pairs = [];
   entries.forEach(function(a, i) {
     entries.slice(i + 1).forEach(function(b) {
-      if (a.child !== b.child || !a.range || !b.range) return;
+      if (a.child !== b.child || !a.range || !b.range || (a.own && b.own)) return; // Session 42: two own plans are never an overlap
       if (datesClash({ start: a.range.start, end: a.range.end, hours: a.hours }, { start: b.range.start, end: b.range.end, hours: b.hours })) {
         var w = weeksOfRange(a.range.start > b.range.start ? a.range.start : b.range.start, a.range.end < b.range.end ? a.range.end : b.range.end);
-        a.overlap = a.overlap.concat(w); b.overlap = b.overlap.concat(w); pairs.push([a, b]);
+        if (a.own || b.own) [a, b].forEach(function(e){ var on = w.filter(function(m){ return e.weeks.indexOf(m) >= 0; }); e.overlap = e.overlap.concat(on.length ? on : e.weeks.slice(0, 1)); pairs.own = true; });
+        else { a.overlap = a.overlap.concat(w); b.overlap = b.overlap.concat(w); }
+        pairs.push([a, b]);
       }
     });
   });
-  var overlapNote = pairs.length ? '<div class="note" data-test="overlap-note" style="margin-top:12px">' + icon('overlap', 18) + '<div>' + pairs.map(function(p) {
+  var overlapNote = pairs.length ? '<div class="note" data-test="overlap-note" style="margin-top:12px">' + icon('overlap', 18) + '<div' + (pairs.own ? ' style="min-width:0;overflow-wrap:anywhere"' : '') + '>' + pairs.map(function(p) {
     var s = p[0].range.start > p[1].range.start ? p[0].range.start : p[1].range.start, e = p[0].range.end < p[1].range.end ? p[0].range.end : p[1].range.end;
     return '<div><b>Overlap' + (all ? ' for ' + esc(p[0].child.name) : '') + ', ' + tightRange(s, e) + ':</b> ' + esc(nameInText(p[0].camp)) + ' and ' + esc(nameInText(p[1].camp)) + '.</div>';
-  }).join('') + '<div>Tap either camp to change dates or remove it.</div></div></div>' : '';
+  }).join('') + '<div>Tap either ' + (pairs.own ? 'one' : 'camp') + ' to change dates or remove it.</div></div></div>' : '';
 
   // One card per camp and dates; "All kids" puts children who share it on one card
   function cardsOf(list) {
     var out = [];
     list.forEach(function(e) {
-      var twin = all && out.find(function(g){ return g[0].camp === e.camp && g[0].item.customStart === e.item.customStart && g[0].item.customEnd === e.item.customEnd && g[0].item.registered === e.item.registered && String(g[0].item.sessionId || '') === String(e.item.sessionId || ''); });
+      var twin = all && out.find(function(g){ return e.own ? g[0].own && samePlan(g[0].item, e.item) && !g.some(function(x){ return x.child === e.child; }) : g[0].camp === e.camp && g[0].item.customStart === e.item.customStart && g[0].item.customEnd === e.item.customEnd && g[0].item.registered === e.item.registered && String(g[0].item.sessionId || '') === String(e.item.sessionId || ''); });
       if (twin) twin.push(e); else out.push([e]);
     });
     return out;
   }
   function block(group, mon) {
+    if (group[0].own) return ownPlanBlock(group, mon, all);
     var e = group[0], c = e.camp, n = e.weeks.length, s = getCampSeason(c), link = campLink(c);
     var when = e.range && mon ? [weekdayText(e.range.start, e.range.end, mon)] : [];
     var dates = e.range && e.range.chosen ? rangeText(e.range.start, e.range.end) : '';
@@ -3552,30 +3560,34 @@ function renderSchedule() {
   var weeks = core.concat(keys.filter(function(k){ return core.indexOf(k) < 0; })).sort();
   // An empty week: its own dotted box with "Find camps" for that week
   function openWeek(m) {
-    return '<div data-test="calendar-week"><div class="week-label" data-test="week-label">' + tightRange(m, addDaysISO(m, 4)) + '</div>' +
-      '<button type="button" class="gap" style="width:100%" data-test="calendar-open-week" data-test-id="' + m + '" onclick="goToSearchFromCalendar(\'' + m + '\')"><span class="l">' + (all ? 'Open for everyone' : 'Open week') + '</span><span class="find">Find camps</span></button></div>';
+    return '<div data-test="calendar-week"><div class="week-label" data-test="week-label">' + tightRange(m, addDaysISO(m, 4)) + '</div>' + openGap(m) + '</div>';
+  }
+  function openGap(m) {
+    return '<button type="button" class="gap" style="width:100%" data-test="calendar-open-week" data-test-id="' + m + '" onclick="goToSearchFromCalendar(\'' + m + '\')"><span class="l">' + (all ? 'Open for everyone' : 'Open week') + '</span><span class="find">Find camps</span></button>';
   }
   var html = weeks.map(function(w) {
     if (!used[w]) return openWeek(w);
-    var free = all ? kids.filter(function(k){ return !used[w].some(function(e){ return e.child === k; }); }) : [];
+    var free = all ? kids.filter(function(k){ return !used[w].some(function(e){ return e.child === k && !e.weekend; }); }) : [];
+    var open = used[w].every(function(e){ return e.weekend; }); // Session 42: only own plans on the weekend: still an open week
     return '<div data-test="calendar-week"><div class="week-label" data-test="week-label">' + tightRange(w, addDaysISO(w, 4)) + '</div><div class="week-blocks">' +
       cardsOf(used[w]).map(function(g){ return block(g, w); }).join('') +
-      (free.length ? '<button type="button" class="gap" style="width:100%" data-test="kids-gap" onclick="goToSearchFromCalendar(\'' + w + '\')"><span class="l">Nothing yet for ' + free.map(function(k){ return kidHtml(k, 17); }).join('') + '</span><span class="find">Find camps</span></button>' : '') +
+      (open ? openGap(w) : free.length ? '<button type="button" class="gap" style="width:100%" data-test="kids-gap" onclick="goToSearchFromCalendar(\'' + w + '\')"><span class="l">Nothing yet for ' + free.map(function(k){ return kidHtml(k, 17); }).join('') + '</span><span class="find">Find camps</span></button>' : '') +
       '</div></div>';
   }).join('');
   var undated = entries.filter(function(e){ return !e.range; });
   if (undated.length) html += '<div><div class="week-label">Dates not chosen yet</div><div class="week-blocks">' + cardsOf(undated).map(function(g){ return block(g, ''); }).join('') + '</div></div>';
 
-  planEl.innerHTML = summaryCard(kids, entries, all) + overlapNote +
+  planEl.innerHTML = summaryCard(kids, entries, all) + addPlanButton() + overlapNote +
     '<div class="weeks">' + html + '</div>' +
-    '<p class="fine">“Registered” is your own note that you signed up on the camp’s website. PopCamps doesn’t register you.</p>';
+    (entries.every(function(e){ return e.own; }) ? '' : '<p class="fine">“Registered” is your own note that you signed up on the camp’s website. PopCamps doesn’t register you.</p>');
 }
 
 // "6 of 13 weeks planned · 2 of 4 camps registered" and the planned weeks, per child
 function summaryCard(kids, entries, all) {
   return '<section class="sum-card' + (all ? ' all' : '') + '" data-test="summary">' + kids.map(function(k) {
     var mine = entries.filter(function(e){ return e.child === k; }), on = [];
-    mine.forEach(function(e){ e.weeks.forEach(function(w){ if (on.indexOf(w) < 0) on.push(w); }); });
+    mine.forEach(function(e){ if (!e.weekend) e.weeks.forEach(function(w){ if (on.indexOf(w) < 0) on.push(w); }); });
+    mine = mine.filter(function(e){ return !e.own; }); // Session 42: own plans fill weeks, but aren't camps to register for
     var total = barWeeks(on), planned = total.filter(function(w){ return on.indexOf(w) >= 0; }).length, reg = mine.filter(function(e){ return e.item.registered; }).length;
     var age = k.age && k.age !== '?' ? 'Age ' + esc(k.age) : '';
     var weeksText = planned + ' of ' + total.length + ' weeks', regText = reg + ' of ' + mine.length;
@@ -3587,13 +3599,13 @@ function summaryCard(kids, entries, all) {
 }
 // "All kids": a card shared by several children asks whose entry to open
 function chooseEntry(ids) {
-  var s = openSheet({ id: 'choose-entry', test: 'choose-entry', title: 'Whose camp?' });
+  var own = !!planById(ids[0]), s = openSheet({ id: 'choose-entry', test: 'choose-entry', title: own ? 'Whose plan?' : 'Whose camp?' });
   s.body.innerHTML = '<div class="form" style="gap:8px"></div>';
   ids.forEach(function(id) {
-    var item = scheduleItems.find(function(i){ return i.localId === id; }), child = item && childById(item.child); if (!child) return;
+    var item = own ? planById(id) : scheduleItems.find(function(i){ return i.localId === id; }), child = item && childById(item.child); if (!child) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.dataset.test = 'choose-entry-kid';
     b.innerHTML = buddySvg(child.emoji, 26) + '<span class="n">' + esc(child.name) + '</span>';
-    b.onclick = function(){ s.close(); openEventPopup(id); };
+    b.onclick = function(){ s.close(); (own ? openOwnPlan : openEventPopup)(id); };
     s.body.firstChild.appendChild(b);
   });
 }
@@ -3615,10 +3627,11 @@ function openEventPopup(localId) {
     var d = itemDates(o), oc = campOf(o);
     if (o !== item && o.child === item.child && d && oc && datesClash(mine, clashInfo(o))) overlaps.push(nameInText(oc) + ' (' + fmtDateRange(d[0], d[1]) + ')');
   });
+  if (mine) ownPlans.forEach(function(o){ if (o.child === item.child && datesClash(mine, planDates(o))) overlaps.push(o.title + ' (' + fmtDateRange(o.customStart, o.customEnd) + ')'); }); // Session 42
   var changed = entryChange(item, c); // Session 36 (C4)
   s.body.innerHTML = '<div class="form">' +
     (c.gone ? '<p class="muted" data-test="popup-gone" style="font-size:15px;margin:0">It may have closed or been removed from PopCamps. ' + esc(who) + '’s dates and any note you wrote are still here.</p>' : '') +
-    (overlaps.length ? '<div class="note" data-test="popup-overlap">' + icon('overlap', 18) + '<div><b>Overlap:</b> ' + esc(overlaps.join(', ')) + '</div></div>' : '') +
+    (overlaps.length ? '<div class="note" data-test="popup-overlap">' + icon('overlap', 18) + '<div style="min-width:0;overflow-wrap:anywhere"><b>Overlap:</b> ' + esc(overlaps.join(', ')) + '</div></div>' : '') +
     (changed ? '<div class="note" data-test="popup-changed"><div><b>' + changed.short + ':</b> ' + changed.long + '</div></div>' : '') +
     '<div data-test="popup-status"><span class="lbl" id="reg-q">Did you sign up on the camp’s website?</span><div class="two" style="margin-top:8px;gap:8px" role="group" aria-labelledby="reg-q">' +
       '<button type="button" class="choice" data-test="popup-registered-yes">Yes, registered</button><button type="button" class="choice" data-test="popup-registered-no">Not yet</button></div></div>' +
@@ -3693,12 +3706,183 @@ function openEventPopup(localId) {
   };
 }
 // Session 36 (C5): closing the entry window with unsaved changes asks first (as "Reject these changes?" does)
-function askDiscard(onDiscard) {
-  var q = openSheet({ id: 'discard-ask-modal', test: 'discard-ask', title: 'Discard your changes?', z: 600, sub: 'Your changes to the dates, note or “Registered” haven’t been saved.' });
+function askDiscard(onDiscard, sub) {
+  var q = openSheet({ id: 'discard-ask-modal', test: 'discard-ask', title: 'Discard your changes?', z: 600, sub: sub || 'Your changes to the dates, note or “Registered” haven’t been saved.' });
   q.body.innerHTML = '<div class="form"><button type="button" class="btn" style="background:var(--danger)" data-test="discard-yes">Discard changes</button>' +
     '<button type="button" class="btn-white lined" data-test="discard-cancel">Keep editing</button></div>';
   q.body.querySelector('[data-test="discard-cancel"]').onclick = q.close;
   q.body.querySelector('[data-test="discard-yes"]').onclick = function(){ q.close(); onDiscard(); };
+}
+
+/* ─── MY OWN PLANS (Session 42) ───
+   Plans that aren't camps ("Staying with Grandma"), in their own list and their own table (user_own_plans, one row per child),
+   so nothing about camps ever counts them: "Already on …", the camp page's button, "camps registered", "camps planned".
+   They fill weeks, a camp during one is an overlap (two own plans never are), and nothing about them goes to analytics. */
+var ownPlans = []; // [{own: true, title, child, customStart, customEnd, notes, dbId, localId}]
+function planFromRow(r) { return { own: true, title: r.title, child: r.child_id, customStart: r.start_date, customEnd: r.end_date, notes: r.notes || '', dbId: r.id, localId: String(r.id) }; }
+function planById(localId) { return ownPlans.find(function(i){ return i.localId === localId; }); }
+function planDates(item) { return { start: item.customStart, end: item.customEnd, hours: null }; } // hours are never known: any shared day counts
+function samePlan(a, b) { return a.title.toLowerCase() === b.title.toLowerCase() && a.customStart === b.customStart && a.customEnd === b.customEnd; }
+function nameList(names) { return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]; }
+// Only a Saturday, a Sunday or both: the plan shows in its week, but the week is still open for a camp
+function weekendOnly(start, end) { var d = dayOf(start).getDay(); return d === 6 ? end <= addDaysISO(start, 1) : d === 0 && end === start; }
+function addPlanButton() { return '<button type="button" class="btn-white" data-test="add-own-plan" style="margin-top:12px" onclick="showOwnPlanForm()">+ Add my own plan</button>'; }
+
+// The camp block's look without a type color, badge question or link; "All kids" puts children with the same plan on one block
+function ownPlanBlock(group, mon, all) {
+  var e = group[0], n = e.weeks.length, overlap = group.some(function(x){ return x.overlap.indexOf(mon) >= 0; });
+  return '<div class="block"><button type="button" class="block-open" data-test="calendar-entry" data-test-id="' + esc(e.item.localId) + '" onclick="' + (group.length > 1 ? 'chooseEntry([' + group.map(function(x){ return '\'' + x.item.localId + '\''; }).join(',') + '])' : 'openOwnPlan(\'' + e.item.localId + '\')') + '">' +
+    '<span class="block-top" data-test="entry-status">' +
+      '<span class="kids"' + (all ? ' data-test="entry-kids">' + group.map(function(x){ return kidHtml(x.child); }).join('') : '>' + (overlap ? '<span class="overlap" data-test="entry-overlap">' + icon('overlap', 18) + 'Overlap</span>' : '')) + '</span>' +
+      '<span class="st">' + (all && overlap ? '<span class="overlap" data-test="entry-overlap" role="img" aria-label="Overlap">' + icon('overlap', 18) + '</span>' : '') +
+        '<span class="pill" data-test="entry-own" style="font-size:12px;padding:5px 10px">My own plan</span></span>' +
+    '</span>' +
+    '<span class="block-name" style="display:block;overflow-wrap:anywhere" data-test="entry-name">' + esc(e.item.title) + '</span>' +
+    '<span class="block-when" style="display:block">' + weekdayText(e.range.start, e.range.end, mon) + ' · <span data-test="entry-dates">' + rangeText(e.range.start, e.range.end) + '</span>' + (n > 1 ? ' · Week ' + (e.weeks.indexOf(mon) + 1) + ' of ' + n : '') + '</span>' +
+    (e.item.notes && group.length === 1 ? '<span class="block-note" data-test="entry-note-mark">Note: ' + esc(e.item.notes) + '</span>' : '') +
+    '</button></div>';
+}
+
+// The fields both windows share. p: the ids' start ('op' to add, 'oe' to edit)
+function planFieldsHtml(p, item, kidsHtml) {
+  return '<div class="field"><label for="' + p + '-title">Title</label><input id="' + p + '-title" type="text" maxlength="120" autocomplete="off" data-test="own-plan-title" placeholder="e.g. Staying with Grandma" value="' + esc(item.title || '') + '"></div>' + (kidsHtml || '') +
+    '<div class="two">' + dateField({ id: p + '-start', label: 'Start date', test: 'own-plan-start', pair: p + '-end', value: item.customStart }) + dateField({ id: p + '-end', label: 'End date', test: 'own-plan-end', pair: p + '-start', end: true, value: item.customEnd }) + '</div>' +
+    '<div class="field"><label for="' + p + '-note">Note (optional)</label><textarea id="' + p + '-note" maxlength="1000" data-test="own-plan-note" placeholder="e.g. Pack boots, flight at 9am">' + esc(item.notes || '') + '</textarea></div>' +
+    '<p class="msg-err" role="alert" data-test="own-plan-error" style="margin:0"></p>';
+}
+// Reads and checks them. kids: the chosen children's ids; item: the plan being changed. Marks what is wrong, says it in the
+// form and returns null; otherwise { title, start, end, notes }
+function readPlanFields(s, p, kids, item) {
+  var f = function(n){ return s.body.querySelector('#' + p + '-' + n); }, err = s.body.querySelector('[data-test="own-plan-error"]');
+  var v = { title: f('title').value.trim(), start: f('start').value, end: f('end').value, notes: f('note').value.trim() }, bad = [], said = '';
+  if (!v.title) { bad.push(f('title')); said = 'Please enter a title.'; }
+  if (!kids.length) { bad.push(s.body.querySelector('[data-kid]')); said = said || 'Please choose at least one child.'; }
+  if (!v.start) bad.push(f('start-btn'));
+  if (!v.end) bad.push(f('end-btn'));
+  if (!v.start || !v.end) said = said || 'Please choose a start and an end date.';
+  else if (v.end < v.start) { bad.push(f('end-btn')); said = said || 'The end date can’t be before the start date.'; }
+  if (!said) {
+    var mine = { title: v.title, customStart: v.start, customEnd: v.end };
+    var twice = kids.filter(function(id){ return ownPlans.some(function(o){ return o !== item && o.child === id && samePlan(o, mine); }); });
+    if (twice.length) said = 'Already on ' + nameList(twice.map(function(id){ return childById(id).name; })) + '’s calendar for ' + fmtDateRange(v.start, v.end) + '.';
+  }
+  if (!said) { err.textContent = ''; return v; }
+  bad.forEach(function(el){ if (!el.dataset.kid) markBad(el); });
+  showErr(err, said, true);
+  if (bad.length) bad[0].focus();
+  return null;
+}
+// The red outline goes as soon as a field changes. Moving the start keeps the length (as for camps); with no end yet: the next day
+function wirePlanFields(s, p) {
+  var f = function(n){ return s.body.querySelector('#' + p + '-' + n); }, last = f('start').value;
+  function clear(el) { el.classList.remove('bad'); el.removeAttribute('aria-invalid'); }
+  f('title').addEventListener('input', function(){ clear(f('title')); });
+  f('start').addEventListener('change', function() {
+    var a = f('start').value, b = f('end').value;
+    if (last && b && b >= last) f('end').value = addDaysISO(a, Math.round((dayOf(b) - dayOf(last)) / 86400000)); else autoEnd(p + '-start', p + '-end');
+    last = a; clear(f('start-btn')); clear(f('end-btn')); syncDateFields(s.body);
+  });
+  f('end').addEventListener('change', function(){ clear(f('end-btn')); });
+  syncDateFields(s.body);
+}
+
+function showOwnPlanForm() {
+  if (!currentUser || !familyReady() || !children.length) return;
+  var several = children.length > 1, saving = false, start = children.filter(function(c){ return activeChild === '__all__' || c.id === activeChild; }).map(function(c){ return c.id; }), picked = start.slice();
+  var s = openSheet({ id: 'own-plan-modal', test: 'own-plan-form', title: 'Add my own plan',
+    sub: 'Anything that isn’t a camp, like a family trip' + (several ? '' : ', for ' + esc(children[0].name)) + '. It shows on your calendar next to the camps.',
+    canClose: function(){ if (saving) return false; if (!typed()) return true; askDiscard(s.close, 'This plan hasn’t been saved.'); return false; } });
+  s.body.innerHTML = '<div class="form">' + planFieldsHtml('op', {}, several ? '<div><span class="lbl" id="op-kids-lbl" style="margin-bottom:6px">Who is it for?</span><div role="group" aria-labelledby="op-kids-lbl" style="display:flex;flex-direction:column;gap:8px">' + children.map(function(c) {
+      return '<button type="button" class="pick" data-test="own-plan-child" data-kid="' + esc(c.id) + '">' + buddySvg(c.emoji, 26) + '<span class="n">' + esc(c.name) + '</span></button>'; }).join('') + '</div></div>' : '') +
+    '<div><button type="button" class="btn" data-test="own-plan-save">Add to calendar</button><div style="text-align:center"><button type="button" class="link plain" data-test="own-plan-cancel" style="color:var(--soft)">Cancel</button></div></div></div>';
+  var $ = function(t){ return s.body.querySelector('[data-test="' + t + '"]'); }, kidBtns = [].slice.call(s.body.querySelectorAll('[data-kid]'));
+  function draw() { kidBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(picked.indexOf(b.dataset.kid) >= 0)); }); }
+  kidBtns.forEach(function(b){ b.onclick = function(){ var id = b.dataset.kid; picked = children.map(function(c){ return c.id; }).filter(function(x){ return (picked.indexOf(x) >= 0) !== (x === id); }); draw(); }; });
+  function typed() { return !!($('own-plan-title').value.trim() || $('own-plan-note').value.trim() || $('own-plan-start').value || $('own-plan-end').value || picked.join() !== start.join()); }
+  draw(); wirePlanFields(s, 'op');
+  $('own-plan-cancel').onclick = s.dismiss;
+  $('own-plan-save').onclick = async function() {
+    if (saving) return;
+    var v = readPlanFields(s, 'op', picked), uid = currentUser && currentUser.id; if (!v) return;
+    var stop = [$('own-plan-save'), $('own-plan-cancel'), s.wrap.querySelector('.sheet-head .iconbtn')].concat(kidBtns), chosen = picked.slice();
+    function busy(on) { saving = on; stop.forEach(function(b){ b.disabled = on; }); }
+    busy(true);
+    // One request for all children: all are stored, or none
+    var resp = await saveToAccount(function(){ return sbClient.from('user_own_plans').insert(chosen.map(function(id){ return { user_id: uid, child_id: id, title: v.title, start_date: v.start, end_date: v.end, notes: v.notes || null }; })).select(); });
+    busy(false);
+    if (!resp || !currentUser || currentUser.id !== uid) return; // not added (the window stays), or logged out meanwhile
+    var added = resp.data.map(planFromRow), kids = chosen.map(childById).filter(Boolean);
+    ownPlans = ownPlans.concat(added);
+    s.close();
+    calendarView = 'plan';
+    if (activeChild !== '__all__' && chosen.indexOf(activeChild) < 0) activeChild = chosen.length > 1 ? '__all__' : chosen[0];
+    renderSchedule(); routeSoon();
+    focusEntry(added[0].localId);
+    showToast('Added to ' + nameList(kids.map(function(c){ return c.name; })) + '’s calendar', 0, kids.length === 1 ? kids[0] : null);
+  };
+  setTimeout(function(){ if ($('own-plan-title')) $('own-plan-title').focus({ preventScroll: true }); }, 50);
+}
+
+// Tap an own plan: its title, dates and note, for that child. No "registered", no camp page.
+function openOwnPlan(localId) {
+  var item = planById(localId), child = item && childById(item.child); if (!child) return;
+  var s = openSheet({ id: 'own-plan-popup', test: 'own-plan-popup', title: item.title, closeTest: 'own-plan-close',
+    canClose: function(){ if (!unsaved()) return true; askDiscard(s.close, 'Your changes to this plan haven’t been saved.'); return false; },
+    above: '<span class="pill" style="background:var(--fieldbg);margin-top:8px">My own plan</span>',
+    sub: '<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap" data-test="own-plan-for">For <b style="color:var(--ink)">' + kidHtml(child) + '</b></span>' });
+  s.wrap.querySelector('h2').style.cssText = 'padding-top:10px;overflow-wrap:anywhere';
+  var overlaps = scheduleItems.filter(function(o){ var x = clashInfo(o); return o.child === item.child && x && datesClash(planDates(item), x); }).map(function(o){ return nameInText(campOf(o)) + ' (' + fmtDateRange(o.customStart, o.customEnd) + ')'; });
+  s.body.innerHTML = '<div class="form">' +
+    (overlaps.length ? '<div class="note" data-test="own-plan-overlap">' + icon('overlap', 18) + '<div style="min-width:0;overflow-wrap:anywhere"><b>Overlap:</b> ' + esc(overlaps.join(', ')) + '</div></div>' : '') +
+    planFieldsHtml('oe', item) +
+    '<button type="button" class="btn" data-test="own-plan-save">Save</button>' +
+    '<div class="popup-actions"><button type="button" class="btn-white lined careful" data-test="own-plan-remove">Remove from calendar</button>' +
+      '<button type="button" class="btn-quiet" data-test="own-plan-ics">Add to Google / Apple Calendar</button></div></div>';
+  var $ = function(t){ return s.body.querySelector('[data-test="' + t + '"]'); };
+  wirePlanFields(s, 'oe');
+  function unsaved() { return $('own-plan-title').value.trim() !== item.title || $('own-plan-note').value.trim() !== item.notes || $('own-plan-start').value !== item.customStart || $('own-plan-end').value !== item.customEnd; }
+  $('own-plan-ics').onclick = function(){ downloadICS(item, { name: item.title }); };
+  $('own-plan-remove').onclick = function(){ s.close(); removeOwnPlan(localId); };
+  $('own-plan-save').onclick = async function() {
+    if (!unsaved()) { s.close(); return; }
+    var v = readPlanFields(s, 'oe', [item.child], item), btn = $('own-plan-save'); if (!v) return;
+    var patch = {}, said = [];
+    if (v.title !== item.title) { patch.title = v.title; said.push('Title saved'); }
+    if (v.start !== item.customStart || v.end !== item.customEnd) { patch.start_date = v.start; patch.end_date = v.end; said.push('Dates updated'); }
+    if (v.notes !== item.notes) { patch.notes = v.notes || null; said.push('Note saved'); }
+    btn.disabled = true;
+    var resp = await saveToAccount(function(){ return sbClient.from('user_own_plans').update(patch).eq('id', item.dbId).select(); }, true);
+    btn.disabled = false;
+    if (!resp) return; // not saved: the window stays, so the parent can try again
+    item.title = v.title; item.customStart = v.start; item.customEnd = v.end; item.notes = v.notes;
+    s.close();
+    renderSchedule();
+    focusEntry(localId);
+    showToast(said.length === 1 ? said[0] : 'Changes saved');
+  };
+}
+// "Removed · Undo", as for camps (removeFromScheduleById, undoRemove)
+async function removeOwnPlan(localId) {
+  var item = planById(localId), uid = currentUser && currentUser.id; if (!item || !uid) return;
+  var resp = await saveToAccount(function(){ return sbClient.from('user_own_plans').delete().eq('id', item.dbId).select(); });
+  if (!resp) return;
+  var row = resp.data && resp.data[0], at = entryIndex(localId);
+  ownPlans = ownPlans.filter(function(i){ return i !== item; });
+  renderSchedule();
+  showToast('Removed', 8000, null, row ? { label: 'Undo', test: 'toast-undo', run: function(){ undoRemoveOwnPlan(item, row, uid); }, gone: function(){ focusEntryAt(at); } } : null);
+  if (!row) focusEntryAt(at); // already removed on another device: nothing to put back
+}
+async function undoRemoveOwnPlan(item, row, uid) {
+  var child = childById(item.child);
+  if (ownPlans.indexOf(item) >= 0 || !child || !currentUser || currentUser.id !== uid) return;
+  var copy = Object.assign({}, row); delete copy.id; delete copy.created_at; // the database gives new ones
+  var resp = await saveToAccount(function(){ return sbClient.from('user_own_plans').insert(copy).select().single(); });
+  if (!resp || !currentUser || currentUser.id !== uid || ownPlans.indexOf(item) >= 0) return;
+  item.dbId = resp.data.id;
+  ownPlans.push(item);
+  renderSchedule();
+  focusEntry(item.localId);
+  showToast('Back on ' + child.name + '’s calendar', 0, child);
 }
 
 // Every change to the parent's stored data goes through here. Resolves to the response, or null when it was not
@@ -5384,7 +5568,7 @@ function requireAccount(callback, ctx) {
   goToSignUp(callback, ctx);
 }
 
-// Load user's children, saved camps, and schedule from Supabase into memory
+// Load user's children, saved camps, schedule and own plans from Supabase into memory
 // Resolves to true when the data is on screen; false (with a message) when it could not be read.
 function loadUserData(userId) {
   if (_userDataLoad && _userDataLoad.userId === userId && _userDataLoad.hadCamps === _campsReady) return _userDataLoad.promise;
@@ -5407,13 +5591,15 @@ function loadUserData(userId) {
 }
 
 async function fetchUserData(load) {
-  var userId = load.userId, childrenResp, savedResp, schedResp;
+  var userId = load.userId, childrenResp, savedResp, schedResp, plansResp;
   try {
     childrenResp = await sbClient.from('user_children').select('*').eq('user_id', userId).order('sort_order');
     savedResp = await sbClient.from('user_saved_camps').select('camp_supabase_id,camp_name').eq('user_id', userId);
-    schedResp = await sbClient.from('user_schedules').select('*').eq('user_id', userId);
+    // Session 42: the own plans are asked for at the same time, so logging in isn't slower
+    var both = await Promise.all([sbClient.from('user_schedules').select('*').eq('user_id', userId), sbClient.from('user_own_plans').select('*').eq('user_id', userId)]);
+    schedResp = both[0]; plansResp = both[1];
   } catch(e) { return false; }
-  if (childrenResp.error || savedResp.error || schedResp.error) return false; // keep what is on screen
+  if (childrenResp.error || savedResp.error || schedResp.error || plansResp.error) return false; // keep what is on screen
   // Logged out (or someone else logged in) meanwhile, or a newer load is running: don't touch the screen
   if (_userDataLoad !== load || !currentUser || currentUser.id !== userId) return false;
   children = [];
@@ -5431,6 +5617,7 @@ async function fetchUserData(load) {
       if (camp) savedCamps.add(camp.id); else if (load.hadCamps) _goneSaved.push({ sid: r.camp_supabase_id, name: r.camp_name || '' });
     });
   }
+  ownPlans = (plansResp.data || []).map(planFromRow);
   scheduleItems = [];
   var gone = {}; // one per camp, so "All kids" still puts children who share it on one card
   if (schedResp.data) {
@@ -5508,6 +5695,7 @@ function clearAccountScreen() {
   _authKnown = true; _familyOf = null; _familyFailed = false;
   _route.dashWanted = false;
   scheduleItems = [];
+  ownPlans = [];
   children = [];
   activeChild = null;
   savedCamps = new Set();
@@ -5566,7 +5754,8 @@ async function clearMyData() {
   if (!currentUser) return;
   var uid = currentUser.id;
   if (!(await saveToAccount(function(){ return sbClient.from('user_schedules').delete().eq('user_id', uid).select(); }))) return;
-  if (!(await saveToAccount(function(){ return sbClient.from('user_saved_camps').delete().eq('user_id', uid).select(); })) ||
+  if (!(await saveToAccount(function(){ return sbClient.from('user_own_plans').delete().eq('user_id', uid).select(); })) ||
+      !(await saveToAccount(function(){ return sbClient.from('user_saved_camps').delete().eq('user_id', uid).select(); })) ||
       !(await saveToAccount(function(){ return sbClient.from('user_children').delete().eq('user_id', uid).select(); })) ||
       !(await saveToAccount(function(){ return sbClient.from('user_profiles').delete().eq('id', uid).select(); }))) {
     if (currentUser && currentUser.id === uid) await loadUserData(uid); // part of it is gone: show what is left

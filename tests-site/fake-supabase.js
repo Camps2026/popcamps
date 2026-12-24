@@ -29,7 +29,11 @@
     user_schedules: { own: 'user_id', pk: ['id'], unique: [], columns: {   // unique: see uniqueRules()
       id: { type: 'uuid', notNull: true, def: uuid }, user_id: { type: 'uuid', notNull: true, fk: USER_FK }, child_id: { type: 'uuid', notNull: true, fk: { refs: 'user_children' } },
       camp_supabase_id: { type: 'integer', notNull: true }, registered: { type: 'boolean', def: function () { return false; } }, custom_dates: { type: 'text' }, notes: { type: 'text' }, created_at: { type: 'timestamptz', def: now },
-      session_id: { type: 'integer' }, camp_name: { type: 'text' } } }   // Session 35 (session_id: bigint, ON DELETE SET NULL; not modelled)
+      session_id: { type: 'integer' }, camp_name: { type: 'text' } } },   // Session 35 (session_id: bigint, ON DELETE SET NULL; not modelled)
+    // Session 42: as created by session42-2-own-plans-2026-12-23.sql (live since Dec 23, 2026). noAnon: signed-out visitors are refused, not just shown nothing
+    user_own_plans: { own: 'user_id', noAnon: true, pk: ['id'], unique: [], columns: {
+      id: { type: 'uuid', notNull: true, def: uuid }, user_id: { type: 'uuid', notNull: true, fk: USER_FK }, child_id: { type: 'uuid', notNull: true, fk: { refs: 'user_children', sameParent: 'user_own_plans_child_same_parent_fkey' } },
+      title: { type: 'text', notNull: true }, start_date: { type: 'date', notNull: true }, end_date: { type: 'date', notNull: true }, notes: { type: 'text' }, created_at: { type: 'timestamptz', def: now } } }
   };
   // The switch (setting schedulesUnique): 'old' = the rule found live on Nov 30, 2026; 'new' = after schedule-weeks-unique-2026-11-30.sql.
   var SCHEDULES_UNIQUE = {
@@ -50,6 +54,7 @@
     uuid: function (v) { return typeof v === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v); },
     integer: function (v) { return /^-?\d+$/.test(String(v)); },
     'boolean': function (v) { return typeof v === 'boolean' || v === 'true' || v === 'false'; },
+    date: function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v)) && !isNaN(Date.parse(v)); },
     text: function () { return true; }, timestamptz: function (v) { return !isNaN(Date.parse(v)); }
   };
   // The database's own limits, live since Dec 13, 2026 (Session 33, session33-2-limits-2026-12-13.sql): [column, rule, most allowed, size].
@@ -60,6 +65,8 @@
     user_children: [['name', 'user_children_name_length', 60, chars], ['age', 'user_children_age_length', 10, chars], ['emoji', 'user_children_emoji_length', 20, chars]],
     user_profiles: [['full_name', 'user_profiles_full_name_length', 120, chars], ['zip', 'user_profiles_zip_length', 20, chars]],
     user_schedules: [['notes', 'user_schedules_notes_length', 1200, chars], ['custom_dates', 'user_schedules_custom_dates_length', 30, chars], ['camp_name', 'user_schedules_camp_name_length', 200, chars]],
+    user_own_plans: [['title', 'user_own_plans_title_length', 200, chars], ['notes', 'user_own_plans_notes_length', 1200, chars],
+      ['title', 'user_own_plans_title_not_blank', 0, function (v) { return String(v).replace(/^ +| +$/g, '') ? 0 : 1; }]],
     user_saved_camps: [['camp_name', 'user_saved_camps_camp_name_length', 200, chars]],
     camp_edit_requests: [['edits', 'camp_edit_requests_edits_size', 60000, function (v) { return bytes(jsonbText(v)); }], ['status', 'camp_edit_requests_status_length', 20, chars],
       ['photos_to_add', 'camp_edit_requests_photos_to_add_size', 2000, function (v) { return bytes('{' + v.join(',') + '}'); }], ['photos_to_remove', 'camp_edit_requests_photos_to_remove_size', 2000, function (v) { return bytes('{' + v.join(',') + '}'); }]]
@@ -76,6 +83,7 @@
     if (!uid || row[t.own] !== uid) return err('42501', 'new row violates row-level security policy for table "' + table + '"');
     for (i = 0; i < cols.length; i++) { c = cols[i]; if (t.columns[c].notNull && row[c] == null) return err('23502', 'null value in column "' + c + '" of relation "' + table + '" violates not-null constraint'); }
     var over = overLimit(table, row); if (over) return over;
+    if (table === 'user_own_plans' && row.end_date < row.start_date) return err('23514', 'new row for relation "user_own_plans" violates check constraint "user_own_plans_dates_order"');
     var rules = uniqueRules(table);
     for (i = 0; i < rules.length; i++) {
       var twin = d.tables[table].some(function (r) { return r !== existing && rules[i].cols.every(function (k) { return rules[i].nullsEqual && r[k] == null && row[k] == null ? true : r[k] != null && row[k] != null && String(r[k]) === String(row[k]); }); });   // empty values never count as equal (except NULLS NOT DISTINCT)
@@ -84,7 +92,7 @@
     for (i = 0; i < cols.length; i++) {
       c = cols[i]; var fk = t.columns[c].fk; if (!fk || row[c] == null) continue;
       var parents = fk.refs === 'auth.users' ? d.users : d.tables[fk.refs];   // as in Postgres, not limited to own rows
-      if (!parents.some(function (p) { return p.id === row[c]; })) return err('23503', 'insert or update on table "' + table + '" violates foreign key constraint "' + table + '_' + c + '_fkey"');
+      if (!parents.some(function (p) { return p.id === row[c] && (!fk.sameParent || p.user_id === row.user_id); })) return err('23503', 'insert or update on table "' + table + '" violates foreign key constraint "' + (fk.sameParent || table + '_' + c + '_fkey') + '"');
     }
     // Session 33: the child and the calendar row belong to the same parent
     if (table === 'user_schedules' && !d.tables.user_children.some(function (k) { return k.id === row.child_id && k.user_id === row.user_id; })) return err('23503', 'insert or update on table "user_schedules" violates foreign key constraint "user_schedules_child_same_parent_fkey"');
@@ -104,7 +112,7 @@
   }
   window.__fakeLog = [];
   var err = function (code, message) { return { data: null, error: { code: code, message: message } }; };
-  function db() { return read('__fake_db', { users: [], tables: { user_profiles: [], user_children: [], user_schedules: [], user_saved_camps: [] } }); }
+  function db() { return read('__fake_db', { users: [], tables: { user_profiles: [], user_children: [], user_schedules: [], user_saved_camps: [], user_own_plans: [] } }); }
   function saveDb(d) { write('__fake_db', d); }
   function session() { return read('__fake_session', null); }
   function shouldFail(key) {
@@ -137,6 +145,7 @@
     if (OWNER_TABLES[this.t]) return this.ownerTables(c);
     if (!SCHEMA[this.t]) return err('42P01', 'relation "public.' + this.t + '" does not exist');
     var d = db(), t = this.t, rows = d.tables[t], s = session(), uid = s && s.user.id, own = SCHEMA[t].own, self = this, cols = columnsOf(t), bad, e;
+    if (SCHEMA[t].noAnon && !uid) return err('42501', 'permission denied for table ' + t);
     if (this.op === 'insert' || this.op === 'update') {
       bad = [].concat(this.v).reduce(function (a, v) { return a.concat(Object.keys(v)); }, []).find(function (k) { return cols.indexOf(k) < 0; });
       if (bad) return err('PGRST204', "Could not find the '" + bad + "' column of '" + t + "' in the schema cache");

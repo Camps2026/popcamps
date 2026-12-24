@@ -2079,3 +2079,17 @@ Database only; no change to the site, the tests or the generated pages. Research
   - Academy of Children's Theatre: wait for a 2027 summer list with ages.
   - Mid-Columbia Gymnastics and The Neighborhood Playhouse: check by hand.
 - **Security check right after:** RLS on for all 10 tables, 10 tables, 18 policies, 0 public views, 0 SECURITY DEFINER functions. No Supabase warning this time.
+
+## Session 42 – Own plans in My calendar (Dec 23, 2026)
+Branch `build1-session42-own-plans` from `main` (ad06c76). Local commit only: not merged, not pushed.
+
+- **What:** a parent can add a plan that isn't a camp ("Staying with Grandma") for one or more children. It shows in the week list and All kids. Details in `CLAUDE.md`.
+- **Database (live):** new table `user_own_plans`; files and results in `~/Documents/popcamps-backups/2026-12-23/sql/`. Rehearsed offline first (Supabase Postgres 17.11, no network, 34 of 34 checks). Run by P's reviewer after P's yes, ~13:50 PT, all checks ok. Now 11 tables and 19 policies. Undo not run; take the site change back before running it. The Session 33 undo can only run after it.
+- **Read-only check with the website key:** the table is there and signed-out visitors are refused (42501).
+- **P's decisions:** two own plans are never an overlap; a weekend-only plan leaves its week open; the button is "+ Add my own plan".
+- **Privacy:** one line changed and the date (December 23, 2026). Terms unchanged (December 13, 2026).
+- **Tests:** new `session42-own-plans.test.mjs` (48). Existing tests: only the Privacy date in `session12`, `session25` and `session29-legal`. Added to the stand-in (`fake-supabase.js`) and the helper (`page.mjs`).
+- **Found while testing:** a very long title without spaces pushed the overlap note off the screen; it now wraps.
+- **Screenshots (320, 390, 1,280 px):** `~/Documents/popcamps-backups/2026-12-23/session42-build/screens/`.
+- **Seen, not touched:** 23 empty folders in `camps/` whose names end in " 2" (made Dec 21, not in git). On this Mac they make one `session41-pages` test fail, also on `main`; a clean copy passes. Removing them needs P's yes.
+- **Later:** changing a shared plan for all children at once, adding from an open week, times, repeating plans, the sitemap's home date (next refresh).

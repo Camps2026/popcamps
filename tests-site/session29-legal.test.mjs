@@ -7,13 +7,13 @@ import { startSite } from './harness.mjs';
 import { newPage } from './page.mjs';
 let site; before(async () => { site = await startSite(); }); after(() => site.close());
 const t = (name, cfg, fn) => test(name, async () => { const p = await newPage(site, cfg); await p.open(); await fn(p); await p.finish(); });
-const DATE = 'Last updated December 13, 2026', times = (text, s) => text.split(s).length - 1;
+const DATE = 'Last updated December 13, 2026', PRIVACY_DATE = 'Last updated December 23, 2026', times = (text, s) => text.split(s).length - 1;
 const once = (text, list) => { for (const s of list) assert.equal(times(text, s), 1, s); }, none = (text, list) => { for (const s of list) assert.equal(times(text, s), 0, s); };
 const MAIL = 'mailto:hello@popcamps.one', FAMILY = 'https://popcamps.one/#family';
 
 t('Privacy policy: every new sentence once, every old one gone', {}, async (p) => {
   const { text, lists } = await p.legal('privacy');
-  once(text, [DATE, "Camp owners we've approved to manage their listing: their email address, which they use to log in with a link we email them (no password), and the changes they send.",
+  once(text, [PRIVACY_DATE, "Camp owners we've approved to manage their listing: their email address, which they use to log in with a link we email them (no password), and the changes they send.",
     "We do not send Google your name, your email address or your children's names. When you search, we measure the city and age you searched for; these are not linked to your name or email address. You can opt out",
     'Supabase — database and sign-in', "camp owners send changes through a form, or, once we've approved them, by logging in with a one-time link we email them (no password). We review every change before it appears on the site. However,",
     "You need an account to add a child's profile. This data is stored securely in our database and is deleted from our active database when you use \"Clear my data\" on your profile page. Copies may remain in our private backups. If you become aware"]);
@@ -34,7 +34,7 @@ t('Terms: every new sentence once, every old one gone', {}, async (p) => {
   none(text, ['claim their listing', 'Camp operators', 'Your submissions', 'usernames', 'Contributions', 'irrevocable', 'photos', 'comments', 'routine backups', 'March 30, 2026']);
 });
 t('both pages: the same date line; headings, numbering, contents and links as before; list items look alike', {}, async (p) => {
-  const a = await p.legal('privacy'), la = await p.updatedLine('privacy'), b = await p.legal('terms'), lb = await p.updatedLine('terms'); assert.deepEqual(la, lb); assert.equal(la.text, DATE);
+  const a = await p.legal('privacy'), la = await p.updatedLine('privacy'), b = await p.legal('terms'), lb = await p.updatedLine('terms'); assert.deepEqual(la.look, lb.look); assert.equal(la.text, PRIVACY_DATE); assert.equal(lb.text, DATE);
   const numbered = (h) => h.filter((x) => /^\d+\. /.test(x)), bare = (x) => x.replace(/^\d+\. /, '');
   assert.deepEqual(a.headings.slice(0, 3), ['Privacy policy', 'Summary of key points', 'Table of contents']); assert.equal(a.headings.length, 14); assert.deepEqual(numbered(a.headings), a.contents);
   assert.deepEqual(b.headings.slice(0, 3), ['Terms and conditions', 'Agreement to our legal terms', 'Table of contents']); assert.equal(b.headings.length, 27); assert.deepEqual(numbered(b.headings).map(bare), b.contents);
