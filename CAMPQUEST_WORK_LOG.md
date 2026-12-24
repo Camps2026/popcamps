@@ -2081,7 +2081,7 @@ Database only; no change to the site, the tests or the generated pages. Research
 - **Security check right after:** RLS on for all 10 tables, 10 tables, 18 policies, 0 public views, 0 SECURITY DEFINER functions. No Supabase warning this time.
 
 ## Session 42 – Own plans in My calendar (Dec 23, 2026)
-Branch `build1-session42-own-plans` from `main` (ad06c76). Local commit only: not merged, not pushed.
+Branch `build1-session42-own-plans` from `main` (ad06c76): 4b264de. Merged into main in 0a1c619 (merge commit) and pushed on Dec 23, 2026, after P's yes.
 
 - **What:** a parent can add a plan that isn't a camp ("Staying with Grandma") for one or more children. It shows in the week list and All kids. Details in `CLAUDE.md`.
 - **Database (live):** new table `user_own_plans`; files and results in `~/Documents/popcamps-backups/2026-12-23/sql/`. Rehearsed offline first (Supabase Postgres 17.11, no network, 34 of 34 checks). Run by P's reviewer after P's yes, ~13:50 PT, all checks ok. Now 11 tables and 19 policies. Undo not run; take the site change back before running it. The Session 33 undo can only run after it.
@@ -2091,5 +2091,7 @@ Branch `build1-session42-own-plans` from `main` (ad06c76). Local commit only: no
 - **Tests:** new `session42-own-plans.test.mjs` (48). Existing tests: only the Privacy date in `session12`, `session25` and `session29-legal`. Added to the stand-in (`fake-supabase.js`) and the helper (`page.mjs`).
 - **Found while testing:** a very long title without spaces pushed the overlap note off the screen; it now wraps.
 - **Screenshots (320, 390, 1,280 px):** `~/Documents/popcamps-backups/2026-12-23/session42-build/screens/`.
-- **Seen, not touched:** 23 empty folders in `camps/` whose names end in " 2" (made Dec 21, not in git). On this Mac they make one `session41-pages` test fail, also on `main`; a clean copy passes. Removing them needs P's yes.
+- **Full suite on main before the push:** 748 pass, 0 fail.
+- **Live check (Dec 23, read-only, signed out, analytics blocked, nothing written to Supabase):** the live `index.html` was byte-identical to main ~45 s after the push (SHA-256 d4983669c27f496bc49240d3425d342854a04bf46e0a3e900d1f3cf1cf314e54); 971 cards and 178 programs loaded; no script errors, no failed requests; `user_own_plans` never asked for; no "+ Add my own plan" signed out; Privacy December 23, Terms December 13, 2026; sitemap, 404 page, shared styles, one camp page and the Kirkland page identical to main. Not checked live: adding a plan while signed in (it writes to the database).
+- **Removed with P's yes:** 23 empty folders whose names ended in " 2" (22 in `camps/`, `summer-camps/kirkland 2`; made Dec 21, never in git). They had made one `session41-pages` test fail on this Mac.
 - **Later:** changing a shared plan for all children at once, adding from an open week, times, repeating plans, the sitemap's home date (next refresh).
