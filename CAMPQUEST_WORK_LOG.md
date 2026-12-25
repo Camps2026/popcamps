@@ -2080,6 +2080,27 @@ Database only; no change to the site, the tests or the generated pages. Research
   - Mid-Columbia Gymnastics and The Neighborhood Playhouse: check by hand.
 - **Security check right after:** RLS on for all 10 tables, 10 tables, 18 policies, 0 public views, 0 SECURITY DEFINER functions. No Supabase warning this time.
 
+### Batch 2026-12-24-d (16 candidates)
+- **Files:** research in `~/Documents/popcamps-backups/2026-12-24/scout-d/`, SQL in `~/Documents/popcamps-backups/2026-12-24/sql/`: `listing-batch-2026-12-24-d.sql` (SHA-256 915938de549e8ef61ec18a2b18e32524112517547ff038dc33979c0c4e96340c), run by P's reviewer after P's yes (Dec 24, ~21:32 PT), all checks ok (1970–1972 confirmed by a separate read-only check); `undo-listing-batch-2026-12-24-d.sql` (not run); results in `listing-batch-2026-12-24-d-results.txt`.
+- **Added (live):**
+  - 1959 YMCA of Greater Seattle – South King County Day Camps (provider), with its programs 1960 Camp Kilworth Outdoor Day Camp (Federal Way), 1961 Auburn Valley Y Outdoor Day Camp (Auburn), 1962 Kent Y Day Camps (Kent).
+  - 1963 Wild Horizons Adventure Camp (KEEN, Ellensburg; not overnight, the description says two of the six sessions include two nights of camping).
+  - 1964 YMCA of the Greater Tri-Cities – Summer Day Camp (Kennewick).
+  - 1965 Boys & Girls Clubs of Benton and Franklin Counties – Pasco School Sites (Pasco) and 1966 – Richland and West Richland School Sites (Richland).
+  - 1967 Boys & Girls Clubs of Spokane County – Summer Day Camp (provider), with its programs 1968 Lisa Stiles-Gyllenhammer Club (Spokane), 1969 The Club at Keystone and 1970 Ness Elementary Club (Spokane Valley).
+  - 1971 UW Youth & Teen Programs – Summer Courses (Seattle).
+  - 1972 Alpengirl – Washington Adventures (SeaTac, where its trips meet; overnight).
+  - All 2027 "not posted" (the two providers have no season row of their own). Wild Horizons and Alpengirl have 2027 dates posted, for the weekly sweep to propose; so does Pond to Pines (173).
+- **P's decisions:** Benton & Franklin's three drop-in clubhouses (Kennewick, Pasco, Prosser) are left out; long days are stored as the pages state them.
+- **Live check after the run:** 1,163 rows, 979 cards, no camp with backwards ages (min above max).
+- **Not added / later:**
+  - Boys & Girls Clubs of King County: recheck in January.
+  - Kennewick Parks: after January 4. Whatcom Family YMCA's other camps: mid-January (Sports & Swim is already listed, 229). Boys & Girls Club of Bellevue: late January.
+  - Skyhawks, i9 Sports, Clark County Family YMCA and Pasco Parks: check by hand, look again in spring.
+  - Camp TechWise and TechSmart: no camps found.
+- **Security check right after:** RLS on for all 11 tables, 11 tables, 19 policies, 0 public views, 0 SECURITY DEFINER functions. No Supabase warning.
+- **Pacific Science Center (camp 6), proposal only, nothing changed:** split into a provider card and one program per site, `scout-d/PSC-PROPOSAL.md`. Read-only counts (Dec 24): 0 saved; 1 account has camp 6 on its calendar (1 entry with its own dates, not tied to a session). **The split must keep that entry working when camp 6 becomes a provider card.**
+
 ## Session 42 – Own plans in My calendar (Dec 23, 2026)
 Branch `build1-session42-own-plans` from `main` (ad06c76): 4b264de. Merged into main in 0a1c619 (merge commit) and pushed on Dec 23, 2026, after P's yes.
 
