@@ -2101,6 +2101,15 @@ Database only; no change to the site, the tests or the generated pages. Research
 - **Security check right after:** RLS on for all 11 tables, 11 tables, 19 policies, 0 public views, 0 SECURITY DEFINER functions. No Supabase warning.
 - **Pacific Science Center (camp 6), proposal only, nothing changed:** split into a provider card and one program per site, `scout-d/PSC-PROPOSAL.md`. Read-only counts (Dec 24): 0 saved; 1 account has camp 6 on its calendar (1 entry with its own dates, not tied to a session). **The split must keep that entry working when camp 6 becomes a provider card.**
 
+### Small fixes 2026-12-24
+- **Files:** `~/Documents/popcamps-backups/2026-12-24/sql/`: `small-fixes-2026-12-24.sql` (SHA-256 c7a40fa990382de6f743bc3443f46fefc7a5cb9cb45999cd9ed9e6628700916c), run by P's reviewer after P's yes (Dec 24, ~23:50 PT), all checks ok; `undo-small-fixes-2026-12-24.sql` (not run); results in `small-fixes-2026-12-24-results.txt`.
+- **Removed:** camp 1728, Nike Adult Tennis Camp at University of Puget Sound (ages 18+; PopCamps lists kids' camps), with its 2027 season row. Read-only counts first: 0 saved, 0 calendar entries.
+- **City:** camp 1853, Russian School of Mathematics (Factoria): "Factoria, WA" → "Bellevue, WA". Name kept.
+- **Hours:** 34 camps in `camps.hours`: hyphen between two times → en dash, nothing else changed (one-time exception to DATA_STANDARDS §0, asked for by P).
+- **Left as is:** camp 57, Camp Nor'wester, stays "San Juan Islands, WA". Its pages say "Johns Island, WA", which is an island, not a city.
+- **Check after (read-only):** 1,162 rows, no hours with a hyphen between times, RLS on for all 11 tables, 19 policies, 0 public views, 0 SECURITY DEFINER functions.
+- **Later:** refresh the generated pages of 1379, 1401, 1406 and 1407 and the Kirkland city page, which still show the old hyphens.
+
 ## Session 42 – Own plans in My calendar (Dec 23, 2026)
 Branch `build1-session42-own-plans` from `main` (ad06c76): 4b264de. Merged into main in 0a1c619 (merge commit) and pushed on Dec 23, 2026, after P's yes.
 
