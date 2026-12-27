@@ -2110,6 +2110,13 @@ Database only; no change to the site, the tests or the generated pages. Research
 - **Check after (read-only):** 1,162 rows, no hours with a hyphen between times, RLS on for all 11 tables, 19 policies, 0 public views, 0 SECURITY DEFINER functions.
 - **Later:** refresh the generated pages of 1379, 1401, 1406 and 1407 and the Kirkland city page, which still show the old hyphens.
 
+### Description batch 2026-12-25: ON HOLD, not run (decided by P, Dec 25, 2026)
+- **Not run:** `description-batch-2026-12-25-v2.sql` (694 camps, `camps.description` only) and its undo `undo-description-batch-2026-12-25-v2.sql`, both in `~/Documents/popcamps-backups/2026-12-25/sql/`, were never run on the database. **Do not run them.**
+- **Why:** P doesn't want any risk of describing a camp wrongly or too close to a camp's own wording. A check found 77 of the 752 drafts sharing phrases of 8 or more words with the camp's page.
+- **For now:** parents rely on each camp's type/subject and the link to the camp's website. Descriptions should come from camp owners through the existing owner forms, which the Terms already cover.
+- **Keep as they are:** every file in `~/Documents/popcamps-backups/2026-12-25/descriptions/` and `2026-12-25/sql/`. Do not delete or edit them, including the `OLD-do-not-run-…` files.
+- **Later:** revisit with P.
+
 ## Session 42 – Own plans in My calendar (Dec 23, 2026)
 Branch `build1-session42-own-plans` from `main` (ad06c76): 4b264de. Merged into main in 0a1c619 (merge commit) and pushed on Dec 23, 2026, after P's yes.
 
