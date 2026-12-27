@@ -1,6 +1,6 @@
 {
  "note": "Kept by site-pages/generate.mjs. An address (slug) here never changes. Never edit by hand.",
- "total": 1126,
+ "total": 1162,
  "camps": {
   "45": {
    "slug": "studio-east-performing-arts-camps-kirkland",
@@ -224,8 +224,8 @@
   },
   "1379": {
    "slug": "positive-ally-summer-camp-kirkland",
-   "print": "26b51359e5d2ef8c",
-   "changed": "2026-12-21"
+   "print": "493e535b9f54fbc4",
+   "changed": "2026-12-27"
   },
   "1400": {
    "slug": "rockory-music-school-summer-camps-kirkland",
@@ -234,18 +234,18 @@
   },
   "1401": {
    "slug": "nw-film-camp-creator-camp-kirkland",
-   "print": "ca74f67ce46d5ee4",
-   "changed": "2026-12-21"
+   "print": "68459e2daa361ddd",
+   "changed": "2026-12-27"
   },
   "1406": {
    "slug": "nbc-basketball-junior-day-camp-kirkland",
-   "print": "ec2e4d34cdcc3e2f",
-   "changed": "2026-12-21"
+   "print": "a9eb44cf1535e88b",
+   "changed": "2026-12-27"
   },
   "1407": {
    "slug": "nbc-basketball-complete-skills-day-camp-kirkland",
-   "print": "9a8de19a5c781a9f",
-   "changed": "2026-12-21"
+   "print": "bd99ef4bc8aff9f2",
+   "changed": "2026-12-27"
   },
   "1416": {
    "slug": "creative-sprouts-summer-camp-kirkland",
@@ -379,80 +379,80 @@
   },
   "1922": {
    "slug": "trackers-earth-basecamp-explorers-kirkland",
-   "print": "968aed1f532fa2dc",
-   "changed": "2026-12-21"
+   "print": "5e2837ceb41889a7",
+   "changed": "2026-12-27"
   },
   "1923": {
    "slug": "trackers-earth-role-playing-games-kirkland",
-   "print": "366062dc85cd92bc",
-   "changed": "2026-12-21"
+   "print": "80e2f0951e9d23cc",
+   "changed": "2026-12-27"
   },
   "1924": {
    "slug": "trackers-earth-folk-crafts-kirkland",
-   "print": "1f31f44a8acaf671",
-   "changed": "2026-12-21"
+   "print": "812d5218f6b22f32",
+   "changed": "2026-12-27"
   },
   "1925": {
    "slug": "trackers-earth-rovers-adventure-grades-k-1-kirkland",
-   "print": "809cff17d8eff63d",
-   "changed": "2026-12-21"
+   "print": "5529cfca78be23ef",
+   "changed": "2026-12-27"
   },
   "1926": {
    "slug": "trackers-earth-rangers-camp-kirkland",
-   "print": "3448e841f8caf8b5",
-   "changed": "2026-12-21"
+   "print": "06e0200ee10d0ff2",
+   "changed": "2026-12-27"
   },
   "1927": {
    "slug": "trackers-earth-forest-ninja-kirkland",
-   "print": "7c785be62e12d62d",
-   "changed": "2026-12-21"
+   "print": "87de650492925eb8",
+   "changed": "2026-12-27"
   },
   "1928": {
    "slug": "trackers-earth-trackers-ultimate-adventure-kirkland",
-   "print": "b94a26ea032100d0",
-   "changed": "2026-12-21"
+   "print": "7c1f2b9a803c134e",
+   "changed": "2026-12-27"
   },
   "1929": {
    "slug": "trackers-earth-wizards-academy-school-of-magic-kirkland",
-   "print": "1254d40031741bf1",
-   "changed": "2026-12-21"
+   "print": "27d31dd2ca312f48",
+   "changed": "2026-12-27"
   },
   "1930": {
    "slug": "trackers-earth-secret-agent-academy-kirkland",
-   "print": "bcaedfb50fe47699",
-   "changed": "2026-12-21"
+   "print": "97a43d9acd7c26fd",
+   "changed": "2026-12-27"
   },
   "1931": {
    "slug": "trackers-earth-realms-role-playing-kirkland",
-   "print": "7aebf9185d7738c1",
-   "changed": "2026-12-21"
+   "print": "2d4d391f4f6f0f98",
+   "changed": "2026-12-27"
   },
   "1932": {
    "slug": "trackers-earth-trackers-memkin-kirkland",
-   "print": "98cfdcb034834845",
-   "changed": "2026-12-21"
+   "print": "eb156ef603b7b3ea",
+   "changed": "2026-12-27"
   },
   "1933": {
    "slug": "trackers-earth-treasure-hunters-kirkland",
-   "print": "6917cedb324ffe14",
-   "changed": "2026-12-21"
+   "print": "b94bc2637bd0c2ab",
+   "changed": "2026-12-27"
   },
   "1934": {
    "slug": "trackers-earth-mariners-expedition-kirkland",
-   "print": "0db3016c424931bd",
-   "changed": "2026-12-21"
+   "print": "caac43dd2d815aff",
+   "changed": "2026-12-27"
   },
   "1935": {
    "slug": "trackers-earth-leader-in-training-lit-kirkland",
-   "print": "f0a1f8b2c4b5e57c",
-   "changed": "2026-12-21"
+   "print": "e9bd2bb3202690a6",
+   "changed": "2026-12-27"
   }
  },
  "cities": {
   "kirkland": {
    "place": "Kirkland, WA",
-   "print": "a79e346bc2d08e80",
-   "changed": "2026-12-21"
+   "print": "eab80449b7785cde",
+   "changed": "2026-12-27"
   }
  },
  "hub": {
