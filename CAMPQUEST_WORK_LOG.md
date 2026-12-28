@@ -2144,3 +2144,17 @@ Commit b7e7c26 on `main`, pushed on Dec 27, 2026, after P's yes. 21 files change
   - Kirkland city page: hours with en dashes, 86 camps, 15 with 2027 dates, last updated Dec 27, 2026.
   - `sitemap.xml`: 92 addresses, 19 dated Dec 27 and 73 dated Dec 21.
 - **Not checked live:** the other 16 changed pages (same commit). The test suite was not run.
+
+## Session 41c step 1 – pages for 8 more cities (Dec 28, 2026)
+Branch `build1-session41c-step1` from `main` (89bbacf): 9c23722. Merged into main in 09c9af1 (merge commit) and pushed on Dec 28, 2026, ~13:28 PT, after P's yes. No database change; `index.html` unchanged.
+
+- **Plan:** `~/Documents/popcamps-backups/2026-12-28/session41c-plan/PLAN.md`, approved by P: three steps about a week apart; the footer link "Camps by city" waits for step 3.
+- **Added:** 234 camp pages and 8 city pages: Bellevue, Issaquah, Puyallup, Mill Creek, Bellingham, Tacoma, Auburn, Naches. The sitemap went from 92 to 334 addresses.
+- **The 92 earlier addresses:** all the same. The 89 Kirkland camp pages are byte-identical; the Kirkland city page gained a "Nearby cities" link to Bellevue; "Summer camps by city" lists the 9 cities.
+- **Tests:** new `session41c-cities.test.mjs` (4) and `published-addresses.json` (the 92 addresses, which must never change). Full suite before the push: 752 pass, 0 fail. Pages compared with the app: 323 listings and 9 cities, 0 differences.
+- **Live check (Dec 28, read-only, signed out, analytics blocked):** 334 sitemap addresses; 346 of 346 files byte-identical to the commit; 8 city pages and 10 camp pages good in 54 of 54 views (phone with JavaScript on and off, desktop); home, search, calendar, log-in window and "Add to my calendar" work; no script errors, failed requests or database writes. Not checked: anything signed in.
+- **New rules in `CLAUDE.md`:** the full test suite before every push of generated pages (89bbacf); commit only named files.
+- **Milton, WA:** no page, because PopCamps has no camp there. Noted for the next new-camp scout in `popcamps-sweep/listing-followups.md`.
+- **Found after the push:** 162 untracked copies with " 2" in their names, all identical to their originals, never in git. Most likely cause: iCloud syncs Documents, and git removed and restored the files while switching branches. All 162 removed on Dec 28, 2026, with P's yes, each compared with its original again right before; none left.
+- **Next:** step 2 in about a week, after P looks at Search Console (no manual action or security issue, and no large, growing "Crawled – currently not indexed" group).
+- **Results and pictures:** `~/Documents/popcamps-backups/2026-12-28/session41c-step1/`.
