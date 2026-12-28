@@ -2132,3 +2132,15 @@ Branch `build1-session42-own-plans` from `main` (ad06c76): 4b264de. Merged into 
 - **Live check (Dec 23, read-only, signed out, analytics blocked, nothing written to Supabase):** the live `index.html` was byte-identical to main ~45 s after the push (SHA-256 d4983669c27f496bc49240d3425d342854a04bf46e0a3e900d1f3cf1cf314e54); 971 cards and 178 programs loaded; no script errors, no failed requests; `user_own_plans` never asked for; no "+ Add my own plan" signed out; Privacy December 23, Terms December 13, 2026; sitemap, 404 page, shared styles, one camp page and the Kirkland page identical to main. Not checked live: adding a plan while signed in (it writes to the database).
 - **Removed with P's yes:** 23 empty folders whose names ended in " 2" (22 in `camps/`, `summer-camps/kirkland 2`; made Dec 21, never in git). They had made one `session41-pages` test fail on this Mac.
 - **Later:** changing a shared plan for all children at once, adding from an open week, times, repeating plans, the sitemap's home date (next refresh).
+
+## Kirkland pages refresh – Dec 27, 2026
+Commit b7e7c26 on `main`, pushed on Dec 27, 2026, after P's yes. 21 files changed, 0 added, 0 deleted, all written by `node site-pages/generate.mjs`. No database change.
+
+- **What changed:** "Dates checked" Dec 17 → Dec 27, 2026 on 14 Trackers Earth program pages; hyphens → en dashes in the hours of 1379, 1401, 1406 and 1407 (their pages and their cards on the Kirkland city page; this does the "Later" item of "Small fixes 2026-12-24"); "last updated" and the hidden `dateModified` → Dec 27 on these 19 pages; their `lastmod` in `sitemap.xml`; dates, fingerprints and the total (1,126 → 1,162 listings) in `site-pages/pages.json`.
+- **Nothing removed:** every changed line was compared before the commit; no listing, session or address removed. All 92 sitemap addresses are the same.
+- **Live check (Dec 27, ~13:25 PT, read-only):** 4 addresses loaded (200) and were byte-identical to the commit:
+  - Trackers Earth – Basecamp Explorers: "Dates checked Dec 27, 2026", last updated Dec 27, 2026.
+  - NW Film Camp – Creator Camp (Kirkland): "9am–2:30pm", last updated Dec 27, 2026.
+  - Kirkland city page: hours with en dashes, 86 camps, 15 with 2027 dates, last updated Dec 27, 2026.
+  - `sitemap.xml`: 92 addresses, 19 dated Dec 27 and 73 dated Dec 21.
+- **Not checked live:** the other 16 changed pages (same commit). The test suite was not run.
