@@ -2,25 +2,330 @@
  "note": "Kept by site-pages/generate.mjs. An address (slug) here never changes. Never edit by hand.",
  "total": 1162,
  "camps": {
+  "13": {
+   "slug": "bellevue-childrens-academy-summer-programs",
+   "print": "89d68cac5e145053",
+   "changed": "2026-12-28"
+  },
+  "29": {
+   "slug": "samena-swim-and-recreation-club-mini-camp-bellevue",
+   "print": "615b3362e3c765d1",
+   "changed": "2026-12-28"
+  },
+  "31": {
+   "slug": "id-tech-camps-bellevue-bellevue-college",
+   "print": "5ecac9679bd1c51f",
+   "changed": "2026-12-28"
+  },
+  "35": {
+   "slug": "arena-sports-camps-issaquah",
+   "print": "da842bbc53e3c986",
+   "changed": "2026-12-28"
+  },
+  "36": {
+   "slug": "arena-sports-plus-stem-camp-issaquah",
+   "print": "1073df002751faf0",
+   "changed": "2026-12-28"
+  },
+  "37": {
+   "slug": "arena-sports-camps-mill-creek",
+   "print": "4c59cd48bdfeb7cf",
+   "changed": "2026-12-28"
+  },
   "45": {
    "slug": "studio-east-performing-arts-camps-kirkland",
    "print": "3ff03bd88ea599ee",
    "changed": "2026-12-21"
+  },
+  "46": {
+   "slug": "seattle-gymnastics-academy-summer-fun-camps-mill-creek",
+   "print": "b4ae5d1bcfd558dd",
+   "changed": "2026-12-28"
+  },
+  "71": {
+   "slug": "camp-lutherwood-bellingham",
+   "print": "e6bbae7ad1354623",
+   "changed": "2026-12-28"
+  },
+  "74": {
+   "slug": "camp-firwood-bellingham",
+   "print": "dd75eae4113f3edd",
+   "changed": "2026-12-28"
+  },
+  "78": {
+   "slug": "kidsquest-museum-camps-explorer-camps-bellevue",
+   "print": "19306a21789d00e6",
+   "changed": "2026-12-28"
   },
   "80": {
    "slug": "kirkland-parks-junior-summer-day-camp",
    "print": "57b3900d7cb9843e",
    "changed": "2026-12-21"
   },
+  "91": {
+   "slug": "northwest-arts-center-camps-bellevue",
+   "print": "9732d4b46a823477",
+   "changed": "2026-12-28"
+  },
+  "92": {
+   "slug": "bellevue-youth-theatre-summer-camps",
+   "print": "09a05cd957c9932a",
+   "changed": "2026-12-28"
+  },
+  "95": {
+   "slug": "kaleidoscope-rock-academy-alternative-rock-camp-issaquah",
+   "print": "2db34eefe891560a",
+   "changed": "2026-12-28"
+  },
+  "96": {
+   "slug": "cougar-mountain-zoo-camps-issaquah",
+   "print": "a9c210064e9ba82e",
+   "changed": "2026-12-28"
+  },
+  "104": {
+   "slug": "edgeworks-climbing-new-rockers-camp-bellevue",
+   "print": "784f204da14b546b",
+   "changed": "2026-12-28"
+  },
+  "111": {
+   "slug": "rain-city-fencing-center-camps-bellevue",
+   "print": "68f64b06a9a58bbd",
+   "changed": "2026-12-28"
+  },
+  "113": {
+   "slug": "issaquah-dance-theatre-summer-camps",
+   "print": "2eb8781f88e12475",
+   "changed": "2026-12-28"
+  },
+  "125": {
+   "slug": "school-of-rock-bellevue-summer-camps",
+   "print": "76bb529f79a13ae5",
+   "changed": "2026-12-28"
+  },
   "126": {
    "slug": "kirkland-arts-center-youth-camps",
    "print": "d882175158aaf167",
    "changed": "2026-12-21"
   },
+  "127": {
+   "slug": "bellevue-youth-symphony-orchestra-summer-camps",
+   "print": "80a137db1c8dbde9",
+   "changed": "2026-12-28"
+  },
+  "128": {
+   "slug": "village-theatre-kidstage-summer-camps-issaquah",
+   "print": "64e32212b4ea5e3a",
+   "changed": "2026-12-28"
+  },
+  "134": {
+   "slug": "samena-swim-and-recreation-club-teens-and-tweens-camp-bellevue",
+   "print": "e15259c0d85251f8",
+   "changed": "2026-12-28"
+  },
+  "142": {
+   "slug": "play-well-teknologies-issaquah",
+   "print": "b3d9d06be13b2922",
+   "changed": "2026-12-28"
+  },
+  "161": {
+   "slug": "seattle-humane-youth-camps-bellevue",
+   "print": "461615388f83384e",
+   "changed": "2026-12-28"
+  },
+  "164": {
+   "slug": "open-window-school-summer-programs-bellevue",
+   "print": "fa6c120c02c8a75a",
+   "changed": "2026-12-28"
+  },
+  "166": {
+   "slug": "sambica-bellevue",
+   "print": "37894060fce78bec",
+   "changed": "2026-12-28"
+  },
+  "174": {
+   "slug": "village-theatre-kidstage-issaquah",
+   "print": "c9a313a2c72e19df",
+   "changed": "2026-12-28"
+  },
+  "175": {
+   "slug": "wise-camps-issaquah-steam",
+   "print": "aeb48a76f2f56602",
+   "changed": "2026-12-28"
+  },
+  "176": {
+   "slug": "fish-thrills-and-gills-nature-camp-issaquah",
+   "print": "395e297c9f188dd7",
+   "changed": "2026-12-28"
+  },
+  "178": {
+   "slug": "pro-club-bellevue-youth-camps",
+   "print": "2f8506367b0dd881",
+   "changed": "2026-12-28"
+  },
+  "183": {
+   "slug": "premier-golf-bellevue-golf-course-junior-camps",
+   "print": "1f0485e69a798952",
+   "changed": "2026-12-28"
+  },
+  "196": {
+   "slug": "pga-junior-golf-camp-meadow-park-golf-course-tacoma",
+   "print": "431efe8b6b2414cc",
+   "changed": "2026-12-28"
+  },
+  "198": {
+   "slug": "nike-cross-country-camp-university-of-puget-sound-tacoma",
+   "print": "0dddc7d1c6173873",
+   "changed": "2026-12-28"
+  },
+  "200": {
+   "slug": "nike-soccer-camp-with-western-washington-surf-puyallup",
+   "print": "402300ae584ca2e0",
+   "changed": "2026-12-28"
+  },
+  "208": {
+   "slug": "revolution-soccer-camp-university-of-puget-sound-tacoma",
+   "print": "a52ffabbeed7855a",
+   "changed": "2026-12-28"
+  },
+  "210": {
+   "slug": "mariners-diamond-camps-cheney-stadium-tacoma",
+   "print": "1e28ad20ed53ae1c",
+   "changed": "2026-12-28"
+  },
+  "213": {
+   "slug": "mariners-diamond-camps-sera-sports-complex-tacoma",
+   "print": "b9d6989dcda02e6b",
+   "changed": "2026-12-28"
+  },
+  "217": {
+   "slug": "nxtgen-baseball-camp-bellevue",
+   "print": "8cae828cb6f2fb45",
+   "changed": "2026-12-28"
+  },
+  "220": {
+   "slug": "nxtgen-baseball-camp-cheney-stadium-tacoma",
+   "print": "7da057bc205199b8",
+   "changed": "2026-12-28"
+  },
+  "224": {
+   "slug": "nike-baseball-camp-university-of-puget-sound-tacoma",
+   "print": "103f1fda3cc087f5",
+   "changed": "2026-12-28"
+  },
+  "227": {
+   "slug": "nike-lutes-swim-clinic-plu-starts-and-turns-tacoma",
+   "print": "fc7cf8f64ed75a08",
+   "changed": "2026-12-28"
+  },
+  "228": {
+   "slug": "nike-lutes-swim-camp-plu-summer-camp-tacoma",
+   "print": "15ce7aa1d5f6d86b",
+   "changed": "2026-12-28"
+  },
+  "229": {
+   "slug": "whatcom-family-ymca-sports-and-swim-camp-bellingham",
+   "print": "dc8d5446c85d2458",
+   "changed": "2026-12-28"
+  },
+  "230": {
+   "slug": "samena-swim-and-recreation-club-day-camp-bellevue",
+   "print": "3726d160d33c03a1",
+   "changed": "2026-12-28"
+  },
+  "231": {
+   "slug": "mel-korum-family-ymca-day-camp-puyallup",
+   "print": "628bb0606c0867b1",
+   "changed": "2026-12-28"
+  },
+  "236": {
+   "slug": "nike-tennis-camp-sammamish-high-school-bellevue",
+   "print": "966a2734f58ef58b",
+   "changed": "2026-12-28"
+  },
+  "238": {
+   "slug": "seattle-shaolin-kungfu-academy-summer-camp-bellevue",
+   "print": "400f6f84a05f3354",
+   "changed": "2026-12-28"
+  },
+  "243": {
+   "slug": "avid4-adventure-mountain-biking-camp-bellevue",
+   "print": "9b0eaa0a557bf6e9",
+   "changed": "2026-12-28"
+  },
+  "244": {
+   "slug": "avid4-adventure-sup-camp-bellevue",
+   "print": "4120d09b62bf9aa2",
+   "changed": "2026-12-28"
+  },
+  "254": {
+   "slug": "code-ninjas-mill-creek",
+   "print": "abc685e355ad2a7f",
+   "changed": "2026-12-28"
+  },
   "269": {
    "slug": "camp-invention-benjamin-franklin-elementary-kirkland",
    "print": "2c69bd8cbcd0c166",
    "changed": "2026-12-21"
+  },
+  "277": {
+   "slug": "camp-invention-browns-point-elementary-tacoma",
+   "print": "768e8b42b39bfdee",
+   "changed": "2026-12-28"
+  },
+  "278": {
+   "slug": "camp-invention-sherman-elementary-tacoma",
+   "print": "3e8a4eb3c7dbe3bd",
+   "changed": "2026-12-28"
+  },
+  "279": {
+   "slug": "camp-invention-bowman-creek-elementary-auburn",
+   "print": "408b2e1006c39bc9",
+   "changed": "2026-12-28"
+  },
+  "282": {
+   "slug": "camp-invention-cascade-christian-high-school-puyallup",
+   "print": "726029d51fde2328",
+   "changed": "2026-12-28"
+  },
+  "284": {
+   "slug": "camp-invention-cascade-christian-mcalder-campus-puyallup",
+   "print": "b93b65497a2d379e",
+   "changed": "2026-12-28"
+  },
+  "289": {
+   "slug": "camp-invention-silver-beach-elementary-bellingham",
+   "print": "3d5121048777fd97",
+   "changed": "2026-12-28"
+  },
+  "323": {
+   "slug": "camp-ghormley-primary-camp-naches",
+   "print": "2604a112d0c402cc",
+   "changed": "2026-12-28"
+  },
+  "324": {
+   "slug": "camp-ghormley-junior-camp-naches",
+   "print": "5c215f3a550ab6e4",
+   "changed": "2026-12-28"
+  },
+  "325": {
+   "slug": "camp-ghormley-middle-school-camp-naches",
+   "print": "a8cd53c83c7dc574",
+   "changed": "2026-12-28"
+  },
+  "326": {
+   "slug": "camp-ghormley-teen-camp-naches",
+   "print": "99fb664cd7085ff4",
+   "changed": "2026-12-28"
+  },
+  "327": {
+   "slug": "mount-baker-council-cub-scout-day-camp-bellingham-franklin-academy",
+   "print": "8b11b7c4f545ffa8",
+   "changed": "2026-12-28"
+  },
+  "333": {
+   "slug": "kidsquest-museum-camps-adventure-camps-bellevue",
+   "print": "c0db05b2da08c7a8",
+   "changed": "2026-12-28"
   },
   "334": {
    "slug": "kirkland-parks-peter-kirk-day-camp",
@@ -177,25 +482,225 @@
    "print": "6c75ec27c9d24e5c",
    "changed": "2026-12-21"
   },
+  "371": {
+   "slug": "issaquah-parks-issy-camp",
+   "print": "961983612a831a30",
+   "changed": "2026-12-28"
+  },
+  "372": {
+   "slug": "issaquah-parks-camp-quah",
+   "print": "52ea22be2ed17113",
+   "changed": "2026-12-28"
+  },
+  "373": {
+   "slug": "issaquah-parks-adventure-camp",
+   "print": "980b8e7e52f00373",
+   "changed": "2026-12-28"
+  },
+  "374": {
+   "slug": "issaquah-parks-counselor-in-training-cit",
+   "print": "190c447d083fd5b3",
+   "changed": "2026-12-28"
+  },
+  "375": {
+   "slug": "issaquah-parks-challenger-foundational-skills-camps",
+   "print": "7fd5d2e6b519348a",
+   "changed": "2026-12-28"
+  },
+  "376": {
+   "slug": "eastside-dream-elite-cheer-camp-issaquah",
+   "print": "e1fb62512a7891f8",
+   "changed": "2026-12-28"
+  },
+  "377": {
+   "slug": "jet-gymnastics-express-summer-day-camps-issaquah",
+   "print": "38de51f353ca1e6b",
+   "changed": "2026-12-28"
+  },
+  "379": {
+   "slug": "prodeporte-wa-volleyball-camps-issaquah",
+   "print": "42db2d6767a3e1f5",
+   "changed": "2026-12-28"
+  },
+  "380": {
+   "slug": "tga-tennis-golf-and-pickleball-camps-issaquah",
+   "print": "148a97206e58cbd1",
+   "changed": "2026-12-28"
+  },
+  "381": {
+   "slug": "triple-impact-basketball-camps-issaquah",
+   "print": "9536bf6055c92517",
+   "changed": "2026-12-28"
+  },
+  "382": {
+   "slug": "challenge-island-steam-camps-issaquah",
+   "print": "bf04704d24c0247f",
+   "changed": "2026-12-28"
+  },
+  "383": {
+   "slug": "chess-wizards-camp-issaquah",
+   "print": "502e80f3c1a88461",
+   "changed": "2026-12-28"
+  },
+  "384": {
+   "slug": "coding-with-kids-camp-issaquah",
+   "print": "c6f45e164bffe3c0",
+   "changed": "2026-12-28"
+  },
+  "385": {
+   "slug": "creart-studioz-art-camps-issaquah",
+   "print": "1cd22c797a623e51",
+   "changed": "2026-12-28"
+  },
+  "386": {
+   "slug": "eastside-guitar-star-and-ukulele-camp-issaquah",
+   "print": "6011d7c5b4ed19d1",
+   "changed": "2026-12-28"
+  },
+  "387": {
+   "slug": "epic-art-camp-issaquah",
+   "print": "e3aa38f8460509e6",
+   "changed": "2026-12-28"
+  },
+  "388": {
+   "slug": "happy-time-studio-camp-issaquah",
+   "print": "953084964c36b96b",
+   "changed": "2026-12-28"
+  },
+  "390": {
+   "slug": "play-well-teknologies-lego-engineering-camps-issaquah",
+   "print": "603741964688f906",
+   "changed": "2026-12-28"
+  },
+  "393": {
+   "slug": "play-well-teknologies-mill-creek",
+   "print": "15e6a9bc2c6579fe",
+   "changed": "2026-12-28"
+  },
+  "394": {
+   "slug": "snapology-stem-camps-issaquah",
+   "print": "bb2065937f1d9b47",
+   "changed": "2026-12-28"
+  },
   "397": {
    "slug": "heartwood-nature-programs-camp-heronswood-kirkland",
    "print": "9651714059bf761f",
    "changed": "2026-12-21"
+  },
+  "405": {
+   "slug": "kaleidoscope-rock-academy-girls-rock-camp-issaquah",
+   "print": "634f41ae71e42741",
+   "changed": "2026-12-28"
+  },
+  "421": {
+   "slug": "edgeworks-climbing-adventure-rock-1-bellevue",
+   "print": "6e5b6fff2cf05ec0",
+   "changed": "2026-12-28"
+  },
+  "422": {
+   "slug": "edgeworks-climbing-adventure-rock-2-bellevue",
+   "print": "648adba56976392f",
+   "changed": "2026-12-28"
+  },
+  "423": {
+   "slug": "edgeworks-climbing-adventure-rock-3-bellevue",
+   "print": "54d39d58104e8bc5",
+   "changed": "2026-12-28"
+  },
+  "424": {
+   "slug": "edgeworks-climbing-team-plus-club-camp-bellevue",
+   "print": "cd4cf627d4675c7e",
+   "changed": "2026-12-28"
+  },
+  "484": {
+   "slug": "edgeworks-climbing-bellevue",
+   "print": "c6761701747bba9b",
+   "changed": "2026-12-28"
+  },
+  "486": {
+   "slug": "edgeworks-climbing-tacoma",
+   "print": "de85d79fcc9b8c61",
+   "changed": "2026-12-28"
+  },
+  "489": {
+   "slug": "mariners-diamond-camps-tacoma",
+   "print": "3ed2e6a02998d601",
+   "changed": "2026-12-28"
+  },
+  "490": {
+   "slug": "nike-soccer-camp-in-lake-hills-bellevue",
+   "print": "e141163e3baa08c9",
+   "changed": "2026-12-28"
+  },
+  "493": {
+   "slug": "nike-soccer-camp-at-lake-sammamish-issaquah",
+   "print": "f913ae4663138503",
+   "changed": "2026-12-28"
+  },
+  "494": {
+   "slug": "nike-soccer-camp-in-puyallup",
+   "print": "d4f941e49df608ff",
+   "changed": "2026-12-28"
   },
   "495": {
    "slug": "nike-soccer-camp-kirkland",
    "print": "af396acf54562160",
    "changed": "2026-12-21"
   },
+  "498": {
+   "slug": "pedalheads-bike-camp-issaquah",
+   "print": "4c51d9765a0bb95f",
+   "changed": "2026-12-28"
+  },
   "499": {
    "slug": "pedalheads-bike-camp-kirkland",
    "print": "faeef670e003345c",
    "changed": "2026-12-21"
   },
+  "509": {
+   "slug": "snapology-steam-camps-issaquah",
+   "print": "f238bdda8c3d4654",
+   "changed": "2026-12-28"
+  },
   "510": {
    "slug": "snapology-steam-camps-kirkland",
    "print": "f46640d8deed8776",
    "changed": "2026-12-21"
+  },
+  "764": {
+   "slug": "pedalheads-bike-camp-bellevue",
+   "print": "a0e79f5160e62aea",
+   "changed": "2026-12-28"
+  },
+  "767": {
+   "slug": "pedalheads-bike-camp-mill-creek",
+   "print": "e8006dcfbdc31fe4",
+   "changed": "2026-12-28"
+  },
+  "771": {
+   "slug": "pedalheads-bike-camp-tacoma",
+   "print": "167965550947a72f",
+   "changed": "2026-12-28"
+  },
+  "794": {
+   "slug": "pedalheads-bellevue-college-parking-lot-3a",
+   "print": "bf9eefefdb23cb06",
+   "changed": "2026-12-28"
+  },
+  "795": {
+   "slug": "pedalheads-cross-roads-unity-of-bellevue",
+   "print": "04d75276341d7884",
+   "changed": "2026-12-28"
+  },
+  "796": {
+   "slug": "pedalheads-newport-12635-se-56th-st-bellevue",
+   "print": "ff557978d7c3e6b1",
+   "changed": "2026-12-28"
+  },
+  "804": {
+   "slug": "pedalheads-klahanie-park-soccer-fields-issaquah",
+   "print": "d2ccc48da09948ca",
+   "changed": "2026-12-28"
   },
   "815": {
    "slug": "pedalheads-northwest-university-pavilion-kirkland",
@@ -207,25 +712,145 @@
    "print": "6c3023f36b3a1ad9",
    "changed": "2026-12-21"
   },
+  "833": {
+   "slug": "pedalheads-advent-lutheran-church-mill-creek",
+   "print": "d2a719a45c2c0c86",
+   "changed": "2026-12-28"
+  },
+  "960": {
+   "slug": "pedalheads-umoja-presbyterian-church-tacoma",
+   "print": "739bc9ba4bf19017",
+   "changed": "2026-12-28"
+  },
+  "1310": {
+   "slug": "camp-galileo-bellevue",
+   "print": "d06b7183116489ef",
+   "changed": "2026-12-28"
+  },
+  "1321": {
+   "slug": "mariners-diamond-camps-puyallup-valley-sports-complex-puyallup",
+   "print": "beddb217be08c881",
+   "changed": "2026-12-28"
+  },
   "1329": {
    "slug": "tops-summer-camps-at-eastside-tennis-center-kirkland",
    "print": "880886c71f9ad349",
    "changed": "2026-12-21"
+  },
+  "1333": {
+   "slug": "wise-camps-bellevue",
+   "print": "bbe91d2287858766",
+   "changed": "2026-12-28"
+  },
+  "1335": {
+   "slug": "incrediflix-camps-issaquah",
+   "print": "2ec56c0642a4a046",
+   "changed": "2026-12-28"
+  },
+  "1336": {
+   "slug": "just-kids-skill-camps-issaquah",
+   "print": "533578ad6afb509a",
+   "changed": "2026-12-28"
+  },
+  "1337": {
+   "slug": "mad-science-fun-camps-issaquah",
+   "print": "2524b4a3e8d73ef9",
+   "changed": "2026-12-28"
+  },
+  "1338": {
+   "slug": "young-explorers-club-camp-issaquah",
+   "print": "89ae0bd34d4e908d",
+   "changed": "2026-12-28"
+  },
+  "1339": {
+   "slug": "challenger-sports-international-soccer-camp-issaquah",
+   "print": "3367ba699d5a5daf",
+   "changed": "2026-12-28"
   },
   "1341": {
    "slug": "al-art-studio-kirkland",
    "print": "962b593538368d3f",
    "changed": "2026-12-21"
   },
+  "1342": {
+   "slug": "al-art-studio-bellevue",
+   "print": "4ea7bbfaa6778395",
+   "changed": "2026-12-28"
+  },
+  "1345": {
+   "slug": "black-diamond-camp-day-camp-auburn",
+   "print": "765ce152c8182640",
+   "changed": "2026-12-28"
+  },
+  "1347": {
+   "slug": "aops-academy-summer-camps-bellevue",
+   "print": "a35cae99f85993d0",
+   "changed": "2026-12-28"
+  },
+  "1349": {
+   "slug": "bellevue-badminton-club-summer-camp-bellevue",
+   "print": "f90c2a27ff4529ed",
+   "changed": "2026-12-28"
+  },
   "1353": {
    "slug": "cyan-swim-camp-kirkland",
    "print": "431edaef6d92a185",
    "changed": "2026-12-21"
   },
+  "1364": {
+   "slug": "mountaineers-tacoma-day-camps",
+   "print": "3bf0c9e0d6aef020",
+   "changed": "2026-12-28"
+  },
+  "1365": {
+   "slug": "mountaineers-tacoma-overnight-camps",
+   "print": "33a90658fb9177b6",
+   "changed": "2026-12-28"
+  },
+  "1366": {
+   "slug": "mountaineers-tacoma-teen-adventures",
+   "print": "abc2842263079db6",
+   "changed": "2026-12-28"
+  },
+  "1377": {
+   "slug": "infinity-farm-farmer-camp-issaquah",
+   "print": "7a12c7cb3bb842f5",
+   "changed": "2026-12-28"
+  },
+  "1378": {
+   "slug": "issaquah-youth-football-summer-camp",
+   "print": "5006407357fb0852",
+   "changed": "2026-12-28"
+  },
   "1379": {
    "slug": "positive-ally-summer-camp-kirkland",
    "print": "493e535b9f54fbc4",
    "changed": "2026-12-27"
+  },
+  "1380": {
+   "slug": "positive-ally-summer-camp-issaquah",
+   "print": "42729cc135bfe198",
+   "changed": "2026-12-28"
+  },
+  "1382": {
+   "slug": "positive-ally-summer-camp-bellevue",
+   "print": "09b2d56fa4c8e416",
+   "changed": "2026-12-28"
+  },
+  "1386": {
+   "slug": "positive-ally-summer-camp-tacoma",
+   "print": "e97f67b231c4a537",
+   "changed": "2026-12-28"
+  },
+  "1398": {
+   "slug": "curious-cub-adventures-issaquah-farm-program",
+   "print": "a2983ebb5efe03b1",
+   "changed": "2026-12-28"
+  },
+  "1399": {
+   "slug": "curious-cub-adventures-bellevue-farm-program",
+   "print": "d8d82bced9540d29",
+   "changed": "2026-12-28"
   },
   "1400": {
    "slug": "rockory-music-school-summer-camps-kirkland",
@@ -282,20 +907,280 @@
    "print": "d29bd13963206dd0",
    "changed": "2026-12-21"
   },
+  "1423": {
+   "slug": "sticky-fingers-cooking-grand-knight-chess-summer-camp-bellevue",
+   "print": "be33e03ea8b0f02c",
+   "changed": "2026-12-28"
+  },
+  "1425": {
+   "slug": "grand-knight-chess-gm-elshan-moradiabadi-summer-camp-bellevue",
+   "print": "5acf85ecd388fc5d",
+   "changed": "2026-12-28"
+  },
+  "1426": {
+   "slug": "grand-knight-chess-high-performance-summer-camp-bellevue",
+   "print": "473cdc99db6cc36c",
+   "changed": "2026-12-28"
+  },
+  "1427": {
+   "slug": "grand-knight-chess-high-performance-summer-camp-half-day-bellevue",
+   "print": "ddfea657b9c8f56d",
+   "changed": "2026-12-28"
+  },
+  "1428": {
+   "slug": "grand-knight-chess-chess-and-pokemon-evolve-summer-camp-bellevue",
+   "print": "81cc0b0ec6eac692",
+   "changed": "2026-12-28"
+  },
+  "1429": {
+   "slug": "grand-knight-chess-chess-and-robotics-smart-innovators-camp-bellevue",
+   "print": "3ec50e8de717ce7a",
+   "changed": "2026-12-28"
+  },
+  "1430": {
+   "slug": "grand-knight-chess-debate-and-chess-summer-camp-bellevue",
+   "print": "e75d52cd50565d7a",
+   "changed": "2026-12-28"
+  },
+  "1431": {
+   "slug": "grand-knight-chess-jiu-jitsu-and-chess-tournament-camp-bellevue",
+   "print": "1180f1631dc86b51",
+   "changed": "2026-12-28"
+  },
+  "1432": {
+   "slug": "grand-knight-chess-kungfu-and-chess-tournament-camp-bellevue",
+   "print": "e5dd9ca33c41b329",
+   "changed": "2026-12-28"
+  },
+  "1433": {
+   "slug": "grand-knight-chess-tennis-and-chess-tournament-camp-bellevue",
+   "print": "2df06f413fc7f561",
+   "changed": "2026-12-28"
+  },
+  "1451": {
+   "slug": "climb-the-mountain-speech-and-debate-summer-camp-bellevue",
+   "print": "2819cd4324bb237c",
+   "changed": "2026-12-28"
+  },
+  "1455": {
+   "slug": "inspire-academy-of-dance-tiny-tutus-dance-camp-issaquah",
+   "print": "1d76c3a20cbe886f",
+   "changed": "2026-12-28"
+  },
+  "1456": {
+   "slug": "inspire-academy-of-dance-next-level-dance-camp-issaquah",
+   "print": "0b9a44a861e9760f",
+   "changed": "2026-12-28"
+  },
+  "1457": {
+   "slug": "inspire-academy-of-dance-k-pop-superstars-camp-issaquah",
+   "print": "548263e8f80dca9c",
+   "changed": "2026-12-28"
+  },
+  "1458": {
+   "slug": "inspire-academy-of-dance-pink-and-green-dance-through-oz-issaquah",
+   "print": "969bab57b0a78c8e",
+   "changed": "2026-12-28"
+  },
+  "1459": {
+   "slug": "inspire-academy-of-dance-technique-boot-camp-issaquah",
+   "print": "27ef88b6f918f523",
+   "changed": "2026-12-28"
+  },
+  "1460": {
+   "slug": "inspire-academy-of-dance-groove-squad-dance-camp-issaquah",
+   "print": "09007aafeb62c6ca",
+   "changed": "2026-12-28"
+  },
   "1488": {
    "slug": "eastside-dance-summer-full-day-camp-kirkland",
    "print": "81c5dd71c9bbe416",
    "changed": "2026-12-21"
+  },
+  "1497": {
+   "slug": "eastside-dream-elite-cheer-camp-bellevue",
+   "print": "7899888be6b7554e",
+   "changed": "2026-12-28"
+  },
+  "1498": {
+   "slug": "eastside-dream-elite-stunt-and-tumble-camp-bellevue",
+   "print": "d781f426b5575766",
+   "changed": "2026-12-28"
   },
   "1524": {
    "slug": "my-world-mandarin-nature-camp-north-eastside-kirkland",
    "print": "c480d5b2ee5b55e3",
    "changed": "2026-12-21"
   },
+  "1525": {
+   "slug": "my-world-mandarin-nature-camp-south-eastside-bellevue",
+   "print": "a13b82dca07675ca",
+   "changed": "2026-12-28"
+  },
+  "1527": {
+   "slug": "sponge-language-summer-camp-bellevue",
+   "print": "3d20be1971be1b6d",
+   "changed": "2026-12-28"
+  },
+  "1532": {
+   "slug": "music-works-nw-i-love-music-bellevue",
+   "print": "58e4425bf147480f",
+   "changed": "2026-12-28"
+  },
+  "1533": {
+   "slug": "music-works-nw-gotta-sing-bellevue",
+   "print": "c87d59c8098f84f5",
+   "changed": "2026-12-28"
+  },
+  "1534": {
+   "slug": "music-works-nw-lets-make-a-musical-bellevue",
+   "print": "e7a4f4f4f6999361",
+   "changed": "2026-12-28"
+  },
+  "1535": {
+   "slug": "music-works-nw-electronic-music-composition-bellevue",
+   "print": "03ade6e46403350f",
+   "changed": "2026-12-28"
+  },
+  "1536": {
+   "slug": "music-works-nw-creative-keyboards-bellevue",
+   "print": "dcf7b21786ab7fa9",
+   "changed": "2026-12-28"
+  },
+  "1537": {
+   "slug": "music-works-nw-instrument-discovery-bellevue",
+   "print": "b90df3a3fe7ab483",
+   "changed": "2026-12-28"
+  },
+  "1538": {
+   "slug": "music-works-nw-pop-voice-camp-bellevue",
+   "print": "c4014de7dd94bcaa",
+   "changed": "2026-12-28"
+  },
+  "1539": {
+   "slug": "music-works-nw-rock-band-camp-bellevue",
+   "print": "48867dadc3d8da16",
+   "changed": "2026-12-28"
+  },
+  "1572": {
+   "slug": "eastside-string-academy-string-orchestra-camp-issaquah",
+   "print": "16badd99e97c1127",
+   "changed": "2026-12-28"
+  },
+  "1573": {
+   "slug": "tysa-puget-sound-percussion-festival-tacoma",
+   "print": "5e08b101fbe87ebf",
+   "changed": "2026-12-28"
+  },
+  "1574": {
+   "slug": "tysa-bassoon-fest-northwest-tacoma",
+   "print": "7c61eaf1b36156c6",
+   "changed": "2026-12-28"
+  },
+  "1575": {
+   "slug": "tysa-evergreen-music-festival-session-1-tacoma",
+   "print": "5e75c41d3978e55e",
+   "changed": "2026-12-28"
+  },
+  "1577": {
+   "slug": "tysa-hammond-ashley-bass-festival-tacoma",
+   "print": "0dc16469b3028ff1",
+   "changed": "2026-12-28"
+  },
+  "1578": {
+   "slug": "tysa-summer-jazz-orchestra-tacoma",
+   "print": "e6ed73f9391fc01b",
+   "changed": "2026-12-28"
+  },
   "1600": {
    "slug": "froglegs-cooking-camp-kirkland",
    "print": "33caf3a4b93349fc",
    "changed": "2026-12-21"
+  },
+  "1602": {
+   "slug": "froglegs-cooking-camp-issaquah",
+   "print": "639f1395df9045e6",
+   "changed": "2026-12-28"
+  },
+  "1603": {
+   "slug": "kids-camp-cooking-around-the-world-bellevue-pcc",
+   "print": "cfcad28f29bed854",
+   "changed": "2026-12-28"
+  },
+  "1609": {
+   "slug": "kids-camp-cooking-around-the-world-issaquah-pcc",
+   "print": "d5f877eb60804ac3",
+   "changed": "2026-12-28"
+  },
+  "1621": {
+   "slug": "quest-northwest-adventure-quest-bellingham",
+   "print": "eae7d2599c2769df",
+   "changed": "2026-12-28"
+  },
+  "1622": {
+   "slug": "quest-northwest-fantastic-adventures-bellingham",
+   "print": "62305b5eeb9588de",
+   "changed": "2026-12-28"
+  },
+  "1623": {
+   "slug": "quest-northwest-stellar-adventures-bellingham",
+   "print": "2c20c480d1d3032c",
+   "changed": "2026-12-28"
+  },
+  "1624": {
+   "slug": "quest-northwest-knight-cit-bellingham",
+   "print": "fdd7ec2cb9aeca6b",
+   "changed": "2026-12-28"
+  },
+  "1661": {
+   "slug": "destination-science-bellevue-basis-independent-school",
+   "print": "03f0c8d018181998",
+   "changed": "2026-12-28"
+  },
+  "1662": {
+   "slug": "destination-science-bellevue-eastside-christian-school",
+   "print": "3cb1c2ac949cae46",
+   "changed": "2026-12-28"
+  },
+  "1663": {
+   "slug": "destination-science-bellevue-st-lukes-lutheran-church",
+   "print": "0dd0d038bd6a8709",
+   "changed": "2026-12-28"
+  },
+  "1664": {
+   "slug": "destination-science-issaquah-snoqualmie-springs-school",
+   "print": "92a66997c14aecb4",
+   "changed": "2026-12-28"
+  },
+  "1665": {
+   "slug": "destination-science-issaquah-highlands-blakely-hall",
+   "print": "03c30ce8fb704777",
+   "changed": "2026-12-28"
+  },
+  "1669": {
+   "slug": "singapore-maths-club-bellevue",
+   "print": "ab32423565f4490d",
+   "changed": "2026-12-28"
+  },
+  "1679": {
+   "slug": "adidas-tennis-camps-tacoma-university-of-puget-sound",
+   "print": "c09f89c02e0a4460",
+   "changed": "2026-12-28"
+  },
+  "1680": {
+   "slug": "adidas-tennis-camps-bellevue-bellevue-high-school",
+   "print": "70ac929b384de4a5",
+   "changed": "2026-12-28"
+  },
+  "1683": {
+   "slug": "chess4life-bellevue",
+   "print": "29a39cb50a9d41fa",
+   "changed": "2026-12-28"
+  },
+  "1684": {
+   "slug": "chess4life-issaquah",
+   "print": "44f682cb65951e32",
+   "changed": "2026-12-28"
   },
   "1686": {
    "slug": "central-park-tennis-club-summer-camp-kirkland",
@@ -312,6 +1197,31 @@
    "print": "d144e3c0d8481854",
    "changed": "2026-12-21"
   },
+  "1699": {
+   "slug": "nike-soccer-camp-at-bellevue-college",
+   "print": "3887281b0a2e7ae6",
+   "changed": "2026-12-28"
+  },
+  "1702": {
+   "slug": "nike-soccer-camp-at-central-park-fields-issaquah",
+   "print": "f3867f9fbe53740b",
+   "changed": "2026-12-28"
+  },
+  "1707": {
+   "slug": "nike-soccer-camp-at-university-of-puget-sound-tacoma",
+   "print": "e2a65583046a1af4",
+   "changed": "2026-12-28"
+  },
+  "1708": {
+   "slug": "nike-soccer-camp-at-hilltop-heritage-middle-school-tacoma",
+   "print": "62fe63b623e20986",
+   "changed": "2026-12-28"
+  },
+  "1713": {
+   "slug": "summer-camp-usba-tacoma",
+   "print": "99a6cd65f40de29f",
+   "changed": "2026-12-28"
+  },
   "1718": {
    "slug": "nike-basketball-camp-at-shoot-360-kirkland",
    "print": "c31b06702fde29b8",
@@ -322,10 +1232,85 @@
    "print": "646d6c2f4c1385f0",
    "changed": "2026-12-21"
   },
+  "1727": {
+   "slug": "nike-tennis-camp-at-university-of-puget-sound-tacoma",
+   "print": "123567017baaa3a9",
+   "changed": "2026-12-28"
+  },
+  "1731": {
+   "slug": "nike-swim-camp-at-university-of-puget-sound-tacoma",
+   "print": "d0ac3792901cc503",
+   "changed": "2026-12-28"
+  },
+  "1732": {
+   "slug": "nike-peak-performance-summer-swim-camp-tacoma",
+   "print": "80d1f3f5860f1e32",
+   "changed": "2026-12-28"
+  },
+  "1734": {
+   "slug": "xcelerate-nike-boys-lacrosse-camp-at-pacific-lutheran-university-tacoma",
+   "print": "329402e84f3575c8",
+   "changed": "2026-12-28"
+  },
+  "1735": {
+   "slug": "xcelerate-nike-girls-lacrosse-camp-at-pacific-lutheran-university-tacoma",
+   "print": "704ee93f27f37050",
+   "changed": "2026-12-28"
+  },
+  "1737": {
+   "slug": "nike-softball-camp-at-university-of-puget-sound-tacoma",
+   "print": "aac0a308dc0d1267",
+   "changed": "2026-12-28"
+  },
+  "1739": {
+   "slug": "nike-volleyball-camp-at-fieldhouse-usa-auburn",
+   "print": "2691050fb54aaf18",
+   "changed": "2026-12-28"
+  },
+  "1740": {
+   "slug": "nbc-volleyball-camp-at-auburn-adventist-academy-overnight",
+   "print": "fa664f5b253ad70e",
+   "changed": "2026-12-28"
+  },
+  "1741": {
+   "slug": "nbc-volleyball-camp-at-university-of-puget-sound-tacoma",
+   "print": "d6b599c7fc45a2de",
+   "changed": "2026-12-28"
+  },
   "1743": {
    "slug": "nbc-volleyball-camp-at-puget-sound-adventist-academy-kirkland",
    "print": "b60b30ab47549330",
    "changed": "2026-12-21"
+  },
+  "1744": {
+   "slug": "nike-volleyball-camp-at-bellingham-high-school",
+   "print": "bc0b7397c9fc2ed2",
+   "changed": "2026-12-28"
+  },
+  "1746": {
+   "slug": "nike-flag-football-camp-in-central-park-issaquah",
+   "print": "b054c702e8ac9c28",
+   "changed": "2026-12-28"
+  },
+  "1747": {
+   "slug": "american-academy-of-fine-arts-summer-camp-bellevue",
+   "print": "f83e1bcd079d4fcf",
+   "changed": "2026-12-28"
+  },
+  "1748": {
+   "slug": "american-academy-of-fine-arts-summer-art-classes-grades-6-12-bellevue",
+   "print": "71cd56ac9697f137",
+   "changed": "2026-12-28"
+  },
+  "1749": {
+   "slug": "east-shore-art-and-community-summer-camp-bellevue",
+   "print": "21b25f3f563e72a9",
+   "changed": "2026-12-28"
+  },
+  "1750": {
+   "slug": "art-camp-at-crossroads-studio-bellevue",
+   "print": "7c8f0ebaaad7b914",
+   "changed": "2026-12-28"
   },
   "1751": {
    "slug": "annas-art-lab-summer-camp-kirkland",
@@ -362,6 +1347,131 @@
    "print": "65630ad2ba806965",
    "changed": "2026-12-21"
   },
+  "1775": {
+   "slug": "steamoji-carnival-of-creativity-digital-storytelling-and-fabrication-camp-bellevue",
+   "print": "9c85929a4fd47ccb",
+   "changed": "2026-12-28"
+  },
+  "1776": {
+   "slug": "steamoji-arduino-in-action-build-code-move-camp-bellevue",
+   "print": "67472530018b659b",
+   "changed": "2026-12-28"
+  },
+  "1777": {
+   "slug": "steamoji-battle-bots-engineer-code-compete-camp-bellevue",
+   "print": "4dde35b445c5d059",
+   "changed": "2026-12-28"
+  },
+  "1778": {
+   "slug": "steamoji-robotics-with-lego-camp-bellevue",
+   "print": "24a8190cbaa15681",
+   "changed": "2026-12-28"
+  },
+  "1779": {
+   "slug": "steamoji-marble-run-madness-design-and-engineer-camp-bellevue",
+   "print": "1b67f439e6b0744c",
+   "changed": "2026-12-28"
+  },
+  "1780": {
+   "slug": "steamoji-the-art-of-games-plan-make-play-camp-bellevue",
+   "print": "386019385f12833d",
+   "changed": "2026-12-28"
+  },
+  "1781": {
+   "slug": "steamoji-steam-goes-medieval-creating-castles-and-catapults-camp-bellevue",
+   "print": "f73ad94536f3d817",
+   "changed": "2026-12-28"
+  },
+  "1782": {
+   "slug": "steamoji-lightbulb-moment-making-a-3d-printed-lamp-camp-bellevue",
+   "print": "5305955aeec79365",
+   "changed": "2026-12-28"
+  },
+  "1789": {
+   "slug": "steamoji-carnival-of-creativity-digital-storytelling-and-fabrication-camp-issaquah",
+   "print": "2d54d0fc737e1846",
+   "changed": "2026-12-28"
+  },
+  "1790": {
+   "slug": "steamoji-marble-run-madness-design-and-engineer-camp-issaquah",
+   "print": "f4d158395105c6e6",
+   "changed": "2026-12-28"
+  },
+  "1791": {
+   "slug": "steamoji-steam-goes-medieval-creating-castles-and-catapults-camp-issaquah",
+   "print": "479923e08584da5b",
+   "changed": "2026-12-28"
+  },
+  "1792": {
+   "slug": "steamoji-robocity-builders-lights-bots-and-big-ideas-camp-issaquah",
+   "print": "6e622593aca3fc97",
+   "changed": "2026-12-28"
+  },
+  "1793": {
+   "slug": "steamoji-lightbulb-moment-making-a-3d-printed-lamp-camp-issaquah",
+   "print": "f8589fa775729fa7",
+   "changed": "2026-12-28"
+  },
+  "1794": {
+   "slug": "steamoji-vex-iq-robotics-fundamentals-design-and-build-camp-issaquah",
+   "print": "b8561abc9677834b",
+   "changed": "2026-12-28"
+  },
+  "1795": {
+   "slug": "steamoji-vex-iq-robotics-fundamentals-coding-camp-issaquah",
+   "print": "33ffeb06d0e19d21",
+   "changed": "2026-12-28"
+  },
+  "1796": {
+   "slug": "steamoji-robotics-with-lego-camp-issaquah",
+   "print": "716eb675cf5d1a4a",
+   "changed": "2026-12-28"
+  },
+  "1847": {
+   "slug": "russian-school-of-mathematics-bellevue",
+   "print": "79284024680c0872",
+   "changed": "2026-12-28"
+  },
+  "1853": {
+   "slug": "russian-school-of-mathematics-factoria-bellevue",
+   "print": "ffa86b5c7fb135de",
+   "changed": "2026-12-28"
+  },
+  "1867": {
+   "slug": "seattle-synchro-summer-camps-bellevue",
+   "print": "aa11d33013e1d0e5",
+   "changed": "2026-12-28"
+  },
+  "1877": {
+   "slug": "overlake-farm-horse-camp-bellevue",
+   "print": "5a531972be4c7796",
+   "changed": "2026-12-28"
+  },
+  "1882": {
+   "slug": "wolf-camp-nature-and-wilderness-survival-day-camps-lake-sammamish-issaquah",
+   "print": "7dae5cd403d2a333",
+   "changed": "2026-12-28"
+  },
+  "1883": {
+   "slug": "wolf-camp-nature-and-wilderness-survival-day-camps-puyallup",
+   "print": "0fdcf9e6535efc15",
+   "changed": "2026-12-28"
+  },
+  "1884": {
+   "slug": "wolf-camp-nature-and-wilderness-survival-overnight-camps-lake-sammamish-issaquah",
+   "print": "b5fc0c3f94c4b8a3",
+   "changed": "2026-12-28"
+  },
+  "1889": {
+   "slug": "revolution-volleyball-camp-at-university-of-puget-sound-tacoma",
+   "print": "fa83de9b6ffeae0c",
+   "changed": "2026-12-28"
+  },
+  "1892": {
+   "slug": "revolution-volleyball-camp-at-ringdall-jr-high-school-bellevue",
+   "print": "bbeb57e3eb4272f9",
+   "changed": "2026-12-28"
+  },
   "1915": {
    "slug": "ebc-basketball-summer-weekly-camps-kirkland",
    "print": "a65ad624ba5185b7",
@@ -371,6 +1481,11 @@
    "slug": "ebc-basketball-tryout-tune-up-camp-kirkland",
    "print": "1011c788ec57551b",
    "changed": "2026-12-21"
+  },
+  "1917": {
+   "slug": "nbc-volleyball-camp-at-auburn-adventist-academy-extended-day",
+   "print": "b651657f1a18b81a",
+   "changed": "2026-12-28"
   },
   "1921": {
    "slug": "trackers-earth-kirkland",
@@ -446,17 +1561,112 @@
    "slug": "trackers-earth-leader-in-training-lit-kirkland",
    "print": "e9bd2bb3202690a6",
    "changed": "2026-12-27"
+  },
+  "1943": {
+   "slug": "ymca-camp-dudley-naches",
+   "print": "f976b4eeab786b66",
+   "changed": "2026-12-28"
+  },
+  "1945": {
+   "slug": "wild-whatcom-summer-camps-bellingham",
+   "print": "40e28f8d9b15427e",
+   "changed": "2026-12-28"
+  },
+  "1946": {
+   "slug": "wild-whatcom-preschool-summer-camps-bellingham",
+   "print": "913fa21ce95f0214",
+   "changed": "2026-12-28"
+  },
+  "1948": {
+   "slug": "vital-climbing-gym-summer-camp-bellingham",
+   "print": "7688c09066abb666",
+   "changed": "2026-12-28"
+  },
+  "1949": {
+   "slug": "gabriels-art-kids-summer-camp-bellingham",
+   "print": "dd8853382477457a",
+   "changed": "2026-12-28"
+  },
+  "1950": {
+   "slug": "gabriels-art-kids-little-sprouts-bellingham",
+   "print": "a143e39f834ff06b",
+   "changed": "2026-12-28"
+  },
+  "1951": {
+   "slug": "gabriels-art-kids-budding-artists-bellingham",
+   "print": "bc93ae1db2892025",
+   "changed": "2026-12-28"
+  },
+  "1952": {
+   "slug": "gabriels-art-kids-art-and-play-bellingham",
+   "print": "9eb9631cfee2eb1b",
+   "changed": "2026-12-28"
+  },
+  "1953": {
+   "slug": "gabriels-art-kids-ceramics-camp-bellingham",
+   "print": "4a969fa62afad3d6",
+   "changed": "2026-12-28"
+  },
+  "1954": {
+   "slug": "gabriels-art-kids-outdoor-art-camp-bellingham",
+   "print": "1641ca78255bfac4",
+   "changed": "2026-12-28"
+  },
+  "1961": {
+   "slug": "ymca-of-greater-seattle-auburn-valley-y-outdoor-day-camp",
+   "print": "89151282b8c69b53",
+   "changed": "2026-12-28"
   }
  },
  "cities": {
+  "auburn": {
+   "place": "Auburn, WA",
+   "print": "cdeaa1226e544d2b",
+   "changed": "2026-12-28"
+  },
+  "bellevue": {
+   "place": "Bellevue, WA",
+   "print": "94a4a822765c7fbb",
+   "changed": "2026-12-28"
+  },
+  "bellingham": {
+   "place": "Bellingham, WA",
+   "print": "8090c077b3121bef",
+   "changed": "2026-12-28"
+  },
+  "issaquah": {
+   "place": "Issaquah, WA",
+   "print": "2081faa91838c218",
+   "changed": "2026-12-28"
+  },
   "kirkland": {
    "place": "Kirkland, WA",
-   "print": "eab80449b7785cde",
-   "changed": "2026-12-27"
+   "print": "b1c51a74ab4e5c43",
+   "changed": "2026-12-28"
+  },
+  "mill-creek": {
+   "place": "Mill Creek, WA",
+   "print": "ecd8b201fe5fe4a7",
+   "changed": "2026-12-28"
+  },
+  "naches": {
+   "place": "Naches, WA",
+   "print": "e2e9c0ab920df776",
+   "changed": "2026-12-28"
+  },
+  "puyallup": {
+   "place": "Puyallup, WA",
+   "print": "8dfcc252ec721865",
+   "changed": "2026-12-28"
+  },
+  "tacoma": {
+   "place": "Tacoma, WA",
+   "print": "b838b27177fcb3d5",
+   "changed": "2026-12-28"
   }
  },
  "hub": {
-  "print": "bf5dd52e306bd536",
-  "changed": "2026-12-21"
+  "print": "1b7a6c5369e713b6",
+  "changed": "2026-12-28"
  }
 }
