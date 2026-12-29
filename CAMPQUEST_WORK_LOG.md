@@ -2161,3 +2161,6 @@ Branch `build1-session41c-step1` from `main` (89bbacf): 9c23722. Merged into mai
 
 ## Kirkland pages refresh – Dec 28, 2026
 Commit d906fc0 on `main`, pushed after P's yes. 5 files changed, 0 added, 0 deleted. Studio East (45): ages 4–12 → 4–19. Nike Soccer Camp – Kirkland (495): website link → its Kirkland page. Follows the 9 listing fixes run on Dec 28 (`2026-12-28/review/listing-fixes-2026-12-28.sql`); 1624's page was already right, and the other 6 camps have no page yet. Full suite: 752 pass, 0 fail. Live check: 3 pages and the sitemap identical to the commit.
+
+## Pages refresh – Dec 29, 2026
+Commit 63f7cb8 on main, pushed after P's yes. 7 files changed, 0 added, 0 deleted: Creative Sprouts (Kirkland) ages 5–11 → 5–12; My World Mandarin North Eastside (Kirkland) and South Eastside (Bellevue) 3–13 → 3½–13; Kirkland and Bellevue city pages, sitemap and pages.json to match. Follows 27 age fixes in the database (2026-12-29/review/age-fixes-2026-12-29.sql). Full suite: 752 pass, 0 fail. Live check: 5 pages and sitemap identical.
