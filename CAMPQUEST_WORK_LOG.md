@@ -2158,3 +2158,6 @@ Branch `build1-session41c-step1` from `main` (89bbacf): 9c23722. Merged into mai
 - **Found after the push:** 162 untracked copies with " 2" in their names, all identical to their originals, never in git. Most likely cause: iCloud syncs Documents, and git removed and restored the files while switching branches. All 162 removed on Dec 28, 2026, with P's yes, each compared with its original again right before; none left.
 - **Next:** step 2 in about a week, after P looks at Search Console (no manual action or security issue, and no large, growing "Crawled – currently not indexed" group).
 - **Results and pictures:** `~/Documents/popcamps-backups/2026-12-28/session41c-step1/`.
+
+## Kirkland pages refresh – Dec 28, 2026
+Commit d906fc0 on `main`, pushed after P's yes. 5 files changed, 0 added, 0 deleted. Studio East (45): ages 4–12 → 4–19. Nike Soccer Camp – Kirkland (495): website link → its Kirkland page. Follows the 9 listing fixes run on Dec 28 (`2026-12-28/review/listing-fixes-2026-12-28.sql`); 1624's page was already right, and the other 6 camps have no page yet. Full suite: 752 pass, 0 fail. Live check: 3 pages and the sitemap identical to the commit.
