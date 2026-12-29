@@ -308,3 +308,9 @@ Build 1 is done only when every test passes on the redesigned site.
 - Same camp, same child: refused ("Already on Maya's calendar for …") when the dates clash. Not a clash: daily hours known for both and apart (morning + afternoon); one ending on the day the other starts, both longer than a day, unless both have known daytime hours that meet (an overnight changeover is fine; a day camp twice that day is not). The same rule decides "Overlap" on the calendar and in the entry window, also between different camps.
 - A removed camp is named: "Camp Firwood — isn’t listed anymore"; in an overlap "Camp Firwood (not listed anymore)"; saved: "Camp Firwood and Little Owls aren’t listed anymore. Remove". Without a stored name: Session 34's words.
 - The stand-in database has the Session 35 columns and rule (`schedulesUnique: 'session35'`, the default; NULLS NOT DISTINCT). ON DELETE SET NULL of `session_id` is not modelled.
+
+## Session 43, Dec 29, 2026: the back arrows lead to the screen before [session43-back-arrows]
+- Results, camp page and provider page: the arrow does what the phone's Back does, wherever the parent came from (My calendar, Saved camps, home, results, a provider page, a program, the owner page): the same child or "All kids", about the same scroll. This replaces "the camp's arrow goes to search" except where nothing came before.
+- Opened straight from a link: as before (home; the results when a search is there). Still right after a refresh.
+- The arrow is named for where it leads: "Back to home", "… results", "… My calendar", "… Saved camps", "… <camp>", "… the owner page"; only "Back" when that isn't known (an address typed over another screen).
+- No two arrows go round in a circle: a camp reached with its contact page's arrow (that page opened from a link) goes on to home; a camp opened from the owner thank-you goes to the owner page, which has no arrow.

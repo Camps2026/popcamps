@@ -2721,18 +2721,19 @@ function renderCampPage(c) {
   var at = document.activeElement && document.activeElement.classList.contains('wk-btn') ? document.activeElement.id : ''; // drawn again: the keyboard stays on its week
   $('detail-more').innerHTML = more;
   if (at && $(at)) $(at).focus({ preventScroll: true });
-  $('detail-back-btn').setAttribute('aria-label', detailSource === 'umbrella' && umbrellaCurrentCamp ? 'Back to ' + umbrellaCurrentCamp.name : 'Back to results');
   buildDetailCTA(c, link);
   showPage('detail');
 }
 
-// Session 22: when the screen this arrow leads to is the previous step, it is the browser's Back (same scroll, same results)
+// Session 43: these three arrows are the browser's Back (the screen before, its scroll, the same child). Only without a screen
+// before (opened straight from a link) do they go where they always went. Their names: labelBackArrows
 function detailGoBack() {
-  if (detailSource === 'umbrella' && umbrellaCurrentCamp) backTo('#camp-' + umbrellaCurrentCamp.supabaseId, function(){ detailSource = 'search'; showPage('umbrella'); });
-  else backTo(searchView === 'results' ? '#search' : '', backToSearch);
+  if (screenBefore() !== null) history.back();
+  else if (detailSource === 'umbrella' && umbrellaCurrentCamp) { detailSource = 'search'; showPage('umbrella'); }
+  else backToSearch();
 }
-function umbrellaBack() { backTo(searchView === 'results' ? '#search' : '', backToSearch); }
-function resultsBack() { backTo('', goHome); }
+function umbrellaBack() { if (screenBefore() !== null) history.back(); else backToSearch(); }
+function resultsBack() { if (screenBefore() !== null) history.back(); else goHome(); }
 function registerBack() { backTo(currentCamp ? '#camp-' + currentCamp.supabaseId : '', function(){ showPage('detail'); }); }
 
 function buildDetailCTA(c, link) {
@@ -4362,12 +4363,30 @@ function routeSettle() {
   else if (!open && st.sheet) { _route.silent++; history.back(); } // closed with its ✕: its step goes too
   _route.cur = history.state;
   _route.screen = routeKey(now); _route.tapCard = null;
+  labelBackArrows();
   document.title = screenTitle();
 }
 // An arrow on the page: when the screen it leads to is the previous step, it is Back; otherwise it goes there
 function backTo(hash, otherwise) {
   var st = history.state || {};
   if (typeof st.from === 'string' && routeKey(st.from) === routeKey(hash)) history.back(); else otherwise();
+}
+// Session 43: the address of the screen before this one ('' is home); null when there is none in PopCamps.
+// A camp reached with the arrow of its own contact page (opened straight from a link) has none: the two arrows would go round in a circle
+function screenBefore() {
+  var st = history.state || {};
+  return typeof st.from !== 'string' || (/^#contact-/.test(st.from) && st.from.replace('contact', 'camp') === routeKey(hereHash())) ? null : st.from;
+}
+// …and the names of the arrows on results, the camp page and the provider page: where each one really leads
+function labelBackArrows() {
+  var from = screenBefore(), key = routeKey(from), m = key.match(/^#camp-(\d+)$/), c = m && getCampBySupabaseId(Number(m[1]));
+  var to = c ? c.name : { '': 'home', '#search': 'results', '#calendar': 'My calendar', '#saved': 'Saved camps', '#family': 'My family', '#owners': 'the owner page', '#privacy': 'Privacy policy', '#terms': 'Terms and conditions' }[key];
+  if (from !== null && (history.state || {}).typed) to = ''; // an address typed over another screen: which one isn't known
+  var search = searchView === 'results' ? 'results' : 'home', none = from === null, up = detailSource === 'umbrella' && umbrellaCurrentCamp;
+  [['results-back-btn', 'home'], ['detail-back-btn', up ? umbrellaCurrentCamp.name : search], ['umb-back-btn', search]].forEach(function(x) {
+    var name = none ? x[1] : to;
+    document.getElementById(x[0]).setAttribute('aria-label', name ? 'Back to ' + name : 'Back');
+  });
 }
 // Privacy and Terms: the screen before, or home when the page was opened straight from a link
 function legalBack() { var st = history.state || {}; if (typeof st.from === 'string') history.back(); else goHome(); }
@@ -4450,7 +4469,7 @@ window.addEventListener('popstate', function(e) {
   if (_route.silent) { _route.silent--; _route.cur = st || {}; routeSoon(); return; } // the step of a window closed with its ✕
   if (isAuthHash(h)) return;
   if (!st) { // an address typed or a "#" link followed: a new step (Supabase clearing its sign-in address: nothing to show)
-    st = { n: (prev.n || 0) + 1, from: '' }; history.replaceState(st, ''); _route.cur = st;
+    st = { n: (prev.n || 0) + 1, from: '', typed: true }; history.replaceState(st, ''); _route.cur = st;
     if (_route.signInLink && !h) { _route.signInLink = false; return; }
     applyRoute(h, st, 'link'); return;
   }

@@ -2170,3 +2170,12 @@ Commit c69e22c on main, pushed after P's yes. 6 files changed, 0 added, 0 delete
 
 ## 2027 dates line in the home search card – Dec 29, 2026
 On `main`, pushed after P's yes to the screenshots. One line added to `index.html`, just under "Search camps" inside the search card: "2027 dates are still being added as camps announce them." Dark text, 14 px, semi-bold; an inline style only, the `<style>` block is unchanged. Below 900 px it is centered under the button (two lines on a phone); from 900 px it has its own row and ends at the button's right edge. Checked with the test kit's sample data at 320, 390, 768, 899, 900, 1024 and 1280 px: text inside the card, no sideways scroll, no field or button moved. Full suite: 752 pass, 0 fail.
+
+## Session 43 – back arrows lead to the previous screen – Dec 29, 2026
+Branch `build1-session43-back-arrows`, merged into main and pushed after P's yes. No database change; the `<style>` block is unchanged.
+
+- **Bug:** from My calendar or Saved camps, the arrows on results, the camp page and the provider page went to home or the results. The phone's Back was right.
+- **Fix (`index.html`):** those three arrows now do what the phone's Back does (same child, same scroll) and are named for where they lead. Opened straight from a link: as before. The contact page and the owner thank-you can't loop with the camp page.
+- **Tests:** new `session43-back-arrows.test.mjs` (12), helpers in `page.mjs`, the rule in `FLOW_CONTRACT.md`.
+- **Known flaky test:** the camp photo test in `session4.test.mjs` ("photos were shown") fails now and then, also on the page before this change. Not fixed.
+- **Left as is:** signed out, going back to Saved camps opens the log-in window; after a refresh on results, My calendar opens on the first child; a long program list resets "Show more" and its filters. Not tested on a real iPhone.
