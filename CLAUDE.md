@@ -229,6 +229,8 @@ Claude will provide copy-paste SQL for the Supabase SQL Editor (supabase.com →
   - Overlap: a camp during an own plan (hours unknown; the changeover-day rule applies); two own plans never (P's decision)
   - A plan on a Saturday and/or Sunday only (`weekendOnly`) shows in its week, but the week stays open and isn't counted as planned
   - Nothing about own plans goes to analytics. No change to the `<style>` block (the generated pages copy it). The Privacy page names own plans; its date is now December 23, 2026, the Terms' stays December 13
+- Back arrows (Session 43, Dec 29, 2026; branch `build1-session43-back-arrows`): on results, the camp page and the provider page the arrow is the browser's Back (`screenBefore`), so it returns to My calendar, Saved camps or wherever the parent came from; opened straight from a link, it goes where it always went. `labelBackArrows` names each arrow for where it leads. A camp reached from its own contact page's arrow counts as having no screen before (no loop). Tests: `tests-site/session43-back-arrows.test.mjs`
+- Known flaky test: the camp photo test in `tests-site/session4.test.mjs` ("photos were shown") fails now and then, also without any change to the site
 - Listing accuracy disclaimer: on every camp detail page and footer
 - Page load: shows loading spinner (not dummy data) while Supabase loads
 - Date filter: camps with no dates (null/TBD) are excluded from date searches; umbrella camps check sub-programs

@@ -1132,6 +1132,15 @@ export async function newPage(site, cfg) {
     isOpen, openFilters, filtersOpen: () => visible(T('filters-show')), menuOpen: () => visible(T('menu-scrim')),
     legalBack: async () => { await p.click(T('legal-back')); await still(); }, resultsBackArrow: async () => { await p.click(T('results-back')); await still(); },
     umbrellaBackArrow: async () => { await p.click(T('umbrella-back')); await still(); }, campBackArrow: async () => { await p.click(T('camp-back')); await still(); },
+    // ---- Session 43: the back arrow on show (its name; a tap on it), and the ways to a camp that aren't the results ----
+    arrowName: () => p.ev((x) => { var b = [].find.call(document.querySelectorAll(x), (e) => e.getClientRects().length); return b ? b.getAttribute('aria-label') : null; }, '[data-back]'),
+    async arrow() { await p.click('[data-back]'); await still(); },
+    async openSavedCard(camp) { await p.click(`${T('saved-card', camp.id)} ${T('card-name')}`); await still(); },
+    async openHomeCard() { await goHome(); const c = `${T('home-card')} ${T('card-name')}`, name = await text(c); await p.click(c); await still(); return name; },
+    async openProviderCard(camp) { await p.click(`${T('camp-card', camp.id)} ${T('card-name')}`); await shown(T('page-umbrella')); await still(); },
+    async openProgramCard(camp) { await p.click(`${T('program', camp.id)} ${T('card-name')}`); await shown(T('page-camp')); await still(); },
+    async viewAllPrograms() { await p.click(`${T('page-camp')} button`, 'View all programs'); await shown(T('page-umbrella')); await still(); },
+    childShown: () => p.ev((a, b) => { var e = [].find.call(document.querySelectorAll(a + ',' + b), (x) => x.getAttribute('aria-pressed') === 'true'); return e ? e.textContent.trim() : null; }, T('child-tab'), T('all-kids-tab')),
     pageText: (name) => text(T(`page-${name}`)), savedListText: () => text(T('saved-list')),
     // The add-camp sheet's start date: its one-month sheet opened over it
     openAddStartDate: () => openDate('add-start'), dateSheetOpen: () => visible(T('date-sheet')),
