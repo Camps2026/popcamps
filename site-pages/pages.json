@@ -1,6 +1,6 @@
 {
  "note": "Kept by site-pages/generate.mjs. An address (slug) here never changes. Never edit by hand.",
- "total": 1162,
+ "total": 1159,
  "camps": {
   "13": {
    "slug": "bellevue-childrens-academy-summer-programs",
@@ -274,8 +274,8 @@
   },
   "278": {
    "slug": "camp-invention-sherman-elementary-tacoma",
-   "print": "3e8a4eb3c7dbe3bd",
-   "changed": "2026-12-28"
+   "print": "12aafdd0311e4eea",
+   "changed": "2026-12-29"
   },
   "279": {
    "slug": "camp-invention-bowman-creek-elementary-auburn",
@@ -1289,8 +1289,8 @@
   },
   "1746": {
    "slug": "nike-flag-football-camp-in-central-park-issaquah",
-   "print": "b054c702e8ac9c28",
-   "changed": "2026-12-28"
+   "print": "280e12c6995c85d8",
+   "changed": "2026-12-29"
   },
   "1747": {
    "slug": "american-academy-of-fine-arts-summer-camp-bellevue",
@@ -1636,8 +1636,8 @@
   },
   "issaquah": {
    "place": "Issaquah, WA",
-   "print": "2081faa91838c218",
-   "changed": "2026-12-28"
+   "print": "bc139fdee081cb63",
+   "changed": "2026-12-29"
   },
   "kirkland": {
    "place": "Kirkland, WA",
@@ -1661,8 +1661,8 @@
   },
   "tacoma": {
    "place": "Tacoma, WA",
-   "print": "b838b27177fcb3d5",
-   "changed": "2026-12-28"
+   "print": "542eb8e007efb109",
+   "changed": "2026-12-29"
   }
  },
  "hub": {
