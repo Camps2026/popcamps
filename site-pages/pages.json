@@ -874,8 +874,8 @@
   },
   "1416": {
    "slug": "creative-sprouts-summer-camp-kirkland",
-   "print": "e565d8d7fd4f6645",
-   "changed": "2026-12-21"
+   "print": "de9d67ec1937e8c8",
+   "changed": "2026-12-29"
   },
   "1417": {
    "slug": "sur-la-table-kids-great-kids-bake-week-kirkland",
@@ -1009,13 +1009,13 @@
   },
   "1524": {
    "slug": "my-world-mandarin-nature-camp-north-eastside-kirkland",
-   "print": "c480d5b2ee5b55e3",
-   "changed": "2026-12-21"
+   "print": "049dbc493f3d2a5b",
+   "changed": "2026-12-29"
   },
   "1525": {
    "slug": "my-world-mandarin-nature-camp-south-eastside-bellevue",
-   "print": "a13b82dca07675ca",
-   "changed": "2026-12-28"
+   "print": "aa4d874233525307",
+   "changed": "2026-12-29"
   },
   "1527": {
    "slug": "sponge-language-summer-camp-bellevue",
@@ -1626,8 +1626,8 @@
   },
   "bellevue": {
    "place": "Bellevue, WA",
-   "print": "94a4a822765c7fbb",
-   "changed": "2026-12-28"
+   "print": "fadd2d5994ecf9d7",
+   "changed": "2026-12-29"
   },
   "bellingham": {
    "place": "Bellingham, WA",
@@ -1641,8 +1641,8 @@
   },
   "kirkland": {
    "place": "Kirkland, WA",
-   "print": "aa6fe4acfd02dd2b",
-   "changed": "2026-12-28"
+   "print": "16c66ebf763a4d74",
+   "changed": "2026-12-29"
   },
   "mill-creek": {
    "place": "Mill Creek, WA",
