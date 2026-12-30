@@ -896,8 +896,11 @@ export async function newPage(site, cfg) {
     // The whole summer: since Session 20 every week is always shown (nothing to open); waits for the week list
     async showFullSummer() { await shown(T('calendar-week'), 'the week list'); },
     // Session 20: the "registered?" question of the add-camp sheet (open on that step): its words, look, and the buttons it labels
+    // (Session 44: also the line under the question, and how each button looks)
     registeredQuestion: () => p.ev((q, no, yes) => { var e = document.querySelector(q), cs = getComputedStyle(e), n = document.querySelector(no);
-      return { text: e.textContent.trim(), size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), color: cs.color, labelsButtons: n.parentElement.getAttribute('aria-labelledby') === e.id, buttons: [n.textContent.trim(), document.querySelector(yes).textContent.trim()] }; }, T('add-registered-q'), T('add-registered-no'), T('add-registered-yes')),
+      var look = (b) => { var c = getComputedStyle(b); return { bg: c.backgroundColor, color: c.color, border: `${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}` }; };
+      return { text: e.textContent.trim(), size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), color: cs.color, labelsButtons: n.parentElement.getAttribute('aria-labelledby') === e.id, buttons: [n.textContent.trim(), document.querySelector(yes).textContent.trim()],
+        line: e.nextElementSibling.textContent.trim(), looks: [look(n), look(document.querySelector(yes))] }; }, T('add-registered-q'), T('add-registered-no'), T('add-registered-yes')),
     // Session 20: the entry sheet's buttons, top to bottom (open sheet): how each looks and where it sits
     entryButtons: () => p.ev((sheet, list) => { var box = document.querySelector(sheet).getBoundingClientRect(); return list.map(([name, sel]) => { var e = document.querySelector(sel), cs = getComputedStyle(e), r = e.getBoundingClientRect();
       return { name, tag: e.tagName, text: e.textContent.trim(), bg: cs.backgroundColor, color: cs.color, border: parseFloat(cs.borderTopWidth), underline: cs.textDecorationLine.includes('underline'), size: parseFloat(cs.fontSize), height: Math.round(r.height), top: Math.round(r.top), inside: r.left >= box.left - 0.5 && r.right <= box.right + 0.5 && r.right <= innerWidth }; }); },
