@@ -27,8 +27,12 @@ test('the summer is 13 weeks: Jun 7 to Aug 30', () => { assert.equal(SUMMER.leng
 t('add sheet: the "registered?" question reads like a heading and labels its buttons; "Not yet, I\'ll register later" and "Yes, I\'m registered" both save', {}, async (p) => {
   await p.openCamp(steve); await p.tapAddToCalendar(); await p.signUp(); await p.addChild('Maya', '8'); await p.untilOpen('add camp');
   assert.equal(await p.chooseDates('Maya', J5, J9), true);
-  assert.deepEqual(await p.registeredQuestion(), { text: 'Have you already registered on the camp’s website?', size: 17, weight: 700, color: INK, labelsButtons: true,
+  const { line, looks, ...question } = await p.registeredQuestion();
+  assert.deepEqual(question, { text: 'Have you already registered on the camp’s website?', size: 17, weight: 700, color: INK, labelsButtons: true,
     buttons: ['Not yet, I’ll register later', 'Yes, I’m registered'] });
+  // Session 44: no button may look already chosen
+  assert.equal(line, 'Tap one to finish adding it to your calendar.');
+  assert.deepEqual(looks[0], looks[1], 'both buttons look the same'); assert.equal(looks[0].bg, WHITE, 'neither is filled'); assert.equal(looks[0].color, INK); assert.ok(parseFloat(looks[0].border) > 0, 'both are outlined');
   await p.answerRegistered(false);
   await p.openCamp(orkila); await p.tapAddToCalendar(); await p.untilOpen('add camp'); await p.addToCalendar('Maya', '2027-07-12', '2027-07-16', true);
   assert.deepEqual((await p.stored('user_schedules')).map((r) => r.registered).sort(), [false, true]);

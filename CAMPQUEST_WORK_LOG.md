@@ -2179,3 +2179,6 @@ Branch `build1-session43-back-arrows`, merged into main and pushed after P's yes
 - **Tests:** new `session43-back-arrows.test.mjs` (12), helpers in `page.mjs`, the rule in `FLOW_CONTRACT.md`.
 - **Known flaky test:** the camp photo test in `session4.test.mjs` ("photos were shown") fails now and then, also on the page before this change. Not fixed.
 - **Left as is:** signed out, going back to Saved camps opens the log-in window; after a refresh on results, My calendar opens on the first child; a long program list resets "Show more" and its filters. Not tested on a real iPhone.
+
+## Session 44 – "Already registered?" step: neither button looks chosen – Dec 29, 2026
+Branch `build1-session44-registered-step`. In the add-to-calendar sheet, "Not yet, I'll register later" was filled and looked already selected. Both buttons are now white and outlined, with "Tap one to finish adding it to your calendar." under the question. Labels, order and behavior are the same; no database change; the `<style>` block is unchanged. Tests: the new line and matching buttons are checked in `session20-calendar.test.mjs`. Full suite: 763 of 764, then 764 of 764. The "Undo … after 8 seconds" test in `session36-calendar.test.mjs` failed once and passed when repeated.
