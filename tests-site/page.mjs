@@ -760,6 +760,22 @@ export async function newPage(site, cfg) {
     locationChips: () => p.ev((x) => [].map.call(document.querySelectorAll(x), (e) => e.dataset.testId), T('filter-location')),
     async lastSummerLines() { return { hours: await oneText(T('camp-hours-last')), care: await oneText(T('camp-care-last')), meals: await oneText(T('camp-meals-last')) }; },
     async providerAges(camp) { await showCamps(); await p.click(T('camp-card', camp.id)); await shown(T('page-umbrella')); return oneText(T('umbrella-ages')); },
+    // Session 45: the Location chips. look: the highlighted ones (in order), those of them in view without "+ more" or scrolling the
+    // chips' own box, every chip on show, the checkbox, the city box. tap: chips by name, one after the other
+    cityChips: {
+      async inPanel(fn) { const sheet = (await visible(T('filters-open'))) && !(await visible(T('filters-show'))); if (sheet) await openFilters(); const out = await fn(); if (sheet) await closeFilters(); return out; },
+      look() { return this.inPanel(() => p.ev((x, near, box, more) => {
+        var name = (e) => e.dataset.testId.replace(/, WA$/, ''), all = [].slice.call(document.querySelectorAll(x)), on = all.filter((e) => e.classList.contains('selected')), b = document.querySelector('[id="location-filter-chips"]'); b.scrollTop = 0; var r = b.getBoundingClientRect();
+        return { on: on.map(name), inView: on.filter((e) => { var q = e.getBoundingClientRect(); return q.height > 0 && q.top >= r.top - 0.5 && q.bottom <= r.bottom + 0.5; }).map(name), shown: all.filter((e) => e.getClientRects().length).map(name),
+          pressed: all.filter((e) => e.getAttribute('aria-pressed') === 'true').map(name), moreInView: [].some.call(document.querySelectorAll(more), (e) => { var q = e.getBoundingClientRect(); return q.height > 0 && q.bottom <= r.bottom + 0.5; }), near: document.querySelector(near).checked, box: document.querySelector(box).value, fits: document.documentElement.scrollWidth <= innerWidth };
+      }, T('filter-location'), T('filter-nearby'), T('search-city'), T('more-locations'))); },
+      tap(...names) { return this.inPanel(async () => { for (const n of names) { const c = T('filter-location', `${n}, WA`); if (!(await visible(c))) await p.click(T('more-locations')); await p.click(c); } }); },
+      near(on) { return this.inPanel(async () => { if ((await p.ev((x) => document.querySelector(x).checked, T('filter-nearby'))) !== on) await p.click(T('filter-nearby')); }); },
+      more: () => p.click(T('more-locations')), loaded: () => still(),   // the camps are here; no tap, no other screen
+    },
+    // Session 45: a search as a parent makes it: the city, and the checkbox under it; then only the button again; the box's ✕
+    async searchNear(city, near = true) { await goHome(); await p.fill(T('search-city'), city); if ((await p.ev((x) => document.querySelector(x).checked, T('search-nearby'))) !== near) await p.click(T('search-nearby')); await p.click(T('search-submit')); await shown(T('results-view'), 'results'); },
+    async searchAgain({ age } = {}) { await goHome(); if (age) await p.fill(T('search-age'), age); await p.click(T('search-submit')); await shown(T('results-view'), 'results'); },
     datePrev: () => p.click(T('date-prev')), openFilters: () => openFilters(),
     datesPostedOff: () => p.click(T('dates-posted-off')),
     filterTags: () => texts(T('filter-tag')), filterCount: () => text(T('filter-count')), removeTag: (label) => p.click(T('filter-tag', label)), summaryPill: () => p.ev((x) => [].map.call(document.querySelectorAll(x + ' > :not(.sr)'), (e) => e.textContent.replace(/\u00a0/g, ' ')).join('|'), T('search-summary')), // Session 39: "Any age" is kept together with a no-break space

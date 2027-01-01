@@ -1996,6 +1996,7 @@ function toggleNearby(source) {
   var fp   = document.getElementById('include-nearby-fp');
   if (source === 'hero' && fp)  fp.checked   = hero ? hero.checked : false;
   if (source === 'fp'   && hero) hero.checked = fp   ? fp.checked   : false;
+  _places.near = null; // Session 45: a tap counts even when it is undone before the next search (off and on again: the whole group)
   if (searchView === 'results') applyFilters();
 }
 function showNearbyToggleHero(show) {
@@ -2043,17 +2044,117 @@ function handleCityKey(e) {
   if (e.key === 'Escape') hideCityDropdown();
 }
 
-function populateCityFilter(cities) {
+// Session 45: the highlighted cities come first (the searched city, its nearby cities), then the cities with the most camps,
+// 7 in all or every highlighted one; the rest behind "+ N more". Drawn again only when the search or Nearby changes the list,
+// so the chips never move under a tap.
+function populateCityFilter(cities, keepOpen) {
   var container = document.getElementById('location-filter-chips');
-  if (!container) return;
-  var filtered = cities.filter(isOneCity), count = {};
+  if (!container || !cities.length) return;
+  var open = keepOpen && container.querySelector('[data-more-open]');
+  var filtered = cities.filter(isOneCity), count = {}, on = activeFilters.location.filter(function(c){ return filtered.indexOf(c) >= 0; });
   camps.concat(window.subPrograms || []).forEach(function(c){ count[c.location] = (count[c.location] || 0) + 1; });
-  // The cities with the most camps; the rest behind "+ N more"
-  var top = filtered.length > 9 ? filtered.slice().sort(function(a, b){ return (count[b] || 0) - (count[a] || 0); }).slice(0, 7) : filtered;
-  function chip(city) { return '<button type="button" class="chip" aria-pressed="false" data-test="filter-location" data-test-id="' + esc(city) + '" data-filter="location" data-val="' + esc(city) + '" onclick="toggleChip(this)">' + esc(cityText(city)) + '</button>'; }
-  var rest = filtered.filter(function(c){ return top.indexOf(c) < 0; });
-  container.innerHTML = top.map(chip).join('') + (rest.length ? '<button type="button" class="chip" data-test="more-locations" onclick="this.nextSibling.hidden=false;this.nextSibling.querySelector(\'button\').focus();this.remove()">+ ' + rest.length + ' more</button><span hidden style="display:contents">' + rest.map(chip).join('') + '</span>' : '');
+  var others = filtered.filter(function(c){ return on.indexOf(c) < 0; });
+  if (filtered.length > 9) others = others.sort(function(a, b){ return (count[b] || 0) - (count[a] || 0); }).slice(0, Math.max(0, 7 - on.length));
+  var top = on.concat(others), rest = filtered.filter(function(c){ return top.indexOf(c) < 0; });
+  function chip(city) { var sel = on.indexOf(city) >= 0; return '<button type="button" class="chip' + (sel ? ' selected' : '') + '" aria-pressed="' + sel + '" data-test="filter-location" data-test-id="' + esc(city) + '" data-filter="location" data-val="' + esc(city) + '" onclick="toggleChip(this)">' + esc(cityText(city)) + '</button>'; }
+  container.innerHTML = top.map(chip).join('') + (!rest.length ? '' : open ? '<span data-more-open style="display:contents">' + rest.map(chip).join('') + '</span>' :
+    '<button type="button" class="chip" data-test="more-locations" onclick="var m=this.nextSibling;m.hidden=false;m.setAttribute(\'data-more-open\',\'\');m.querySelector(\'button\').focus();this.remove();fitCityChips()">+ ' + rest.length + ' more</button><span hidden style="display:contents">' + rest.map(chip).join('') + '</span>');
+  container.dataset.lead = on.length;
+  fitCityChips();
 }
+// On a computer the chips scroll in a box 210 px tall (the style block). With highlighted chips it shows them all, and "+ N more";
+// once that is opened, every highlighted chip at its top is still in view
+function fitCityChips() {
+  var box = document.getElementById('location-filter-chips'), last = box && box.children[Number(box.dataset.lead || 0) - 1];
+  if (!box) return;
+  box.style.maxHeight = '';
+  var most = parseFloat(getComputedStyle(box).maxHeight); // none on a phone
+  if (!last || !most || !last.getClientRects().length) return;
+  if (!box.querySelector('[data-more-open]')) { box.style.maxHeight = 'none'; return; }
+  var need = Math.ceil(last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop) + 8;
+  if (need > most) box.style.maxHeight = (need + 44) + 'px'; // and the next row, so it shows there is more
+}
+window.addEventListener('resize', fitCityChips);
+
+/* ─── CITIES OF THE SEARCH (Session 45) ───
+   Cities are added to the list only here: a new text in the city box, the Nearby checkbox, an address, "Clear all".
+   Nothing else adds one, so a city turned off stays off. */
+function without(list, gone) { return list.filter(function(c){ return gone.indexOf(c) < 0; }); }
+// The cities a text matches: the one it names first, then those starting with it. "WA" is the state, not a city
+function citiesOfText(text) {
+  if (text.length < 2 || ', wa'.indexOf(text) >= 0) return [];
+  function rank(c) { var l = c.toLowerCase(); return l === text || l === text + ', wa' ? 0 : l.indexOf(text) === 0 ? 1 : 2; }
+  return _allCities.filter(function(c){ return c.toLowerCase().indexOf(text) >= 0; }).map(function(c, i){ return { c: c, i: i, r: rank(c) }; })
+    .sort(function(a, b){ return a.r - b.r || a.i - b.i; }).map(function(x){ return x.c; });
+}
+// The cities near these that have camps, without these themselves
+function nearCities(cities) { return without(getNearbyExpansion(cities), cities).filter(function(c, i, a){ return _allCities.indexOf(c) >= 0 && a.indexOf(c) === i; }); }
+// The cities tapped one by one: neither from the box nor added by Nearby
+function pickedCities() { return without(without(activeFilters.location, _places.typed), _places.group); }
+function tickNearby(on) { ['include-nearby', 'include-nearby-fp'].forEach(function(id){ var e = document.getElementById(id); if (e) e.checked = on; }); _places.near = on; }
+function emptyCityBox() { // the chips stay as they are
+  document.getElementById('location-input').value = ''; updateLocationClear(); showNearbyToggleHero(false);
+  _places.text = ''; _places.typed = []; _places.exact = '';
+}
+function setPlaces(text, picks, near, off) {
+  var typed = citiesOfText(text);
+  _places = { text: text, typed: typed, exact: typed.length && (typed[0].toLowerCase() === text || typed[0].toLowerCase() === text + ', wa') ? typed[0] : '', group: [], near: near, off: off, loaded: _allCities.length > 0 };
+  activeFilters.location = typed.concat(without(picks, typed));
+  if (_places.loaded && text && !typed.length && picks.length) emptyCityBox(); // no such city, but chips: the chips count
+  if (near) addNearby();
+  activeFilters.location = without(activeFilters.location, off); _places.group = without(_places.group, off);
+}
+function addNearby() {
+  var base = without(activeFilters.location, _places.group);
+  _places.group = nearCities(base); activeFilters.location = base.concat(_places.group);
+}
+// Before every search of the results: has the box or the checkbox changed (or have the cities arrived) since the last one?
+function syncPlaces() {
+  var text = typedCity(document.getElementById('location-input').value).toLowerCase(), near = !!isNearbyOn(), P = _places, same = P.text === text;
+  if (same && P.loaded === _allCities.length > 0) {
+    if (P.near === near) return;
+    P.near = near;
+    if (near) addNearby(); else { activeFilters.location = without(activeFilters.location, P.group); P.group = []; }
+    populateCityFilter(_allCities, true); return;
+  }
+  var picks = same || !text ? pickedCities() : []; // another city starts afresh; an emptied box leaves the cities tapped
+  if (!same && !text && !picks.length) { tickNearby(false); near = false; } // no city left to be near
+  setPlaces(text, picks, near, same ? P.off : []);
+  populateCityFilter(_allCities, same);
+}
+// A tap on a chip: that city and no other
+function tapCity(city, on) {
+  var P = _places, had = P.group.length;
+  activeFilters.location = without(activeFilters.location, [city]); P.group = without(P.group, [city]);
+  if (on) {
+    if (P.text && !P.typed.length) emptyCityBox(); // a text that is no city: the chip takes its place
+    if (P.near && P.typed.indexOf(city) < 0 && nearCities(P.typed.concat(pickedCities())).indexOf(city) >= 0) P.group.push(city);
+    activeFilters.location.push(city);
+  } else {
+    if (city === P.exact || (P.typed.indexOf(city) >= 0 && !P.typed.some(function(c){ return activeFilters.location.indexOf(c) >= 0; }))) emptyCityBox();
+    // nearby cities with nothing left to be near go on as cities of their own
+    var near = nearCities(P.typed.concat(pickedCities()));
+    P.group = P.group.filter(function(c){ return near.indexOf(c) >= 0; });
+    if (had && !P.group.length) tickNearby(false);
+  }
+  syncCityChips();
+}
+function syncCityChips() {
+  document.querySelectorAll('.chip[data-filter="location"]').forEach(function(b){ var on = activeFilters.location.indexOf(b.dataset.val) >= 0; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
+}
+// ✕ on a tapped city's tag: the last one takes its nearby cities along, as the searched city's does
+function dropCity(city) {
+  if (without(activeFilters.location, _places.group.concat(city)).length) { tapCity(city, false); return; }
+  activeFilters.location = []; _places.group = []; tickNearby(false); syncCityChips();
+}
+// What the box, the tapped cities and Nearby would add but isn't highlighted: the address names it (off=…)
+function citiesOff() {
+  if (!_places.loaded) return _places.off;
+  var base = _places.typed.concat(pickedCities());
+  return without(_places.near ? base.concat(nearCities(base)) : base, activeFilters.location);
+}
+// "Kenmore", "Kenmore, Kent, Kennewick + 2 more"
+function cityNames(cities) { return cities.slice(0, 3).map(cityText).join(', ') + (cities.length > 3 ? ' + ' + (cities.length - 3) + ' more' : ''); }
 
 
 async function loadCampsFromSupabase() {
@@ -2110,7 +2211,7 @@ async function loadCampsFromSupabase() {
     loadState = 'ready';
 
     // Extract distinct cities for autocomplete and filter
-    var cities = [...new Set(camps.map(function(c){ return c.location; }).filter(Boolean))].sort();
+    var cities = [...new Set(camps.concat(window.subPrograms).map(function(c){ return c.location; }).filter(Boolean))].sort(); // Session 45: also the cities where only programs are (Spokane Valley)
     populateCityAutocomplete(cities);
     populateCityFilter(cities);
 
@@ -2239,6 +2340,11 @@ function bySoonest(data, from, to) {
 
 /* ─── FILTER STATE ─── */
 let activeFilters = {type:[],regType:[],location:[],fresh:false};
+// Session 45: activeFilters.location holds the highlighted city chips, and they alone decide the cities of the results.
+// The city box and "Include nearby cities" only fill that list, in syncPlaces (see "CITIES OF THE SEARCH").
+// text: the box as last used; typed: the cities it matches; exact: the one it names in full; group: the cities Nearby added;
+// near: the checkbox as last used; off: cities an address leaves out, until the camps are here; loaded: were the cities known?
+var _places = { text: null, typed: [], exact: '', group: [], near: false, off: [], loaded: false };
 let savedCamps = new Set();
 let currentCamp = null;
 let currentFilteredData = null;
@@ -2330,11 +2436,6 @@ function has2027SessionInRange(camp, startDate, endDate) {
 // Session 38 (A-1, A-7): a provider matches a name, age or type when it does, or when one of its programs does
 function programsOf(camp) { return camp.umbrella ? (window.subPrograms || []).filter(function(p){ return p.parentId === camp.name; }) : []; }
 function orItsPrograms(test) { return function(c){ return test(c) || programsOf(c).some(test); }; }
-// Session 38 (A-4): does Nearby add a city with camps that the search didn't already have? (cities: the whole nearby list)
-function nearbyAddsCamps(cities, had) {
-  var lower = cities.map(function(c){ return c.toLowerCase(); });
-  return camps.concat(window.subPrograms || []).some(function(c){ return lower.indexOf(c.location.toLowerCase()) >= 0 && !had(c); });
-}
 // Session 38 (A-5): a provider whose own programs are in the results is left out (each program's card leads to it)
 function withoutListedProviders(list, all) {
   var listed = {}; all.forEach(function(c){ if (c.displayType === 'sub-program') listed[c.parentId] = true; });
@@ -2345,21 +2446,15 @@ function applyFilters() {
   let data = [...camps];
   const locEl = document.getElementById('location-input');
   // Session 38: the city without a state at the end (A-3); one letter is no search, and nothing says it is (A-9)
+  if (searchView === 'results') syncPlaces(); // Session 45: the box and Nearby fill the chips; the chips decide
   const typed = typedCity(locEl ? locEl.value : ''), query = typed.toLowerCase(), cityOn = query.length > 1;
 
   // When a city/location filter is active, include sub-programs matching that city
   // so each location has its own visible card in results
   var locChipsActive = activeFilters.location && activeFilters.location.length > 0;
-  var nearbyAdds = false; // Session 38 (A-4): "and nearby" only when Nearby adds a city with camps
   if (cityOn || locChipsActive) data = data.concat(window.subPrograms || []);
-  if (cityOn) {
-    var exactCity = _allCities.find(function(c){ return c.toLowerCase().replace(', wa','') === query || c.toLowerCase() === query; });
-    var typedMatch = function(c){ return c.location.toLowerCase().includes(query); };
-    var nearbySet = isNearbyOn() && exactCity ? getNearbyExpansion([exactCity]).map(function(c){ return c.toLowerCase(); }) : [];
-    // Session 38 (A-4): the typed-city matches always stay; Nearby adds its cities' camps to them
-    data = data.filter(function(c){ return typedMatch(c) || nearbySet.indexOf(c.location.toLowerCase()) >= 0; });
-    nearbyAdds = nearbyAddsCamps(nearbySet, typedMatch);
-  }
+  if (locChipsActive) data = data.filter(function(c){ return activeFilters.location.indexOf(c.location) >= 0; });
+  else if (cityOn) data = data.filter(function(c){ return c.location.toLowerCase().includes(query); }); // a text that is no city ("WA", a town without camps)
 
   const nameEl = document.getElementById('filter-name-search');
   const nameQuery = nameEl ? nameEl.value.trim().toLowerCase() : '';
@@ -2377,11 +2472,6 @@ function applyFilters() {
   var d = searchDates();
 
   if (activeFilters.type.length) data = data.filter(orItsPrograms(function(c){ return activeFilters.type.some(function(t){ return c.type.includes(t); }); }));
-  if (locChipsActive) {
-    var locFilter = isNearbyOn() ? getNearbyExpansion(activeFilters.location) : activeFilters.location;
-    data = data.filter(c => locFilter.includes(c.location));
-    if (isNearbyOn() && nearbyAddsCamps(locFilter, function(c){ return activeFilters.location.indexOf(c.location) >= 0; })) nearbyAdds = true;
-  }
   function checked(id) { var e = document.getElementById(id); return !!(e && e.checked); }
   function uncheck(id) { return function(){ document.getElementById(id).checked = false; }; }
   if (checked('filter-before-after-care')) data = data.filter(c => c.beforeAfterCare);
@@ -2432,8 +2522,10 @@ function applyFilters() {
   if (d.start || d.end) addTag(d.start && d.end ? wideRange(d.start, d.end, false) : d.start ? 'From ' + shortDay(d.start) : 'Until ' + shortDay(d.end), function(){ setSearchDates('', ''); });
   if (nameQuery && nameQuery.length > 1) addTag('Name: ' + nameQuery, function(){ nameEl.value = ''; });
   activeFilters.type.forEach(function(t){ addTag(t, function(){ setChip('type', t, false); }); });
-  (activeFilters.location || []).forEach(function(l){ addTag(cityText(l), function(){ setChip('location', l, false); }); });
-  if (nearbyAdds) addTag('Nearby cities', function(){ uncheck('include-nearby')(); uncheck('include-nearby-fp')(); }, true); // Session 38 (A-4)
+  // Session 45: a tag for each city tapped, one for all that Nearby added (Session 38, A-4: only when it adds a city with camps)
+  var nearbyAdds = _places.group.length > 0, nearbySome = nearbyAdds && without(nearCities(without(activeFilters.location, _places.group)), activeFilters.location).length > 0;
+  pickedCities().forEach(function(l){ addTag(cityText(l), function(){ dropCity(l); }); });
+  if (nearbyAdds) addTag(nearbySome ? 'Some nearby cities' : 'Nearby cities', function(){ uncheck('include-nearby')(); uncheck('include-nearby-fp')(); }, true);
   if (checked('filter-before-after-care')) addTag('Before & after care', uncheck('filter-before-after-care'));
   if (checked('filter-meals')) addTag('Meals', uncheck('filter-meals'));
   if (checked('filter-overnight')) addTag('Overnight', uncheck('filter-overnight'));
@@ -2444,15 +2536,17 @@ function applyFilters() {
 
   // Summary pill and count line
   // Session 38: "Seattle WA" reads "Seattle" (A-3); one letter reads as no city (A-9); "and nearby" only when it adds camps (A-4)
-  var places = cityOn ? typed : locChipsActive ? activeFilters.location.map(cityText).join(', ') : 'All of Washington';
-  document.getElementById('sum-top').textContent = places + (nearbyAdds ? ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age\u00a0' + ageVal : 'Any\u00a0age'); // Session 39 (G-6): the age never splits when the line wraps
+  // Session 45: the names of the highlighted cities; a city named in full stands for the others its name matches (Spokane, Spokane Valley); "WA" is all of Washington
+  var named = _places.exact ? [_places.exact].concat(pickedCities()) : without(activeFilters.location, _places.group);
+  var places = locChipsActive ? cityNames(named) : cityOn && ', wa'.indexOf(query) < 0 ? typed : 'All of Washington';
+  document.getElementById('sum-top').textContent = places + (nearbyAdds ? nearbySome ? ' and some nearby' : ' and nearby' : '') + ' · ' + (ageVal && ageVal !== 'Any' ? 'Age\u00a0' + ageVal : 'Any\u00a0age'); // Session 39 (G-6): the age never splits when the line wraps
   document.getElementById('sum-dates').textContent = d.start && d.end ? wideRange(d.start, d.end) : d.start ? 'From ' + longDay(d.start) : d.end ? 'Until ' + longDay(d.end) : 'Any dates';
   var n = data.length, word = n + ' camp' + (n === 1 ? '' : 's');
   document.getElementById('results-count').innerHTML = loadState === 'ready' ? '<b>' + word + '</b>' + (postedOnly ? ' · with ' + SEASON_YEAR + ' dates posted' : undated.length ? ' · ' + dated + ' with ' + SEASON_YEAR + ' dates on these days' : n && data.some(function(c){ return getCampSeason(c).status === 'dates'; }) ? ' · soonest start first' : '') : 'Loading camps…';
   document.getElementById('filters-show').textContent = 'Show ' + word;
 
   currentFilteredData = data;
-  if (searchView === 'results') renderCamps(data);
+  if (searchView === 'results') { renderCamps(data); fitCityChips(); }
   routeSoon(); // the results address carries the search and its filters
 }
 
@@ -2463,7 +2557,8 @@ function setChip(f, v, on) {
 }
 function toggleChip(btn) {
   if (!btn.dataset.filter) return;
-  setChip(btn.dataset.filter, btn.dataset.val, !btn.classList.contains('selected'));
+  var on = !btn.classList.contains('selected');
+  if (btn.dataset.filter === 'location') tapCity(btn.dataset.val, on); else setChip(btn.dataset.filter, btn.dataset.val, on);
   applyFilters();
 }
 
@@ -2493,13 +2588,15 @@ function toggleMobileFilters(open) {
   else { panel.removeAttribute('role'); panel.removeAttribute('aria-modal'); var b = document.querySelector('.filters-btn'); if (was && b && b.getClientRects().length) b.focus({ preventScroll: true }); }
 }
 
-// keepSearch: the search itself (city, age, dates) stays, only the filter panel is reset
+// keepSearch: the search itself (cities, age, dates) stays, only the filter panel is reset
+// Session 45: "Clear all" leaves the city in the box, on its own; signing in (keepSearch) leaves the cities as they are, so none turned off comes back
 function clearFilters(keepSearch) {
   var d = searchDates();
-  activeFilters = {type:[],regType:[],location:[],fresh: keepSearch ? activeFilters.fresh : false};
+  activeFilters = {type:[],regType:[],location: keepSearch ? activeFilters.location : [],fresh: keepSearch ? activeFilters.fresh : false};
   document.querySelectorAll('.chip.selected').forEach(function(c){ c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
   ['filter-before-after-care','filter-meals','filter-overnight','filter-dates-posted'].forEach(function(id){ var e = document.getElementById(id); if (e) e.checked = false; });
-  if (!keepSearch || !document.getElementById('location-input').value) ['include-nearby','include-nearby-fp'].forEach(function(id){ var e = document.getElementById(id); if (e) e.checked = false; });
+  if (!keepSearch) { tickNearby(false); _places.text = null; _places.typed = []; _places.group = []; } // the box is read again at the next search
+  syncCityChips();
   var ns = document.getElementById('filter-name-search'); if (ns) ns.value = '';
   if (keepSearch) setSearchDates(d.start, d.end); else setSearchDates('', '');
   applyFilters();
@@ -4302,8 +4399,10 @@ function searchQuery() {
   var age = $('age-filter').value; if (age !== 'Any') add('age', age);
   add('from', d.start); add('to', d.end);
   activeFilters.type.forEach(function(t){ add('type', t); });
-  (activeFilters.location || []).forEach(function(l){ add('loc', l); });
+  // Session 45: loc = the cities tapped, off = the ones turned off of those the box and Nearby would add
+  pickedCities().forEach(function(l){ add('loc', l); });
   if (isNearbyOn()) add('near', '1');
+  citiesOff().forEach(function(l){ add('off', l); });
   add('name', (($('filter-name-search') || {}).value || '').trim());
   [['posted', 'filter-dates-posted'], ['care', 'filter-before-after-care'], ['meals', 'filter-meals'], ['overnight', 'filter-overnight']].forEach(function(x){ if (on(x[1])) add(x[0], '1'); });
   if (activeFilters.fresh) add('new', '1');
@@ -4316,10 +4415,12 @@ function setSearchFromQuery(qs) {
   $('location-input').value = p.get('city') || ''; updateLocationClear(); hideCityDropdown(); showNearbyToggleHero(!!p.get('city'));
   var age = p.get('age'), ageEl = $('age-filter'); ageEl.value = [].some.call(ageEl.options, function(o){ return o.value === age; }) ? age : 'Any';
   setSearchDates(iso(p.get('from')), iso(p.get('to')));
-  ['type', 'location'].forEach(function(f){ (activeFilters[f] || []).slice().forEach(function(v){ setChip(f, v, false); }); });
+  (activeFilters.type || []).slice().forEach(function(v){ setChip('type', v, false); });
   p.getAll('type').forEach(function(t){ setChip('type', t, true); });
-  p.getAll('loc').forEach(function(l){ setChip('location', l, true); });
-  ['include-nearby', 'include-nearby-fp'].forEach(function(id){ var e = $(id); if (e) e.checked = p.get('near') === '1'; });
+  // Session 45: exactly the cities of the address
+  tickNearby(p.get('near') === '1');
+  setPlaces(typedCity($('location-input').value).toLowerCase(), p.getAll('loc').filter(function(l, i, a){ return a.indexOf(l) === i; }), _places.near, p.getAll('off'));
+  populateCityFilter(_allCities);
   var ns = $('filter-name-search'); if (ns) ns.value = p.get('name') || '';
   [['posted', 'filter-dates-posted'], ['care', 'filter-before-after-care'], ['meals', 'filter-meals'], ['overnight', 'filter-overnight']].forEach(function(x){ var e = $(x[1]); if (e) e.checked = p.get(x[0]) === '1'; });
   activeFilters.fresh = p.get('new') === '1';
