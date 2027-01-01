@@ -2185,6 +2185,7 @@ Branch `build1-session44-registered-step`. In the add-to-calendar sheet, "Not ye
 
 ## Session 45 – the Location chips show the cities of the search – Dec 31, 2026
 Branch `build1-session45-city-chips` from `main` (f2a7ad2). No database change; the `<style>` block is unchanged.
+Merged into main in 708e6b3 and pushed Dec 31, 2026; undo commit 3360f4b; live page checked.
 
 - **Bug:** after a search for Kenmore with "Include nearby cities", no city chip was highlighted. The box and the chips were two filters, so a city and another city's chip together gave zero camps.
 - **Fix (`index.html`):** the highlighted chips are the one list of cities the results use; the box and the checkbox only fill it. A tap changes one city; one turned off stays off. Rules in `tests-site/FLOW_CONTRACT.md`.
@@ -2199,3 +2200,10 @@ Branch `build1-session45-city-chips` from `main` (f2a7ad2). No database change; 
   4. `git diff --stat <number>~1 HEAD -- index.html` shows nothing if `index.html` hasn't changed since; otherwise only the later changes.
   5. `./tests-site/run.sh`: all pass (764 plus any added since). Then, after P's yes, `git push origin main`.
   6. Links shared meanwhile still open; the page before ignores `off=…`, so a city left out shows again.
+
+## Session 46 – missing neighbors added to "Include nearby cities" – Jan 1, 2027
+No database change; the `<style>` block is unchanged.
+
+- **Change (`index.html`, `NEARBY_MORE`, 43 to 47 cities):** Kennewick, Pasco and Richland are each near the other two; Mead and Spokane; Naches and Yakima. All both ways. Of the 108 cities in the lists, only these 7 changed.
+- **Generated pages:** none changes because of this. Since Jan 1, `--check` lists 333 files, also with the page before: only the footer's year (© 2026 to © 2027). Not refreshed.
+- **Tests:** new `session46-nearby-pairs.test.mjs` (8). The two "D-1" tests in `session37-owners.test.mjs` expected a date in December and failed from Jan 1, also on the page before; one line there now accepts any month. Full suite: 803 pass, 0 fail. Not tested on a real iPhone.
