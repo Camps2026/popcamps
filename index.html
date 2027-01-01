@@ -1965,7 +1965,11 @@ var NEARBY_MORE = {
   'Lake Wenatchee, WA':    ['Leavenworth, WA'],
   'Elma, WA':              ['Montesano, WA'],
   'Montesano, WA':         ['Elma, WA'],
-  'Ridgefield, WA':        ['Vancouver, WA']
+  'Ridgefield, WA':        ['Vancouver, WA'],
+  'Kennewick, WA':         ['Pasco, WA','Richland, WA'],
+  'Pasco, WA':             ['Richland, WA'],
+  'Mead, WA':              ['Spokane, WA'],
+  'Naches, WA':            ['Yakima, WA']
 };
 function nearbyOf(city) {
   var out = (NEARBY_CITIES[city] || []).concat(NEARBY_MORE[city] || []);

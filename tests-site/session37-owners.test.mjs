@@ -28,7 +28,7 @@ async function twoRequests(p) {
   await o.logOut(); await o.logIn(ADMIN);
   return (await requests(p)).map((r) => r.id);
 }
-const ASK_TEXT = (status) => new RegExp(`^A newer request for ${stem.name.replace(/[+]/g, '\\+')}, sent Dec \\d+, \\d+:\\d\\d [AP]M, ${status}\\. Approving this older one can undo its changes\\.$`);
+const ASK_TEXT = (status) => new RegExp(`^A newer request for ${stem.name.replace(/[+]/g, '\\+')}, sent [A-Z][a-z]{2} \\d+, \\d+:\\d\\d [AP]M, ${status}\\. Approving this older one can undo its changes\\.$`);
 
 // ---------------- D-1 ----------------
 t('D-1 a newer request still waiting: Approve on the older one asks first; Cancel changes nothing; yes approves it', CFG, async (p) => {
