@@ -314,3 +314,12 @@ Build 1 is done only when every test passes on the redesigned site.
 - Opened straight from a link: as before (home; the results when a search is there). Still right after a refresh.
 - The arrow is named for where it leads: "Back to home", "… results", "… My calendar", "… Saved camps", "… <camp>", "… the owner page"; only "Back" when that isn't known (an address typed over another screen).
 - No two arrows go round in a circle: a camp reached with its contact page's arrow (that page opened from a link) goes on to home; a camp opened from the owner thank-you goes to the owner page, which has no arrow.
+
+## Session 45, Dec 31, 2026: the Location chips are the cities of the search [session45-city-chips]
+- The highlighted chips alone decide the cities of the results. A search highlights the typed city (every city that part of a name matches) and, with "Include nearby cities", the cities near each of them that have camps. Highlighted chips come first and are in view at 320, 390 and 1280 px; chips never move under a tap.
+- A tap adds or removes that one city, also with nearby on. A city turned off stays off (other filters, the same search again, another age, a camp and Back, a refresh, signing in) until another city is searched, the checkbox is ticked again, or "Clear all". A city and another city's chip together show both, never zero.
+- The searched city turned off: the box empties, the checkbox goes off, its nearby cities stay as cities of their own. The last chip off: all of Washington. The last nearby city off: the checkbox goes off.
+- The checkbox adds and removes only its own group. ✕ on the searched city's tag takes its nearby cities along; ✕ on "Nearby cities" unticks the box.
+- Words: "Kenmore and nearby", "Kenmore and some nearby" (tag "Some nearby cities"); part of a name: the cities' names, three at most, then "+ N more".
+- "WA": all of Washington, no chip. "Washington" or an unknown town: no chip, no camps; a chip tapped then replaces the text.
+- Address: `loc` = cities tapped, `off` = cities turned off (adds to Session 22's list). "Clear all": the typed city alone, nearby off.

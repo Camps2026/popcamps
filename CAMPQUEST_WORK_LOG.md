@@ -2182,3 +2182,20 @@ Branch `build1-session43-back-arrows`, merged into main and pushed after P's yes
 
 ## Session 44 – "Already registered?" step: neither button looks chosen – Dec 29, 2026
 Branch `build1-session44-registered-step`. In the add-to-calendar sheet, "Not yet, I'll register later" was filled and looked already selected. Both buttons are now white and outlined, with "Tap one to finish adding it to your calendar." under the question. Labels, order and behavior are the same; no database change; the `<style>` block is unchanged. Tests: the new line and matching buttons are checked in `session20-calendar.test.mjs`. Full suite: 763 of 764, then 764 of 764. The "Undo … after 8 seconds" test in `session36-calendar.test.mjs` failed once and passed when repeated.
+
+## Session 45 – the Location chips show the cities of the search – Dec 31, 2026
+Branch `build1-session45-city-chips` from `main` (f2a7ad2). No database change; the `<style>` block is unchanged.
+
+- **Bug:** after a search for Kenmore with "Include nearby cities", no city chip was highlighted. The box and the chips were two filters, so a city and another city's chip together gave zero camps.
+- **Fix (`index.html`):** the highlighted chips are the one list of cities the results use; the box and the checkbox only fill it. A tap changes one city; one turned off stays off. Rules in `tests-site/FLOW_CONTRACT.md`.
+- **Also:** Spokane Valley (only programs there) now has a chip and is suggested while typing, in the camp owners' forms too.
+- **Compared with the page before, on the same live data (Dec 31, read-only):** 6,642 searches (every city typed, by link and by chip; nearby off and on; age, dates, type, "2027 dates posted"): 6,392 the same camps in the same order, 250 different, all of these kinds: nearby now works for part of a name; Spokane Valley's nearby adds Spokane; the three "Multiple locations" camps (132, 135, 1885) no longer match by accident of letters ("on", "lo").
+- **Generated pages:** none changes (347 of 347 identical).
+- **Tests:** new `session45-city-chips.test.mjs` (31), helpers in `page.mjs`; no existing test changed. Full suite: 795 pass, 0 fail. Not tested on a real iPhone.
+- **Undo (a new commit, never a force push):** the page, tests and `FLOW_CONTRACT.md` are one commit, this log and `CLAUDE.md` another, so only the first is reverted. Rehearsed on a separate copy on Dec 31, 2026.
+  1. `git switch main`, then `git pull --ff-only`, then `git status` (nothing uncommitted in tracked files).
+  2. `git log --oneline --grep="Session 45 page"` gives the commit's number.
+  3. `git revert --no-edit <number>` (makes a new commit).
+  4. `git diff --stat <number>~1 HEAD -- index.html` shows nothing if `index.html` hasn't changed since; otherwise only the later changes.
+  5. `./tests-site/run.sh`: all pass (764 plus any added since). Then, after P's yes, `git push origin main`.
+  6. Links shared meanwhile still open; the page before ignores `off=…`, so a city left out shows again.
